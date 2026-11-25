@@ -60,7 +60,7 @@ writes a .pre-commit-config.yaml with this entry, or prints it if the file alrea
 exists:
 
     - repo: https://github.com/SohamWalam11/ros2-safety-lint
-      rev: v0.2.3
+      rev: v0.2.6
       hooks:
         - id: rosfix
 

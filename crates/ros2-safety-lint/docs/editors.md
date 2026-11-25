@@ -32,7 +32,7 @@ in launch, parameter, source, manifest, URDF, SRDF and bridge files. Build and i
     cd editors/vscode
     npm install
     npx @vscode/vsce package
-    code --install-extension rosfix-0.2.3.vsix
+    code --install-extension rosfix-0.2.6.vsix
 
 Settings: rosfix.path (the executable, default rosfix), rosfix.extraArgs (extra options for
 `rosfix lsp`, such as ["--distro", "jazzy"]) and rosfix.trace.server.

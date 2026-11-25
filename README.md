@@ -36,7 +36,7 @@ source code, and reports what will not work, before you run anything.
 | Prebuilt binaries | [GitHub releases](https://github.com/SohamWalam11/ros2-safety-lint/releases) (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64; about 15 MB) |
 
 Docker images exist for `humble`, `jazzy` and `kilted` (`ghcr.io/sohamwalam11/rosfix:<distro>-lite`,
-or `:v0.2.3-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
+or `:v0.2.6-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
 ranker and knowledge packs built in. More in the
 [install guide](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/crates/ros2-safety-lint/docs/install.md).
 
@@ -144,7 +144,7 @@ wraps it.
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: SohamWalam11/ros2-safety-lint@v0.2.3
+- uses: SohamWalam11/ros2-safety-lint@v0.2.6
   with:
     path: src
     distro: jazzy

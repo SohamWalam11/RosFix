@@ -2,7 +2,7 @@
   "name": "rosfix",
   "displayName": "rosfix",
   "description": "ROS 2 misconfiguration checks and verified quick fixes from the rosfix language server",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "publisher": "rosfix",
   "license": "MIT OR Apache-2.0",
   "repository": {

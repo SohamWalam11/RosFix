@@ -2,7 +2,7 @@
 
 Two questions reviewers ask of any ROS misconfiguration checker: which kinds of mistakes from
 the published taxonomy does it cover, and how does it compare with the closest specification-
-based approach. This page answers both for rosfix as of November 2026 (93 rules, 18 agents).
+based approach. This page answers both for rosfix as of November 2026 (99 rules, 19 agents).
 
 Reproduce: `python -I research/s5_coverage/rospec_map.py <rospec>/examples/expected` with a
 clone of https://github.com/pcanelas/rospec (Apache-2.0; commit e47d6eb used here). Study 1
@@ -29,7 +29,9 @@ principle, no rule yet), out of scope (needs the running system, the hardware or
 | Messages / Filters | none | gap | |
 | Messages / Periodic, Frequency | C010 (controller rates only) | partial | |
 | Messages / Stale Data | none | out of scope | |
-| Messages / Synchronization (QoS) | Q001-Q005 | covered | |
+| Messages / Synchronization (QoS) | Q001-Q006 | covered | |
+| Messages / Interface definitions (`.msg`/`.srv`/`.action`) | I001, I002 | covered | |
+| Nodes / Callbacks never run (dropped rclcpp handle) | E003 | covered | |
 | Launch / Includes | L005, A001 | covered | 3 / 3 / 3 |
 | Launch / Duplication | A003 | covered | |
 | Launch / Race Conditions | M001, M002 (lifecycle only) | partial | |
@@ -51,12 +53,12 @@ principle, no rule yet), out of scope (needs the running system, the hardware or
 | Nodes / Missing | L001, M002, C007 | covered | |
 | Nodes / Incorrect | L001, N002, N008, C003 | covered | 7 / 7 / 6 |
 | Nodes / Nodelet manager (ROS 2: components) | L001, L006, L010 | covered | |
-| Timeliness / Simulation time | S001-S003 | covered | 2 / 2 / 2 |
+| Timeliness / Simulation time | S001-S004 | covered | 2 / 2 / 2 |
 | TF / Incorrect Transform | F002, F003 | partial | |
 | TF / Missing Transform | F004 | partial | |
 | TF / Duplication | F001, F005 (cycles) | partial | |
 | Embedded DSL / Navigation Stack | N001-N010 (incl. BehaviorTree XML) | covered | |
-| Embedded DSL / URDF | C005, F001, N003, U001-U004 | partial | 3 / 2 / 1 |
+| Embedded DSL / URDF | C005, F001, N003, U001-U004, A004 | partial | 3 / 2 / 1 |
 | Embedded DSL / MoveIt! | V001-V005 | covered | 1 / 1 / 1 |
 | Embedded DSL / ROS Control | C001-C010 | covered | 2 / 2 / 1 |
 | Embedded DSL / Robot Localization | P003 through the knowledge pack | partial | |

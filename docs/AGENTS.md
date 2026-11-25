@@ -1,6 +1,6 @@
 # rosfix agents
 
-rosfix has **18 agents** (93 rules): 17, one per problem area, plus `core`, which reports files
+rosfix has **19 agents** (99 rules): 18, one per problem area, plus `core`, which reports files
 it could not parse (`rosfix rules` lists them). Not every agent is described in detail below. This page explains how they are triggered, what each one reads and reports, and how
 they are tested.
 
@@ -101,14 +101,19 @@ Order is the execution order. "Trigger" is the agent's `relevant()` condition.
 
 ### 4. `executor`: callbacks and deadlocks (`src/agents/executor.rs`)
 - **Trigger:** some node's code contains a blocking call (sync service call, future wait,
-  spin, sleep).
+  spin, sleep) or a dropped rclcpp handle.
 - **Reads:** callbacks (subscriptions, timers, services; lambdas or member functions, one level
   of calls deep), their callback groups, and the executor the package uses.
 - **Reports:**
   - `E001`: a blocking wait or sync call inside a callback whose response arrives through the same callback group or a single-threaded executor, or the node spun from inside its own callback. Either deadlocks. (Spinning a dedicated executor that owns a separate callback group is allowed.)
   - `E002`: a sleep inside a callback, which stalls every other callback on that executor thread.
+  - `E003`: the shared pointer returned by `create_subscription`, `create_wall_timer`, `create_timer`, `create_service` or a parameter-callback registration is discarded, or kept only in a local of a function that returns. rclcpp holds only weak references, so the callback never runs.
 - **Silent for:** test paths (`test_paths` in `rosfix.toml`), work handed to other threads,
-  clients in a dedicated group with a multi-threaded executor.
+  clients in a dedicated group with a multi-threaded executor. E003 is also silent for a local
+  in a function that keeps running (it loops, sleeps, waits, spins or calls `run()`/`join()`),
+  `main`, timers with an empty callback (created only to wake the executor), calls qualified with
+  a namespace other than `rclcpp`, and names the workspace defines itself (wrappers such as
+  `Led::create_subscription`).
 
 ### 5. `control`: ros2_control (`src/agents/control.rs`)
 - **Trigger:** a URDF has a `<ros2_control>` block, or a YAML has a `controller_manager` section.
@@ -139,6 +144,7 @@ Order is the execution order. "Trigger" is the agent's `relevant()` condition.
   - `S001`: some nodes use simulated time, others wall-clock time (no simulator in that graph).
   - `S002`: a simulator is launched but a node runs on wall-clock time. With a simulator present, this replaces `S001` so the same node is not reported twice.
   - `S003` (off by default): nodes use sim time but nothing publishes `/clock`.
+  - `S004`: a node launched with `use_sim_time: true` assigns a message stamp from a clock attached to no time source (`rclcpp::Clock().now()`, `rclpy.clock.Clock().now()`), `std::chrono::system_clock` or `time.time()`. Only stamps written in the node's own class (or its file, for a node without one) count, and only when `use_sim_time` is literally true in the launch graph.
 
 ### 8. `qos`: QoS compatibility (`src/agents/qos.rs`)
 - **Trigger:** at least one launch graph exists.
@@ -150,6 +156,7 @@ Order is the execution order. "Trigger" is the agent's `relevant()` condition.
   - `Q003`: deadline or liveliness incompatible.
   - `Q004` (info): a late joiner would miss messages.
   - `Q005`: `qos_overrides` for an endpoint that does not accept overrides, so they are silently ignored.
+  - `Q006`: a node with intra-process communication (`extra_arguments=[{'use_intra_process_comms': True}]`, `<extra_arg>`, or `use_intra_process_comms(true)` in its code) has a publisher or subscription with KEEP_ALL history or depth 0, or, on Humble and older, TRANSIENT_LOCAL durability. rclcpp throws when the endpoint is created.
 
 ### 9. `nav2`: Nav2 configuration (`src/agents/nav2.rs`)
 - **Trigger:** a YAML section of a Nav2 server (controller/planner/costmap/BT navigator, …).
@@ -170,6 +177,16 @@ Order is the execution order. "Trigger" is the agent's `relevant()` condition.
   - `X004`: a node uses an enclave that no policy defines.
   - `X005`: a node publishes or subscribes where its policy denies it.
   - `X006` (info): absolute keystore path.
+
+### `launch`: launch arguments and parameters (`src/agents/launch.rs`)
+- `A004`: a parameter gets `Command([... xacro ...])` (directly or through a variable) without `ParameterValue(..., value_type=str)`. launch_ros parses the output with `yaml.safe_load`, which fails as soon as the description contains `: `. The auto-fix wraps the command (and adds the import); it is applied automatically only when the command is written inside `parameters=[...]`, since a shared variable may be used elsewhere as plain text.
+
+### `interfaces`: interface definitions (`src/agents/interfaces.rs`)
+- **Trigger:** a `.msg`, `.srv` or `.action` file exists.
+- **Reads:** the files `rosidl_generate_interfaces` lists (all of them when the list contains variables); catkin packages are skipped.
+- **Reports:**
+  - `I001`: field, constant or type name rosidl rejects (`myField`, `my__field`, `mode_b=1`, `bad_name.msg`). The suggested rename is never applied automatically, because code that uses the field must change too.
+  - `I002`: invalid structure: `.srv`/`.action` separator count (a separator must be exactly `---`), a line without a name, a duplicate name, a constant of non-primitive type, or a bare type that is not an interface of the package (ROS 1's `Header`).
 
 `rosfix --list-rules` prints all rules; `rosfix --explain <ID>` explains one.
 

@@ -27,6 +27,7 @@ weights are compiled into the binary. There are no model files, no ML runtime, n
 no network access. Scoring a finding takes microseconds. It is trained by the
 rosfix-train tool on misspellings of real parameter names from the knowledge packs, and
 some training cases leave the right answer out on purpose, so it learns to abstain.
+Larger, optional models are selected with `--model`; see `rosfix docs models`.
 
 The assistant can only choose among real options. It never writes text that is not one
 of them. Every choice is verified by re-analysis like any other fix. Verification shows

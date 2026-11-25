@@ -81,9 +81,14 @@ pub fn input_text(q: &Query, candidate: &str) -> String {
 }
 
 /// A downloadable tier used as a ranker (cross-encoder: one forward pass per candidate).
+///
+/// A tier trained as a residual on the built-in ranker (`"residual_on": "builtin"` in its
+/// metadata, written by `rosfix-tier train --base-scores`) scores candidates as the built-in
+/// score plus its own, exactly as it was trained and evaluated.
 pub struct TierRanker {
     model: Model,
     name: String,
+    base: Option<LearnedRanker>,
 }
 
 impl TierRanker {
@@ -91,8 +96,23 @@ impl TierRanker {
         if model.head(RANK_HEAD).is_none() {
             return Err(format!("model `{}` has no `{RANK_HEAD}` head", model.tier));
         }
-        let name = format!("{}@{}", model.tier, &sha256[..sha256.len().min(8)]);
-        Ok(TierRanker { model, name })
+        let residual = serde_json::from_str::<serde_json::Value>(&model.meta)
+            .ok()
+            .and_then(|v| v["residual_on"].as_str().map(str::to_string))
+            .unwrap_or_default();
+        let base = match residual.as_str() {
+            "" => None,
+            "builtin" => Some(LearnedRanker::new()),
+            other => {
+                return Err(format!(
+                    "model `{}` is a residual on `{other}`, which this rosfix does not have",
+                    model.tier
+                ))
+            }
+        };
+        let plus = if base.is_some() { "+builtin" } else { "" };
+        let name = format!("{}{plus}@{}", model.tier, &sha256[..sha256.len().min(8)]);
+        Ok(TierRanker { model, name, base })
     }
 }
 
@@ -105,10 +125,18 @@ impl Ranker for TierRanker {
         if q.candidates.is_empty() {
             return None;
         }
-        q.candidates
+        let own: Vec<f32> = q
+            .candidates
             .iter()
             .map(|c| self.model.score(RANK_HEAD, &input_text(q, c)))
-            .collect()
+            .collect::<Option<_>>()?;
+        match &self.base {
+            None => Some(own),
+            Some(b) => {
+                let base = b.score(q)?;
+                Some(own.iter().zip(&base).map(|(a, b)| a + b).collect())
+            }
+        }
     }
 }
 
@@ -179,5 +207,28 @@ mod tests {
             .contains("rank"));
         assert!(load(Some(dir.join("missing.rfm").to_str().unwrap())).is_err());
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// A residual tier adds the built-in score; with a zero head it equals the built-in
+    /// ranker exactly. An unknown base is refused.
+    #[test]
+    fn residual_tier_adds_the_builtin_score() {
+        let c: Vec<String> = ["max_velocity", "min_velocity", "max_accel"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        let mut m = tiny(&["rank"]);
+        m.meta = r#"{"residual_on":"builtin"}"#.to_string();
+        for h in &mut m.heads {
+            h.w.iter_mut().for_each(|w| *w = 0.0);
+            h.b = 0.0;
+        }
+        let r = TierRanker::new(m.clone(), "0123456789abcdef").unwrap();
+        assert_eq!(r.name(), "test+builtin@01234567");
+        let builtin = LearnedRanker::new().score(&query(&c)).unwrap();
+        assert_eq!(r.score(&query(&c)).unwrap(), builtin);
+
+        m.meta = r#"{"residual_on":"teacher"}"#.to_string();
+        assert!(TierRanker::new(m, "00").err().unwrap().contains("teacher"));
     }
 }

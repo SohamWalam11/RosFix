@@ -45,6 +45,11 @@ const TOPICS: &[(&str, &str, Option<&str>)] = &[
         Some(include_str!("../docs/assist.md")),
     ),
     (
+        "models",
+        "assist models: built-in ranker and downloadable tiers",
+        Some(include_str!("../docs/models.md")),
+    ),
+    (
         "doctor",
         "checking the shell's ROS 2 environment",
         Some(include_str!("../docs/doctor.md")),
@@ -227,6 +232,22 @@ mod tests {
             );
             assert!(agents.contains(&format!("    {}  ", r.id)), "{}", r.id);
         }
+    }
+
+    /// Every value `--model` accepts is documented in the models topic.
+    #[test]
+    fn models_page_covers_every_model_value() {
+        let page = render(Some("models")).unwrap();
+        for v in ["builtin", ".rfm", "residual_on"]
+            .into_iter()
+            .chain(rosfix_model::Tier::ALL.iter().map(|t| t.name()))
+        {
+            assert!(page.contains(v), "models topic does not mention `{v}`");
+        }
+        assert!(
+            crate::assist::registry::RELEASED.is_empty() == page.contains("No tier has been released"),
+            "models topic's release status is out of date"
+        );
     }
 
     /// Commands named in the manual exist, and every command is documented.

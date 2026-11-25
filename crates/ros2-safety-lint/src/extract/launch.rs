@@ -338,7 +338,14 @@ fn xml_node_decl(
     if let Some(args) = n.attribute("args") {
         arguments.extend(args.split_whitespace().map(sub));
     }
+    let intra_process = n.children().any(|c| {
+        c.tag_name().name() == "extra_arg"
+            && c.attribute("name") == Some("use_intra_process_comms")
+            && c.attribute("value")
+                .is_some_and(|v| v.eq_ignore_ascii_case("true"))
+    });
     LaunchNodeDecl {
+        intra_process,
         kind,
         pkg: sub(n.attribute("pkg").unwrap_or_default()),
         exec: sub(n.attribute("exec").unwrap_or_default()),
@@ -442,6 +449,7 @@ fn yaml_items(file: FileId, dir: &str, list: &YNode, partial: &mut bool) -> Vec<
                         arguments: Vec::new(),
                         conditional: false,
                         loc,
+                        intra_process: false,
                     }));
                 }
                 "include" => {
@@ -1467,7 +1475,20 @@ fn py_node_decl(
             arguments.extend(vals);
         }
     }
+    let intra_process = match kw(c, "extra_arguments").map(|a| eval(ctx, a, env, added, cond)) {
+        Some(PyVal::List(l)) => l.iter().any(|d| match d {
+            PyVal::Dict(kv) => kv.iter().any(|(k, v)| {
+                matches!(k, PyVal::S(LVal::Lit(k)) if k == "use_intra_process_comms")
+                    && matches!(v, PyVal::Bool(true))
+                    || matches!((k, v), (PyVal::S(LVal::Lit(k)), PyVal::S(LVal::Lit(v)))
+                        if k == "use_intra_process_comms" && v.eq_ignore_ascii_case("true"))
+            }),
+            _ => false,
+        }),
+        _ => false,
+    };
     LaunchNodeDecl {
+        intra_process,
         kind,
         pkg,
         exec,

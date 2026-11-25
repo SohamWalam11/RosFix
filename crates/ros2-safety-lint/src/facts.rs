@@ -428,6 +428,9 @@ pub struct QosSpec {
     /// the middleware (its XML profile, else the vendor's defaults), not by ROS.
     #[serde(default)]
     pub system_default: bool,
+    /// KEEP_ALL history (`KeepAll()`, `.keep_all()`); `depth` is then meaningless.
+    #[serde(default)]
+    pub keep_all: bool,
 }
 
 impl QosSpec {
@@ -442,6 +445,7 @@ impl QosSpec {
             lease_ns: Some(u64::MAX),
             origin: origin.into(),
             system_default: false,
+            keep_all: false,
         }
     }
 
@@ -660,6 +664,9 @@ pub struct CodeFacts {
     /// Message stamps assigned from the wall clock (`rclcpp::Clock().now()`, `time.time()`).
     #[serde(default)]
     pub wall_stamps: Vec<Loc>,
+    /// The file turns on intra-process communication (`use_intra_process_comms(true)`).
+    #[serde(default)]
+    pub intra_process: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -744,6 +751,9 @@ pub struct LaunchNodeDecl {
     pub arguments: Vec<LVal>,
     pub conditional: bool,
     pub loc: Loc,
+    /// `extra_arguments=[{'use_intra_process_comms': True}]` / `<extra_arg name=…>`.
+    #[serde(default)]
+    pub intra_process: bool,
 }
 
 // Node declarations dominate launch files; boxing them would only add indirection.

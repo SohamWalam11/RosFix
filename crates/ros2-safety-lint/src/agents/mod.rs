@@ -37,6 +37,7 @@ pub const ALL_INPUTS: &[FileKind] = &[
     FileKind::MoveIt,
     FileKind::GzBridge,
     FileKind::Ros1,
+    FileKind::Interface,
     FileKind::Other,
 ];
 
@@ -61,6 +62,7 @@ pub mod control;
 pub mod cross;
 pub mod executor;
 pub mod gzbridge;
+pub mod interfaces;
 pub mod launch;
 pub mod lifecycle;
 pub mod moveit;
@@ -198,6 +200,7 @@ pub fn all_agents() -> Vec<Box<dyn Agent>> {
         Box::new(gzbridge::GzBridgeAgent),
         Box::new(urdf::UrdfAgent),
         Box::new(ros1::Ros1Agent),
+        Box::new(interfaces::InterfaceAgent),
         Box::new(security::SecurityAgent),
     ]
 }

@@ -212,6 +212,9 @@ pub static RULES: &[Rule] = &[
     rule!("Q005", "qos-override-ignored", "qos", Warning, true,
         "A `qos_overrides` parameter targets an endpoint that does not accept QoS overrides, so it is ignored.",
         "QoS overrides only apply when the publisher/subscription is created with `QosOverridingOptions`. Otherwise the YAML silently has no effect — the code's QoS wins."),
+    rule!("Q006", "qos-intra-process-incompatible", "qos", Error, true,
+        "A node runs with intra-process communication, but one of its publishers or subscriptions uses a QoS that intra-process does not support.",
+        "With `use_intra_process_comms` (a component container's `extra_arguments`, or `NodeOptions().use_intra_process_comms(true)`), rclcpp requires KEEP_LAST history with a depth above 0, and up to Humble also VOLATILE durability. Otherwise creating the endpoint throws `std::invalid_argument` (\"intraprocess communication ... allowed only with keep last history qos policy\"), and the component fails to load. Durability is checked only when the distribution is known."),
     // ---------------------------------------------------------------- Nav2
     rule!("N001", "nav2-plugin-section-missing", "nav2", Error, true,
         "A plugin listed in a Nav2 plugin list has no parameter section defining it.",
@@ -350,6 +353,13 @@ pub static RULES: &[Rule] = &[
     rule!("O003", "ros1-catkin-package", "ros1", Warning, true,
         "A catkin (ROS 1) package sits in a workspace of ROS 2 packages.",
         "colcon builds a package that depends on catkin with the catkin build type, which fails where only ROS 2 is installed, and the failure stops `colcon build` for the whole workspace. Port the package to ament, or put an empty COLCON_IGNORE file in its directory so colcon skips it."),
+    // ---------------------------------------------------------------- interface definitions
+    rule!("I001", "interface-name-invalid", "interfaces", Error, true,
+        "A `.msg`/`.srv`/`.action` file, field or constant name does not follow rosidl's naming rules, so the package does not build.",
+        "rosidl requires CamelCase type names (`^[A-Z][A-Za-z0-9]*$`), lower-case field names with single underscores that do not end in one (`my_field`, not `myField`, `my__field` or `field_`), and upper-case constants (`MODE_A`). ROS 1 accepted `camelCase` fields, so ported messages often fail. rosidl stops at configure time with \"is an invalid field name\", after colcon has already built the package's dependencies. Renaming a field also changes the generated code, so programs that use it must be updated."),
+    rule!("I002", "interface-structure-invalid", "interfaces", Error, true,
+        "A `.msg`/`.srv`/`.action` file has a structure rosidl rejects.",
+        "A `.srv` needs exactly one line that is exactly `---` (no trailing spaces) and an `.action` exactly two. Every line needs a type and a name, a name may appear once per section, and constants must have a primitive type. A type written without its package must be an interface of the same package: ROS 1 resolved a bare `Header`, ROS 2 needs `std_msgs/Header`. rosidl stops the build of the package at configure time."),
     // ---------------------------------------------------------------- ros_gz_bridge
     rule!("G001", "gz-bridge-unsupported-pair", "gzbridge", Error, true,
         "A ros_gz_bridge topic pairs a ROS type and a Gazebo type the bridge cannot convert between.",

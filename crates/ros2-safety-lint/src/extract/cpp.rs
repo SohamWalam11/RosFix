@@ -387,6 +387,13 @@ fn apply_qos_modifiers(q: &mut QosSpec, c: &str) {
         (".deadline(", 4),
         (".liveliness(", 5),
         (".liveliness_lease_duration(", 6),
+        ("KeepAll()", 7),
+        (".keep_all()", 7),
+        ("HistoryPolicy::KeepAll", 7),
+        ("RMW_QOS_POLICY_HISTORY_KEEP_ALL", 7),
+        ("KeepLast(", 8),
+        (".keep_last(", 8),
+        ("HistoryPolicy::KeepLast", 8),
     ];
     let mut hits: Vec<(usize, u8)> = Vec::new();
     for (p, k) in PATTERNS {
@@ -405,7 +412,9 @@ fn apply_qos_modifiers(q: &mut QosSpec, c: &str) {
             3 => q.durability = Some(Durability::Volatile),
             4 => q.deadline_ns = None,
             5 => q.liveliness = None,
-            _ => q.lease_ns = None,
+            6 => q.lease_ns = None,
+            7 => q.keep_all = true,
+            _ => q.keep_all = false,
         }
     }
 }
@@ -1100,7 +1109,10 @@ impl<'a> W<'a> {
             | "durability"
             | "deadline"
             | "liveliness"
-            | "liveliness_lease_duration" => {
+            | "liveliness_lease_duration"
+            | "keep_all"
+            | "keep_last"
+            | "history" => {
                 if let Some(r) = recv_norm.as_deref() {
                     if self.qos_events.iter().any(|e| e.0 == r) {
                         let m: String = full.chars().filter(|c| !c.is_whitespace()).collect();
@@ -1507,6 +1519,12 @@ pub fn extract(file: FileId, src: &str) -> Result<CodeFacts, String> {
         .collect();
     facts.param_prefixes = param_listener_prefixes(src);
     facts.wall_stamps = super::stamps::wall_clock_stamps(file, src, false);
+    facts.intra_process = src.split("use_intra_process_comms").skip(1).any(|rest| {
+        rest.trim_start()
+            .trim_start_matches('(')
+            .trim_start()
+            .starts_with("true")
+    });
     for (name, range) in descriptor_ranges(src)
         .into_iter()
         .chain(super::guards::guard_constraints(src))

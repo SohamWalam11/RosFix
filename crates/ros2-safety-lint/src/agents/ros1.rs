@@ -79,7 +79,7 @@ pub fn ros1_cpp_include(text: &str) -> Option<usize> {
         .min()
 }
 
-fn is_ros1_package(p: &Package) -> bool {
+pub fn is_ros1_package(p: &Package) -> bool {
     p.deps.iter().any(|d| d.name == "catkin")
 }
 

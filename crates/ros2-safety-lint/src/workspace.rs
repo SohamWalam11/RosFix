@@ -52,6 +52,8 @@ pub enum FileKind {
     GzBridge,
     /// Python or C++ that uses only ROS 1 client libraries (`rospy`, `ros/ros.h`).
     Ros1,
+    /// Interface definition: `.msg` / `.srv` / `.action`.
+    Interface,
     /// Loaded on demand (plugin XML, param-library specs).
     Other,
 }
@@ -160,6 +162,7 @@ fn classify(rel: &str) -> Option<FileKind> {
                 "rviz" => FileKind::Rviz,
                 "urdf" | "xacro" => FileKind::Urdf,
                 "cpp" | "cc" | "cxx" | "hpp" | "h" | "hh" | "hxx" => FileKind::Cpp,
+                "msg" | "srv" | "action" => FileKind::Interface,
                 _ => return None,
             }
         }

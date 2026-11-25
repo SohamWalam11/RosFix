@@ -89,12 +89,14 @@ public:
     odom_pub_ = create_publisher<nav_msgs::msg::Odometry>("odom", 10);
     status_pub_ = create_publisher<std_msgs::msg::Bool>("status", 10);
     create_wall_timer(std::chrono::seconds(1), [this]() { status_pub_->publish(std_msgs::msg::Bool()); });
+    diag_pub_ = create_publisher<std_msgs::msg::Bool>("diag", rclcpp::QoS(rclcpp::KeepAll()));
   }
+  rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr diag_pub_;
   rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr scan_pub_;
   rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odom_pub_;
   rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr status_pub_;
 };
-int main(int argc, char** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::make_shared<Lidar>()); }
+int main(int argc, char** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::make_shared<Lidar>(rclcpp::NodeOptions().use_intra_process_comms(true))); }
 "#,
     );
     add("bot/config/driver.yaml", "/**/driver:\n  ros__parameters:\n    max_lin_vel: 1.0\n    wheel_radius: 1\n    max_accel: 9.0\ncontroler:\n  ros__parametres:\n    x: 1\n");
@@ -330,7 +332,7 @@ local_costmap:
         "ifaces/CMakeLists.txt",
         "project(ifaces)
 find_package(rosidl_default_generators REQUIRED)
-rosidl_generate_interfaces(${PROJECT_NAME} \"msg/Pose2.msg\")
+rosidl_generate_interfaces(${PROJECT_NAME} \"msg/Pose2.msg\" \"srv/Reset.srv\")
 ament_package()
 ",
     );
@@ -345,6 +347,8 @@ float64 y
         "uint8 code
 ",
     );
+    // ROS 1 style field name and a separator with a trailing space (interfaces: I001, I002)
+    add("ifaces/srv/Reset.srv", "bool hardReset\n---\x20\nbool ok\n");
 
     // ---- netcfg: middleware environment (network: D001 bad domain, D002 RMW typo, D003 missing DDS file)
     add(
@@ -404,13 +408,14 @@ const EXPECTED: &[(&str, &[&str])] = &[
         ],
     ),
     ("simtime", &["S001", "S002", "S004"]),
-    ("qos", &["Q001"]),
+    ("qos", &["Q001", "Q006"]),
     ("nav2", &["N001", "N002", "N003", "N005", "N006"]),
     ("security", &["X001", "X002", "X003", "X004"]),
     ("moveit", &["V001", "V002", "V003", "V004", "V005"]),
     ("gzbridge", &["G001", "G002", "G003", "G004"]),
     ("urdf", &["U001", "U002", "U003", "U004"]),
     ("ros1", &["O001", "O002", "O003"]),
+    ("interfaces", &["I001", "I002"]),
 ];
 
 fn write(dir: &Path, files: &[(&str, String)]) {

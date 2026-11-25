@@ -79,6 +79,7 @@ fn kind_name(k: FileKind) -> &'static str {
         FileKind::MoveIt => "MoveIt config",
         FileKind::GzBridge => "ros_gz_bridge config",
         FileKind::Ros1 => "ROS 1 source",
+        FileKind::Interface => "interface definition",
         FileKind::Other => "other",
     }
 }

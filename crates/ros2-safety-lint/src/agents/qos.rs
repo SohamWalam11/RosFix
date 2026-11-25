@@ -51,6 +51,7 @@ impl Agent for QosAgent {
         !cx.graph.roots.is_empty()
     }
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
+        intra_process(cx, out);
         let mut seen: HashSet<(Loc, Loc, &'static str)> = HashSet::new();
         for root in &cx.graph.roots {
             let mut eps: Vec<Ep> = Vec::new();
@@ -243,6 +244,62 @@ fn fastdds_profiles(cx: &Context, root: &crate::resolve::RootGraph) -> Option<Dd
         }
     }
     (!p.entries.is_empty()).then_some(p)
+}
+
+/// Q006: rclcpp throws `std::invalid_argument` when a publisher or subscription with
+/// intra-process communication has KEEP_ALL history or depth 0 (every release) or
+/// TRANSIENT_LOCAL durability (Humble and older; Jazzy keeps a buffer for it).
+fn intra_process(cx: &Context, out: &mut Vec<Diagnostic>) {
+    let old_distro = cx
+        .ix
+        .installed
+        .distro
+        .as_deref()
+        .is_some_and(|d| ["foxy", "galactic", "humble"].contains(&d));
+    let mut done: HashSet<Loc> = HashSet::new();
+    for root in &cx.graph.roots {
+        for n in &root.nodes {
+            for &(f, idx) in &n.impls {
+                let Some(code) = cx.ix.code.get(&f) else {
+                    continue;
+                };
+                if !(n.decl.intra_process || code.intra_process) {
+                    continue;
+                }
+                let Some(imp) = code.nodes.get(idx) else {
+                    continue;
+                };
+                for e in imp.endpoints.iter().filter(|e| e.kind.is_topic()) {
+                    let why = if e.qos.keep_all {
+                        "KEEP_ALL history"
+                    } else if e.qos.depth == Some(0) {
+                        "a history depth of 0"
+                    } else if old_distro && e.qos.durability == Some(Durability::TransientLocal) {
+                        "TRANSIENT_LOCAL durability (allowed only from Jazzy on)"
+                    } else {
+                        continue;
+                    };
+                    if !done.insert(e.loc) {
+                        continue;
+                    }
+                    let topic = e.name.as_deref().unwrap_or("?");
+                    let how = if n.decl.intra_process {
+                        "is loaded with `use_intra_process_comms: True`"
+                    } else {
+                        "enables `use_intra_process_comms`"
+                    };
+                    out.push(
+                        Diagnostic::new(
+                            "Q006",
+                            e.loc,
+                            format!("node `{}` {how}, but this {} on `{topic}` uses {why}; rclcpp throws \"intraprocess communication ... not allowed\" when it is created, so the node fails to start", n.display_name(), e.kind.as_str()),
+                        )
+                        .related(n.decl.loc, "launched here"),
+                    );
+                }
+            }
+        }
+    }
 }
 
 fn incompatibilities(p: &Ep, s: &Ep) -> Vec<(&'static str, String)> {
@@ -529,5 +586,44 @@ mod tests {
             ("p/launch/a.launch.xml", cyclone.as_str()),
         ]);
         assert!(d.iter().all(|x| x.rule != "Q001"), "{d:#?}");
+    }
+}
+
+#[cfg(test)]
+mod intra_tests {
+    use crate::config::Config;
+    use crate::engine::{analyze, Options};
+
+    fn run(distro: &str) -> Vec<String> {
+        let dir = tempfile::tempdir().unwrap();
+        let files = [
+            ("c/package.xml", "<package format=\"3\"><name>c</name><depend>rclcpp</depend><depend>rclcpp_components</depend></package>"),
+            ("c/CMakeLists.txt", "project(c)\nfind_package(rclcpp REQUIRED)\nfind_package(rclcpp_components REQUIRED)\nadd_library(fuse SHARED src/fuse.cpp)\nrclcpp_components_register_nodes(fuse \"c::Fuse\")\ninstall(TARGETS fuse LIBRARY DESTINATION lib)\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\nament_package()\n"),
+            ("c/src/fuse.cpp", "#include <rclcpp/rclcpp.hpp>\nnamespace c {\nclass Fuse : public rclcpp::Node {\npublic:\n  explicit Fuse(const rclcpp::NodeOptions & o) : Node(\"fuse\", o) {\n    a_ = create_publisher<std_msgs::msg::String>(\"all\", rclcpp::QoS(rclcpp::KeepAll()));\n    b_ = create_publisher<std_msgs::msg::String>(\"latched\", rclcpp::QoS(1).transient_local());\n    c_ = create_publisher<std_msgs::msg::String>(\"ok\", 10);\n  }\n  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr a_, b_, c_;\n};\n}\n#include <rclcpp_components/register_node_macro.hpp>\nRCLCPP_COMPONENTS_REGISTER_NODE(c::Fuse)\n"),
+            ("c/launch/a.launch.py", "from launch import LaunchDescription\nfrom launch_ros.actions import ComposableNodeContainer\nfrom launch_ros.descriptions import ComposableNode\ndef generate_launch_description():\n    return LaunchDescription([ComposableNodeContainer(name='box', namespace='', package='rclcpp_components', executable='component_container', composable_node_descriptions=[ComposableNode(package='c', plugin='c::Fuse', extra_arguments=[{'use_intra_process_comms': True}])])])\n"),
+        ];
+        for (rel, text) in files {
+            let p = dir.path().join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, text).unwrap();
+        }
+        let opts = Options {
+            distro: Some(distro.into()),
+            ..Default::default()
+        };
+        let mut v: Vec<String> = analyze(dir.path(), &Config::default(), &opts)
+            .diagnostics
+            .into_iter()
+            .filter(|d| d.rule == "Q006")
+            .map(|d| d.message.split('`').nth(5).unwrap_or("").to_string())
+            .collect();
+        v.sort();
+        v
+    }
+
+    #[test]
+    fn intra_process_qos() {
+        assert_eq!(run("jazzy"), ["all"]);
+        assert_eq!(run("humble"), ["all", "latched"]);
     }
 }

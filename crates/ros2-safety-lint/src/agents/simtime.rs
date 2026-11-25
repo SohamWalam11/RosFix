@@ -74,8 +74,10 @@ impl Agent for SimTimeAgent {
             .roots
             .iter()
             .any(|r| r.nodes.len() > 1 || has_simulator(r))
+            || cx.ix.code.values().any(|c| !c.wall_stamps.is_empty())
     }
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
+        wall_stamps(cx, out);
         for root in &cx.graph.roots {
             let nodes: Vec<(&NodeInstance, Sim)> = root
                 .nodes
@@ -129,6 +131,65 @@ impl Agent for SimTimeAgent {
                         n.decl.loc,
                         format!("{} use simulated time, but nothing in this launch graph publishes `/clock`", list(&true_nodes)),
                     ));
+                }
+            }
+        }
+    }
+}
+
+/// S004: a node launched with `use_sim_time: true` stamps messages with the wall clock.
+/// A stamp counts for a node when it is written in a method of the node's class (any file
+/// of its package) or, for a node without a class, anywhere in the node's file.
+fn wall_stamps(cx: &Context, out: &mut Vec<Diagnostic>) {
+    use std::collections::BTreeSet;
+    let mut done: BTreeSet<(usize, usize)> = BTreeSet::new();
+    for root in &cx.graph.roots {
+        for n in &root.nodes {
+            if sim_value(n) != Sim::True {
+                continue;
+            }
+            for &(ifile, idx) in &n.impls {
+                let Some(imp) = cx.ix.code.get(&ifile).and_then(|c| c.nodes.get(idx)) else {
+                    continue;
+                };
+                let pkg = cx.ix.file_pkg.get(ifile).copied().flatten();
+                let mut files: Vec<&usize> = cx.ix.code.keys().collect();
+                files.sort();
+                for &f in files {
+                    let c = &cx.ix.code[&f];
+                    let same = match &imp.class_name {
+                        None => f == ifile,
+                        Some(_) => {
+                            f == ifile
+                                || pkg.is_some() && cx.ix.file_pkg.get(f).copied().flatten() == pkg
+                        }
+                    };
+                    if !same || cx.config.is_test_path(&cx.ix.file(f).rel_path) {
+                        continue;
+                    }
+                    for loc in &c.wall_stamps {
+                        let class = c
+                            .functions
+                            .iter()
+                            .filter(|fi| fi.start <= loc.start && loc.start < fi.end)
+                            .min_by_key(|fi| fi.end - fi.start)
+                            .and_then(|fi| fi.class.as_ref());
+                        if imp.class_name.is_some() && class != imp.class_name.as_ref() {
+                            continue;
+                        }
+                        if !done.insert((f, loc.start)) {
+                            continue;
+                        }
+                        out.push(
+                            Diagnostic::new(
+                                "S004",
+                                *loc,
+                                format!("node `{}` runs with `use_sim_time: true`, but this stamp comes from the wall clock, so its messages are stamped decades ahead of simulated time", n.display_name()),
+                            )
+                            .related(n.decl.loc, "launched with use_sim_time: true here")
+                            .help("Use the node's clock: `now()` / `get_clock()->now()` in C++, `self.get_clock().now()` in Python."),
+                        );
+                    }
                 }
             }
         }

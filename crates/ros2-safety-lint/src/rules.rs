@@ -112,6 +112,9 @@ pub static RULES: &[Rule] = &[
     rule!("E002", "executor-sleep-in-callback", "executor", Warning, true,
         "A callback sleeps, stalling every other callback on the same executor thread.",
         "Use a timer instead of sleeping inside a callback."),
+    rule!("E003", "executor-handle-dropped", "executor", Error, true,
+        "A subscription, timer, service or parameter callback is created, but the returned handle is not kept, so the callback never runs.",
+        "rclcpp's node and callback groups hold only weak references to what `create_subscription`, `create_wall_timer`, `create_timer`, `create_service` and `add_on_set_parameters_callback` (and the other parameter-callback registrations) return. When the returned shared pointer is discarded, or kept only in a local variable of a function that returns (such as the constructor), the object is destroyed and its callback is never called. Nothing is logged: the node starts and looks healthy but never reacts. Store the pointer in a member variable. rclpy keeps its own references, so Python is not affected."),
     // ---------------------------------------------------------------- ros2_control
     rule!("C001", "control-unknown-joint", "control", Error, true,
         "A controller is configured with a joint that no `<ros2_control>` block declares.",
@@ -190,6 +193,9 @@ pub static RULES: &[Rule] = &[
     rule!("S003", "simtime-no-clock", "simtime", Info, false,
         "Nodes use simulated time but nothing in the launch graph publishes `/clock`.",
         "Time stays at zero until a clock source (simulator or bag with --clock) runs."),
+    rule!("S004", "simtime-wall-clock-stamp", "simtime", Warning, true,
+        "A node launched with `use_sim_time: true` stamps messages with the wall clock.",
+        "Only the node's own clock (`now()`, `get_clock()->now()`, `self.get_clock().now()`) follows `/clock`. A clock built on the spot (`rclcpp::Clock().now()`, `rclpy.clock.Clock().now()`, even with `RCL_ROS_TIME`) is attached to no time source and reads system time, as do `std::chrono::system_clock` and `time.time()`. Its stamps are decades ahead of simulated time (which starts near zero), so tf2 reports \"Lookup would require extrapolation into the future\", message filters drop the messages, and Nav2 and RViz ignore them."),
     // ---------------------------------------------------------------- QoS
     rule!("Q001", "qos-reliability-incompatible", "qos", Error, true,
         "A RELIABLE subscription is connected to a BEST_EFFORT publisher: no messages are delivered.",
@@ -244,6 +250,9 @@ pub static RULES: &[Rule] = &[
     rule!("A003", "launch-duplicate-node", "launch", Warning, true,
         "Two nodes in one launch graph get the same fully qualified name.",
         "ROS 2 does not enforce unique node names, but two nodes with one name share parameter services, overwrite each other's entries in `ros2 node list` and `ros2 param`, and receive each other's parameter-file sections. Give one of them another `name` or `namespace`."),
+    rule!("A004", "launch-description-parsed-as-yaml", "launch", Warning, true,
+        "A robot description from `Command([... xacro ...])` is passed as a parameter without `ParameterValue(..., value_type=str)`, so launch parses it as YAML.",
+        "launch_ros reads every substitution result in a parameter dictionary with `yaml.safe_load`, including `ParameterValue(...)` without `value_type`. URDF text usually survives that as one long string, so the launch file works until the description gains a `: ` (an XML comment such as `<!-- note: ... -->` is enough). Then launch aborts with \"Unable to parse the value of parameter robot_description as yaml\", and robot_state_publisher, ros2_control and MoveIt do not start. `ParameterValue(Command([...]), value_type=str)` passes the text unchanged."),
     // ---------------------------------------------------------------- middleware / network
     rule!("D001", "net-domain-id-invalid", "network", Error, true,
         "`ROS_DOMAIN_ID` is not an integer from 0 to 232.",

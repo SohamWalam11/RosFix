@@ -58,7 +58,10 @@ public:
         fut.wait();
       });
     odom_sub_ = create_subscription<nav_msgs::msg::Odometry>("/odom", 10,
-      [this](nav_msgs::msg::Odometry::SharedPtr) {});
+      [this](nav_msgs::msg::Odometry::SharedPtr) {
+        std_msgs::msg::Header h;
+        h.stamp = rclcpp::Clock().now();
+      });
     status_pub_ = create_publisher<std_msgs::msg::String>("status", 10);
     timer_ = create_wall_timer(std::chrono::milliseconds(100), [this]() {
       rclcpp::sleep_for(std::chrono::milliseconds(50));
@@ -85,6 +88,7 @@ public:
     scan_pub_ = create_publisher<sensor_msgs::msg::LaserScan>("scan", rclcpp::SensorDataQoS());
     odom_pub_ = create_publisher<nav_msgs::msg::Odometry>("odom", 10);
     status_pub_ = create_publisher<std_msgs::msg::Bool>("status", 10);
+    create_wall_timer(std::chrono::seconds(1), [this]() { status_pub_->publish(std_msgs::msg::Bool()); });
   }
   rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr scan_pub_;
   rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odom_pub_;
@@ -111,6 +115,14 @@ int main(int argc, char** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::ma
         "bot/launch/replay.launch.py",
         &format!(
             "{LAUNCH_PY_HEAD}def generate_launch_description():\n    return LaunchDescription([\n        Node(package='bot', executable='driver', parameters=[{{'use_sim_time': True}}]),\n        Node(package='bot', executable='lidar', parameters=[{{'use_sim_time': False}}]),\n    ])\n"
+        ),
+    );
+
+    // xacro output passed without ParameterValue(..., value_type=str) → A004
+    add(
+        "bot/launch/description.launch.py",
+        &format!(
+            "{LAUNCH_PY_HEAD}from launch.substitutions import Command\ndef generate_launch_description():\n    desc = Command(['xacro ', os.path.join(get_package_share_directory('bot'), 'urdf', 'bot.urdf.xacro')])\n    return LaunchDescription([\n        Node(package='robot_state_publisher', executable='robot_state_publisher', parameters=[{{'robot_description': desc}}]),\n    ])\n"
         ),
     );
 
@@ -374,7 +386,7 @@ const EXPECTED: &[(&str, &[&str])] = &[
     ("core", &["R001"]),
     ("params", &["P001", "P002", "P003", "P004", "P006"]),
     ("topics", &["T001", "T002", "T003"]),
-    ("executor", &["E001", "E002"]),
+    ("executor", &["E001", "E002", "E003"]),
     (
         "control",
         &[
@@ -383,7 +395,7 @@ const EXPECTED: &[(&str, &[&str])] = &[
     ),
     ("tf", &["F001", "F002", "F003", "F004"]),
     ("lifecycle", &["M001", "M002"]),
-    ("launch", &["A001", "A002"]),
+    ("launch", &["A001", "A002", "A004"]),
     ("network", &["D001", "D002", "D003", "D005"]),
     (
         "packaging",
@@ -391,7 +403,7 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "L001", "L002", "L003", "L004", "L005", "L006", "L007", "L008",
         ],
     ),
-    ("simtime", &["S001", "S002"]),
+    ("simtime", &["S001", "S002", "S004"]),
     ("qos", &["Q001"]),
     ("nav2", &["N001", "N002", "N003", "N005", "N006"]),
     ("security", &["X001", "X002", "X003", "X004"]),

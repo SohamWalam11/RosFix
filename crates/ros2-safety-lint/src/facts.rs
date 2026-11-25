@@ -653,6 +653,22 @@ pub struct CodeFacts {
     /// the library's parameters are declared as `ns.<name>`. None: the prefix is not known.
     #[serde(default)]
     pub param_prefixes: Vec<Option<String>>,
+    /// rclcpp calls whose returned handle is destroyed right away, so the node never runs
+    /// the callback (callback groups only hold weak references).
+    #[serde(default)]
+    pub dropped_handles: Vec<DroppedHandle>,
+    /// Message stamps assigned from the wall clock (`rclcpp::Clock().now()`, `time.time()`).
+    #[serde(default)]
+    pub wall_stamps: Vec<Loc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DroppedHandle {
+    /// The creating call, e.g. `create_subscription`.
+    pub call: String,
+    /// The local variable holding it until the function returns; None when discarded.
+    pub local: Option<String>,
+    pub loc: Loc,
 }
 
 // ============================================================================ launch
@@ -787,6 +803,10 @@ pub struct LaunchFile {
     pub items: Vec<LaunchItem>,
     /// Parts of the file could not be interpreted statically.
     pub partial: bool,
+    /// Node parameters set to a `Command(...)` substitution that launch_ros will parse as YAML
+    /// (no `ParameterValue(..., value_type=str)`): parameter name and the `Command` call.
+    #[serde(default)]
+    pub yaml_commands: Vec<(String, Loc)>,
 }
 
 // ============================================================================ parameter files

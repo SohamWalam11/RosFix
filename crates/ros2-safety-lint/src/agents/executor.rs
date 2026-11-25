@@ -28,11 +28,22 @@ impl Agent for ExecutorAgent {
         ]
     }
     fn relevant(&self, cx: &Context) -> bool {
-        cx.ix.code.values().any(|c| !c.blocking.is_empty())
+        cx.ix
+            .code
+            .values()
+            .any(|c| !c.blocking.is_empty() || !c.dropped_handles.is_empty())
     }
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
         let mut files: Vec<&FileId> = cx.ix.code.keys().collect();
         files.sort();
+        // Workspace wrappers named like the rclcpp calls (`Led::create_subscription(...)`)
+        // keep the handle themselves.
+        let defined: HashSet<&str> = cx
+            .ix
+            .code
+            .values()
+            .flat_map(|c| c.functions.iter().map(|f| f.name.as_str()))
+            .collect();
         for &fid in files {
             let rel = &cx.ix.file(fid).rel_path;
             if cx.config.is_test_path(rel) {
@@ -41,6 +52,27 @@ impl Agent for ExecutorAgent {
             let facts = &cx.ix.code[&fid];
             for imp in &facts.nodes {
                 check_node(cx, fid, imp, out);
+            }
+            for h in facts
+                .dropped_handles
+                .iter()
+                .filter(|h| !defined.contains(h.call.as_str()))
+            {
+                let what = match h.call.as_str() {
+                    "create_subscription" | "create_generic_subscription" => "subscription",
+                    "create_wall_timer" | "create_timer" => "timer",
+                    "create_service" => "service",
+                    "create_server" => "action server",
+                    _ => "parameter callback",
+                };
+                let msg = match &h.local {
+                    None => format!("the {what} returned by `{}` is discarded, so it is destroyed at once and its callback never runs", h.call),
+                    Some(v) => format!("the {what} returned by `{}` is kept only in the local `{v}`, so it is destroyed when the function returns and its callback never runs", h.call),
+                };
+                out.push(
+                    Diagnostic::new("E003", h.loc, msg)
+                        .help("store the returned pointer in a member variable of the node (for example `sub_ = create_subscription<...>(...)`)"),
+                );
             }
         }
     }

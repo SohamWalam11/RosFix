@@ -109,6 +109,7 @@ impl Agent for LaunchArgsAgent {
     }
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
         duplicate_nodes(cx, out);
+        yaml_commands(cx, out);
         // Per file: declarations and names passed to includes.
         let mut decls: BTreeMap<FileId, Vec<(String, Loc)>> = BTreeMap::new();
         let mut passed: BTreeMap<FileId, BTreeSet<String>> = BTreeMap::new();
@@ -232,6 +233,100 @@ impl Agent for LaunchArgsAgent {
                     out.push(Diagnostic::new("A002", *loc, format!("launch argument `{name}` is declared but never used in this launch file or the files it includes")));
                 }
             }
+        }
+    }
+}
+
+/// Parameter ranges (`parameters=[...]`) of every node declared in `items`.
+fn param_ranges(items: &[LaunchItem], out: &mut Vec<Loc>) {
+    use crate::facts::LaunchParamSource as P;
+    for it in items {
+        match it {
+            LaunchItem::Node(n) => out.extend(n.params.iter().map(|p| match p {
+                P::File { loc, .. } | P::Inline { loc, .. } | P::Opaque { loc } => *loc,
+            })),
+            LaunchItem::Group { items, .. } | LaunchItem::Cond { items, .. } => {
+                param_ranges(items, out)
+            }
+            _ => {}
+        }
+    }
+}
+
+/// A004: a robot description from `Command([...xacro...])` that launch_ros parses as YAML.
+fn yaml_commands(cx: &Context, out: &mut Vec<Diagnostic>) {
+    const IMPORT: &str = "from launch_ros.parameter_descriptions import ParameterValue\n";
+    let mut files: Vec<&FileId> = cx.ix.launches.keys().collect();
+    files.sort();
+    for &fid in files {
+        let lf = &cx.ix.launches[&fid];
+        let f = cx.ix.file(fid);
+        if lf.yaml_commands.is_empty() || cx.config.is_test_path(&f.rel_path) {
+            continue;
+        }
+        let mut ranges = Vec::new();
+        param_ranges(&lf.items, &mut ranges);
+        for (name, loc) in &lf.yaml_commands {
+            let call = f.slice(*loc);
+            let mut edits = Vec::new();
+            let fix_text = if call.starts_with("ParameterValue") {
+                let close = loc.end - 1;
+                edits.push(crate::diag::TextEdit {
+                    file: fid,
+                    start: close,
+                    end: close,
+                    replacement: ", value_type=str".into(),
+                });
+                "add `value_type=str` to `ParameterValue`"
+            } else {
+                edits.push(crate::diag::TextEdit {
+                    file: fid,
+                    start: loc.start,
+                    end: loc.end,
+                    replacement: format!("ParameterValue({call}, value_type=str)"),
+                });
+                if !f.text.contains("import ParameterValue") {
+                    // Before the first import, so the name exists wherever it is used.
+                    let at = f
+                        .text
+                        .lines()
+                        .scan(0, |pos, l| {
+                            let s = *pos;
+                            *pos += l.len() + 1;
+                            Some((s, l))
+                        })
+                        .find(|(_, l)| l.starts_with("import ") || l.starts_with("from "))
+                        .map_or(0, |(s, _)| s);
+                    edits.push(crate::diag::TextEdit {
+                        file: fid,
+                        start: at,
+                        end: at,
+                        replacement: IMPORT.into(),
+                    });
+                }
+                "wrap the command in `ParameterValue(..., value_type=str)`"
+            };
+            // Written inside `parameters=[...]`: the value is used only as this parameter.
+            let inline = ranges
+                .iter()
+                .any(|r| r.start <= loc.start && loc.end <= r.end);
+            let safety = if inline {
+                crate::diag::FixSafety::Safe
+            } else {
+                crate::diag::FixSafety::Suggestion
+            };
+            out.push(
+                Diagnostic::new(
+                    "A004",
+                    *loc,
+                    format!("parameter `{name}` gets the output of this command, and launch_ros parses that output as YAML; once the description contains `: ` (for example in an XML comment), launch fails with \"Unable to parse the value of parameter {name} as yaml\""),
+                )
+                .fix(crate::diag::Fix {
+                    description: fix_text.into(),
+                    safety,
+                    edits,
+                }),
+            );
         }
     }
 }

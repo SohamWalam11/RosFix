@@ -11,5 +11,6 @@ pub mod params;
 pub mod python;
 pub mod rviz;
 pub mod sros2;
+pub mod stamps;
 pub mod urdf;
 pub mod yaml;

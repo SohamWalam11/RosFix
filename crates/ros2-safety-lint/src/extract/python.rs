@@ -840,6 +840,7 @@ pub fn extract(file: FileId, rel_path: &str, src: &str) -> Result<CodeFacts, Str
     };
     w.stmts(&m.body, None, false);
     let mut facts = w.facts;
+    facts.wall_stamps = super::stamps::wall_clock_stamps(file, src, true);
     for f in &mut facts.functions {
         f.calls = facts
             .call_sites

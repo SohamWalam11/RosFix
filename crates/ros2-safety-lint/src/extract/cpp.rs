@@ -421,9 +421,94 @@ const ASYNC_FUTURE_FNS: &[&str] = &[
     "async_list_parameters",
 ];
 
+/// rclcpp calls returning a handle that the node only references weakly: the subscription,
+/// timer, service or parameter callback is removed when the last shared pointer goes away.
+const HANDLE_FNS: &[&str] = &[
+    "create_subscription",
+    "create_generic_subscription",
+    "create_wall_timer",
+    "create_timer",
+    "create_service",
+    "add_on_set_parameters_callback",
+    "add_pre_set_parameters_callback",
+    "add_post_set_parameters_callback",
+    "add_parameter_callback",
+    "add_parameter_event_callback",
+];
+
+/// `word` occurs in `text` as a whole identifier.
+fn has_word(text: &str, word: &str) -> bool {
+    let b = text.as_bytes();
+    let ident = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
+    text.match_indices(word).any(|(i, _)| {
+        let e = i + word.len();
+        (i == 0 || !ident(b[i - 1])) && (e >= b.len() || !ident(b[e]))
+    })
+}
+
 impl<'a> W<'a> {
     fn loc(&self, n: &Node) -> Loc {
         Loc::new(self.file, n.start_byte(), n.end_byte())
+    }
+
+    /// Whether the handle a call returns dies at once: `Some(None)` when the result is
+    /// discarded, `Some(Some(var))` when it is kept in a local that is never used again in a
+    /// function that does not spin (a local in `main` that lives while it spins is fine).
+    fn dropped_local(&self, n: &Node<'a>, func: Option<(usize, usize)>) -> Option<Option<String>> {
+        // Another library's function of the same name (`jig::create_timer`, an RMW's own).
+        if let Some(f) = n.child_by_field_name("function") {
+            let head = text(&f, self.src).split('<').next().unwrap_or("");
+            if matches!(f.kind(), "qualified_identifier" | "template_function")
+                && head.contains("::")
+                && !head.trim_start().starts_with("rclcpp")
+            {
+                return None;
+            }
+        }
+        // Misparsed code (macros) and a timer with an empty callback, created only for its
+        // side effect of waking the executor.
+        if n.has_error() {
+            return None;
+        }
+        if args(n).iter().any(|a| {
+            a.kind() == "lambda_expression"
+                && a.child_by_field_name("body").is_some_and(|b| {
+                    text(&b, self.src)
+                        .trim_matches(['{', '}', ' ', '\n', '\r', '\t'])
+                        .is_empty()
+                })
+        }) {
+            return None;
+        }
+        let p = n.parent()?;
+        match p.kind() {
+            "expression_statement" => Some(None),
+            "init_declarator" => {
+                let decl = p.parent().filter(|d| d.kind() == "declaration")?;
+                let (start, end) = func?;
+                if text(&decl, self.src).trim_start().starts_with("static")
+                    || self
+                        .facts
+                        .functions
+                        .iter()
+                        .any(|f| f.start == start && f.name == "main")
+                {
+                    return None;
+                }
+                let var = p
+                    .child_by_field_name("declarator")
+                    .map(|x| norm_var(text(&x, self.src).trim_start_matches(['*', '&'])))?;
+                let rest = self.src.get(decl.end_byte()..end)?;
+                // The local lives while the function keeps running: spinning, waiting in a
+                // loop, sleeping or blocking in a call such as `run()`.
+                let keeps_running = ["while", "for", "do"].iter().any(|w| has_word(rest, w))
+                    || ["spin", "sleep", "wait", "run(", "join(", "exec("]
+                        .iter()
+                        .any(|w| rest.contains(w));
+                (!has_word(rest, &var) && !keeps_running).then_some(Some(var))
+            }
+            _ => None,
+        }
     }
 
     fn impl_for(&mut self, class: Option<&str>, receiver_is_self: bool, loc: Loc) -> Option<usize> {
@@ -772,6 +857,19 @@ impl<'a> W<'a> {
             return;
         }
         self.facts.call_sites.push((fname.clone(), n.start_byte()));
+        if HANDLE_FNS.contains(&fname.as_str())
+            || fname == "create_server"
+                && recv.as_deref().is_some_and(|r| r.contains("rclcpp_action"))
+        {
+            if let Some(local) = self.dropped_local(&n, func) {
+                let loc = self.loc(&n);
+                self.facts.dropped_handles.push(DroppedHandle {
+                    call: fname.clone(),
+                    local,
+                    loc,
+                });
+            }
+        }
         let recv_norm = recv.as_deref().map(norm_var);
         let on_self = recv_norm
             .as_deref()
@@ -1408,6 +1506,7 @@ pub fn extract(file: FileId, src: &str) -> Result<CodeFacts, String> {
         )
         .collect();
     facts.param_prefixes = param_listener_prefixes(src);
+    facts.wall_stamps = super::stamps::wall_clock_stamps(file, src, false);
     for (name, range) in descriptor_ranges(src)
         .into_iter()
         .chain(super::guards::guard_constraints(src))
@@ -1454,6 +1553,44 @@ pub fn extract(file: FileId, src: &str) -> Result<CodeFacts, String> {
             || n.class_name.is_some()
     });
     Ok(facts)
+}
+
+#[cfg(test)]
+mod handle_tests {
+    #[test]
+    fn dropped_handles() {
+        let src = r#"
+class N : public rclcpp::Node {
+  N() : Node("n") {
+    create_subscription<std_msgs::msg::String>("a", 10, [this](std_msgs::msg::String::SharedPtr) { f(); });
+    auto t = create_wall_timer(1s, [this]() { f(); });
+    sub_ = create_subscription<std_msgs::msg::String>("b", 10, [this](std_msgs::msg::String::SharedPtr) { f(); });
+    auto s = create_subscription<std_msgs::msg::String>("c", 10, [this](std_msgs::msg::String::SharedPtr) { f(); });
+    subs_.push_back(s);
+    create_wall_timer(1s, []() {});
+    jig::create_timer(sn, 1s, cb);
+  }
+};
+int main() {
+  auto node = std::make_shared<rclcpp::Node>("m");
+  auto sub = node->create_subscription<std_msgs::msg::String>("d", 10, cb);
+  rclcpp::spin(node);
+}
+"#;
+        let f = super::extract(0, src).unwrap();
+        let got: Vec<(&str, Option<&str>)> = f
+            .dropped_handles
+            .iter()
+            .map(|h| (h.call.as_str(), h.local.as_deref()))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                ("create_subscription", None),
+                ("create_wall_timer", Some("t"))
+            ]
+        );
+    }
 }
 
 #[cfg(test)]

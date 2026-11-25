@@ -145,6 +145,7 @@ pub fn parse_xml(file: FileId, rel_path: &str, text: &str) -> Result<LaunchFile,
         file,
         items,
         partial,
+        yaml_commands: Vec::new(),
     })
 }
 
@@ -367,6 +368,7 @@ pub fn parse_yaml(file: FileId, rel_path: &str, text: &str) -> Result<LaunchFile
         file,
         items,
         partial,
+        yaml_commands: Vec::new(),
     })
 }
 
@@ -528,6 +530,11 @@ enum PyVal {
     },
     /// A launch description source wrapping a path.
     Source(LVal),
+    /// `Command([...])` whose output is a robot description (xacro/URDF/SDF/SRDF).
+    Command {
+        loc: Loc,
+        xml: bool,
+    },
     Condition,
     Unknown,
 }
@@ -622,6 +629,7 @@ struct PyCtx<'a> {
     funcs: HashMap<String, &'a ast::StmtFunctionDef>,
     partial: bool,
     depth: usize,
+    yaml_commands: Vec<(String, Loc)>,
 }
 
 pub fn parse_python(file: FileId, rel_path: &str, text: &str) -> Result<LaunchFile, String> {
@@ -642,6 +650,7 @@ pub fn parse_python(file: FileId, rel_path: &str, text: &str) -> Result<LaunchFi
         funcs,
         partial: false,
         depth: 0,
+        yaml_commands: Vec::new(),
     };
     let mut env: HashMap<String, PyVal> = HashMap::new();
     // Module-level constants (e.g. package names).
@@ -659,10 +668,14 @@ pub fn parse_python(file: FileId, rel_path: &str, text: &str) -> Result<LaunchFi
     if let Some(PyVal::Desc(d)) = ret {
         items.extend(d);
     }
+    // Helper functions can be evaluated more than once.
+    ctx.yaml_commands.sort_by_key(|(n, l)| (l.start, n.clone()));
+    ctx.yaml_commands.dedup();
     Ok(LaunchFile {
         file,
         items,
         partial: ctx.partial,
+        yaml_commands: ctx.yaml_commands,
     })
 }
 
@@ -1272,6 +1285,23 @@ fn eval_call(
             PyVal::Unknown
         }
         "items" => PyVal::Unknown,
+        // launch_ros parses a substitution's result as YAML unless value_type is given.
+        "Command" => {
+            let parts = arg_or_kw(c, 0, "command").map(|a| eval(ctx, a, env, added, cond));
+            let shown = format!("{:?}", parts.map(|p| p.to_lval())).to_ascii_lowercase();
+            PyVal::Command {
+                loc,
+                xml: ["xacro", "urdf", "sdf"].iter().any(|k| shown.contains(k)),
+            }
+        }
+        // Without value_type, ParameterValue applies YAML rules too; then the fix goes here.
+        "ParameterValue" => match (arg_or_kw(c, 0, "value"), kw(c, "value_type")) {
+            (Some(v), None) => match eval(ctx, v, env, added, cond) {
+                PyVal::Command { xml, .. } => PyVal::Command { loc, xml },
+                other => other,
+            },
+            _ => PyVal::Unknown,
+        },
         _ => {
             // A helper function defined in this file: evaluate it with bound args.
             if recv.is_none() {
@@ -1397,7 +1427,7 @@ fn py_node_decl(
         match eval(ctx, p, env, added, cond) {
             PyVal::List(l) => {
                 for v in l {
-                    push_param(&mut params, v, ploc);
+                    push_param(&mut params, &mut ctx.yaml_commands, v, ploc);
                 }
             }
             _ => params.push(LaunchParamSource::Opaque { loc: ploc }),
@@ -1454,7 +1484,13 @@ fn py_node_decl(
 }
 
 /// Inline parameter dicts; nested dicts flatten to dotted names (`{'a': {'b': 1}}` → `a.b`).
-fn push_dict(params: &mut Vec<LaunchParamSource>, prefix: &str, d: Vec<(PyVal, PyVal)>, loc: Loc) {
+fn push_dict(
+    params: &mut Vec<LaunchParamSource>,
+    yaml_commands: &mut Vec<(String, Loc)>,
+    prefix: &str,
+    d: Vec<(PyVal, PyVal)>,
+    loc: Loc,
+) {
     for (k, val) in d {
         let PyVal::S(LVal::Lit(key)) = k else {
             params.push(LaunchParamSource::Opaque { loc });
@@ -1466,8 +1502,13 @@ fn push_dict(params: &mut Vec<LaunchParamSource>, prefix: &str, d: Vec<(PyVal, P
             format!("{prefix}.{key}")
         };
         match val {
-            PyVal::Dict(inner) => push_dict(params, &name, inner, loc),
+            PyVal::Dict(inner) => push_dict(params, yaml_commands, &name, inner, loc),
             val => {
+                if let PyVal::Command { loc: cloc, xml } = &val {
+                    if *xml || name.contains("robot_description") {
+                        yaml_commands.push((name.clone(), *cloc));
+                    }
+                }
                 let typed = val.typed();
                 params.push(LaunchParamSource::Inline {
                     name,
@@ -1480,9 +1521,14 @@ fn push_dict(params: &mut Vec<LaunchParamSource>, prefix: &str, d: Vec<(PyVal, P
     }
 }
 
-fn push_param(params: &mut Vec<LaunchParamSource>, v: PyVal, loc: Loc) {
+fn push_param(
+    params: &mut Vec<LaunchParamSource>,
+    yaml_commands: &mut Vec<(String, Loc)>,
+    v: PyVal,
+    loc: Loc,
+) {
     match v {
-        PyVal::Dict(d) => push_dict(params, "", d, loc),
+        PyVal::Dict(d) => push_dict(params, yaml_commands, "", d, loc),
         PyVal::ParamFile { path, root_key } => params.push(LaunchParamSource::File {
             path,
             root_key,
@@ -1495,7 +1541,7 @@ fn push_param(params: &mut Vec<LaunchParamSource>, v: PyVal, loc: Loc) {
         }),
         PyVal::List(l) => {
             for x in l {
-                push_param(params, x, loc);
+                push_param(params, yaml_commands, x, loc);
             }
         }
         _ => params.push(LaunchParamSource::Opaque { loc }),

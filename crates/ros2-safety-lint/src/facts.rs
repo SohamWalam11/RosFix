@@ -182,10 +182,10 @@ pub struct Package {
     pub uses: Vec<PackageUse>,
     /// Plugin description XML files exported from package.xml.
     pub plugin_xmls: Vec<String>,
-    /// The manifest has dependencies conditional on `$ROS_VERSION == 1` (REP 149): the
+    /// Dependencies conditional on `$ROS_VERSION == 1` (REP 149). When there are any, the
     /// package also builds for ROS 1, so its ROS 1 files are intentional.
     #[serde(default)]
-    pub ros1_support: bool,
+    pub ros1_deps: Vec<String>,
     /// Plugin lookup names/types declared by this package's plugin XMLs.
     pub plugin_classes: Vec<String>,
     /// generate_parameter_library spec files (workspace-relative).

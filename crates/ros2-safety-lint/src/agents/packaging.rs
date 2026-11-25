@@ -442,6 +442,10 @@ fn missing_dependencies(cx: &Context, out: &mut Vec<Diagnostic>) {
             {
                 continue;
             }
+            // Declared for ROS 1 only: the use sits in the ROS 1 branch of a dual build.
+            if p.ros1_deps.contains(&u.name) {
+                continue;
+            }
             // Runtime uses satisfied through a workspace metapackage (e.g. nav2_bringup → navigation2).
             if u.kind != UseKind::CmakeFindPackage && via_meta.contains(u.name.as_str()) {
                 continue;

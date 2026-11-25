@@ -408,7 +408,7 @@ pub fn index(root: &Path, config: &Config, opts: &IndexOptions) -> Index {
                     install_rules_complete: true,
                     uses: Vec::new(),
                     plugin_xmls: man.plugin_xmls,
-                    ros1_support: man.ros1_support,
+                    ros1_deps: man.ros1_deps,
                     plugin_classes: Vec::new(),
                     param_lib_specs: Vec::new(),
                     python: None,

@@ -125,7 +125,7 @@ impl Agent for Ros1Agent {
         let ros2_pkg = |f: FileId| {
             cx.ix
                 .package_of(f)
-                .is_some_and(|p| !is_ros1_package(p) && !p.ros1_support)
+                .is_some_and(|p| !is_ros1_package(p) && p.ros1_deps.is_empty())
         };
         for f in 0..cx.ix.kinds.len() {
             if cx.ix.external_files.contains(&f) || !ros2_pkg(f) {

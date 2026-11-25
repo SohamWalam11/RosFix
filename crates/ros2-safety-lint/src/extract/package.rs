@@ -16,8 +16,8 @@ pub struct Manifest {
     pub deps: Vec<Dependency>,
     pub build_type: Option<BuildType>,
     pub plugin_xmls: Vec<String>,
-    /// Some dependency is conditional on `$ROS_VERSION == 1`: the package also builds for ROS 1.
-    pub ros1_support: bool,
+    /// Dependencies conditional on `$ROS_VERSION == 1`: the package also builds for ROS 1.
+    pub ros1_deps: Vec<String>,
 }
 
 /// Whether a REP 149 `condition` holds on ROS 2. Only comparisons of `$ROS_VERSION` are
@@ -88,7 +88,9 @@ pub fn parse_manifest(file: FileId, text: &str) -> Result<Manifest, String> {
             // REP 149: a dependency for ROS 1 only is not a dependency on ROS 2.
             if let Some(cond) = n.attribute("condition") {
                 if !condition_holds_on_ros2(cond) {
-                    m.ros1_support = true;
+                    if !txt.is_empty() && !m.ros1_deps.contains(&txt) {
+                        m.ros1_deps.push(txt);
+                    }
                     continue;
                 }
             }
@@ -587,15 +589,14 @@ mod tests {
         .unwrap();
         let names: Vec<&str> = m.deps.iter().map(|d| d.name.as_str()).collect();
         assert_eq!(names, ["ament_cmake", "rclcpp", "foo"]);
-        assert!(m.ros1_support);
-        assert!(
-            !parse_manifest(
-                0,
-                "<package format=\"3\"><name>q</name><depend>rclcpp</depend></package>"
-            )
-            .unwrap()
-            .ros1_support
-        );
+        assert!(!m.ros1_deps.is_empty());
+        assert!(parse_manifest(
+            0,
+            "<package format=\"3\"><name>q</name><depend>rclcpp</depend></package>"
+        )
+        .unwrap()
+        .ros1_deps
+        .is_empty());
     }
 
     #[test]

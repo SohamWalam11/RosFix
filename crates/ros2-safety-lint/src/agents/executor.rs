@@ -16,16 +16,9 @@ impl Agent for ExecutorAgent {
         "Executor deadlocks and blocking callbacks"
     }
     fn inputs(&self) -> &'static [crate::workspace::FileKind] {
-        use crate::workspace::FileKind as K;
-        // Node code, and the package files that say which executor a package uses.
-        &[
-            K::Cpp,
-            K::Python,
-            K::Manifest,
-            K::CMakeLists,
-            K::SetupPy,
-            K::SetupCfg,
-        ]
+        // Node code, the package files that say which executor a package uses, and (for
+        // E004) the launch graph: which nodes run together, their namespaces and remaps.
+        super::GRAPH_INPUTS
     }
     fn relevant(&self, cx: &Context) -> bool {
         cx.ix
@@ -72,6 +65,181 @@ impl Agent for ExecutorAgent {
                 out.push(
                     Diagnostic::new("E003", h.loc, msg)
                         .help("store the returned pointer in a member variable of the node (for example `sub_ = create_subscription<...>(...)`)"),
+                );
+            }
+        }
+        cross_node_deadlocks(cx, out);
+    }
+}
+
+// ------------------------------------------------------------------ E004: cross-node deadlock
+
+/// What can run only one callback at a time: a node on a single-threaded executor, or one
+/// mutually exclusive callback group of a node on a multi-threaded executor.
+type Unit = (usize, String);
+
+/// A callback in `from` blocks until a service whose callback runs in `to` answers.
+struct WaitEdge {
+    from: Unit,
+    to: Unit,
+    /// The blocking call.
+    at: Loc,
+    service: String,
+    server_at: Loc,
+}
+
+fn resolve_service(n: &crate::resolve::NodeInstance, written: &str) -> Option<String> {
+    let node = n.name.as_deref()?;
+    let name = crate::resolve::expand_name(written, &n.namespace, node);
+    Some(
+        n.remaps
+            .iter()
+            .find(|(from, _, _)| *from == name)
+            .map(|(_, to, _)| to.clone())
+            .unwrap_or(name),
+    )
+}
+
+/// The unit a callback in `group` occupies, or None when it never blocks other callbacks
+/// (a reentrant group, or a group served by a dedicated executor).
+fn unit_of(ni: usize, imp: &NodeImpl, group: Option<&str>, exec: ExecutorKind) -> Option<Unit> {
+    if let Some(g) = group {
+        let reentrant = imp
+            .groups
+            .iter()
+            .any(|d| d.var == g && d.kind == GroupKind::Reentrant);
+        if reentrant || imp.dedicated_groups.iter().any(|d| d == g) {
+            return None;
+        }
+    }
+    // An unknown executor is treated per callback group, which reports less.
+    Some(match exec {
+        ExecutorKind::SingleThreaded => (ni, "*".to_string()),
+        _ => (ni, group.unwrap_or("default").to_string()),
+    })
+}
+
+/// E004: nodes that call each other's services synchronously from callbacks, in a cycle, wait
+/// for each other forever. Each side looks fine on its own (E001 checks one node), so this
+/// needs the launch graph: which nodes run together, and what their service names resolve to.
+fn cross_node_deadlocks(cx: &Context, out: &mut Vec<Diagnostic>) {
+    let mut reported: HashSet<Loc> = HashSet::new();
+    for g in &cx.graph.roots {
+        // Service servers in this launch graph: resolved name -> (instance, unit, location).
+        let mut servers: Vec<(String, usize, Unit, Loc)> = Vec::new();
+        let mut edges: Vec<WaitEdge> = Vec::new();
+        let impls = |n: &crate::resolve::NodeInstance| {
+            n.impls
+                .iter()
+                .filter(|(f, _)| !cx.config.is_test_path(&cx.ix.file(*f).rel_path))
+                .map(|(f, i)| (*f, &cx.ix.code[f].nodes[*i]))
+                .collect::<Vec<_>>()
+        };
+        for (ni, n) in g.nodes.iter().enumerate() {
+            if n.impl_status != crate::resolve::ImplStatus::Resolved {
+                continue;
+            }
+            for (f, imp) in impls(n) {
+                let exec = package_executor(cx, f);
+                for e in imp
+                    .endpoints
+                    .iter()
+                    .filter(|e| e.kind == EndpointKind::ServiceServer)
+                {
+                    let (Some(w), Some(u)) = (&e.name, unit_of(ni, imp, e.group.as_deref(), exec))
+                    else {
+                        continue;
+                    };
+                    if let Some(name) = resolve_service(n, w) {
+                        servers.push((name, ni, u, e.loc));
+                    }
+                }
+            }
+        }
+        if servers.is_empty() {
+            continue;
+        }
+        for (ni, n) in g.nodes.iter().enumerate() {
+            if n.impl_status != crate::resolve::ImplStatus::Resolved {
+                continue;
+            }
+            for (f, imp) in impls(n) {
+                let exec = package_executor(cx, f);
+                for cb in &imp.callbacks {
+                    let Some(from) = unit_of(ni, imp, cb.group.as_deref(), exec) else {
+                        continue;
+                    };
+                    for (bf, s, e, _) in callback_ranges(cx, f, imp, cb) {
+                        let Some(c) = cx.ix.code.get(&bf) else {
+                            continue;
+                        };
+                        for b in c
+                            .blocking
+                            .iter()
+                            .filter(|b| b.loc.start >= s && b.loc.start < e)
+                        {
+                            let (BlockingKind::FutureWait { client: Some(var) }
+                            | BlockingKind::SyncCall { client: Some(var) }) = &b.kind
+                            else {
+                                continue;
+                            };
+                            let Some(client) = imp.endpoints.iter().find(|x| {
+                                x.kind == EndpointKind::ServiceClient
+                                    && x.var.as_deref() == Some(var)
+                            }) else {
+                                continue;
+                            };
+                            let Some(service) =
+                                client.name.as_deref().and_then(|w| resolve_service(n, w))
+                            else {
+                                continue;
+                            };
+                            for (name, sn, to, server_at) in &servers {
+                                // Inside one node, E001 reports it.
+                                if *name == service && *sn != ni {
+                                    edges.push(WaitEdge {
+                                        from: from.clone(),
+                                        to: to.clone(),
+                                        at: b.loc,
+                                        service: service.clone(),
+                                        server_at: *server_at,
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // Two-node cycles: A waits on B's unit, and a callback in that unit waits on A's.
+        // (Longer cycles need three nodes calling around in a ring, which is rare.)
+        for e1 in &edges {
+            for e2 in edges
+                .iter()
+                .filter(|e2| e2.from == e1.to && e2.to == e1.from)
+            {
+                if !reported.insert(e1.at) || reported.contains(&e2.at) {
+                    continue;
+                }
+                reported.insert(e2.at);
+                let (a, b) = (&g.nodes[e1.from.0], &g.nodes[e1.to.0]);
+                out.push(
+                    Diagnostic::new(
+                        "E004",
+                        e1.at,
+                        format!(
+                            "this callback of {} waits for service `{}` of {}, whose callback in turn waits for service `{}` of {}, which can only run after this callback returns: both nodes wait forever",
+                            a.display_name(),
+                            e1.service,
+                            b.display_name(),
+                            e2.service,
+                            a.display_name()
+                        ),
+                    )
+                    .related(e2.at, format!("{} waits for `{}` here", b.display_name(), e2.service))
+                    .related(e1.server_at, format!("`{}` is served here", e1.service))
+                    .related(e2.server_at, format!("`{}` is served here", e2.service))
+                    .help("Make one of the calls asynchronous (async_send_request with a response callback), or serve the service in a separate callback group on a MultiThreadedExecutor."),
                 );
             }
         }
@@ -282,6 +450,130 @@ fn judge(
 
 #[cfg(test)]
 mod tests {
+
+    fn two_node_workspace(ping_group: &str, ping_blocks: bool) -> Vec<(String, String)> {
+        let node = |name: &str, serves: &str, calls: &str, srv_group: &str, srv_blocks: bool| {
+            format!(
+                r#"#include <rclcpp/rclcpp.hpp>
+class {name}Node : public rclcpp::Node {{
+public:
+  {name}Node() : Node("{lower}") {{
+    cg_client_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+    cg_srv_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+    client_ = create_client<std_srvs::srv::Trigger>("{calls}", rclcpp::ServicesQoS(), cg_client_);
+    srv_ = create_service<std_srvs::srv::Trigger>("{serves}", std::bind(&{name}Node::on_srv, this, std::placeholders::_1, std::placeholders::_2), rclcpp::ServicesQoS(), {srv_group});
+    timer_ = create_wall_timer(std::chrono::seconds(1), std::bind(&{name}Node::on_timer, this));
+  }}
+  void on_srv(const std::shared_ptr<std_srvs::srv::Trigger::Request>, std::shared_ptr<std_srvs::srv::Trigger::Response>) {{
+    {srv_body}
+  }}
+  void on_timer() {{
+    auto f = client_->async_send_request(std::make_shared<std_srvs::srv::Trigger::Request>());
+    f.wait();
+  }}
+  rclcpp::CallbackGroup::SharedPtr cg_client_, cg_srv_;
+  rclcpp::Client<std_srvs::srv::Trigger>::SharedPtr client_;
+  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr srv_;
+  rclcpp::TimerBase::SharedPtr timer_;
+}};
+int main(int argc, char ** argv) {{
+  rclcpp::init(argc, argv);
+  rclcpp::executors::MultiThreadedExecutor exec;
+  exec.add_node(std::make_shared<{name}Node>());
+  exec.spin();
+}}
+"#,
+                lower = name.to_lowercase(),
+                srv_body = if srv_blocks {
+                    "auto f = client_->async_send_request(std::make_shared<std_srvs::srv::Trigger::Request>());
+    f.wait();"
+                } else {
+                    "// answers at once"
+                }
+            )
+        };
+        let pkg = |n: &str| {
+            format!(
+                "<package format=\"3\"><name>{n}</name><version>0.0.0</version><description>d</description>                 <maintainer email=\"a@b.c\">a</maintainer><license>MIT</license><depend>rclcpp</depend>                 <depend>std_srvs</depend><exec_depend>launch_ros</exec_depend>                 <export><build_type>ament_cmake</build_type></export></package>"
+            )
+        };
+        let cmake = |n: &str| {
+            format!(
+                "cmake_minimum_required(VERSION 3.8)
+project({n})
+find_package(rclcpp REQUIRED)
+                 add_executable({n} src/{n}.cpp)
+install(TARGETS {n} DESTINATION lib/${{PROJECT_NAME}})
+                 install(DIRECTORY launch DESTINATION share/${{PROJECT_NAME}})
+ament_package()
+"
+            )
+        };
+        let launch = r#"from launch import LaunchDescription
+from launch_ros.actions import Node
+
+def generate_launch_description():
+    return LaunchDescription([
+        Node(package='a', executable='a', name='a'),
+        Node(package='b', executable='b', name='b'),
+    ])
+"#;
+        vec![
+            ("a/package.xml".into(), pkg("a")),
+            ("b/package.xml".into(), pkg("b")),
+            ("a/CMakeLists.txt".into(), cmake("a")),
+            ("b/CMakeLists.txt".into(), cmake("b")),
+            (
+                "a/src/a.cpp".into(),
+                node("A", "/ping", "/pong", ping_group, ping_blocks),
+            ),
+            (
+                "b/src/b.cpp".into(),
+                node("B", "/pong", "/ping", "nullptr", true),
+            ),
+            ("a/launch/both.launch.py".into(), launch.to_string()),
+        ]
+    }
+
+    fn analyse(files: &[(String, String)]) -> Vec<crate::diag::Diagnostic> {
+        let refs: Vec<(&str, &str)> = files
+            .iter()
+            .map(|(a, b)| (a.as_str(), b.as_str()))
+            .collect();
+        analyze_files(&refs)
+    }
+
+    #[test]
+    fn cross_node_service_cycle_deadlocks() {
+        // A's timer (default group) waits for B's /pong; B's /pong callback (default group)
+        // waits for A's /ping, served in A's default group, which the timer is blocking.
+        let d = analyse(&two_node_workspace("nullptr", true));
+        let e4: Vec<_> = d.iter().filter(|x| x.rule == "E004").collect();
+        assert!(!e4.is_empty(), "{d:#?}");
+        assert!(
+            e4[0].message.contains("/pong") && e4[0].message.contains("/ping"),
+            "{}",
+            e4[0].message
+        );
+        // Clients have their own groups on a MultiThreadedExecutor: no single-node E001.
+        assert!(!d.iter().any(|x| x.rule == "E001"), "{d:#?}");
+    }
+
+    #[test]
+    fn a_blocking_callback_in_the_serving_group_still_deadlocks() {
+        // Moving /ping to its own group is not enough when its callback waits for B, whose
+        // /pong group is held by B's timer waiting for /ping.
+        let d = analyse(&two_node_workspace("cg_srv_", true));
+        assert!(d.iter().any(|x| x.rule == "E004"), "{d:#?}");
+    }
+
+    #[test]
+    fn serving_from_a_separate_group_breaks_the_cycle() {
+        // A serves /ping from its own group and answers without waiting: B's calls to /ping
+        // always get through, so nothing waits in a circle.
+        let d = analyse(&two_node_workspace("cg_srv_", false));
+        assert!(!d.iter().any(|x| x.rule == "E004"), "{d:#?}");
+    }
     use crate::testutil::analyze_files;
 
     #[test]

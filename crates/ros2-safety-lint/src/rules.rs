@@ -115,6 +115,9 @@ pub static RULES: &[Rule] = &[
     rule!("E003", "executor-handle-dropped", "executor", Error, true,
         "A subscription, timer, service or parameter callback is created, but the returned handle is not kept, so the callback never runs.",
         "rclcpp's node and callback groups hold only weak references to what `create_subscription`, `create_wall_timer`, `create_timer`, `create_service` and `add_on_set_parameters_callback` (and the other parameter-callback registrations) return. When the returned shared pointer is discarded, or kept only in a local variable of a function that returns (such as the constructor), the object is destroyed and its callback is never called. Nothing is logged: the node starts and looks healthy but never reacts. Store the pointer in a member variable. rclpy keeps its own references, so Python is not affected."),
+    rule!("E004", "executor-cross-node-deadlock", "executor", Error, true,
+        "Two nodes call each other's services synchronously from callbacks, so each waits for the other forever.",
+        "Node A's callback blocks on a service of node B (a future `.get()` or rclpy `call()`), and the callback serving it in B blocks on a service of A that only the blocked part of A can serve: a single-threaded executor, or the same mutually exclusive callback group. Each node looks correct on its own, so a single-node check (E001) cannot see it. rosfix follows the launch graph to see which nodes run together and what their service names resolve to after namespaces and remaps. Make one of the calls asynchronous, or serve the service from a separate callback group on a MultiThreadedExecutor."),
     // ---------------------------------------------------------------- ros2_control
     rule!("C001", "control-unknown-joint", "control", Error, true,
         "A controller is configured with a joint that no `<ros2_control>` block declares.",

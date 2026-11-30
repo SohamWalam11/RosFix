@@ -667,6 +667,31 @@ pub struct CodeFacts {
     /// The file turns on intra-process communication (`use_intra_process_comms(true)`).
     #[serde(default)]
     pub intra_process: bool,
+    /// Client-library misuse found by the extractor (reported by the `api` agent).
+    #[serde(default)]
+    pub api_findings: Vec<ApiFinding>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ApiKind {
+    /// `shared_from_this()` in a constructor (outside lambdas).
+    SharedFromThisInCtor,
+    /// rclpy service callback with no `return <value>`.
+    ServiceNoReturn,
+    /// rclpy action execute callback that never calls succeed/abort/canceled.
+    ActionNoTerminalState,
+    /// rclpy action execute callback checks `is_cancel_requested` without a cancel callback.
+    ActionCancelRejected,
+    /// rclpy `create_publisher` / `create_subscription` without a QoS argument.
+    MissingQos,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ApiFinding {
+    pub kind: ApiKind,
+    /// The callback or call involved (for the message).
+    pub detail: String,
+    pub loc: Loc,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

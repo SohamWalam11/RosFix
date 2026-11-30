@@ -58,6 +58,7 @@ pub const GRAPH_INPUTS: &[FileKind] = &[
     FileKind::Other,
 ];
 
+pub mod api;
 pub mod control;
 pub mod cross;
 pub mod executor;
@@ -201,6 +202,7 @@ pub fn all_agents() -> Vec<Box<dyn Agent>> {
         Box::new(urdf::UrdfAgent),
         Box::new(ros1::Ros1Agent),
         Box::new(interfaces::InterfaceAgent),
+        Box::new(api::ApiAgent),
         Box::new(security::SecurityAgent),
     ]
 }

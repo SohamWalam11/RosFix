@@ -44,6 +44,7 @@ fn sandbox() -> Vec<(&'static str, String)> {
 class Driver : public rclcpp::Node {
 public:
   Driver() : Node("driver") {
+    auto self = shared_from_this();
     declare_parameter<double>("max_linear_velocity", 0.5);
     declare_parameter<double>("wheel_radius", 0.1);
     rcl_interfaces::msg::ParameterDescriptor accel;
@@ -118,6 +119,34 @@ int main(int argc, char** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::ma
         &format!(
             "{LAUNCH_PY_HEAD}def generate_launch_description():\n    return LaunchDescription([\n        Node(package='bot', executable='driver', parameters=[{{'use_sim_time': True}}]),\n        Node(package='bot', executable='lidar', parameters=[{{'use_sim_time': False}}]),\n    ])\n"
         ),
+    );
+
+    // ---- svc: rclpy API misuse (api: K002-K006) and an invalid topic name (topics: T006)
+    add("svc/package.xml", "<package format=\"3\"><name>svc</name><depend>rclpy</depend><export><build_type>ament_python</build_type></export></package>");
+    add(
+        "svc/svc/node.py",
+        r#"import rclpy
+from rclpy.node import Node
+from rclpy.action import ActionServer
+from std_msgs.msg import String
+from std_srvs.srv import Trigger
+class Svc(Node):
+    def __init__(self):
+        super().__init__('svc')
+        self.pub = self.create_publisher(String, 'status')
+        self.cmd = self.create_publisher(String, 'cmd-vel', 10)
+        self.srv = self.create_service(Trigger, 'reset', self.on_reset)
+        self.act = ActionServer(self, Trigger, 'work', self.execute)
+        self.timer = self.create_timer(0, self.tick)
+    def on_reset(self, request, response):
+        response.success = True
+    def execute(self, goal_handle):
+        while not goal_handle.is_cancel_requested:
+            pass
+        return Trigger.Result()
+    def tick(self):
+        pass
+"#,
     );
 
     // xacro output passed without ParameterValue(..., value_type=str) → A004
@@ -389,7 +418,7 @@ def generate_launch_description():
 const EXPECTED: &[(&str, &[&str])] = &[
     ("core", &["R001"]),
     ("params", &["P001", "P002", "P003", "P004", "P006"]),
-    ("topics", &["T001", "T002", "T003"]),
+    ("topics", &["T001", "T002", "T003", "T006"]),
     ("executor", &["E001", "E002", "E003"]),
     (
         "control",
@@ -416,6 +445,7 @@ const EXPECTED: &[(&str, &[&str])] = &[
     ("urdf", &["U001", "U002", "U003", "U004"]),
     ("ros1", &["O001", "O002", "O003"]),
     ("interfaces", &["I001", "I002"]),
+    ("api", &["K001", "K002", "K003", "K004", "K005", "K006"]),
 ];
 
 fn write(dir: &Path, files: &[(&str, String)]) {

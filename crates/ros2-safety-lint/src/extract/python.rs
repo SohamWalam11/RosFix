@@ -18,6 +18,15 @@ struct W {
     futures: HashMap<String, Option<String>>,
     /// local QoS variables (module/function scope, last assignment wins)
     qos_vars: HashMap<String, QosSpec>,
+    /// Callbacks to inspect once every function is known: (kind, class, function, call).
+    pending: Vec<(Pending, Option<String>, String, Loc)>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Pending {
+    Service,
+    /// Action execute callback; `true` when the server has an explicit cancel callback.
+    Action(bool),
 }
 
 fn rng(e: &impl Ranged) -> (usize, usize) {
@@ -588,6 +597,42 @@ impl W {
                     .and_then(|x| str_const(x))
                     .or_else(|| kw(c, "topic").and_then(str_const));
                 let pub_qos = self.qos(a.get(2).copied().or(kw(c, "qos_profile")));
+                // rclpy has no default QoS: `create_publisher(T, 'x')` is a TypeError.
+                let unpacked = c.args.iter().any(|x| matches!(x, Expr::Starred(_)))
+                    || c.keywords.iter().any(|k| k.arg.is_none());
+                let needed = match fname.as_str() {
+                    "create_publisher" => 3,
+                    "create_subscription" => 4,
+                    _ => 0,
+                };
+                if needed > 0 && !unpacked && a.len() < needed && kw(c, "qos_profile").is_none() {
+                    self.facts.api_findings.push(ApiFinding {
+                        kind: ApiKind::MissingQos,
+                        detail: fname.clone(),
+                        loc,
+                    });
+                }
+                if fname == "create_service" || fname == "ActionServer" {
+                    let cb = if is_action {
+                        kw(c, "execute_callback").or(a.get(2).copied())
+                    } else {
+                        a.get(2).copied().or(kw(c, "callback"))
+                    };
+                    if let Some(CallbackTarget::Function(f)) =
+                        cb.and_then(|x| self.callback_target(x))
+                    {
+                        let kind = if is_action {
+                            Pending::Action(kw(c, "cancel_callback").is_some())
+                        } else {
+                            Pending::Service
+                        };
+                        // A custom handle_accepted_callback decides when (and whether) the
+                        // execute callback runs; the goal may be finished elsewhere.
+                        if !(is_action && kw(c, "handle_accepted_callback").is_some()) {
+                            self.pending.push((kind, class.map(String::from), f, loc));
+                        }
+                    }
+                }
                 match fname.as_str() {
                     "create_publisher" => self.facts.nodes[i].endpoints.push(Endpoint {
                         kind: EndpointKind::Publisher,
@@ -824,6 +869,125 @@ fn new_impl(file: FileId, class: Option<String>, loc: Loc) -> NodeImpl {
     }
 }
 
+/// A function definition: its body, parameter names and source range.
+struct FnDef<'a> {
+    body: &'a [Stmt],
+    params: Vec<String>,
+    start: usize,
+    end: usize,
+}
+
+fn collect_fns<'a>(
+    stmts: &'a [Stmt],
+    class: Option<&str>,
+    out: &mut HashMap<(Option<String>, String), FnDef<'a>>,
+) {
+    for s in stmts {
+        let (name, args, body) = match s {
+            Stmt::ClassDef(c) => {
+                collect_fns(&c.body, Some(c.name.as_str()), out);
+                continue;
+            }
+            Stmt::FunctionDef(f) => (f.name.as_str(), &f.args, &f.body),
+            Stmt::AsyncFunctionDef(f) => (f.name.as_str(), &f.args, &f.body),
+            _ => continue,
+        };
+        let (start, end) = rng(s);
+        let params = args.args.iter().map(|a| a.def.arg.to_string()).collect();
+        out.entry((class.map(String::from), name.to_string()))
+            .or_insert(FnDef {
+                body,
+                params,
+                start,
+                end,
+            });
+        collect_fns(body, class, out);
+    }
+}
+
+/// Some path of `stmts` returns a value (`return x`), not counting nested functions.
+fn returns_value(stmts: &[Stmt]) -> bool {
+    stmts.iter().any(|s| match s {
+        Stmt::Return(r) => r.value.is_some(),
+        Stmt::If(i) => returns_value(&i.body) || returns_value(&i.orelse),
+        Stmt::While(w) => returns_value(&w.body) || returns_value(&w.orelse),
+        Stmt::For(f) => returns_value(&f.body) || returns_value(&f.orelse),
+        Stmt::AsyncFor(f) => returns_value(&f.body) || returns_value(&f.orelse),
+        Stmt::With(w) => returns_value(&w.body),
+        Stmt::AsyncWith(w) => returns_value(&w.body),
+        Stmt::Try(t) => {
+            returns_value(&t.body)
+                || returns_value(&t.orelse)
+                || returns_value(&t.finalbody)
+                || t.handlers.iter().any(|h| {
+                    let ast::ExceptHandler::ExceptHandler(h) = h;
+                    returns_value(&h.body)
+                })
+        }
+        Stmt::Match(m) => m.cases.iter().any(|c| returns_value(&c.body)),
+        _ => false,
+    })
+}
+
+/// K002-K004: service and action callbacks, once every function definition is known.
+fn callback_checks(
+    file: FileId,
+    src: &str,
+    module: &[Stmt],
+    pending: &[(Pending, Option<String>, String, Loc)],
+    out: &mut Vec<ApiFinding>,
+) {
+    let mut fns = HashMap::new();
+    collect_fns(module, None, &mut fns);
+    let mut seen = std::collections::HashSet::new();
+    for (kind, class, name, _) in pending {
+        let Some(f) = fns
+            .get(&(class.clone(), name.clone()))
+            .or_else(|| fns.get(&(None, name.clone())))
+        else {
+            continue;
+        };
+        if !seen.insert((f.start, *kind == Pending::Service)) {
+            continue;
+        }
+        let loc = Loc::new(file, f.start, f.end);
+        let push = |out: &mut Vec<ApiFinding>, kind| {
+            out.push(ApiFinding {
+                kind,
+                detail: name.clone(),
+                loc,
+            })
+        };
+        match kind {
+            Pending::Service => {
+                if !returns_value(f.body) {
+                    push(out, ApiKind::ServiceNoReturn);
+                }
+            }
+            Pending::Action(has_cancel) => {
+                let body_start = f.body.first().map_or(f.end, |s| rng(s).0);
+                let text = src.get(body_start..f.end).unwrap_or("");
+                let terminal = [".succeed(", ".abort(", ".canceled("]
+                    .iter()
+                    .any(|t| text.contains(t));
+                // The goal handle handed to another function: that one may finish it.
+                let handle = f.params.iter().find(|p| *p != "self");
+                let delegated = handle.is_some_and(|h| {
+                    [format!("({h}"), format!(", {h}"), format!("={h}")]
+                        .iter()
+                        .any(|p| text.contains(p.as_str()))
+                });
+                if !terminal && !delegated {
+                    push(out, ApiKind::ActionNoTerminalState);
+                }
+                if !has_cancel && text.contains("is_cancel_requested") {
+                    push(out, ApiKind::ActionCancelRejected);
+                }
+            }
+        }
+    }
+}
+
 pub fn extract(file: FileId, rel_path: &str, src: &str) -> Result<CodeFacts, String> {
     let m = rustpython_parser::parse(src, rustpython_parser::Mode::Module, rel_path)
         .map_err(|e| e.to_string())?;
@@ -837,9 +1001,12 @@ pub fn extract(file: FileId, rel_path: &str, src: &str) -> Result<CodeFacts, Str
         free_impl: None,
         futures: HashMap::new(),
         qos_vars: HashMap::new(),
+        pending: Vec::new(),
     };
     w.stmts(&m.body, None, false);
+    let pending = std::mem::take(&mut w.pending);
     let mut facts = w.facts;
+    callback_checks(file, src, &m.body, &pending, &mut facts.api_findings);
     facts.wall_stamps = super::stamps::wall_clock_stamps(file, src, true);
     for f in &mut facts.functions {
         f.calls = facts

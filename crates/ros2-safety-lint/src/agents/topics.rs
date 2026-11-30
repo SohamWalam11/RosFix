@@ -25,6 +25,93 @@ fn infrastructure(name: &str) -> bool {
         || name.ends_with("/transition_event")
 }
 
+/// T006: why rcl rejects a literal topic/service name (rcl `validate_topic_name.c`, plus
+/// the repeated-slash check rmw applies after expansion), or None when it is valid.
+pub fn name_problem(name: &str) -> Option<&'static str> {
+    if name.is_empty() {
+        return Some("must not be empty");
+    }
+    if let Some(c) = name
+        .chars()
+        .find(|c| !(c.is_ascii_alphanumeric() || matches!(c, '_' | '/' | '~' | '{' | '}')))
+    {
+        return Some(if c == ' ' {
+            "must not contain spaces"
+        } else {
+            "must contain only letters, digits, '_', '/', '~', '{' and '}'"
+        });
+    }
+    if name.len() > 1 && name.ends_with('/') || name == "/" {
+        return Some("must not end with '/'");
+    }
+    if name[1..].contains('~') {
+        return Some("may contain '~' only as its first character");
+    }
+    if name.starts_with('~') && name.len() > 1 && !name[1..].starts_with('/') {
+        return Some("must have '/' after a leading '~'");
+    }
+    let mut depth = 0;
+    for c in name.chars() {
+        match c {
+            '{' if depth == 0 => depth = 1,
+            '}' if depth == 1 => depth = 0,
+            '{' | '}' => return Some("has unbalanced or nested '{' '}'"),
+            _ => {}
+        }
+    }
+    if depth != 0 {
+        return Some("has unbalanced or nested '{' '}'");
+    }
+    if name.contains("//") {
+        return Some("must not contain repeated '/'");
+    }
+    if name
+        .split('/')
+        .any(|t| t.chars().next().is_some_and(|c| c.is_ascii_digit()))
+    {
+        return Some("must not have a part that starts with a digit");
+    }
+    None
+}
+
+/// T006: literal endpoint names in code that rcl refuses when the endpoint is created.
+fn invalid_names(cx: &Context, out: &mut Vec<Diagnostic>) {
+    let mut files: Vec<&crate::source::FileId> = cx.ix.code.keys().collect();
+    files.sort();
+    let mut seen = HashSet::new();
+    for &f in files {
+        if cx.config.is_test_path(&cx.ix.file(f).rel_path) {
+            continue;
+        }
+        for e in cx.ix.code[&f].nodes.iter().flat_map(|n| &n.endpoints) {
+            let Some(name) = e.name.as_deref() else {
+                continue;
+            };
+            let Some(why) = name_problem(name) else {
+                continue;
+            };
+            if !seen.insert(e.loc) {
+                continue;
+            }
+            let what = if e.kind.is_topic() {
+                "topic"
+            } else if matches!(
+                e.kind,
+                EndpointKind::ActionServer | EndpointKind::ActionClient
+            ) {
+                "action"
+            } else {
+                "service"
+            };
+            out.push(Diagnostic::new(
+                "T006",
+                e.loc,
+                format!("{what} name `{name}` {why}; rcl rejects it when the {} is created, so the node throws at startup", e.kind.as_str()),
+            ));
+        }
+    }
+}
+
 /// Files that create endpoints through helpers rosfix does not model.
 fn uses_unmodelled_helpers(text: &str) -> bool {
     [
@@ -98,8 +185,15 @@ impl Agent for TopicsAgent {
         cx.graph
             .instances()
             .any(|(_, _, n)| n.impl_status == ImplStatus::Resolved)
+            || cx.ix.code.values().any(|c| {
+                c.nodes
+                    .iter()
+                    .flat_map(|n| &n.endpoints)
+                    .any(|e| e.name.as_deref().and_then(name_problem).is_some())
+            })
     }
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
+        invalid_names(cx, out);
         for root in &cx.graph.roots {
             let v = view(cx, root);
             near_misses(cx, root, &v, out);
@@ -350,5 +444,40 @@ mod tests {
         assert!(t001.message.contains("/r1/chatter"), "{}", t001.message);
         assert!(d.iter().any(|x| x.rule == "T002"), "{d:#?}");
         assert!(d.iter().any(|x| x.rule == "T004"), "{d:#?}");
+    }
+}
+
+#[cfg(test)]
+mod name_tests {
+    use super::name_problem;
+
+    #[test]
+    fn rcl_name_rules() {
+        for ok in [
+            "chatter",
+            "/robot1/scan",
+            "~/status",
+            "~",
+            "{node}/x",
+            "a_b/c1",
+        ] {
+            assert_eq!(name_problem(ok), None, "{ok}");
+        }
+        for bad in [
+            "",
+            "2d_scan",
+            "/robot/3d",
+            "cmd vel",
+            "cmd-vel",
+            "scan/",
+            "/",
+            "a//b",
+            "a~b",
+            "~x",
+            "{a",
+            "a}",
+        ] {
+            assert!(name_problem(bad).is_some(), "{bad}");
+        }
     }
 }

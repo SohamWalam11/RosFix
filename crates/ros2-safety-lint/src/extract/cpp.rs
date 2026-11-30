@@ -460,6 +460,36 @@ impl<'a> W<'a> {
         Loc::new(self.file, n.start_byte(), n.end_byte())
     }
 
+    /// K001: `shared_from_this()` while the object is still being constructed (no shared_ptr
+    /// owns it yet, so it throws `std::bad_weak_ptr`). Calls inside a lambda run later and
+    /// are fine.
+    fn shared_from_this_in_ctor(&mut self, n: &Node<'a>) {
+        let mut up = n.parent();
+        while let Some(x) = up {
+            match x.kind() {
+                "lambda_expression" => return,
+                "function_definition" => {
+                    let (name, class) = function_name(&x, self.src);
+                    let ctor = !name.is_empty()
+                        && (class.as_deref() == Some(name.as_str())
+                            || x.parent()
+                                .is_some_and(|p| p.kind() == "field_declaration_list")
+                                && x.child_by_field_name("type").is_none());
+                    if ctor {
+                        let loc = self.loc(n);
+                        self.facts.api_findings.push(ApiFinding {
+                            kind: ApiKind::SharedFromThisInCtor,
+                            detail: name,
+                            loc,
+                        });
+                    }
+                    return;
+                }
+                _ => up = x.parent(),
+            }
+        }
+    }
+
     /// Whether the handle a call returns dies at once: `Some(None)` when the result is
     /// discarded, `Some(Some(var))` when it is kept in a local that is never used again in a
     /// function that does not spin (a local in `main` that lives while it spins is fine).
@@ -878,6 +908,14 @@ impl<'a> W<'a> {
                     loc,
                 });
             }
+        }
+        // Only the object under construction: `other->shared_from_this()` is fine.
+        if fname == "shared_from_this"
+            && recv
+                .as_deref()
+                .is_none_or(|r| matches!(norm_var(r).as_str(), "this" | "(*this)" | ""))
+        {
+            self.shared_from_this_in_ctor(&n);
         }
         let recv_norm = recv.as_deref().map(norm_var);
         let on_self = recv_norm

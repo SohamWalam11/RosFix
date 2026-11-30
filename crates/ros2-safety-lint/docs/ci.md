@@ -90,6 +90,17 @@ already on PATH (`pip install rosfix` or `cargo install rosfix`) and needs no bu
 the whole repository, because a change in one file can break another (a parameter file
 and the node that reads it), and run only when a ROS-relevant file changed.
 
+## Dev containers
+
+The Dev Container Feature installs the release binary (checksum verified) into any
+glibc-based image, including the `ros` images:
+
+    "features": {
+        "ghcr.io/sohamwalam11/ros2-safety-lint/rosfix:1": {}
+    }
+
+Set `"version": "v0.2.4"` to pin a release; the default is the latest one.
+
 ## Adopting rosfix on an existing code base
 
 Record the current findings once and commit the file:

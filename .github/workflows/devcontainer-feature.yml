@@ -1,0 +1,45 @@
+name: Dev Container Feature
+
+on:
+  pull_request:
+    paths: ["devcontainer/**", ".github/workflows/devcontainer-feature.yml"]
+  push:
+    branches: [main]
+    paths: ["devcontainer/**", ".github/workflows/devcontainer-feature.yml"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - mcr.microsoft.com/devcontainers/base:ubuntu
+          - ros:jazzy-ros-base
+          - ros:humble-ros-base
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install -g @devcontainers/cli
+      - run: devcontainer features test --project-folder devcontainer --features rosfix --base-image "${{ matrix.image }}" --skip-scenarios
+
+  publish:
+    name: Publish to ghcr.io
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: devcontainers/action@v1
+        with:
+          publish-features: "true"
+          base-path-to-features: ./devcontainer/src
+          # OCI names must be lower case.
+          features-namespace: sohamwalam11/ros2-safety-lint
+          generate-docs: "false"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

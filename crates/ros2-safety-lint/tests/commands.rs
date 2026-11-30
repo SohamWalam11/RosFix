@@ -152,6 +152,37 @@ fn gitlab_code_quality_report() {
 }
 
 #[test]
+fn schema_lists_declared_parameters_and_maps_param_files() {
+    let ws = workspace();
+    let (code, out, err) = run(
+        &["schema", p(ws.path()), "--no-ros", "--node", "talker"],
+        &[],
+    );
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(v["properties"]["talker"]["$ref"], "#/definitions/node");
+    assert_eq!(v["properties"]["/talker"]["$ref"], "#/definitions/node");
+    let params = &v["definitions"]["node"]["properties"]["ros__parameters"];
+    assert_eq!(params["properties"]["rate"]["type"], "number", "{out}");
+    assert_eq!(params["properties"]["use_sim_time"]["type"], "boolean");
+    // The talker's parameter list is complete: an unknown scalar name is rejected.
+    assert_eq!(params["additionalProperties"], false, "{out}");
+
+    let dir = ws.path().join("schemas");
+    let (code, out, err) = run(&["schema", p(ws.path()), "--no-ros", "-o", p(&dir)], &[]);
+    assert_eq!(code, 0, "{err}");
+    assert!(dir.join("talker.schema.json").is_file(), "{err}");
+    let s: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(
+        s["yaml.schemas"]["schemas/talker.schema.json"][0], "demo/config/talker.yaml",
+        "{out}"
+    );
+
+    let (code, _, _) = run(&["schema", p(ws.path()), "--no-ros", "--node", "nope"], &[]);
+    assert_eq!(code, 1);
+}
+
+#[test]
 fn html_report_has_findings_agents_and_graph() {
     let ws = workspace();
     let out = ws.path().join("report.html");

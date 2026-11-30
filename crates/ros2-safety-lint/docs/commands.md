@@ -129,6 +129,25 @@ a pull request:
 Paths in the patches are relative to the analysed directory, so apply them at that directory
 (the repository root when you analyse a whole repository).
 
+## schema
+
+    rosfix schema [PATH] [--node NAME] [-o DIR]
+
+Writes a JSON Schema for the parameter file of each launched node whose code rosfix
+found: the parameters the node declares, with their types, declared ranges and allowed
+values, and where each is declared. An editor with a YAML language server then marks a
+misspelled name, a wrong type or a value out of range while you type.
+
+Without `-o`, the schemas are printed (one schema with `--node`). With `-o DIR`, each is
+written to `DIR/<node>.schema.json`, and the `yaml.schemas` setting for the VS Code YAML
+extension is printed, mapping every schema to the parameter files the launch graph loads
+for that node. Add it to `.vscode/settings.json`, or point one file at its schema with a
+first line `# yaml-language-server: $schema=schemas/amcl.schema.json`.
+
+A schema rejects an unknown name only where P003 would report it: a node that loads
+plugins accepts any dotted name, and a node whose parameter list rosfix cannot know
+accepts any name.
+
 ## why
 
     rosfix why NODE [PATH] [-p PARAM] [--format text|json]

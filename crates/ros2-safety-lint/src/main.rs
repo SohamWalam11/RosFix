@@ -80,6 +80,8 @@ enum Cmd {
     /// Show where a node's parameters come from: declaration, every file or launch value that
     /// sets them, and which one wins
     Why(WhyArgs),
+    /// JSON Schema for each launched node's parameter file, for editors
+    Schema(SchemaArgs),
     /// Compare two launch files of the workspace: nodes, effective parameters and remappings
     /// that differ (for example simulation vs. hardware)
     Diff(DiffArgs),
@@ -332,6 +334,19 @@ struct WhyArgs {
     /// Output format
     #[arg(long, value_enum, default_value_t = TriageFormat::Text)]
     format: TriageFormat,
+}
+
+#[derive(Args)]
+struct SchemaArgs {
+    #[command(flatten)]
+    target: TargetArgs,
+    /// Only this node: fully qualified name (/ns/name) or its name
+    #[arg(long)]
+    node: Option<String>,
+    /// Write one <node>.schema.json per node into this directory, and print the
+    /// `yaml.schemas` setting that maps them to the node's parameter files
+    #[arg(long, short = 'o')]
+    out: Option<PathBuf>,
 }
 
 #[derive(Args)]
@@ -723,6 +738,7 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
         Cmd::Policy(a) => policy(a),
         Cmd::Status(a) => status(a),
         Cmd::Why(a) => why(a),
+        Cmd::Schema(a) => schema(a),
         Cmd::Diff(a) => diff(a),
         Cmd::Report(a) => html_report(a),
         Cmd::Shell { path } => shell(&path),
@@ -1325,6 +1341,53 @@ fn why(a: WhyArgs) -> Result<ExitCode, String> {
     } else {
         ExitCode::SUCCESS
     })
+}
+
+fn schema(a: SchemaArgs) -> Result<ExitCode, String> {
+    let (root, config, opts) = prepare(&Run::new(&a.target))?;
+    let analysis = engine::analyze(&root, &config, &opts);
+    let mut all = rosfix::schema::schemas(&analysis);
+    if let Some(n) = &a.node {
+        let short = |fq: &str| fq.rsplit('/').next().unwrap_or(fq).to_string();
+        all.retain(|s| &s.node == n || &short(&s.node) == n);
+    }
+    if all.is_empty() {
+        eprintln!("rosfix: no launched node with a resolved implementation matches");
+        return Ok(ExitCode::from(1));
+    }
+    let Some(dir) = &a.out else {
+        let v = match (&a.node, all.as_slice()) {
+            (Some(_), [one]) => one.schema.clone(),
+            _ => serde_json::Value::Object(
+                all.iter()
+                    .map(|s| (s.node.clone(), s.schema.clone()))
+                    .collect(),
+            ),
+        };
+        println!("{}", serde_json::to_string_pretty(&v).unwrap_or_default());
+        return Ok(ExitCode::SUCCESS);
+    };
+    std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    for s in &all {
+        let p = dir.join(&s.file_name);
+        let text = serde_json::to_string_pretty(&s.schema).unwrap_or_default() + "\n";
+        std::fs::write(&p, text).map_err(|e| format!("{}: {e}", p.display()))?;
+        let open = if s.closed {
+            ""
+        } else {
+            " (open: the node accepts names rosfix cannot list)"
+        };
+        eprintln!("rosfix: wrote {}{open}", p.display());
+    }
+    // The setting's paths are relative to the workspace folder the editor opened.
+    let rel = dir.strip_prefix(&root).unwrap_or(dir);
+    let dir_s = rel.to_string_lossy().replace('\\', "/");
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&rosfix::schema::vscode_settings(&all, &dir_s))
+            .unwrap_or_default()
+    );
+    Ok(ExitCode::SUCCESS)
 }
 
 fn html_report(a: HtmlArgs) -> Result<ExitCode, String> {

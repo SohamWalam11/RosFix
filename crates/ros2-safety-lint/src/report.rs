@@ -749,3 +749,29 @@ pub fn sarif(a: &Analysis) -> String {
     }))
     .unwrap_or_default()
 }
+
+/// GitLab Code Quality report: a JSON array GitLab shows in the merge-request widget.
+/// GitLab matches issues between pipelines by `fingerprint`, so it is the same stable
+/// fingerprint the SARIF output uses.
+pub fn gitlab(a: &Analysis) -> String {
+    let items: Vec<Value> = a
+        .diagnostics
+        .iter()
+        .map(|d| {
+            let f = a.index.file(d.loc.file);
+            let (line, _) = f.line_col(d.loc.start);
+            json!({
+                "description": format!("{}: {}", d.rule, d.message),
+                "check_name": d.rule,
+                "fingerprint": fingerprint(&a.index, d),
+                "severity": match d.severity {
+                    Severity::Error => "major",
+                    Severity::Warning => "minor",
+                    Severity::Info => "info",
+                },
+                "location": {"path": f.rel_path, "lines": {"begin": line}},
+            })
+        })
+        .collect();
+    serde_json::to_string_pretty(&items).unwrap_or_default()
+}

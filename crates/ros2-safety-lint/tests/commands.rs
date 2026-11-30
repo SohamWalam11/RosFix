@@ -118,6 +118,40 @@ fn rdjson_carries_verified_fixes_as_suggestions() {
 }
 
 #[test]
+fn gitlab_code_quality_report() {
+    let ws = workspace();
+    let (_, out, _) = run(
+        &[
+            "check",
+            p(ws.path()),
+            "--no-ros",
+            "--format",
+            "gitlab",
+            "--fail-on",
+            "never",
+        ],
+        &[],
+    );
+    let v: serde_json::Value = serde_json::from_str(&out).unwrap();
+    let items = v.as_array().unwrap();
+    let d = items
+        .iter()
+        .find(|d| d["check_name"] == "P004")
+        .unwrap_or_else(|| panic!("{out}"));
+    assert_eq!(d["location"]["path"], "demo/config/talker.yaml");
+    assert_eq!(d["location"]["lines"]["begin"], 3);
+    assert!(["info", "minor", "major"].contains(&d["severity"].as_str().unwrap()));
+    let mut fps: Vec<&str> = items
+        .iter()
+        .map(|d| d["fingerprint"].as_str().unwrap())
+        .collect();
+    let n = fps.len();
+    fps.sort();
+    fps.dedup();
+    assert_eq!(fps.len(), n, "GitLab needs one fingerprint per issue");
+}
+
+#[test]
 fn html_report_has_findings_agents_and_graph() {
     let ws = workspace();
     let out = ws.path().join("report.html");
@@ -304,7 +338,12 @@ fn init_writes_valid_files_and_keeps_existing_ones() {
     let toml = std::fs::read_to_string(dir.path().join("rosfix.toml")).unwrap();
     assert!(toml.contains("distro = \"jazzy\""));
     let wf = std::fs::read_to_string(dir.path().join(".github/workflows/rosfix.yml")).unwrap();
-    assert!(wf.contains("uses: SohamWalam11/ros2-safety-lint@v1") && wf.contains("distro: jazzy"));
+    assert!(
+        wf.contains(&format!(
+            "uses: SohamWalam11/ros2-safety-lint@v{}",
+            env!("CARGO_PKG_VERSION")
+        )) && wf.contains("distro: jazzy")
+    );
     assert!(dir.path().join(".pre-commit-config.yaml").exists());
     // The generated configuration is accepted by check.
     let (code, _, err) = run(&["check", p(dir.path()), "--no-ros"], &[]);

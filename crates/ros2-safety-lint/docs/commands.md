@@ -16,7 +16,7 @@ did. A directory that happens to be named like a command is analysed with `rosfi
 
 Analyses the workspace and prints the findings.
 
-    --format FORMAT            text, json, sarif or rdjson (default text)
+    --format FORMAT            text, json, sarif, rdjson or gitlab (default text)
     -o, --output FILE          write the report to FILE instead of stdout
     --fail-on LEVEL            error, warning, info or never; exit 1 when a finding at
                                or above LEVEL remains (default: fail_on in rosfix.toml,
@@ -174,18 +174,20 @@ code base: record once, commit the file, fix the old findings over time.
 
 ## init
 
-    rosfix init [PATH] [--distro NAME] [--no-ci] [--pre-commit] [--force] [--dry-run]
+    rosfix init [PATH] [--distro NAME] [--no-ci] [--pre-commit] [--gitlab] [--force] [--dry-run]
 
 Sets up a repository:
 
     rosfix.toml                   a starting configuration
     .github/workflows/rosfix.yml  a GitHub Actions job (skip with --no-ci)
     .pre-commit-config.yaml       only with --pre-commit
+    .gitlab-ci.yml                a GitLab Code Quality job, only with --gitlab
 
 Files that already exist are kept unless `--force` is given. An existing
-.pre-commit-config.yaml is never edited, even with `--force`; the entry to add is printed
+.pre-commit-config.yaml or .gitlab-ci.yml is never edited, even with `--force`; the entry to add is printed
 instead. `--dry-run` shows what would be written. The distribution recorded in rosfix.toml
-comes from `--distro`, else ROS_DISTRO, else it is left commented out.
+comes from `--distro`, else ROS_DISTRO, else it is left commented out. The workflow, hook
+and GitLab job are pinned to the release of the rosfix that wrote them.
 
 ## doctor
 

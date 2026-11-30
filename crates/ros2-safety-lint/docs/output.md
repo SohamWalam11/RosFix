@@ -60,6 +60,15 @@ them to a diff. A finding whose fix passes verification (the same re-analysis as
 github-pr-review reporter turns those into suggested changes. Producing rdjson therefore
 takes as long as `rosfix fix` without `--write`. See `rosfix docs ci`.
 
+## gitlab
+
+`--format gitlab` writes a GitLab Code Quality report: a JSON array with one issue per
+finding, each with `description` (rule and message), `check_name` (the rule), `severity`
+(error is `major`, warning `minor`, info `info`), `location.path` and
+`location.lines.begin`, and `fingerprint`, the same stable fingerprint as the JSON and
+SARIF outputs. GitLab uses the fingerprint to tell new findings from ones already on the
+target branch. See `rosfix docs ci`.
+
 ## Launch graph
 
 `rosfix graph` has its own formats: text, json, dot, mermaid and callbacks. See

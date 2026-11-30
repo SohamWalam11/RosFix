@@ -52,6 +52,25 @@ Without the action, any job can run the binary directly:
 
     rosfix . --format sarif -o rosfix.sarif --fail-on error
 
+## GitLab CI
+
+    rosfix init --gitlab
+
+writes a .gitlab-ci.yml with this job, or prints it if the file already exists:
+
+    rosfix:
+      image: python:3.12-slim
+      script:
+        - pip install rosfix
+        - rosfix check . --format gitlab -o gl-code-quality-report.json --fail-on error
+      artifacts:
+        when: always
+        reports:
+          codequality: gl-code-quality-report.json
+
+The merge-request widget then lists the findings the branch adds or fixes. `rosfix init`
+pins `rosfix==` to its own version.
+
 ## pre-commit
 
     rosfix init --pre-commit

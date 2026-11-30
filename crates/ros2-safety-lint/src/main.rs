@@ -16,6 +16,8 @@ enum Format {
     Sarif,
     /// Reviewdog Diagnostic Format; verified fixes become pull-request suggestions
     Rdjson,
+    /// GitLab Code Quality report (JSON array), for the merge-request widget
+    Gitlab,
 }
 
 #[derive(Copy, Clone, PartialEq, Eq, ValueEnum)]
@@ -285,6 +287,9 @@ struct InitArgs {
     /// Also write .pre-commit-config.yaml (an existing one is never edited)
     #[arg(long)]
     pre_commit: bool,
+    /// Also write .gitlab-ci.yml with a Code Quality job (an existing one is never edited)
+    #[arg(long)]
+    gitlab: bool,
     /// Replace files that already exist
     #[arg(long)]
     force: bool,
@@ -804,6 +809,7 @@ fn render(
         Format::Json => report::json(a),
         Format::Sarif => report::sarif(a),
         Format::Rdjson => report::rdjson(a, verified),
+        Format::Gitlab => report::gitlab(a),
     }
 }
 
@@ -1077,6 +1083,7 @@ impl rustyline::completion::Completer for ShellHelper {
                     "json",
                     "sarif",
                     "rdjson",
+                    "gitlab",
                     "dot",
                     "mermaid",
                     "callbacks",
@@ -1692,6 +1699,7 @@ fn init(a: InitArgs) -> Result<ExitCode, String> {
         distro: a.distro.clone().or_else(env_distro),
         ci: !a.no_ci,
         pre_commit: a.pre_commit,
+        gitlab: a.gitlab,
         force: a.force,
         dry_run: a.dry_run,
     };

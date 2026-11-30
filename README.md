@@ -121,6 +121,7 @@ rosfix check ~/ros2_ws/src                     # analyse a directory
 rosfix check --format sarif -o rosfix.sarif    # for GitHub code scanning
 rosfix check --format json                     # stable, versioned JSON
 rosfix check --format rdjson | reviewdog -f=rdjson -reporter=github-pr-review  # fixes as PR suggestions
+rosfix check --format gitlab -o gl-code-quality-report.json   # GitLab Code Quality (rosfix init --gitlab)
 rosfix check --since origin/main               # only findings that involve files this branch changed
 rosfix graph --format mermaid                  # resolved launch graph (text, json, dot, mermaid)
 rosfix graph --format callbacks                # static callback graph: executors, timers, subscriptions

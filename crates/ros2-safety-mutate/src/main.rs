@@ -45,6 +45,10 @@ struct AssistStats {
     cases: usize,
     /// The right answer was among the options shown to the assistant.
     reachable: usize,
+    /// The finding's own safe (mechanical) fix: [restores the answer, none, other edit].
+    /// The assistant is only asked when there is no safe fix, so without this column a case
+    /// that the safe fix repairs would look like an abstention.
+    safe: [usize; 3],
     lexical: [usize; 3],
     model: [usize; 3],
 }
@@ -241,6 +245,21 @@ fn main() {
                         Some(_) => 2,
                         None => 1,
                     };
+                    let safe = d
+                        .fix
+                        .as_ref()
+                        .filter(|f| f.safety == rosfix::diag::FixSafety::Safe);
+                    a.safe[match safe {
+                        Some(f)
+                            if f.edits
+                                .iter()
+                                .any(|e| e.replacement.contains(orig.as_str())) =>
+                        {
+                            0
+                        }
+                        Some(_) => 2,
+                        None => 1,
+                    }] += 1;
                     a.lexical[judge(&rosfix::assist::propose(&after, None))] += 1;
                     a.model[judge(&rosfix::assist::propose(&after, Some(model.as_ref())))] += 1;
                     if let (Some(w), Some(answer)) = (dataset.as_mut(), pos) {
@@ -372,16 +391,25 @@ fn main() {
         let _ = writeln!(
             report,
             "## Fix assistant\n\nFor mutations with a known correct value: how often the right value was among the options, \
+             what the finding's own safe fix does (restores the value / no safe fix / other edit), \
              and what the lexical ranker and the built-in learned ranker chose (correct / abstained / wrong). \
+             The assistant is asked only when there is no safe fix, so it abstains wherever the safe fix applies. \
              Abstaining is safe: the finding is still reported.\n\n\
-             | mutation | cases | answer among options | lexical | learned |\n|---|---:|---:|---|---|"
+             | mutation | cases | answer among options | safe fix | lexical | learned |\n|---|---:|---:|---|---|---|"
         );
         for (op, s) in &assist {
             let m = format!("{} / {} / {}", s.model[0], s.model[1], s.model[2]);
             let _ = writeln!(
                 report,
-                "| {op} | {} | {} | {} / {} / {} | {m} |",
-                s.cases, s.reachable, s.lexical[0], s.lexical[1], s.lexical[2]
+                "| {op} | {} | {} | {} / {} / {} | {} / {} / {} | {m} |",
+                s.cases,
+                s.reachable,
+                s.safe[0],
+                s.safe[1],
+                s.safe[2],
+                s.lexical[0],
+                s.lexical[1],
+                s.lexical[2]
             );
         }
         report.push('\n');

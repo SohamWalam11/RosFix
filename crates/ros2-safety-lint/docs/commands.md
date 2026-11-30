@@ -284,6 +284,17 @@ The shell is optional. Every command works the same from PowerShell, cmd, bash o
 
 The manual is compiled into the binary and needs no network.
 
+## model
+
+    rosfix model list
+    rosfix model pull TIER [--show-queries]
+
+`model list` shows the assist models (built-in, nano, mini, base): their size, whether they are
+released and whether they are installed. `model pull` downloads a released tier from the rosfix
+model repository through the network helper, checks its size, SHA-256, format and tier against
+the release list compiled into rosfix, and installs it. Unreleased tiers are refused. See
+`rosfix docs models`.
+
 ## Exit codes
 
     0   no finding at or above the --fail-on level (or the command succeeded)

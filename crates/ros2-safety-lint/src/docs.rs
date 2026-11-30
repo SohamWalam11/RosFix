@@ -272,6 +272,8 @@ mod tests {
             "policy",
             "status",
             "docs",
+            "model list",
+            "model pull",
         ] {
             assert!(page.contains(&format!("rosfix {c}")), "{c}");
         }

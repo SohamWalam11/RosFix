@@ -44,12 +44,25 @@ Timings are medians on a 15 W laptop under normal load. A finding has up to eigh
 candidates, so a finding costs up to eight times this. `rosfix-model-bench` measures your
 machine.
 
+## Installing a tier
+
+    rosfix model list          sizes, release status and what is installed
+    rosfix model pull nano     download a released tier and install it
+
+`model pull` only downloads tiers in the release list compiled into rosfix, from the rosfix
+model repository on Hugging Face or the rosfix GitHub releases. The download runs in the same
+sandboxed helper process as `--online`. Redirects are followed one by one, and each must stay
+on HTTPS and on those sites' download hosts. The file must have the released size and SHA-256,
+load as a model of the right tier and have a ranking head. Otherwise it is deleted. A good file
+replaces `<cache>/models/<tier>.rfm` in one step. `--show-queries` prints the URL first. While
+no tier is released, `model pull` explains that and downloads nothing.
+
 ## Loading rules
 
-- `--model nano` (or `mini`, `base`) loads `<cache>/rosfix/models/<tier>.rfm`. The cache is
-  `%LOCALAPPDATA%` on Windows, otherwise `$XDG_CACHE_HOME` or `~/.cache`. The file must have
-  the SHA-256 of a released model, which is compiled into rosfix. A swapped or damaged file
-  is refused.
+- `--model nano` (or `mini`, `base`) loads `<cache>/models/<tier>.rfm`. The cache is
+  `ROSFIX_CACHE_DIR`, else `$XDG_CACHE_HOME/rosfix`, `%LOCALAPPDATA%\rosfix` or
+  `~/.cache/rosfix`. The file must have the SHA-256 of a released model, which is compiled
+  into rosfix. A swapped or damaged file is refused.
 - `--model FILE.rfm` loads any model file. That is your choice, so the hash is not checked
   against the release list, but it is shown in the model name (`nano@08b4deed`).
 - Every `.rfm` file ends with a SHA-256 of its contents, and every tensor shape is checked on

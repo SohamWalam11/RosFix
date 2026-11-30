@@ -83,8 +83,10 @@ exists:
       hooks:
         - id: rosfix
 
-The `rosfix` hook installs rosfix from PyPI in pre-commit's own environment, so no Rust
-toolchain is needed. The `rosfix-system` hook uses a rosfix already on PATH. Both analyse
+The `rosfix` hook installs rosfix in pre-commit's own environment. pre-commit builds a
+Python hook from its repository, so the first run compiles rosfix and needs Rust 1.88 or
+later and a C compiler; later runs reuse the build. The `rosfix-system` hook uses a rosfix
+already on PATH (`pip install rosfix` or `cargo install rosfix`) and needs no build. Both analyse
 the whole repository, because a change in one file can break another (a parameter file
 and the node that reads it), and run only when a ROS-relevant file changed.
 

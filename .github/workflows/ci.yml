@@ -40,6 +40,37 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.88
       - run: cargo build -p rosfix
 
+  pre-commit:
+    name: pre-commit hooks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release -p rosfix
+      - run: pip install pre-commit
+      # Each hook must run (not skip) on a ROS package and exit the way rosfix itself does.
+      # `rosfix` is the pip-installed hook (pre-commit builds this repository with maturin);
+      # `rosfix-system` uses the binary built above.
+      - name: try-repo
+        run: |
+          repo="$PWD"
+          export PATH="$repo/target/release:$PATH"
+          ws="$RUNNER_TEMP/ws"
+          mkdir -p "$ws/demo/launch"
+          cd "$ws"
+          git init -q
+          echo '<package format="3"><name>demo</name><buildtool_depend>ament_cmake</buildtool_depend><export><build_type>ament_cmake</build_type></export></package>' > demo/package.xml
+          echo '<launch><node pkg="demo" exec="missing"/></launch>' > demo/launch/demo.launch.xml
+          git add -A
+          set +e
+          rosfix . --fail-on error; want=$?
+          for hook in rosfix-system rosfix; do
+            pre-commit try-repo "$repo" "$hook" --all-files | tee out.txt; got=${PIPESTATUS[0]}
+            grep -q "Skipped" out.txt && { echo "$hook skipped"; exit 1; }
+            [ $((want != 0)) = $((got != 0)) ] || { echo "$hook: exit $got, rosfix exit $want"; exit 1; }
+          done
+
   real-world:
     name: Smoke test on real ROS 2 repositories
     runs-on: ubuntu-latest

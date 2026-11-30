@@ -249,7 +249,7 @@ impl Reader<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{net, Tier};
+    use crate::{Tier, net};
 
     fn tiny() -> Model {
         let c = Config {

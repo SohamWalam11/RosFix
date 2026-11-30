@@ -242,7 +242,9 @@ fn srdf_names(
         let mut d = Diagnostic::new(
             "V004",
             attr_loc(f, n, attr),
-            format!("{what} names {kind} `{v}`, which the robot description does not have; MoveIt fails to load the robot model"),
+            format!(
+                "{what} names {kind} `{v}`, which the robot description does not have; MoveIt fails to load the robot model"
+            ),
         );
         if let Some(c) = closest(v, known.iter().map(String::as_str)) {
             d = d.help(format!("Did you mean `{c}`?"));
@@ -308,7 +310,9 @@ fn kinematics_groups(f: FileId, doc: &YNode, groups: &BTreeSet<String>, out: &mu
         let mut d = Diagnostic::new(
             "V001",
             Loc::new(f, k.start(), k.end()),
-            format!("`{name}` is not a planning group of the SRDF, so MoveIt never loads this kinematics solver (\"No kinematics plugins defined\")"),
+            format!(
+                "`{name}` is not a planning group of the SRDF, so MoveIt never loads this kinematics solver (\"No kinematics plugins defined\")"
+            ),
         );
         match closest(name, groups.iter().map(String::as_str)) {
             Some(c) => {
@@ -346,7 +350,9 @@ fn joint_limits(
                 let mut d = Diagnostic::new(
                     "V002",
                     Loc::new(f, k.start(), k.end()),
-                    format!("joint `{joint}` is not in the robot description; its limits are never used"),
+                    format!(
+                        "joint `{joint}` is not in the robot description; its limits are never used"
+                    ),
                 );
                 if let Some(c) = closest(joint, j.iter().map(String::as_str)) {
                     d = d.help(format!("Did you mean `{c}`?"));
@@ -435,7 +441,9 @@ fn moveit_controllers(
         let mut d = Diagnostic::new(
             "V005",
             Loc::new(f, n.start(), n.end()),
-            format!("MoveIt sends trajectories to controller `{name}`, but no ros2_control configuration in the workspace defines it"),
+            format!(
+                "MoveIt sends trajectories to controller `{name}`, but no ros2_control configuration in the workspace defines it"
+            ),
         );
         if let Some(c) = closest(name, defined.iter().map(String::as_str)) {
             d = d.help(format!("Did you mean `{c}`?"));
@@ -523,10 +531,11 @@ mod tests {
                     .as_deref()
                     .is_some_and(|h| h.contains("gripper, manipulator"))
         );
-        assert!(d
-            .iter()
-            .filter(|x| x.rule == "V003")
-            .all(|x| x.fix.is_some()));
+        assert!(
+            d.iter()
+                .filter(|x| x.rule == "V003")
+                .all(|x| x.fix.is_some())
+        );
     }
 
     #[test]
@@ -553,9 +562,15 @@ mod tests {
     fn srdf_outside_a_moveit_package_is_not_checked() {
         // Pinocchio model packages ship SRDFs with a `root_joint` the URDF does not have.
         let d = analyze_files(&[
-            ("arm_description/package.xml", "<package format=\"3\"><name>arm_description</name></package>"),
+            (
+                "arm_description/package.xml",
+                "<package format=\"3\"><name>arm_description</name></package>",
+            ),
             URDF,
-            ("arm_description/srdf/arm.srdf", "<robot name=\"arm\"><group name=\"whole_body\"><joint name=\"root_joint\"/></group></robot>"),
+            (
+                "arm_description/srdf/arm.srdf",
+                "<robot name=\"arm\"><group name=\"whole_body\"><joint name=\"root_joint\"/></group></robot>",
+            ),
         ]);
         assert!(!d.iter().any(|x| x.rule == "V004"), "{d:#?}");
     }

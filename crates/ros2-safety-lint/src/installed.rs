@@ -222,7 +222,10 @@ pub(crate) mod tests {
             "share/ament_index/resource_index/nav2_core__pluginlib__plugin/nav2_controller",
             "share/nav2_controller/plugins.xml\n",
         );
-        w("share/nav2_controller/plugins.xml", "<class_libraries><library path=\"x\"><class type=\"nav2_controller::SimpleGoalChecker\" base_class_type=\"nav2_core::GoalChecker\"/></library></class_libraries>");
+        w(
+            "share/nav2_controller/plugins.xml",
+            "<class_libraries><library path=\"x\"><class type=\"nav2_controller::SimpleGoalChecker\" base_class_type=\"nav2_core::GoalChecker\"/></library></class_libraries>",
+        );
         w(
             "share/ament_index/resource_index/rclcpp_components/nav2_controller",
             "nav2_controller::ControllerServer;lib/libcontroller_server_core.so\n",

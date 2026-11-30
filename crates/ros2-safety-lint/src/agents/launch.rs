@@ -206,7 +206,9 @@ impl Agent for LaunchArgsAgent {
                 let mut d = Diagnostic::new(
                     "A001",
                     loc,
-                    format!("launch configuration `{name}` is used but never declared here or by any launch file that includes this one; launch fails unless `{name}:=…` is given on the command line"),
+                    format!(
+                        "launch configuration `{name}` is used but never declared here or by any launch file that includes this one; launch fails unless `{name}:=…` is given on the command line"
+                    ),
                 );
                 if let Some(c) = closest(&name, avail.iter().map(String::as_str)) {
                     d = d.help(format!("Did you mean `{c}`?"));
@@ -258,10 +260,18 @@ fn launch_findings(cx: &Context, out: &mut Vec<Diagnostic>) {
                 match x.kind {
                     K::UnknownContainer => {
                         let (t, have) = x.detail.split_once('\u{1f}').unwrap_or((&x.detail, ""));
-                        format!("`LoadComposableNodes` targets container `{t}`, but this launch file starts only {have}; loading waits for a container that never appears")
+                        format!(
+                            "`LoadComposableNodes` targets container `{t}`, but this launch file starts only {have}; loading waits for a container that never appears"
+                        )
                     }
-                    K::SpacedCommand => format!("`ExecuteProcess` runs `{}` as one program name (each `cmd` element is one argument and there is no shell), so it fails with \"file not found\"", x.detail),
-                    K::JoinedCommand => format!("`Command` joins its parts without spaces, so `{}` runs into the next part (for example `xacro/path/robot.urdf.xacro`) and the command fails", x.detail),
+                    K::SpacedCommand => format!(
+                        "`ExecuteProcess` runs `{}` as one program name (each `cmd` element is one argument and there is no shell), so it fails with \"file not found\"",
+                        x.detail
+                    ),
+                    K::JoinedCommand => format!(
+                        "`Command` joins its parts without spaces, so `{}` runs into the next part (for example `xacro/path/robot.urdf.xacro`) and the command fails",
+                        x.detail
+                    ),
                 },
             );
             out.push(match x.kind {
@@ -476,8 +486,14 @@ mod tests {
     /// parameter-file sections that match in any namespace (`/**`), and only those.
     #[test]
     fn unknown_namespace_binds_namespace_independent_keys() {
-        let cmake = ("p/CMakeLists.txt", "project(p)\nadd_executable(n src/n.cpp)\ninstall(TARGETS n DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\n");
-        let cpp = ("p/src/n.cpp", "class N : public rclcpp::Node { public: N() : Node(\"node\") { declare_parameter(\"rate\", 1.0); declare_parameter(\"gain\", 1.0); } };\n");
+        let cmake = (
+            "p/CMakeLists.txt",
+            "project(p)\nadd_executable(n src/n.cpp)\ninstall(TARGETS n DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\n",
+        );
+        let cpp = (
+            "p/src/n.cpp",
+            "class N : public rclcpp::Node { public: N() : Node(\"node\") { declare_parameter(\"rate\", 1.0); declare_parameter(\"gain\", 1.0); } };\n",
+        );
         let launch = "<launch><group><push-ros-namespace namespace=\"$(eval 'r' + '1')\"/><node pkg=\"p\" exec=\"n\" name=\"node\"><param from=\"$(find-pkg-share p)/config/a.yaml\"/></node></group></launch>";
         let yaml =
             "/**:\n  ros__parameters:\n    rate: 2\nnode:\n  ros__parameters:\n    gain: 3\n";

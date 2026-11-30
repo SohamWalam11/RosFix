@@ -692,7 +692,9 @@ fn fetch_all(req: &FetchRequest) -> FetchResponse {
         let mut sources: Vec<Vec<(String, String)>> = Vec::new();
         let mut refs: Vec<(String, String)> = Vec::new();
         // `similar` ranks questions by title similarity (search/advanced needs every word to match).
-        let se = format!("https://api.stackexchange.com/2.3/similar?order=desc&sort=relevance&title={qe}&site=robotics&pagesize=3");
+        let se = format!(
+            "https://api.stackexchange.com/2.3/similar?order=desc&sort=relevance&title={qe}&site=robotics&pagesize=3"
+        );
         match get_json(&se, sx) {
             Ok(v) => {
                 for it in v["items"].as_array().into_iter().flatten() {

@@ -6,8 +6,8 @@
 //! machine, so they are reported here and never affect `rosfix check`.
 
 use crate::agents::network::{
-    dds_config_paths, domain_id_valid, zenoh_value_problem, KNOWN_RMW, ZENOH_FILE_VARS,
-    ZENOH_VALUE_VARS,
+    KNOWN_RMW, ZENOH_FILE_VARS, ZENOH_VALUE_VARS, dds_config_paths, domain_id_valid,
+    zenoh_value_problem,
 };
 use crate::util::closest;
 use std::collections::BTreeMap;
@@ -452,9 +452,10 @@ mod tests {
             ("ROS_AUTOMATIC_DISCOVERY_RANGE", "LOCAL"),
         ]));
         assert_eq!(levels(&c, "RMW_IMPLEMENTATION"), [Level::Error]);
-        assert!(c
-            .iter()
-            .any(|x| x.help.as_deref() == Some("Did you mean `rmw_cyclonedds_cpp`?")));
+        assert!(
+            c.iter()
+                .any(|x| x.help.as_deref() == Some("Did you mean `rmw_cyclonedds_cpp`?"))
+        );
         assert_eq!(levels(&c, "ROS_DOMAIN_ID"), [Level::Error]);
         assert_eq!(levels(&c, "ROS_AUTOMATIC_DISCOVERY_RANGE"), [Level::Error]);
     }

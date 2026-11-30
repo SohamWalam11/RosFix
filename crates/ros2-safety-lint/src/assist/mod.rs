@@ -154,11 +154,7 @@ fn argmax(x: &[f32]) -> (usize, f32) {
     x.iter()
         .enumerate()
         .fold((0, f32::NEG_INFINITY), |acc, (i, v)| {
-            if *v > acc.1 {
-                (i, *v)
-            } else {
-                acc
-            }
+            if *v > acc.1 { (i, *v) } else { acc }
         })
 }
 

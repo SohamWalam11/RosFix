@@ -1781,10 +1781,11 @@ int main(int argc, char ** argv) {
             matches!(&waits[0].kind, BlockingKind::FutureWait { client: Some(c) } if c == "client_")
         );
         assert!(f.blocking.iter().any(|b| b.kind == BlockingKind::Sleep));
-        assert!(f
-            .executors
-            .iter()
-            .any(|e| e.kind == ExecutorKind::SingleThreaded));
+        assert!(
+            f.executors
+                .iter()
+                .any(|e| e.kind == ExecutorKind::SingleThreaded)
+        );
         assert!(f.imports.iter().any(|(p, _)| p == "std_msgs"));
         assert!(!n.params_open);
     }
@@ -1870,10 +1871,11 @@ void Plugin::configure(const rclcpp_lifecycle::LifecycleNode::WeakPtr & parent, 
 "#;
         let f = extract(0, src).unwrap();
         assert_eq!(f.class_params.len(), 2);
-        assert!(f
-            .class_params
-            .iter()
-            .all(|(c, d)| c.as_deref() == Some("Plugin") && d.is_some()));
+        assert!(
+            f.class_params
+                .iter()
+                .all(|(c, d)| c.as_deref() == Some("Plugin") && d.is_some())
+        );
     }
 
     #[test]

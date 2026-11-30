@@ -54,7 +54,10 @@ const PATTERNS: &[Pattern] = &[
     Pattern {
         re: r"Failed to change state for node:? ?'?([\w/]+)",
         problem: "a lifecycle node that failed to configure or activate",
-        rules: &["M001", "M002", "N001", "N002", "N003", "N004", "N006", "N008", "N009", "N010", "P003", "P004", "P006", "P007"],
+        rules: &[
+            "M001", "M002", "N001", "N002", "N003", "N004", "N006", "N008", "N009", "N010", "P003",
+            "P004", "P006", "P007",
+        ],
         hint: "The node's own log lines above this one say why; check its parameters and plugins.",
     },
     Pattern {
@@ -219,7 +222,7 @@ pub fn render(items: &[Explained]) -> String {
 mod tests {
     use super::*;
     use crate::config::Config;
-    use crate::engine::{analyze, Options};
+    use crate::engine::{Options, analyze};
 
     #[test]
     fn explains_runtime_errors_with_findings() {
@@ -237,7 +240,10 @@ mod tests {
             "p/config/nav2.yaml",
             "amcl:\n  ros__parameters:\n    robot_model_type: \"differential\"\n",
         );
-        w("p/launch/a.launch.py", "from launch import LaunchDescription\nfrom launch.substitutions import LaunchConfiguration\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([Node(package='p', executable='x', parameters=[{'use_sim_time': LaunchConfiguration('use_sim_tme')}])])\n");
+        w(
+            "p/launch/a.launch.py",
+            "from launch import LaunchDescription\nfrom launch.substitutions import LaunchConfiguration\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([Node(package='p', executable='x', parameters=[{'use_sim_time': LaunchConfiguration('use_sim_tme')}])])\n",
+        );
         let a = analyze(
             dir.path(),
             &Config::default(),

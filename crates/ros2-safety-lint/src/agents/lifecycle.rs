@@ -9,10 +9,10 @@
 //! Only graphs whose managers' `node_names` are fully resolved, and whose nodes all have
 //! known names, are checked.
 
-use super::{value_span, Agent, Context};
+use super::{Agent, Context, value_span};
 use crate::diag::Diagnostic;
 use crate::facts::{LaunchNodeKind, ParamValue};
-use crate::resolve::{join_ns, NodeInstance, RootGraph};
+use crate::resolve::{NodeInstance, RootGraph, join_ns};
 use crate::util::closest;
 use std::collections::BTreeSet;
 
@@ -250,11 +250,19 @@ mod tests {
         "p/CMakeLists.txt",
         "project(p)\nadd_executable(planner src/p.cpp)\nadd_executable(mapper src/m.cpp)\ninstall(TARGETS planner mapper DESTINATION lib/${PROJECT_NAME})\n",
     );
-    const PLANNER: (&str, &str) = ("p/src/p.cpp", "class P : public rclcpp_lifecycle::LifecycleNode { public: P() : LifecycleNode(\"planner\") {} };\n");
-    const MAPPER: (&str, &str) = ("p/src/m.cpp", "class M : public nav2_util::LifecycleNode { public: M() : LifecycleNode(\"mapper\") {} };\n");
+    const PLANNER: (&str, &str) = (
+        "p/src/p.cpp",
+        "class P : public rclcpp_lifecycle::LifecycleNode { public: P() : LifecycleNode(\"planner\") {} };\n",
+    );
+    const MAPPER: (&str, &str) = (
+        "p/src/m.cpp",
+        "class M : public nav2_util::LifecycleNode { public: M() : LifecycleNode(\"mapper\") {} };\n",
+    );
 
     fn launch(names: &str) -> String {
-        format!("from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([\n        Node(package='p', executable='planner', name='planner'),\n        Node(package='p', executable='mapper', name='mapper'),\n        Node(package='nav2_lifecycle_manager', executable='lifecycle_manager', name='lifecycle_manager', parameters=[{{'autostart': True, 'node_names': [{names}]}}]),\n    ])\n")
+        format!(
+            "from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([\n        Node(package='p', executable='planner', name='planner'),\n        Node(package='p', executable='mapper', name='mapper'),\n        Node(package='nav2_lifecycle_manager', executable='lifecycle_manager', name='lifecycle_manager', parameters=[{{'autostart': True, 'node_names': [{names}]}}]),\n    ])\n"
+        )
     }
 
     #[test]

@@ -679,9 +679,11 @@ ament_package()
         let f = interpret(0, SRC, "demo_pkg", "pkgs/demo");
         let exe = |n: &str| f.executables.iter().find(|e| e.name == n).unwrap();
         assert!(exe("talker").installed);
-        assert!(exe("talker")
-            .sources
-            .contains(&"pkgs/demo/src/core.cpp".to_string()));
+        assert!(
+            exe("talker")
+                .sources
+                .contains(&"pkgs/demo/src/core.cpp".to_string())
+        );
         assert!(!exe("not_installed").installed);
         assert!(exe("tool.py").installed);
         assert!(exe("comp_node").installed);

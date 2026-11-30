@@ -7,7 +7,7 @@
 //!
 //! Usage: rosfix-model-bench [--queries N] [--tier nano|mini|base]
 
-use rosfix_model::{format, net, tokenizer::FIRST_MERGE, Tier, Tokenizer};
+use rosfix_model::{Tier, Tokenizer, format, net, tokenizer::FIRST_MERGE};
 use std::time::Instant;
 
 const QUERY: &str = "[RULE] P003 [OWNER] nav2_controller/controller_server [CUR] max_velocty \

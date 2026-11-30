@@ -1088,18 +1088,21 @@ def main():
             .unwrap();
         assert_eq!(scan.qos.reliability, Some(Reliability::BestEffort));
         assert_eq!(n.callbacks.len(), 2);
-        assert!(f
-            .blocking
-            .iter()
-            .any(|b| matches!(&b.kind, BlockingKind::SyncCall { client: Some(c) } if c == "cli")));
+        assert!(
+            f.blocking.iter().any(
+                |b| matches!(&b.kind, BlockingKind::SyncCall { client: Some(c) } if c == "cli")
+            )
+        );
         assert!(f.blocking.iter().any(|b| b.kind == BlockingKind::Sleep));
-        assert!(f
-            .executors
-            .iter()
-            .any(|e| e.kind == ExecutorKind::SingleThreaded));
-        assert!(f
-            .functions
-            .iter()
-            .any(|x| x.name == "on_msg" && x.class.as_deref() == Some("Listener")));
+        assert!(
+            f.executors
+                .iter()
+                .any(|e| e.kind == ExecutorKind::SingleThreaded)
+        );
+        assert!(
+            f.functions
+                .iter()
+                .any(|x| x.name == "on_msg" && x.class.as_deref() == Some("Listener"))
+        );
     }
 }

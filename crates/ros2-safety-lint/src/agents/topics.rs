@@ -3,7 +3,7 @@
 use super::{Agent, Context};
 use crate::diag::Diagnostic;
 use crate::facts::EndpointKind;
-use crate::resolve::{instance_endpoints, ImplStatus, ResolvedEndpoint, RootGraph};
+use crate::resolve::{ImplStatus, ResolvedEndpoint, RootGraph, instance_endpoints};
 use crate::source::Loc;
 use crate::util::{edit_distance, max_typo_distance};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -434,11 +434,26 @@ mod tests {
     #[test]
     fn namespace_near_miss_and_unused_remap() {
         let d = analyze_files(&[
-            ("p/package.xml", "<package format=\"3\"><name>p</name></package>"),
-            ("p/CMakeLists.txt", "project(p)\nadd_executable(talk src/a.cpp)\nadd_executable(listen src/b.cpp)\ninstall(TARGETS talk listen DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n"),
-            ("p/src/a.cpp", "class A : public rclcpp::Node { public: A() : Node(\"a\") { pub_ = create_publisher<std_msgs::msg::String>(\"chatter\", 10); } };\n"),
-            ("p/src/b.cpp", "class B : public rclcpp::Node { public: B() : Node(\"b\") { sub_ = create_subscription<std_msgs::msg::String>(\"/chatter\", 10, [this](const std_msgs::msg::String::SharedPtr) {}); } };\n"),
-            ("p/launch/x.launch.xml", "<launch><node pkg=\"p\" exec=\"talk\" namespace=\"r1\"/><node pkg=\"p\" exec=\"listen\" namespace=\"r1\"><remap from=\"chatter_in\" to=\"x\"/></node></launch>"),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name></package>",
+            ),
+            (
+                "p/CMakeLists.txt",
+                "project(p)\nadd_executable(talk src/a.cpp)\nadd_executable(listen src/b.cpp)\ninstall(TARGETS talk listen DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n",
+            ),
+            (
+                "p/src/a.cpp",
+                "class A : public rclcpp::Node { public: A() : Node(\"a\") { pub_ = create_publisher<std_msgs::msg::String>(\"chatter\", 10); } };\n",
+            ),
+            (
+                "p/src/b.cpp",
+                "class B : public rclcpp::Node { public: B() : Node(\"b\") { sub_ = create_subscription<std_msgs::msg::String>(\"/chatter\", 10, [this](const std_msgs::msg::String::SharedPtr) {}); } };\n",
+            ),
+            (
+                "p/launch/x.launch.xml",
+                "<launch><node pkg=\"p\" exec=\"talk\" namespace=\"r1\"/><node pkg=\"p\" exec=\"listen\" namespace=\"r1\"><remap from=\"chatter_in\" to=\"x\"/></node></launch>",
+            ),
         ]);
         let t001 = d.iter().find(|x| x.rule == "T001").expect("T001");
         assert!(t001.message.contains("/r1/chatter"), "{}", t001.message);

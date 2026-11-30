@@ -100,7 +100,13 @@ impl Agent for UrdfAgent {
                         && !robot.joints.iter().any(|j| &j.name == r)
                     {
                         let near = closest(r, robot.links.iter().map(|s| s.as_str()));
-                        let mut d = Diagnostic::new("U005", *loc, format!("`<gazebo reference=\"{r}\">` names no link or joint of the robot, so its friction, material and sensor settings are silently dropped"));
+                        let mut d = Diagnostic::new(
+                            "U005",
+                            *loc,
+                            format!(
+                                "`<gazebo reference=\"{r}\">` names no link or joint of the robot, so its friction, material and sensor settings are silently dropped"
+                            ),
+                        );
                         if let Some(n) = near {
                             d = d.help(format!("Did you mean link `{n}`?"));
                         }
@@ -125,7 +131,13 @@ impl Agent for UrdfAgent {
                     } else {
                         continue;
                     };
-                    push(Diagnostic::new("U006", *loc, format!("simulator plugin `{f}` cannot be loaded: {why}; Gazebo reports \"Failed to load system plugin\"")));
+                    push(Diagnostic::new(
+                        "U006",
+                        *loc,
+                        format!(
+                            "simulator plugin `{f}` cannot be loaded: {why}; Gazebo reports \"Failed to load system plugin\""
+                        ),
+                    ));
                 }
             }
             for j in &robot.joints {
@@ -234,7 +246,10 @@ fn inertial(i: &UrdfInertial, moving: bool, push: &mut impl FnMut(Diagnostic)) {
             push(Diagnostic::new(
                 "U002",
                 i.loc,
-                format!("link `{}` has mass {m}; physics engines need a positive mass and drop or destabilize the link", i.link),
+                format!(
+                    "link `{}` has mass {m}; physics engines need a positive mass and drop or destabilize the link",
+                    i.link
+                ),
             ));
             return;
         }
@@ -416,7 +431,9 @@ mod tests {
     #[test]
     fn limits() {
         let j = |t: &str, lim: &str| {
-            format!("<link name=\"a\"/><joint name=\"j\" type=\"{t}\"><parent link=\"base\"/><child link=\"a\"/>{lim}</joint>")
+            format!(
+                "<link name=\"a\"/><joint name=\"j\" type=\"{t}\"><parent link=\"base\"/><child link=\"a\"/>{lim}</joint>"
+            )
         };
         assert_eq!(rules(&urdf(&j("revolute", ""))), ["U001"]);
         assert_eq!(
@@ -440,11 +457,13 @@ mod tests {
             ))),
             ["U004"]
         );
-        assert!(rules(&urdf(&j(
-            "revolute",
-            "<limit lower=\"-1.57\" upper=\"1.57\" effort=\"1\" velocity=\"1\"/>"
-        )))
-        .is_empty());
+        assert!(
+            rules(&urdf(&j(
+                "revolute",
+                "<limit lower=\"-1.57\" upper=\"1.57\" effort=\"1\" velocity=\"1\"/>"
+            )))
+            .is_empty()
+        );
         assert!(rules(&urdf(&j("continuous", ""))).is_empty());
         assert!(rules(&urdf(&j("fixed", ""))).is_empty());
     }
@@ -452,7 +471,9 @@ mod tests {
     #[test]
     fn inertia() {
         let l = |inertial: &str| {
-            format!("<link name=\"a\"><inertial>{inertial}</inertial></link><joint name=\"ja\" type=\"continuous\"><parent link=\"base\"/><child link=\"a\"/></joint>")
+            format!(
+                "<link name=\"a\"><inertial>{inertial}</inertial></link><joint name=\"ja\" type=\"continuous\"><parent link=\"base\"/><child link=\"a\"/></joint>"
+            )
         };
         let full = "ixx=\"0.1\" ixy=\"0\" ixz=\"0\" iyy=\"0.1\" iyz=\"0\" izz=\"0.1\"";
         assert!(rules(&urdf(&l(&format!("<mass value=\"1\"/><inertia {full}/>")))).is_empty());
@@ -468,17 +489,31 @@ mod tests {
             rules(&urdf(&l(&format!("<mass value=\"0\"/><inertia {full}/>")))),
             ["U002"]
         );
-        assert_eq!(rules(&urdf(&l("<mass value=\"1\"/><inertia ixx=\"0\" ixy=\"0\" ixz=\"0\" iyy=\"0\" iyz=\"0\" izz=\"0\"/>"))), ["U002"]);
-        assert_eq!(rules(&urdf(&l("<mass value=\"1\"/><inertia ixx=\"0.1\" ixy=\"0\" ixz=\"0\" iyy=\"0.1\" iyz=\"0\" izz=\"0.5\"/>"))), ["U002"]);
+        assert_eq!(
+            rules(&urdf(&l(
+                "<mass value=\"1\"/><inertia ixx=\"0\" ixy=\"0\" ixz=\"0\" iyy=\"0\" iyz=\"0\" izz=\"0\"/>"
+            ))),
+            ["U002"]
+        );
+        assert_eq!(
+            rules(&urdf(&l(
+                "<mass value=\"1\"/><inertia ixx=\"0.1\" ixy=\"0\" ixz=\"0\" iyy=\"0.1\" iyz=\"0\" izz=\"0.5\"/>"
+            ))),
+            ["U002"]
+        );
         // A frame link on a fixed joint is merged into its parent: its mass does not matter,
         // but urdfdom still rejects an incomplete <inertia>.
         let fixed = |inertial: &str| {
-            format!("<link name=\"f\"><inertial>{inertial}</inertial></link><joint name=\"jf\" type=\"fixed\"><parent link=\"base\"/><child link=\"f\"/></joint>")
+            format!(
+                "<link name=\"f\"><inertial>{inertial}</inertial></link><joint name=\"jf\" type=\"fixed\"><parent link=\"base\"/><child link=\"f\"/></joint>"
+            )
         };
-        assert!(rules(&urdf(&fixed(&format!(
-            "<mass value=\"0\"/><inertia {full}/>"
-        ))))
-        .is_empty());
+        assert!(
+            rules(&urdf(&fixed(&format!(
+                "<mass value=\"0\"/><inertia {full}/>"
+            ))))
+            .is_empty()
+        );
         assert_eq!(
             rules(&urdf(&fixed("<mass value=\"0\"/><inertia ixx=\"0\"/>"))),
             ["U001"]

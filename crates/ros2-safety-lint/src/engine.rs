@@ -357,11 +357,20 @@ mod tests {
 
     fn p004_lines(yaml: &str) -> Vec<String> {
         let d = analyze_files(&[
-            ("q/package.xml", "<package format=\"3\"><name>q</name></package>"),
-            ("q/CMakeLists.txt", "project(q)\nadd_executable(n src/n.cpp)\ninstall(TARGETS n DESTINATION lib/${PROJECT_NAME})\n"),
+            (
+                "q/package.xml",
+                "<package format=\"3\"><name>q</name></package>",
+            ),
+            (
+                "q/CMakeLists.txt",
+                "project(q)\nadd_executable(n src/n.cpp)\ninstall(TARGETS n DESTINATION lib/${PROJECT_NAME})\n",
+            ),
             ("q/src/n.cpp", CPP),
             ("q/config/p.yaml", yaml),
-            ("q/launch/l.launch.xml", "<launch><node pkg=\"q\" exec=\"n\"><param from=\"$(find-pkg-share q)/config/p.yaml\"/></node></launch>"),
+            (
+                "q/launch/l.launch.xml",
+                "<launch><node pkg=\"q\" exec=\"n\"><param from=\"$(find-pkg-share q)/config/p.yaml\"/></node></launch>",
+            ),
         ]);
         let mut v: Vec<String> = d
             .iter()
@@ -377,8 +386,14 @@ mod tests {
         let child = "<launch>\n<node pkg=\"q\" exec=\"nope\"/>\n</launch>\n";
         let parent = "<launch>\n<include file=\"$(find-pkg-share q)/launch/child.launch.xml\"/>\n</launch>\n";
         let d = analyze_files(&[
-            ("q/package.xml", "<package format=\"3\"><name>q</name></package>"),
-            ("q/CMakeLists.txt", "project(q)\nadd_executable(n src/n.cpp)\ninstall(TARGETS n DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n"),
+            (
+                "q/package.xml",
+                "<package format=\"3\"><name>q</name></package>",
+            ),
+            (
+                "q/CMakeLists.txt",
+                "project(q)\nadd_executable(n src/n.cpp)\ninstall(TARGETS n DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n",
+            ),
             ("q/src/n.cpp", CPP),
             ("q/launch/child.launch.xml", child),
             ("q/launch/parent.launch.xml", parent),

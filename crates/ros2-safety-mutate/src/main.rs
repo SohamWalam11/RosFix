@@ -14,9 +14,9 @@
 
 use rosfix::assist::lexical;
 use rosfix::config::Config;
-use rosfix::engine::{analyze, Analysis, Options};
+use rosfix::engine::{Analysis, Options, analyze};
 use rosfix::facts::{NamePattern, ParamType, ParamValue};
-use rosfix::resolve::{declared_params, is_load_marker, ImplStatus};
+use rosfix::resolve::{ImplStatus, declared_params, is_load_marker};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -305,7 +305,12 @@ fn main() {
                 med(&cols[1]),
                 med(&cols[2])
             );
-            eprintln!("[{name}] ablation (median ms per re-analysis): full {}, cache only {}, cache+reuse {}; result mismatches {mismatches}", med(&cols[0]), med(&cols[1]), med(&cols[2]));
+            eprintln!(
+                "[{name}] ablation (median ms per re-analysis): full {}, cache only {}, cache+reuse {}; result mismatches {mismatches}",
+                med(&cols[0]),
+                med(&cols[1]),
+                med(&cols[2])
+            );
             ablation_rows.push(line);
         }
         if cost[5] > 0 {

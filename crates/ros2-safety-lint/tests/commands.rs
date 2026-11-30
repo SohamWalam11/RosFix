@@ -31,12 +31,30 @@ fn run(args: &[&str], env: &[(&str, &str)]) -> (i32, String, String) {
 fn workspace() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     let files: &[(&str, &str)] = &[
-        ("demo/package.xml", "<package format=\"3\">\n  <name>demo</name>\n  <depend>rclcpp</depend>\n  <depend>std_msgs</depend>\n</package>\n"),
-        ("demo/CMakeLists.txt", "project(demo)\nfind_package(rclcpp REQUIRED)\nfind_package(std_msgs REQUIRED)\nadd_executable(talker src/talker.cpp)\nadd_executable(listener src/listener.cpp)\ninstall(TARGETS talker listener DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\nament_package()\n"),
-        ("demo/src/talker.cpp", "#include <rclcpp/rclcpp.hpp>\n#include <std_msgs/msg/string.hpp>\nclass Talker : public rclcpp::Node {\npublic:\n  Talker() : Node(\"talker\") {\n    declare_parameter(\"rate\", 1.0);\n    pub_ = create_publisher<std_msgs::msg::String>(\"chatter\", 10);\n    timer_ = create_wall_timer(std::chrono::milliseconds(250), [this]() {});\n  }\n  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr pub_;\n  rclcpp::TimerBase::SharedPtr timer_;\n};\n"),
-        ("demo/src/listener.cpp", "#include <rclcpp/rclcpp.hpp>\n#include <std_msgs/msg/string.hpp>\nclass Listener : public rclcpp::Node {\npublic:\n  Listener() : Node(\"listener\") {\n    sub_ = create_subscription<std_msgs::msg::String>(\"chatter\", 10, [](std_msgs::msg::String::SharedPtr) {});\n  }\n  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr sub_;\n};\n"),
-        ("demo/config/talker.yaml", "talker:\n  ros__parameters:\n    rate: 2\n"),
-        ("demo/launch/demo.launch.xml", "<launch>\n  <node pkg=\"demo\" exec=\"talker\">\n    <param from=\"$(find-pkg-share demo)/config/talker.yaml\"/>\n  </node>\n  <node pkg=\"demo\" exec=\"listener\" name=\"say &quot;hi&quot;\"/>\n</launch>\n"),
+        (
+            "demo/package.xml",
+            "<package format=\"3\">\n  <name>demo</name>\n  <depend>rclcpp</depend>\n  <depend>std_msgs</depend>\n</package>\n",
+        ),
+        (
+            "demo/CMakeLists.txt",
+            "project(demo)\nfind_package(rclcpp REQUIRED)\nfind_package(std_msgs REQUIRED)\nadd_executable(talker src/talker.cpp)\nadd_executable(listener src/listener.cpp)\ninstall(TARGETS talker listener DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\nament_package()\n",
+        ),
+        (
+            "demo/src/talker.cpp",
+            "#include <rclcpp/rclcpp.hpp>\n#include <std_msgs/msg/string.hpp>\nclass Talker : public rclcpp::Node {\npublic:\n  Talker() : Node(\"talker\") {\n    declare_parameter(\"rate\", 1.0);\n    pub_ = create_publisher<std_msgs::msg::String>(\"chatter\", 10);\n    timer_ = create_wall_timer(std::chrono::milliseconds(250), [this]() {});\n  }\n  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr pub_;\n  rclcpp::TimerBase::SharedPtr timer_;\n};\n",
+        ),
+        (
+            "demo/src/listener.cpp",
+            "#include <rclcpp/rclcpp.hpp>\n#include <std_msgs/msg/string.hpp>\nclass Listener : public rclcpp::Node {\npublic:\n  Listener() : Node(\"listener\") {\n    sub_ = create_subscription<std_msgs::msg::String>(\"chatter\", 10, [](std_msgs::msg::String::SharedPtr) {});\n  }\n  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr sub_;\n};\n",
+        ),
+        (
+            "demo/config/talker.yaml",
+            "talker:\n  ros__parameters:\n    rate: 2\n",
+        ),
+        (
+            "demo/launch/demo.launch.xml",
+            "<launch>\n  <node pkg=\"demo\" exec=\"talker\">\n    <param from=\"$(find-pkg-share demo)/config/talker.yaml\"/>\n  </node>\n  <node pkg=\"demo\" exec=\"listener\" name=\"say &quot;hi&quot;\"/>\n</launch>\n",
+        ),
     ];
     for (rel, text) in files {
         let p = dir.path().join(rel);
@@ -379,9 +397,18 @@ fn migrate_needs_a_known_source_distribution() {
 fn migrate_reports_an_upstream_rename() {
     let dir = tempfile::tempdir().unwrap();
     let files: &[(&str, &str)] = &[
-        ("bringup/package.xml", "<package format=\"3\"><name>bringup</name><exec_depend>nav2_behaviors</exec_depend></package>"),
-        ("bringup/launch/nav.launch.xml", "<launch><node pkg=\"nav2_behaviors\" exec=\"behavior_server\" name=\"behavior_server\"><param from=\"$(find-pkg-share bringup)/config/b.yaml\"/></node></launch>"),
-        ("bringup/config/b.yaml", "behavior_server:\n  ros__parameters:\n    costmap_topic: local_costmap/costmap_raw\n"),
+        (
+            "bringup/package.xml",
+            "<package format=\"3\"><name>bringup</name><exec_depend>nav2_behaviors</exec_depend></package>",
+        ),
+        (
+            "bringup/launch/nav.launch.xml",
+            "<launch><node pkg=\"nav2_behaviors\" exec=\"behavior_server\" name=\"behavior_server\"><param from=\"$(find-pkg-share bringup)/config/b.yaml\"/></node></launch>",
+        ),
+        (
+            "bringup/config/b.yaml",
+            "behavior_server:\n  ros__parameters:\n    costmap_topic: local_costmap/costmap_raw\n",
+        ),
     ];
     for (rel, text) in files {
         let f = dir.path().join(rel);
@@ -432,7 +459,10 @@ fn triage_explains_a_launch_error_with_its_finding() {
     let dir = tempfile::tempdir().unwrap();
     let launch = "from launch import LaunchDescription\nfrom launch.actions import DeclareLaunchArgument\nfrom launch.substitutions import LaunchConfiguration\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([\n        DeclareLaunchArgument('use_sim_time', default_value='false'),\n        Node(package='demo', executable='talker', parameters=[{'use_sim_time': LaunchConfiguration('use_sim_tme')}]),\n    ])\n";
     for (rel, text) in [
-        ("demo/package.xml", "<package format=\"3\"><name>demo</name><exec_depend>launch_ros</exec_depend></package>"),
+        (
+            "demo/package.xml",
+            "<package format=\"3\"><name>demo</name><exec_depend>launch_ros</exec_depend></package>",
+        ),
         ("demo/launch/a.launch.py", launch),
     ] {
         let f = dir.path().join(rel);
@@ -482,7 +512,10 @@ fn nodl_documents_in_and_out() {
     let pre = prefix.path();
     for (rel, text) in [
         ("share/ament_index/resource_index/packages/bat", ""),
-        ("share/bat/package.xml", "<package format=\"3\"><name>bat</name></package>"),
+        (
+            "share/bat/package.xml",
+            "<package format=\"3\"><name>bat</name></package>",
+        ),
         ("lib/bat/monitor", "#!/bin/sh\n"),
         (
             "share/ament_index/resource_index/nodl/bat__monitor",
@@ -495,9 +528,18 @@ fn nodl_documents_in_and_out() {
     }
     let ws = tempfile::tempdir().unwrap();
     for (rel, text) in [
-        ("robot/package.xml", "<package format=\"3\"><name>robot</name><exec_depend>bat</exec_depend></package>"),
-        ("robot/config/bat.yaml", "monitor:\n  ros__parameters:\n    publish_rate_hz: 2\n    cell_cuont: 6\n"),
-        ("robot/launch/bat.launch.xml", "<launch><node pkg=\"bat\" exec=\"monitor\" name=\"monitor\"><param from=\"$(find-pkg-share robot)/config/bat.yaml\"/></node></launch>"),
+        (
+            "robot/package.xml",
+            "<package format=\"3\"><name>robot</name><exec_depend>bat</exec_depend></package>",
+        ),
+        (
+            "robot/config/bat.yaml",
+            "monitor:\n  ros__parameters:\n    publish_rate_hz: 2\n    cell_cuont: 6\n",
+        ),
+        (
+            "robot/launch/bat.launch.xml",
+            "<launch><node pkg=\"bat\" exec=\"monitor\" name=\"monitor\"><param from=\"$(find-pkg-share robot)/config/bat.yaml\"/></node></launch>",
+        ),
     ] {
         let f = ws.path().join(rel);
         std::fs::create_dir_all(f.parent().unwrap()).unwrap();
@@ -544,9 +586,18 @@ fn nodl_documents_in_and_out() {
     // Out: one document per linked executable, parameters with their literal defaults.
     let src = tempfile::tempdir().unwrap();
     for (rel, text) in [
-        ("talk/package.xml", "<package format=\"3\"><name>talk</name></package>"),
-        ("talk/CMakeLists.txt", "project(talk)\nadd_executable(talker src/t.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\n"),
-        ("talk/src/t.cpp", "#include <rclcpp/rclcpp.hpp>\n#include <std_msgs/msg/string.hpp>\nclass T : public rclcpp::Node { public: T() : Node(\"talker\") {\n  declare_parameter(\"rate\", 2.5);\n  declare_parameter<std::string>(\"frame\", \"map\");\n  declare_parameter(\"gain\", compute_gain());\n  pub_ = create_publisher<std_msgs::msg::String>(\"chatter\", rclcpp::QoS(7).reliable());\n} rclcpp::Publisher<std_msgs::msg::String>::SharedPtr pub_; };\n"),
+        (
+            "talk/package.xml",
+            "<package format=\"3\"><name>talk</name></package>",
+        ),
+        (
+            "talk/CMakeLists.txt",
+            "project(talk)\nadd_executable(talker src/t.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\n",
+        ),
+        (
+            "talk/src/t.cpp",
+            "#include <rclcpp/rclcpp.hpp>\n#include <std_msgs/msg/string.hpp>\nclass T : public rclcpp::Node { public: T() : Node(\"talker\") {\n  declare_parameter(\"rate\", 2.5);\n  declare_parameter<std::string>(\"frame\", \"map\");\n  declare_parameter(\"gain\", compute_gain());\n  pub_ = create_publisher<std_msgs::msg::String>(\"chatter\", rclcpp::QoS(7).reliable());\n} rclcpp::Publisher<std_msgs::msg::String>::SharedPtr pub_; };\n",
+        ),
     ] {
         let f = src.path().join(rel);
         std::fs::create_dir_all(f.parent().unwrap()).unwrap();

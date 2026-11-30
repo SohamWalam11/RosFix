@@ -31,11 +31,7 @@ pub struct Migration {
 }
 
 fn pack_of(d: &str) -> &str {
-    if d == "rolling" {
-        "kilted"
-    } else {
-        d
-    }
+    if d == "rolling" { "kilted" } else { d }
 }
 
 pub fn run(
@@ -128,9 +124,15 @@ mod tests {
     fn reports_a_parameter_removed_upstream() {
         let launch = "from launch import LaunchDescription\nfrom launch_ros.actions import Node\nimport os\nfrom ament_index_python.packages import get_package_share_directory\ndef generate_launch_description():\n    cfg = os.path.join(get_package_share_directory('bringup'), 'config', 'behavior.yaml')\n    return LaunchDescription([\n        Node(package='nav2_behaviors', executable='behavior_server', name='behavior_server', parameters=[cfg]),\n    ])\n";
         let dir = workspace(&[
-            ("bringup/package.xml", "<package format=\"3\"><name>bringup</name><exec_depend>nav2_behaviors</exec_depend></package>"),
+            (
+                "bringup/package.xml",
+                "<package format=\"3\"><name>bringup</name><exec_depend>nav2_behaviors</exec_depend></package>",
+            ),
             ("bringup/launch/nav.launch.py", launch),
-            ("bringup/config/behavior.yaml", "behavior_server:\n  ros__parameters:\n    costmap_topic: local_costmap/costmap_raw\n"),
+            (
+                "bringup/config/behavior.yaml",
+                "behavior_server:\n  ros__parameters:\n    costmap_topic: local_costmap/costmap_raw\n",
+            ),
         ]);
         let m = run(
             &dir,

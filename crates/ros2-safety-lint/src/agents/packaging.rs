@@ -3,7 +3,7 @@
 use super::{Agent, Context};
 use crate::diag::{Diagnostic, Fix, FixSafety, TextEdit};
 use crate::facts::*;
-use crate::resolve::{resolve_lval, ImplStatus};
+use crate::resolve::{ImplStatus, resolve_lval};
 use crate::rules::Severity;
 use crate::source::{FileId, Loc};
 use crate::util::closest;
@@ -263,7 +263,9 @@ fn unknown_executables(cx: &Context, out: &mut Vec<Diagnostic>) {
                     "L001",
                     n.decl.loc,
                     if registers_none {
-                        format!("component `{plugin}` is loaded, but package `{pkg}` registers no components (no `rclcpp_components_register_nodes` in its CMakeLists.txt); the container cannot load it")
+                        format!(
+                            "component `{plugin}` is loaded, but package `{pkg}` registers no components (no `rclcpp_components_register_nodes` in its CMakeLists.txt); the container cannot load it"
+                        )
                     } else {
                         format!("component `{plugin}` is not registered by package `{pkg}`")
                     },
@@ -689,7 +691,10 @@ fn setup_cfg(cx: &Context, out: &mut Vec<Diagnostic>) {
                 let mut d = Diagnostic::new(
                     "L003",
                     Loc::new(cfg, 0, 0),
-                    format!("setup.cfg of `{}` does not install console scripts into `lib/{}`; `ros2 run`/`ros2 launch` will not find them", p.name, p.name),
+                    format!(
+                        "setup.cfg of `{}` does not install console scripts into `lib/{}`; `ros2 run`/`ros2 launch` will not find them",
+                        p.name, p.name
+                    ),
                 );
                 if !has_install {
                     let end = f.text.len();
@@ -752,7 +757,10 @@ fn rosdep_keys(cx: &Context, out: &mut Vec<Diagnostic>) {
             let mut diag = Diagnostic::new(
                 "L009",
                 d.loc,
-                format!("`{n}` (package `{}`) is not a rosdep key or a released package of this ROS distribution, nor a workspace package; `rosdep install` cannot resolve it", p.name),
+                format!(
+                    "`{n}` (package `{}`) is not a rosdep key or a released package of this ROS distribution, nor a workspace package; `rosdep install` cannot resolve it",
+                    p.name
+                ),
             );
             match near {
                 Some(c) => diag = diag.help(format!("Did you mean `{c}`?")),
@@ -1049,11 +1057,26 @@ mod tests {
     #[test]
     fn packaging_checks() {
         let d = analyze_files(&[
-            ("p/package.xml", "<package format=\"3\">\n  <name>p</name>\n  <depend>rclcpp</depend>\n</package>\n"),
-            ("p/CMakeLists.txt", "project(p)\nfind_package(rclcpp REQUIRED)\nfind_package(sensor_msgs REQUIRED)\nadd_executable(talker src/t.cpp)\nadd_executable(hidden src/h.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\nament_package()\n"),
-            ("p/launch/a.launch.xml", "<launch><node pkg=\"p\" exec=\"talkr\"/><node pkg=\"p\" exec=\"hidden\"/><node pkg=\"p\" exec=\"talker\"><param from=\"$(find-pkg-share p)/config/missing.yaml\"/></node></launch>"),
-            ("q/package.xml", "<package format=\"3\"><name>q</name><export><build_type>ament_python</build_type></export></package>"),
-            ("q/setup.py", "from setuptools import setup\nsetup(name='q', entry_points={'console_scripts': ['n = q.n:main']})\n"),
+            (
+                "p/package.xml",
+                "<package format=\"3\">\n  <name>p</name>\n  <depend>rclcpp</depend>\n</package>\n",
+            ),
+            (
+                "p/CMakeLists.txt",
+                "project(p)\nfind_package(rclcpp REQUIRED)\nfind_package(sensor_msgs REQUIRED)\nadd_executable(talker src/t.cpp)\nadd_executable(hidden src/h.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\nament_package()\n",
+            ),
+            (
+                "p/launch/a.launch.xml",
+                "<launch><node pkg=\"p\" exec=\"talkr\"/><node pkg=\"p\" exec=\"hidden\"/><node pkg=\"p\" exec=\"talker\"><param from=\"$(find-pkg-share p)/config/missing.yaml\"/></node></launch>",
+            ),
+            (
+                "q/package.xml",
+                "<package format=\"3\"><name>q</name><export><build_type>ament_python</build_type></export></package>",
+            ),
+            (
+                "q/setup.py",
+                "from setuptools import setup\nsetup(name='q', entry_points={'console_scripts': ['n = q.n:main']})\n",
+            ),
             ("q/setup.cfg", "[metadata]\nname=q\n"),
         ]);
         let ids: Vec<&str> = d.iter().map(|x| x.rule).collect();
@@ -1104,7 +1127,9 @@ ament_package()
     #[test]
     fn component_registration() {
         let launch = |pkg: &str| {
-            format!("from launch import LaunchDescription\nfrom launch_ros.actions import ComposableNodeContainer\nfrom launch_ros.descriptions import ComposableNode\ndef generate_launch_description():\n    return LaunchDescription([ComposableNodeContainer(name='c', namespace='', package='rclcpp_components', executable='component_container', composable_node_descriptions=[ComposableNode(package='{pkg}', plugin='{pkg}::Talker', name='talker')])])\n")
+            format!(
+                "from launch import LaunchDescription\nfrom launch_ros.actions import ComposableNodeContainer\nfrom launch_ros.descriptions import ComposableNode\ndef generate_launch_description():\n    return LaunchDescription([ComposableNodeContainer(name='c', namespace='', package='rclcpp_components', executable='component_container', composable_node_descriptions=[ComposableNode(package='{pkg}', plugin='{pkg}::Talker', name='talker')])])\n"
+            )
         };
         let pkg = |name: &str, cmake: &str, cpp: &str, l: &str| {
             vec![
@@ -1118,7 +1143,16 @@ ament_package()
             ]
         };
         let cpp = |ns: &str, with_macro: bool| {
-            format!("#include <rclcpp/rclcpp.hpp>\nnamespace {ns} {{ class Talker : public rclcpp::Node {{ public: explicit Talker(const rclcpp::NodeOptions & o) : Node(\"talker\", o) {{}} }}; }}\n{}", if with_macro { format!("#include <rclcpp_components/register_node_macro.hpp>\nRCLCPP_COMPONENTS_REGISTER_NODE({ns}::Talker)\n") } else { String::new() })
+            format!(
+                "#include <rclcpp/rclcpp.hpp>\nnamespace {ns} {{ class Talker : public rclcpp::Node {{ public: explicit Talker(const rclcpp::NodeOptions & o) : Node(\"talker\", o) {{}} }}; }}\n{}",
+                if with_macro {
+                    format!(
+                        "#include <rclcpp_components/register_node_macro.hpp>\nRCLCPP_COMPONENTS_REGISTER_NODE({ns}::Talker)\n"
+                    )
+                } else {
+                    String::new()
+                }
+            )
         };
         let mut files = Vec::new();
         // a: no registration at all
@@ -1151,8 +1185,23 @@ ament_package()
     fn interface_packages() {
         let pkg = |name: &str, listed: &str, group: bool| {
             vec![
-                (format!("{name}/package.xml"), format!("<package format=\"3\"><name>{name}</name>{}</package>", if group { "<member_of_group>rosidl_interface_packages</member_of_group>" } else { "" })),
-                (format!("{name}/CMakeLists.txt"), format!("project({name})\nfind_package(rosidl_default_generators REQUIRED)\nrosidl_generate_interfaces(${{PROJECT_NAME}} {listed} DEPENDENCIES std_msgs)\nament_package()\n")),
+                (
+                    format!("{name}/package.xml"),
+                    format!(
+                        "<package format=\"3\"><name>{name}</name>{}</package>",
+                        if group {
+                            "<member_of_group>rosidl_interface_packages</member_of_group>"
+                        } else {
+                            ""
+                        }
+                    ),
+                ),
+                (
+                    format!("{name}/CMakeLists.txt"),
+                    format!(
+                        "project({name})\nfind_package(rosidl_default_generators REQUIRED)\nrosidl_generate_interfaces(${{PROJECT_NAME}} {listed} DEPENDENCIES std_msgs)\nament_package()\n"
+                    ),
+                ),
                 (format!("{name}/msg/A.msg"), "int32 a\n".to_string()),
                 (format!("{name}/msg/B.msg"), "int32 b\n".to_string()),
             ]
@@ -1191,8 +1240,14 @@ ament_package()
             std::fs::create_dir_all(p.parent().unwrap()).unwrap();
             std::fs::write(p, t).unwrap();
         };
-        w("c/package.xml", "<package format=\"3\"><name>c</name><depend>rclcpp</depend><depend>rclcpp_componets</depend><depend>my_private_driver</depend></package>");
-        w("c/CMakeLists.txt", "project(c)\nadd_library(talker SHARED src/t.cpp)\nadd_library(listener SHARED src/l.cpp)\nrclcpp_components_register_nodes(talker \"c::Talker\")\nrclcpp_components_register_nodes(listener \"c::Listener\")\ninstall(TARGETS listener ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)\n");
+        w(
+            "c/package.xml",
+            "<package format=\"3\"><name>c</name><depend>rclcpp</depend><depend>rclcpp_componets</depend><depend>my_private_driver</depend></package>",
+        );
+        w(
+            "c/CMakeLists.txt",
+            "project(c)\nadd_library(talker SHARED src/t.cpp)\nadd_library(listener SHARED src/l.cpp)\nrclcpp_components_register_nodes(talker \"c::Talker\")\nrclcpp_components_register_nodes(listener \"c::Listener\")\ninstall(TARGETS listener ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)\n",
+        );
         let opts = crate::engine::Options {
             distro: Some("jazzy".into()),
             ..Default::default()
@@ -1234,7 +1289,10 @@ ament_package()
     fn install_sources_must_exist() {
         let cmake = "cmake_minimum_required(VERSION 3.8)\nproject(p)\nfind_package(ament_cmake REQUIRED)\ninstall(FILES config/params.yaml config/gone.yaml DESTINATION share/${PROJECT_NAME}/config)\ninstall(PROGRAMS scripts/tool.py DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch maps DESTINATION share/${PROJECT_NAME})\ninstall(FILES include/p/a.h TYPE INCLUDE)\ninstall(FILES win/extra.dll DESTINATION bin OPTIONAL)\ninstall(FILES ${CMAKE_CURRENT_BINARY_DIR}/generated.yaml DESTINATION share/${PROJECT_NAME})\ninstall(FILES ${UNKNOWN_DIR}/x.yaml DESTINATION share/${PROJECT_NAME})\nament_package()\n";
         let d = analyze_files(&[
-            ("p/package.xml", "<package format=\"3\"><name>p</name><export><build_type>ament_cmake</build_type></export></package>"),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name><export><build_type>ament_cmake</build_type></export></package>",
+            ),
             ("p/CMakeLists.txt", cmake),
             ("p/config/params.yaml", "p:\n  ros__parameters:\n    a: 1\n"),
             ("p/launch/a.launch.xml", "<launch/>"),

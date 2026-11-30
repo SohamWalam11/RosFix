@@ -6,9 +6,9 @@
 
 use crate::facts::ParamValue;
 use std::collections::HashMap;
+use yaml_rust2::Event;
 use yaml_rust2::parser::{MarkedEventReceiver, Parser};
 use yaml_rust2::scanner::{Marker, TScalarStyle};
-use yaml_rust2::Event;
 
 #[derive(Debug, Clone)]
 pub enum YNode {

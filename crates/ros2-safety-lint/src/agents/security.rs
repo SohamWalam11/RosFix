@@ -4,7 +4,7 @@ use super::{Agent, Context};
 use crate::diag::Diagnostic;
 use crate::extract::sros2::parse_date_days;
 use crate::facts::EndpointKind;
-use crate::resolve::{expand_name, instance_endpoints, ImplStatus};
+use crate::resolve::{ImplStatus, expand_name, instance_endpoints};
 use crate::util::{closest, today_days};
 
 pub struct SecurityAgent;
@@ -122,7 +122,14 @@ impl Agent for SecurityAgent {
             for n in &root.nodes {
                 if let (Some(enc), false) = (&n.enclave, known.is_empty()) {
                     if !known.iter().any(|k| k == enc) {
-                        let mut d = Diagnostic::new("X004", n.decl.loc, format!("node `{}` uses enclave `{enc}`, which no policy or keystore in the workspace defines", n.display_name()));
+                        let mut d = Diagnostic::new(
+                            "X004",
+                            n.decl.loc,
+                            format!(
+                                "node `{}` uses enclave `{enc}`, which no policy or keystore in the workspace defines",
+                                n.display_name()
+                            ),
+                        );
                         if let Some(c) = closest(enc, known.iter().map(|s| s.as_str())) {
                             d = d.help(format!("Did you mean `{c}`?"));
                         }
@@ -185,11 +192,26 @@ mod tests {
     #[test]
     fn security_checks() {
         let d = analyze_files(&[
-            ("p/package.xml", "<package format=\"3\"><name>p</name></package>"),
-            ("p/sec/governance.xml", "<dds><domain_access_rules><domain_rule><allow_unauthenticated_participants>true</allow_unauthenticated_participants></domain_rule></domain_access_rules></dds>"),
-            ("p/sec/permissions.xml", "<dds><permissions><grant name=\"g\"><subject_name>CN=/t</subject_name><validity><not_before>2020-01-01T00:00:00</not_before><not_after>2021-01-01T00:00:00</not_after></validity><allow_rule><publish><topics><topic>*</topic></topics></publish></allow_rule><default>DENY</default></grant></permissions></dds>"),
-            ("p/sec/policy.xml", "<policy version=\"0.2.0\"><enclaves><enclave path=\"/demo/talker\"><profiles><profile ns=\"/\" node=\"talker\"><topics publish=\"ALLOW\"><topic>chatter</topic></topics></profile></profiles></enclave></enclaves></policy>"),
-            ("p/launch/a.launch.xml", "<launch><node pkg=\"other\" exec=\"x\" ros_args=\"--enclave /demo/talkr\"/></launch>"),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name></package>",
+            ),
+            (
+                "p/sec/governance.xml",
+                "<dds><domain_access_rules><domain_rule><allow_unauthenticated_participants>true</allow_unauthenticated_participants></domain_rule></domain_access_rules></dds>",
+            ),
+            (
+                "p/sec/permissions.xml",
+                "<dds><permissions><grant name=\"g\"><subject_name>CN=/t</subject_name><validity><not_before>2020-01-01T00:00:00</not_before><not_after>2021-01-01T00:00:00</not_after></validity><allow_rule><publish><topics><topic>*</topic></topics></publish></allow_rule><default>DENY</default></grant></permissions></dds>",
+            ),
+            (
+                "p/sec/policy.xml",
+                "<policy version=\"0.2.0\"><enclaves><enclave path=\"/demo/talker\"><profiles><profile ns=\"/\" node=\"talker\"><topics publish=\"ALLOW\"><topic>chatter</topic></topics></profile></profiles></enclave></enclaves></policy>",
+            ),
+            (
+                "p/launch/a.launch.xml",
+                "<launch><node pkg=\"other\" exec=\"x\" ros_args=\"--enclave /demo/talkr\"/></launch>",
+            ),
         ]);
         let ids: Vec<&str> = d.iter().map(|x| x.rule).collect();
         for r in ["X001", "X002", "X003", "X004"] {

@@ -22,8 +22,8 @@
 //!
 //! Usage: rosfix-train [--data f.jsonl]... [--epochs N] [--seed N] [--out learned_weights.rs] [--force] [--dump-tier cases.jsonl] [--decisions held_out.jsonl] [--base-scores scores.jsonl]
 
-use rosfix::assist::learned::{features, Weights, N_FEATURES, N_HIDDEN};
-use rosfix::assist::{decide, decide_lexical, lexical, TOP_K};
+use rosfix::assist::learned::{N_FEATURES, N_HIDDEN, Weights, features};
+use rosfix::assist::{TOP_K, decide, decide_lexical, lexical};
 use rosfix::facts::ParamType;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -805,7 +805,9 @@ fn main() {
             "--decisions" => decisions = Some(PathBuf::from(val())),
             "--base-scores" => base_scores = Some(PathBuf::from(val())),
             _ => {
-                eprintln!("usage: rosfix-train [--data f.jsonl]... [--epochs N] [--seed N] [--per-name N] [--out file.rs] [--force]");
+                eprintln!(
+                    "usage: rosfix-train [--data f.jsonl]... [--epochs N] [--seed N] [--per-name N] [--out file.rs] [--force]"
+                );
                 std::process::exit(2);
             }
         }
@@ -839,7 +841,9 @@ fn main() {
         shipped.n_train, shipped.n_calib, shipped.n_test, shipped.n_test_leaked, shipped.shift
     );
 
-    println!("Held-out packages, name-disjoint (fold 0) — correct / abstained / wrong (for \"absent\" cases abstaining is correct, any pick is wrong):\n");
+    println!(
+        "Held-out packages, name-disjoint (fold 0) — correct / abstained / wrong (for \"absent\" cases abstaining is correct, any pick is wrong):\n"
+    );
     println!("| case | n | lexical | learned |\n|---|---:|---|---|");
     let f = |a: [usize; 3]| format!("{} / {} / {}", a[0], a[1], a[2]);
     for (op, t) in &shipped.result {
@@ -855,7 +859,9 @@ fn main() {
 
     // Cross-validation over package folds, name-disjoint, as rates per held-out case.
     println!("\n{FOLDS}-fold cross-validation (name-disjoint held-out cases):\n");
-    println!("| fold | n | lexical correct | learned correct | lexical wrong | learned wrong |\n|---|---:|---:|---:|---:|---:|");
+    println!(
+        "| fold | n | lexical correct | learned correct | lexical wrong | learned wrong |\n|---|---:|---:|---:|---:|---:|"
+    );
     let mut rates: [Vec<f64>; 4] = Default::default();
     let mut total = Tally::default();
     for (k, r) in runs.iter().enumerate() {
@@ -936,7 +942,9 @@ fn main() {
     let ok =
         total.learned[0] > total.lex[0] && Tally::wrong(total.learned) <= Tally::wrong(total.lex);
     if !ok && !force {
-        eprintln!("not written: across {FOLDS} folds the learned ranker does not beat the lexical ranker on name-disjoint held-out cases (use --force)");
+        eprintln!(
+            "not written: across {FOLDS} folds the learned ranker does not beat the lexical ranker on name-disjoint held-out cases (use --force)"
+        );
         std::process::exit(1);
     }
     let w = shipped.weights.clone();
@@ -944,12 +952,7 @@ fn main() {
     let note = format!(
         "seed {seed}, {epochs} epochs, fold 0: {} train / {} name-disjoint held-out cases; held-out correct {} vs lexical {}, wrong edits {} vs lexical {}\n\
          // {FOLDS}-fold CV (name-disjoint): {summary}",
-        shipped.n_train,
-        all.n,
-        all.learned[0],
-        all.lex[0],
-        all.learned[2],
-        all.lex[2]
+        shipped.n_train, all.n, all.learned[0], all.lex[0], all.learned[2], all.lex[2]
     );
     std::fs::write(&out, render(&w, &note)).unwrap_or_else(|e| panic!("{}: {e}", out.display()));
     eprintln!("wrote {}", out.display());

@@ -1,10 +1,10 @@
 //! Output formats: text, JSON and SARIF 2.1.0.
 
 use crate::diag::{Diagnostic, FixSafety};
-use crate::engine::{fingerprint, Analysis};
-use crate::rules::{self, Severity, RULES};
+use crate::engine::{Analysis, fingerprint};
+use crate::rules::{self, RULES, Severity};
 use crate::source::Loc;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::fmt::Write;
 
 pub struct Style {
@@ -135,7 +135,10 @@ pub fn summary(a: &Analysis, st: &Style, hidden_by_baseline: usize) -> String {
         a.timings.index_ms + a.timings.resolve_ms + a.timings.agents_ms
     );
     if fixable > 0 {
-        let _ = write!(out, "\n{fixable} finding(s) have an automatic fix: run with --fix to preview, --fix --write to apply.");
+        let _ = write!(
+            out,
+            "\n{fixable} finding(s) have an automatic fix: run with --fix to preview, --fix --write to apply."
+        );
     }
     if a.suppressed > 0 {
         let _ = write!(
@@ -188,7 +191,7 @@ pub fn agents_table(a: &Analysis) -> String {
 
 /// Human-readable dump of the resolved launch graph (what rosfix understood).
 pub fn graph(a: &Analysis) -> String {
-    use crate::resolve::{instance_endpoints, ImplStatus};
+    use crate::resolve::{ImplStatus, instance_endpoints};
     let mut out = String::new();
     let (mut total, mut resolved, mut open, mut ext) = (0, 0, 0, 0);
     for r in &a.graph.roots {
@@ -240,7 +243,11 @@ pub fn graph(a: &Analysis) -> String {
             );
         }
     }
-    let _ = writeln!(out, "\n{} launch graphs, {total} node instances: {resolved} linked to source ({open} with open parameters), {ext} external", a.graph.roots.len());
+    let _ = writeln!(
+        out,
+        "\n{} launch graphs, {total} node instances: {resolved} linked to source ({open} with open parameters), {ext} external",
+        a.graph.roots.len()
+    );
     out
 }
 
@@ -259,7 +266,7 @@ struct GraphView {
 
 fn graph_views(a: &Analysis) -> Vec<GraphView> {
     use crate::facts::EndpointKind;
-    use crate::resolve::{instance_endpoints, ImplStatus};
+    use crate::resolve::{ImplStatus, instance_endpoints};
     a.graph
         .roots
         .iter()
@@ -396,7 +403,7 @@ pub fn rdjson(a: &Analysis, verified: Option<&crate::fix::FixReport>) -> String 
 /// or for CARET path definitions; everything here is read from source, nothing is measured.
 pub fn graph_callbacks(a: &Analysis) -> String {
     use crate::facts::{CallbackKind, EndpointKind, ExecutorKind, GroupKind};
-    use crate::resolve::{instance_endpoints, ImplStatus};
+    use crate::resolve::{ImplStatus, instance_endpoints};
     let at = |loc: Loc| {
         let f = a.index.file(loc.file);
         format!("{}:{}", f.rel_path, f.line_col(loc.start).0)

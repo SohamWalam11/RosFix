@@ -80,8 +80,7 @@ const SROS2: Paper = Paper {
     doi: "10.1109/iros47612.2022.9982129",
 };
 const ROS2_SECURITY: Paper = Paper {
-    cite:
-        "Kim et al. Security and Performance Considerations in ROS 2: A Balancing Act. arXiv 2018",
+    cite: "Kim et al. Security and Performance Considerations in ROS 2: A Balancing Act. arXiv 2018",
     doi: "10.48550/arxiv.1809.09566",
 };
 const MOVEIT: Paper = Paper {

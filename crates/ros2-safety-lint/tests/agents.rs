@@ -10,7 +10,7 @@
 //! Set `ROSFIX_SANDBOX_DIR=<dir>` to keep the sandbox on disk (to run the CLI on it).
 
 use rosfix::config::Config;
-use rosfix::engine::{analyze, Analysis, Options};
+use rosfix::engine::{Analysis, Options, analyze};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -32,8 +32,14 @@ fn sandbox() -> Vec<(&'static str, String)> {
     );
 
     // ---- bot: a mobile base (params, topics, executor, qos, simtime, packaging)
-    add("bot/package.xml", "<?xml version=\"1.0\"?>\n<package format=\"3\">\n  <name>bot</name>\n  <depend>rclcpp</depend>\n  <depend>std_msgs</depend>\n  <depend>sensor_msgs</depend>\n  <depend>nav_msgs</depend>\n  <depend>std_srvs</depend>\n  <export><build_type>ament_cmake</build_type></export>\n</package>\n");
-    add("bot/CMakeLists.txt", "cmake_minimum_required(VERSION 3.8)\nproject(bot)\nfind_package(ament_cmake REQUIRED)\nfind_package(rclcpp REQUIRED)\nfind_package(std_msgs REQUIRED)\nfind_package(sensor_msgs REQUIRED)\nfind_package(nav_msgs REQUIRED)\nfind_package(std_srvs REQUIRED)\nadd_executable(driver src/driver.cpp)\nadd_executable(lidar src/lidar.cpp)\ninstall(TARGETS driver lidar DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\nament_package()\n");
+    add(
+        "bot/package.xml",
+        "<?xml version=\"1.0\"?>\n<package format=\"3\">\n  <name>bot</name>\n  <depend>rclcpp</depend>\n  <depend>std_msgs</depend>\n  <depend>sensor_msgs</depend>\n  <depend>nav_msgs</depend>\n  <depend>std_srvs</depend>\n  <export><build_type>ament_cmake</build_type></export>\n</package>\n",
+    );
+    add(
+        "bot/CMakeLists.txt",
+        "cmake_minimum_required(VERSION 3.8)\nproject(bot)\nfind_package(ament_cmake REQUIRED)\nfind_package(rclcpp REQUIRED)\nfind_package(std_msgs REQUIRED)\nfind_package(sensor_msgs REQUIRED)\nfind_package(nav_msgs REQUIRED)\nfind_package(std_srvs REQUIRED)\nadd_executable(driver src/driver.cpp)\nadd_executable(lidar src/lidar.cpp)\ninstall(TARGETS driver lidar DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\nament_package()\n",
+    );
     add(
         "bot/src/driver.cpp",
         r#"#include <rclcpp/rclcpp.hpp>
@@ -100,7 +106,10 @@ public:
 int main(int argc, char** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::make_shared<Lidar>(rclcpp::NodeOptions().use_intra_process_comms(true))); }
 "#,
     );
-    add("bot/config/driver.yaml", "/**/driver:\n  ros__parameters:\n    max_lin_vel: 1.0\n    wheel_radius: 1\n    max_accel: 9.0\ncontroler:\n  ros__parametres:\n    x: 1\n");
+    add(
+        "bot/config/driver.yaml",
+        "/**/driver:\n  ros__parameters:\n    max_lin_vel: 1.0\n    wheel_radius: 1\n    max_accel: 9.0\ncontroler:\n  ros__parametres:\n    x: 1\n",
+    );
     // Key `lidar` while the node runs as /robot1/lidar → P001 (values silently dropped).
     add(
         "bot/config/lidar.yaml",
@@ -122,9 +131,15 @@ int main(int argc, char** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::ma
     );
 
     // ---- svc: rclpy API misuse (api: K002-K006) and an invalid topic name (topics: T006)
-    add("svc/package.xml", "<package format=\"3\"><name>svc</name><depend>rclpy</depend><export><build_type>ament_python</build_type></export></package>");
+    add(
+        "svc/package.xml",
+        "<package format=\"3\"><name>svc</name><depend>rclpy</depend><export><build_type>ament_python</build_type></export></package>",
+    );
     // robot_localization list with a missing entry (localization: H001)
-    add("svc/config/ekf.yaml", "ekf_filter_node:\n  ros__parameters:\n    odom0_config: [true, true, false, false, false, true, false, false, false, false, false, true, false, false]\n");
+    add(
+        "svc/config/ekf.yaml",
+        "ekf_filter_node:\n  ros__parameters:\n    odom0_config: [true, true, false, false, false, true, false, false, false, false, false, true, false, false]\n",
+    );
     add(
         "svc/svc/node.py",
         r#"import rclpy
@@ -184,7 +199,10 @@ class Svc(Node):
 <joint name="thumb_joint" type="revolute"><parent link="palm"/><child link="thumb"/></joint>
 </robot>"#,
     );
-    add("arm/config/controllers.yaml", "controller_manager:\n  ros__parameters:\n    vel_ctrl:\n      type: velocity_controllers/JointGroupVelocityController\n    jtc:\n      type: joint_trajectory_controler/JointTrajectoryController\nvel_ctrl:\n  ros__parameters:\n    joints: [wheel_left, wheel_rigth]\n    gain: -2.0\n    update_rate: 500\n");
+    add(
+        "arm/config/controllers.yaml",
+        "controller_manager:\n  ros__parameters:\n    vel_ctrl:\n      type: velocity_controllers/JointGroupVelocityController\n    jtc:\n      type: joint_trajectory_controler/JointTrajectoryController\nvel_ctrl:\n  ros__parameters:\n    joints: [wheel_left, wheel_rigth]\n    gain: -2.0\n    update_rate: 500\n",
+    );
 
     // ---- velocity_controllers: a controller package with a parameter spec (control: C009)
     add(
@@ -195,7 +213,10 @@ class Svc(Node):
         "velocity_controllers/CMakeLists.txt",
         "project(velocity_controllers)\ngenerate_parameter_library(vc_params src/params.yaml)\n",
     );
-    add("velocity_controllers/src/params.yaml", "velocity_controllers:\n  gain: {\n    type: double,\n    default_value: 1.0,\n    validation: {\n      gt<>: [0.0]\n    }\n  }\n");
+    add(
+        "velocity_controllers/src/params.yaml",
+        "velocity_controllers:\n  gain: {\n    type: double,\n    default_value: 1.0,\n    validation: {\n      gt<>: [0.0]\n    }\n  }\n",
+    );
 
     // ---- nav: Nav2 configuration (nav2)
     add(
@@ -235,9 +256,18 @@ local_costmap:
         "sec/package.xml",
         "<package format=\"3\"><name>sec</name></package>",
     );
-    add("sec/keys/governance.xml", "<dds><domain_access_rules><domain_rule><allow_unauthenticated_participants>true</allow_unauthenticated_participants></domain_rule></domain_access_rules></dds>");
-    add("sec/keys/permissions.xml", "<dds><permissions><grant name=\"g\"><subject_name>CN=/t</subject_name><validity><not_before>2020-01-01T00:00:00</not_before><not_after>2021-01-01T00:00:00</not_after></validity><allow_rule><publish><topics><topic>*</topic></topics></publish></allow_rule><default>DENY</default></grant></permissions></dds>");
-    add("sec/keys/policy.xml", "<policy version=\"0.2.0\"><enclaves><enclave path=\"/demo/talker\"><profiles><profile ns=\"/\" node=\"talker\"><topics publish=\"ALLOW\"><topic>chatter</topic></topics></profile></profiles></enclave></enclaves></policy>");
+    add(
+        "sec/keys/governance.xml",
+        "<dds><domain_access_rules><domain_rule><allow_unauthenticated_participants>true</allow_unauthenticated_participants></domain_rule></domain_access_rules></dds>",
+    );
+    add(
+        "sec/keys/permissions.xml",
+        "<dds><permissions><grant name=\"g\"><subject_name>CN=/t</subject_name><validity><not_before>2020-01-01T00:00:00</not_before><not_after>2021-01-01T00:00:00</not_after></validity><allow_rule><publish><topics><topic>*</topic></topics></publish></allow_rule><default>DENY</default></grant></permissions></dds>",
+    );
+    add(
+        "sec/keys/policy.xml",
+        "<policy version=\"0.2.0\"><enclaves><enclave path=\"/demo/talker\"><profiles><profile ns=\"/\" node=\"talker\"><topics publish=\"ALLOW\"><topic>chatter</topic></topics></profile></profiles></enclave></enclaves></policy>",
+    );
     add(
         "sec/launch/secure.launch.xml",
         "<launch><node pkg=\"bot\" exec=\"lidar\" ros_args=\"--enclave /demo/talkr\"/></launch>",
@@ -249,7 +279,10 @@ local_costmap:
         "arm_moveit/package.xml",
         "<package format=\"3\"><name>arm_moveit</name></package>",
     );
-    add("arm_moveit/config/arm.srdf", "<robot name=\"arm\"><group name=\"manipulator\"><joint name=\"wheel_left\"/><joint name=\"ghost_joint\"/></group></robot>");
+    add(
+        "arm_moveit/config/arm.srdf",
+        "<robot name=\"arm\"><group name=\"manipulator\"><joint name=\"wheel_left\"/><joint name=\"ghost_joint\"/></group></robot>",
+    );
     add(
         "arm_moveit/config/kinematics.yaml",
         "manipulater:
@@ -275,7 +308,10 @@ local_costmap:
     );
 
     // ---- porting: ROS 1 leftovers in a ROS 2 package, and a catkin package (ros1: O001-O003)
-    add("porting/package.xml", "<package format=\"3\"><name>porting</name><buildtool_depend>ament_cmake</buildtool_depend></package>");
+    add(
+        "porting/package.xml",
+        "<package format=\"3\"><name>porting</name><buildtool_depend>ament_cmake</buildtool_depend></package>",
+    );
     add(
         "porting/launch/old.launch",
         "<launch><node pkg=\"porting\" type=\"driver\" name=\"driver\"/></launch>",
@@ -284,10 +320,16 @@ local_costmap:
         "porting/scripts/old_node.py",
         "import rospy\nrospy.init_node('old')\n",
     );
-    add("legacy_driver/package.xml", "<package format=\"2\"><name>legacy_driver</name><buildtool_depend>catkin</buildtool_depend></package>");
+    add(
+        "legacy_driver/package.xml",
+        "<package format=\"2\"><name>legacy_driver</name><buildtool_depend>catkin</buildtool_depend></package>",
+    );
 
     // ---- sim_bridge: ros_gz_bridge topics (gzbridge: G001-G004)
-    add("sim_bridge/package.xml", "<package format=\"3\"><name>sim_bridge</name><exec_depend>ros_gz_bridge</exec_depend></package>");
+    add(
+        "sim_bridge/package.xml",
+        "<package format=\"3\"><name>sim_bridge</name><exec_depend>ros_gz_bridge</exec_depend></package>",
+    );
     add(
         "sim_bridge/config/bridge.yaml",
         "- ros_topic_name: /imu
@@ -322,9 +364,18 @@ local_costmap:
         "lcdemo/package.xml",
         "<package format=\"3\"><name>lcdemo</name></package>",
     );
-    add("lcdemo/CMakeLists.txt", "project(lcdemo)\nadd_executable(planner src/planner.cpp)\nadd_executable(mapper src/mapper.cpp)\ninstall(TARGETS planner mapper DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n");
-    add("lcdemo/src/planner.cpp", "#include <rclcpp_lifecycle/lifecycle_node.hpp>\nclass Planner : public rclcpp_lifecycle::LifecycleNode { public: Planner() : LifecycleNode(\"planner\") {} };\n");
-    add("lcdemo/src/mapper.cpp", "#include <nav2_util/lifecycle_node.hpp>\nclass Mapper : public nav2_util::LifecycleNode { public: Mapper() : LifecycleNode(\"mapper\") {} };\n");
+    add(
+        "lcdemo/CMakeLists.txt",
+        "project(lcdemo)\nadd_executable(planner src/planner.cpp)\nadd_executable(mapper src/mapper.cpp)\ninstall(TARGETS planner mapper DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n",
+    );
+    add(
+        "lcdemo/src/planner.cpp",
+        "#include <rclcpp_lifecycle/lifecycle_node.hpp>\nclass Planner : public rclcpp_lifecycle::LifecycleNode { public: Planner() : LifecycleNode(\"planner\") {} };\n",
+    );
+    add(
+        "lcdemo/src/mapper.cpp",
+        "#include <nav2_util/lifecycle_node.hpp>\nclass Mapper : public nav2_util::LifecycleNode { public: Mapper() : LifecycleNode(\"mapper\") {} };\n",
+    );
     // `planer` is a typo (M002) and `mapper` is not listed (M001).
     add(
         "lcdemo/launch/bringup.launch.py",
@@ -350,9 +401,18 @@ local_costmap:
     );
 
     // ---- comp: a component registered in CMake without RCLCPP_COMPONENTS_REGISTER_NODE (L006)
-    add("comp/package.xml", "<package format=\"3\"><name>comp</name><depend>rclcpp</depend><depend>rclcpp_components</depend></package>");
-    add("comp/CMakeLists.txt", "project(comp)\nfind_package(rclcpp REQUIRED)\nfind_package(rclcpp_components REQUIRED)\nadd_library(talker SHARED src/talker.cpp)\nrclcpp_components_register_nodes(talker \"comp::Talker\")\ninstall(TARGETS talker DESTINATION lib)\n");
-    add("comp/src/talker.cpp", "#include <rclcpp/rclcpp.hpp>\nnamespace comp { class Talker : public rclcpp::Node { public: explicit Talker(const rclcpp::NodeOptions & o) : Node(\"talker\", o) {} }; }\n");
+    add(
+        "comp/package.xml",
+        "<package format=\"3\"><name>comp</name><depend>rclcpp</depend><depend>rclcpp_components</depend></package>",
+    );
+    add(
+        "comp/CMakeLists.txt",
+        "project(comp)\nfind_package(rclcpp REQUIRED)\nfind_package(rclcpp_components REQUIRED)\nadd_library(talker SHARED src/talker.cpp)\nrclcpp_components_register_nodes(talker \"comp::Talker\")\ninstall(TARGETS talker DESTINATION lib)\n",
+    );
+    add(
+        "comp/src/talker.cpp",
+        "#include <rclcpp/rclcpp.hpp>\nnamespace comp { class Talker : public rclcpp::Node { public: explicit Talker(const rclcpp::NodeOptions & o) : Node(\"talker\", o) {} }; }\n",
+    );
 
     // ---- ifaces: an interface package with an unlisted .msg and no group membership (L007, L008)
     add(
@@ -406,12 +466,24 @@ def generate_launch_description():
         "tools/package.xml",
         "<package format=\"3\">\n  <name>tools</name>\n  <depend>rclcpp</depend>\n</package>\n",
     );
-    add("tools/CMakeLists.txt", "project(tools)\nfind_package(rclcpp REQUIRED)\nfind_package(sensor_msgs REQUIRED)\nadd_executable(talker src/t.cpp)\nadd_executable(hidden src/h.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\nament_package()\n");
-    add("tools/launch/tools.launch.xml", "<launch><node pkg=\"tools\" exec=\"hidden\"/><node pkg=\"tools\" exec=\"talker\"><param from=\"$(find-pkg-share tools)/config/missing.yaml\"/></node></launch>");
+    add(
+        "tools/CMakeLists.txt",
+        "project(tools)\nfind_package(rclcpp REQUIRED)\nfind_package(sensor_msgs REQUIRED)\nadd_executable(talker src/t.cpp)\nadd_executable(hidden src/h.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\nament_package()\n",
+    );
+    add(
+        "tools/launch/tools.launch.xml",
+        "<launch><node pkg=\"tools\" exec=\"hidden\"/><node pkg=\"tools\" exec=\"talker\"><param from=\"$(find-pkg-share tools)/config/missing.yaml\"/></node></launch>",
+    );
 
     // ---- pyq: Python package without install_scripts (packaging)
-    add("pyq/package.xml", "<package format=\"3\"><name>pyq</name><export><build_type>ament_python</build_type></export></package>");
-    add("pyq/setup.py", "from setuptools import setup\nsetup(name='pyq', entry_points={'console_scripts': ['n = pyq.n:main']})\n");
+    add(
+        "pyq/package.xml",
+        "<package format=\"3\"><name>pyq</name><export><build_type>ament_python</build_type></export></package>",
+    );
+    add(
+        "pyq/setup.py",
+        "from setuptools import setup\nsetup(name='pyq', entry_points={'console_scripts': ['n = pyq.n:main']})\n",
+    );
     add("pyq/setup.cfg", "[metadata]\nname=pyq\n");
     f
 }
@@ -715,5 +787,7 @@ fn incremental_reanalysis_equals_full_analysis() {
         reused_files > 0 && reused_agents > 0,
         "files reused {reused_files}, agents reused {reused_agents}"
     );
-    eprintln!("{checked} edits: incremental == full; {reused_files} file parses and {reused_agents} agent runs skipped");
+    eprintln!(
+        "{checked} edits: incremental == full; {reused_files} file parses and {reused_agents} agent runs skipped"
+    );
 }

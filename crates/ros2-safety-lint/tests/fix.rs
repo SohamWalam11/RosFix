@@ -21,8 +21,14 @@ fn files() -> Vec<(&'static str, String)> {
     let mut add = |p: &'static str, s: &str| f.push((p, s.to_string()));
 
     // ---- fx: parameters (P001 P002 P003 P004) and packaging (L002 L004)
-    add("fx/package.xml", "<?xml version=\"1.0\"?>\n<package format=\"3\">\n  <name>fx</name>\n  <version>0.1.0</version>\n  <depend>rclcpp</depend>\n  <export>\n    <build_type>ament_cmake</build_type>\n  </export>\n</package>\n");
-    add("fx/CMakeLists.txt", "cmake_minimum_required(VERSION 3.8)\nproject(fx)\nfind_package(ament_cmake REQUIRED)\nfind_package(rclcpp REQUIRED)\nfind_package(std_msgs REQUIRED)\nadd_executable(driver src/driver.cpp)\ninstall(TARGETS driver DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\nament_package()\n");
+    add(
+        "fx/package.xml",
+        "<?xml version=\"1.0\"?>\n<package format=\"3\">\n  <name>fx</name>\n  <version>0.1.0</version>\n  <depend>rclcpp</depend>\n  <export>\n    <build_type>ament_cmake</build_type>\n  </export>\n</package>\n",
+    );
+    add(
+        "fx/CMakeLists.txt",
+        "cmake_minimum_required(VERSION 3.8)\nproject(fx)\nfind_package(ament_cmake REQUIRED)\nfind_package(rclcpp REQUIRED)\nfind_package(std_msgs REQUIRED)\nadd_executable(driver src/driver.cpp)\ninstall(TARGETS driver DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\nament_package()\n",
+    );
     add(
         "fx/src/driver.cpp",
         r#"#include <rclcpp/rclcpp.hpp>
@@ -66,15 +72,30 @@ int main(int argc, char** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::ma
         "slim/package.xml",
         "<package format=\"3\"><name>slim</name></package>",
     );
-    add("slim/CMakeLists.txt", "project(slim)\nfind_package(ament_cmake REQUIRED)\nfind_package(geometry_msgs REQUIRED)\nament_package()\n");
+    add(
+        "slim/CMakeLists.txt",
+        "project(slim)\nfind_package(ament_cmake REQUIRED)\nfind_package(geometry_msgs REQUIRED)\nament_package()\n",
+    );
 
     // ---- crlf: Windows line endings must survive (L002)
-    add("crlf/package.xml", "<package format=\"3\">\r\n  <name>crlf</name>\r\n  <depend>rclcpp</depend>\r\n</package>\r\n");
-    add("crlf/CMakeLists.txt", "project(crlf)\r\nfind_package(ament_cmake REQUIRED)\r\nfind_package(rclcpp REQUIRED)\r\nfind_package(sensor_msgs REQUIRED)\r\nament_package()\r\n");
+    add(
+        "crlf/package.xml",
+        "<package format=\"3\">\r\n  <name>crlf</name>\r\n  <depend>rclcpp</depend>\r\n</package>\r\n",
+    );
+    add(
+        "crlf/CMakeLists.txt",
+        "project(crlf)\r\nfind_package(ament_cmake REQUIRED)\r\nfind_package(rclcpp REQUIRED)\r\nfind_package(sensor_msgs REQUIRED)\r\nament_package()\r\n",
+    );
 
     // ---- pyfx: ament_python package without install_scripts (L003)
-    add("pyfx/package.xml", "<package format=\"3\"><name>pyfx</name><export><build_type>ament_python</build_type></export></package>");
-    add("pyfx/setup.py", "from setuptools import setup\nsetup(name='pyfx', entry_points={'console_scripts': ['n = pyfx.n:main']})\n");
+    add(
+        "pyfx/package.xml",
+        "<package format=\"3\"><name>pyfx</name><export><build_type>ament_python</build_type></export></package>",
+    );
+    add(
+        "pyfx/setup.py",
+        "from setuptools import setup\nsetup(name='pyfx', entry_points={'console_scripts': ['n = pyfx.n:main']})\n",
+    );
     add("pyfx/setup.cfg", "[metadata]\nname=pyfx\n");
 
     // ---- nav: Nav2 configuration (N002 N003 N006)
@@ -92,7 +113,10 @@ int main(int argc, char** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::ma
     );
 
     // ---- arm: ros2_control controller type typo (C003)
-    add("arm/package.xml", "<package format=\"3\">\n  <name>arm</name>\n  <exec_depend>controller_manager</exec_depend>\n  <exec_depend>launch_ros</exec_depend>\n</package>\n");
+    add(
+        "arm/package.xml",
+        "<package format=\"3\">\n  <name>arm</name>\n  <exec_depend>controller_manager</exec_depend>\n  <exec_depend>launch_ros</exec_depend>\n</package>\n",
+    );
     add(
         "arm/urdf/arm.urdf",
         "<robot name=\"arm\"><link name=\"base\"/><link name=\"l1\"/>\n<joint name=\"j1\" type=\"revolute\"><parent link=\"base\"/><child link=\"l1\"/></joint>\n<ros2_control name=\"sys\" type=\"system\"><hardware><plugin>mock_components/GenericSystem</plugin></hardware>\n<joint name=\"j1\"><command_interface name=\"position\"/><state_interface name=\"position\"/></joint>\n</ros2_control></robot>",
@@ -109,7 +133,10 @@ int main(int argc, char** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::ma
     );
 
     // ---- tfdemo: frame looked up with a leading slash (F003)
-    add("tfdemo/package.xml", "<package format=\"3\">\n  <name>tfdemo</name>\n  <exec_depend>launch_ros</exec_depend>\n</package>\n");
+    add(
+        "tfdemo/package.xml",
+        "<package format=\"3\">\n  <name>tfdemo</name>\n  <exec_depend>launch_ros</exec_depend>\n</package>\n",
+    );
     add(
         "tfdemo/launch/frames.launch.py",
         &format!(

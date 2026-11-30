@@ -15,7 +15,7 @@
 
 use crate::engine::Analysis;
 use crate::facts::EndpointKind;
-use crate::resolve::{instance_endpoints, ImplStatus};
+use crate::resolve::{ImplStatus, instance_endpoints};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
@@ -202,17 +202,32 @@ pub fn generate(a: &Analysis, launch: Option<&str>) -> Result<(String, usize), S
 #[cfg(test)]
 mod tests {
     use crate::config::Config;
-    use crate::engine::{analyze, Options};
+    use crate::engine::{Options, analyze};
 
     #[test]
     fn talker_listener_policy() {
         let dir = tempfile::tempdir().unwrap();
         for (rel, text) in [
-            ("p/package.xml", "<package format=\"3\"><name>p</name></package>"),
-            ("p/CMakeLists.txt", "project(p)\nadd_executable(talker src/t.cpp)\nadd_executable(listener src/l.cpp)\ninstall(TARGETS talker listener DESTINATION lib/${PROJECT_NAME})\n"),
-            ("p/src/t.cpp", "class T : public rclcpp::Node { public: T() : Node(\"talker\") { pub_ = create_publisher<std_msgs::msg::String>(\"chatter\", 10); srv_ = create_service<std_srvs::srv::Trigger>(\"~/reset\", cb); } };\n"),
-            ("p/src/l.cpp", "class L : public rclcpp::Node { public: L() : Node(\"listener\") { sub_ = create_subscription<std_msgs::msg::String>(\"chatter\", 10, cb); } };\n"),
-            ("p/launch/a.launch.xml", "<launch><node pkg=\"p\" exec=\"talker\" namespace=\"demo\"/><node pkg=\"p\" exec=\"listener\" namespace=\"demo\"><remap from=\"chatter\" to=\"/demo/chatter\"/></node><node pkg=\"other\" exec=\"x\" name=\"ext\"/></launch>"),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name></package>",
+            ),
+            (
+                "p/CMakeLists.txt",
+                "project(p)\nadd_executable(talker src/t.cpp)\nadd_executable(listener src/l.cpp)\ninstall(TARGETS talker listener DESTINATION lib/${PROJECT_NAME})\n",
+            ),
+            (
+                "p/src/t.cpp",
+                "class T : public rclcpp::Node { public: T() : Node(\"talker\") { pub_ = create_publisher<std_msgs::msg::String>(\"chatter\", 10); srv_ = create_service<std_srvs::srv::Trigger>(\"~/reset\", cb); } };\n",
+            ),
+            (
+                "p/src/l.cpp",
+                "class L : public rclcpp::Node { public: L() : Node(\"listener\") { sub_ = create_subscription<std_msgs::msg::String>(\"chatter\", 10, cb); } };\n",
+            ),
+            (
+                "p/launch/a.launch.xml",
+                "<launch><node pkg=\"p\" exec=\"talker\" namespace=\"demo\"/><node pkg=\"p\" exec=\"listener\" namespace=\"demo\"><remap from=\"chatter\" to=\"/demo/chatter\"/></node><node pkg=\"other\" exec=\"x\" name=\"ext\"/></launch>",
+            ),
         ] {
             let f = dir.path().join(rel);
             std::fs::create_dir_all(f.parent().unwrap()).unwrap();

@@ -202,7 +202,7 @@ fn ros1_launch_construct(f: FileId, text: &str) -> Option<(&'static str, Loc)> {
     for n in root.descendants().filter(|n| n.is_element()) {
         match n.tag_name().name() {
             "node" if n.attribute("type").is_some() && n.attribute("exec").is_none() => {
-                return Some(("`<node type=…>`", loc(n)))
+                return Some(("`<node type=…>`", loc(n)));
             }
             "rosparam" => return Some(("`<rosparam>`", loc(n))),
             _ => {}
@@ -219,7 +219,10 @@ mod tests {
     use super::*;
     use crate::testutil::analyze_files;
 
-    const ROS2_PKG: (&str, &str) = ("p/package.xml", "<package format=\"3\"><name>p</name><buildtool_depend>ament_cmake</buildtool_depend><export><build_type>ament_cmake</build_type></export></package>");
+    const ROS2_PKG: (&str, &str) = (
+        "p/package.xml",
+        "<package format=\"3\"><name>p</name><buildtool_depend>ament_cmake</buildtool_depend><export><build_type>ament_cmake</build_type></export></package>",
+    );
 
     #[test]
     fn python_detection() {
@@ -249,12 +252,27 @@ mod tests {
     fn leftovers_in_a_ros2_package() {
         let d = analyze_files(&[
             ROS2_PKG,
-            ("p/launch/old.launch", "<launch>\n  <node pkg=\"p\" type=\"talker\" name=\"talker\"/>\n</launch>\n"),
-            ("p/launch/new.launch.xml", "<launch>\n  <node pkg=\"p\" exec=\"talker\"/>\n</launch>\n"),
-            ("p/scripts/old_node.py", "#!/usr/bin/env python\nimport rospy\nrospy.init_node('x')\n"),
+            (
+                "p/launch/old.launch",
+                "<launch>\n  <node pkg=\"p\" type=\"talker\" name=\"talker\"/>\n</launch>\n",
+            ),
+            (
+                "p/launch/new.launch.xml",
+                "<launch>\n  <node pkg=\"p\" exec=\"talker\"/>\n</launch>\n",
+            ),
+            (
+                "p/scripts/old_node.py",
+                "#!/usr/bin/env python\nimport rospy\nrospy.init_node('x')\n",
+            ),
             ("p/src/old.cpp", "#include <ros/ros.h>\nint main() {}\n"),
-            ("legacy/package.xml", "<package format=\"2\"><name>legacy</name><buildtool_depend>catkin</buildtool_depend></package>"),
-            ("legacy/launch/a.launch", "<launch><node pkg=\"legacy\" type=\"x\" name=\"x\"/></launch>"),
+            (
+                "legacy/package.xml",
+                "<package format=\"2\"><name>legacy</name><buildtool_depend>catkin</buildtool_depend></package>",
+            ),
+            (
+                "legacy/launch/a.launch",
+                "<launch><node pkg=\"legacy\" type=\"x\" name=\"x\"/></launch>",
+            ),
         ]);
         let o: Vec<(&str, &str)> = d
             .iter()
@@ -262,17 +280,20 @@ mod tests {
             .map(|x| (x.rule, x.message.as_str()))
             .collect();
         assert_eq!(o.len(), 4, "{o:#?}");
-        assert!(o
-            .iter()
-            .any(|(r, m)| *r == "O001" && m.contains("old.launch")));
+        assert!(
+            o.iter()
+                .any(|(r, m)| *r == "O001" && m.contains("old.launch"))
+        );
         assert!(o.iter().any(|(r, m)| *r == "O002" && m.contains("`rospy`")));
-        assert!(o
-            .iter()
-            .any(|(r, m)| *r == "O002" && m.contains("ros/ros.h")));
+        assert!(
+            o.iter()
+                .any(|(r, m)| *r == "O002" && m.contains("ros/ros.h"))
+        );
         // The catkin package itself is reported once, its own launch file is not.
-        assert!(o
-            .iter()
-            .any(|(r, m)| *r == "O003" && m.contains("`legacy`")));
+        assert!(
+            o.iter()
+                .any(|(r, m)| *r == "O003" && m.contains("`legacy`"))
+        );
     }
 
     #[test]
@@ -280,14 +301,23 @@ mod tests {
         let d = analyze_files(&[
             ROS2_PKG,
             // Builds for both ROS versions (REP 149 conditions): its ROS 1 files are intended.
-            ("dual/package.xml", "<package format=\"3\"><name>dual</name><buildtool_depend condition=\"$ROS_VERSION == 1\">catkin</buildtool_depend><buildtool_depend condition=\"$ROS_VERSION == 2\">ament_cmake</buildtool_depend></package>"),
-            ("dual/launch/driver.launch", "<launch><node pkg=\"dual\" type=\"driver\" name=\"d\"/></launch>"),
+            (
+                "dual/package.xml",
+                "<package format=\"3\"><name>dual</name><buildtool_depend condition=\"$ROS_VERSION == 1\">catkin</buildtool_depend><buildtool_depend condition=\"$ROS_VERSION == 2\">ament_cmake</buildtool_depend></package>",
+            ),
+            (
+                "dual/launch/driver.launch",
+                "<launch><node pkg=\"dual\" type=\"driver\" name=\"d\"/></launch>",
+            ),
             ("dual/src/driver_ros1.cpp", "#include <ros/ros.h>\n"),
             // Vendored code and CI scripts.
             ("p/third_party/rosbag/bag.h", "#include <ros/ros.h>\n"),
             ("p/.github/scripts/ros1_check.py", "import rospy\n"),
             // A catkin package vendored inside another package: colcon never sees it.
-            ("p/ros1/roscpp/package.xml", "<package format=\"2\"><name>roscpp</name><buildtool_depend>catkin</buildtool_depend></package>"),
+            (
+                "p/ros1/roscpp/package.xml",
+                "<package format=\"2\"><name>roscpp</name><buildtool_depend>catkin</buildtool_depend></package>",
+            ),
         ]);
         let o: Vec<(&str, &str)> = d
             .iter()
@@ -300,7 +330,10 @@ mod tests {
     #[test]
     fn ros1_only_workspace_is_not_a_leftover() {
         let d = analyze_files(&[
-            ("legacy/package.xml", "<package format=\"2\"><name>legacy</name><buildtool_depend>catkin</buildtool_depend></package>"),
+            (
+                "legacy/package.xml",
+                "<package format=\"2\"><name>legacy</name><buildtool_depend>catkin</buildtool_depend></package>",
+            ),
             ("legacy/scripts/n.py", "import rospy\n"),
         ]);
         assert!(!d.iter().any(|x| x.rule.starts_with('O')), "{d:#?}");

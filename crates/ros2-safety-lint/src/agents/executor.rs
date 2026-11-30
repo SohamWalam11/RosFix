@@ -59,8 +59,14 @@ impl Agent for ExecutorAgent {
                     _ => "parameter callback",
                 };
                 let msg = match &h.local {
-                    None => format!("the {what} returned by `{}` is discarded, so it is destroyed at once and its callback never runs", h.call),
-                    Some(v) => format!("the {what} returned by `{}` is kept only in the local `{v}`, so it is destroyed when the function returns and its callback never runs", h.call),
+                    None => format!(
+                        "the {what} returned by `{}` is discarded, so it is destroyed at once and its callback never runs",
+                        h.call
+                    ),
+                    Some(v) => format!(
+                        "the {what} returned by `{}` is kept only in the local `{v}`, so it is destroyed when the function returns and its callback never runs",
+                        h.call
+                    ),
                 };
                 out.push(
                     Diagnostic::new("E003", h.loc, msg)
@@ -636,8 +642,14 @@ int main() { rclcpp::executors::MultiThreadedExecutor ex; ex.add_node(std::make_
     #[test]
     fn python_sync_call() {
         let d = analyze_files(&[
-            ("p/package.xml", "<package format=\"3\"><name>p</name><export><build_type>ament_python</build_type></export></package>"),
-            ("p/p/n.py", "import rclpy\nfrom rclpy.node import Node\nclass N(Node):\n    def __init__(self):\n        super().__init__('n')\n        self.cli = self.create_client(T, 'srv')\n        self.t = self.create_timer(1.0, self.tick)\n    def tick(self):\n        self.cli.call(T.Request())\n"),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name><export><build_type>ament_python</build_type></export></package>",
+            ),
+            (
+                "p/p/n.py",
+                "import rclpy\nfrom rclpy.node import Node\nclass N(Node):\n    def __init__(self):\n        super().__init__('n')\n        self.cli = self.create_client(T, 'srv')\n        self.t = self.create_timer(1.0, self.tick)\n    def tick(self):\n        self.cli.call(T.Request())\n",
+            ),
         ]);
         assert!(d.iter().any(|x| x.rule == "E001"), "{d:#?}");
     }
@@ -647,9 +659,14 @@ int main() { rclcpp::executors::MultiThreadedExecutor ex; ex.add_node(std::make_
     #[test]
     fn action_sleep_depends_on_executor() {
         let server = |main: &str| {
-            format!("import time\nimport rclpy\nfrom rclpy.node import Node\nfrom rclpy.action import ActionServer\nclass S(Node):\n    def __init__(self):\n        super().__init__('s')\n        self._a = ActionServer(self, Fib, 'fib', self.execute_callback)\n    def execute_callback(self, goal):\n        time.sleep(1)\n        return Fib.Result()\ndef main():\n    rclpy.init()\n    n = S()\n{main}\n")
+            format!(
+                "import time\nimport rclpy\nfrom rclpy.node import Node\nfrom rclpy.action import ActionServer\nclass S(Node):\n    def __init__(self):\n        super().__init__('s')\n        self._a = ActionServer(self, Fib, 'fib', self.execute_callback)\n    def execute_callback(self, goal):\n        time.sleep(1)\n        return Fib.Result()\ndef main():\n    rclpy.init()\n    n = S()\n{main}\n"
+            )
         };
-        let pkg = ("p/package.xml", "<package format=\"3\"><name>p</name><export><build_type>ament_python</build_type></export></package>");
+        let pkg = (
+            "p/package.xml",
+            "<package format=\"3\"><name>p</name><export><build_type>ament_python</build_type></export></package>",
+        );
         let mt = server(
             "    ex = rclpy.executors.MultiThreadedExecutor()\n    rclpy.spin(n, executor=ex)",
         );

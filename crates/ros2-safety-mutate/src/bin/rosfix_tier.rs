@@ -15,7 +15,7 @@
 
 use rosfix::assist::registry::RANK_HEAD;
 use rosfix::assist::{decide, decide_lexical};
-use rosfix_model::train::{Adam, Example, Rng, TrainModel, SHARDS};
+use rosfix_model::train::{Adam, Example, Rng, SHARDS, TrainModel};
 use rosfix_model::{Model, Tier, Tokenizer};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write as _;
@@ -385,7 +385,9 @@ fn run_fold(
         "tier_only_correct": tier_only, "builtin_only_correct": builtin_only,
         "epochs": log, "file": path.display().to_string(), "sha256": sha,
     });
-    eprintln!("fold {test}: tier {tier:?} builtin {bi:?} lexical {lex:?} (correct/abstained/wrong), shift {shift:.1}, {train_secs:.0} s");
+    eprintln!(
+        "fold {test}: tier {tier:?} builtin {bi:?} lexical {lex:?} (correct/abstained/wrong), shift {shift:.1}, {train_secs:.0} s"
+    );
     r
 }
 

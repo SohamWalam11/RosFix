@@ -1,13 +1,12 @@
 [package]
 name = "rosfix"
 version = "0.2.10"
-edition = "2021"
+edition = "2024"
 rust-version = "1.88"
 readme = "../../README.md"
 description = "Static checker for silent ROS 2 misconfigurations: parameters, topic wiring, QoS, executors, ros2_control, Nav2, launch/packaging and SROS2"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/SohamWalam11/ros2-safety-lint"
-homepage = "https://github.com/SohamWalam11/ros2-safety-lint"
 documentation = "https://docs.rs/rosfix"
 keywords = ["ros2", "robotics", "linter", "static-analysis", "launch"]
 categories = ["development-tools", "command-line-utilities"]

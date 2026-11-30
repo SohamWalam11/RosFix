@@ -6,7 +6,7 @@
 
 use crate::config::Config;
 use crate::diag::Diagnostic;
-use crate::engine::{analyze, fingerprint, Analysis, Options};
+use crate::engine::{Analysis, Options, analyze, fingerprint};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -32,11 +32,7 @@ pub struct Delta {
 fn norm_path(p: &Path) -> String {
     let s = p.to_string_lossy().replace('\\', "/");
     let s = s.strip_prefix("//?/").unwrap_or(&s).to_string();
-    if cfg!(windows) {
-        s.to_lowercase()
-    } else {
-        s
-    }
+    if cfg!(windows) { s.to_lowercase() } else { s }
 }
 
 fn line(a: &Analysis, d: &Diagnostic) -> String {

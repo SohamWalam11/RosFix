@@ -262,15 +262,27 @@ mod tests {
 
     #[test]
     fn mixed_and_simulator() {
-        let d = analyze_files(&[(
-            "p/launch/a.launch.py",
-            "from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([\n        Node(package='a', executable='x', name='x', parameters=[{'use_sim_time': True}]),\n        Node(package='b', executable='y', name='y', parameters=[{'use_sim_time': False}]),\n    ])\n",
-        ), ("p/package.xml", "<package format=\"3\"><name>p</name></package>")]);
+        let d = analyze_files(&[
+            (
+                "p/launch/a.launch.py",
+                "from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([\n        Node(package='a', executable='x', name='x', parameters=[{'use_sim_time': True}]),\n        Node(package='b', executable='y', name='y', parameters=[{'use_sim_time': False}]),\n    ])\n",
+            ),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name></package>",
+            ),
+        ]);
         assert!(d.iter().any(|x| x.rule == "S001"), "{d:#?}");
-        let d = analyze_files(&[(
-            "p/launch/b.launch.py",
-            "from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([\n        Node(package='ros_gz_bridge', executable='parameter_bridge'),\n        Node(package='b', executable='y', name='y'),\n    ])\n",
-        ), ("p/package.xml", "<package format=\"3\"><name>p</name></package>")]);
+        let d = analyze_files(&[
+            (
+                "p/launch/b.launch.py",
+                "from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([\n        Node(package='ros_gz_bridge', executable='parameter_bridge'),\n        Node(package='b', executable='y', name='y'),\n    ])\n",
+            ),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name></package>",
+            ),
+        ]);
         assert!(d.iter().any(|x| x.rule == "S002"), "{d:#?}");
     }
 
@@ -297,10 +309,22 @@ mod tests {
   </include>
 </launch>"#;
         let d = analyze_files(&[
-            ("p/package.xml", "<package format=\"3\"><name>p</name></package>"),
-            ("p/CMakeLists.txt", "project(p)\nadd_executable(a src/a.cpp)\nadd_executable(b src/b.cpp)\ninstall(TARGETS a b DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n"),
-            ("p/src/a.cpp", "int main() { auto n = std::make_shared<rclcpp::Node>(\"a\"); }\n"),
-            ("p/src/b.cpp", "int main() { auto n = std::make_shared<rclcpp::Node>(\"b\"); }\n"),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name></package>",
+            ),
+            (
+                "p/CMakeLists.txt",
+                "project(p)\nadd_executable(a src/a.cpp)\nadd_executable(b src/b.cpp)\ninstall(TARGETS a b DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n",
+            ),
+            (
+                "p/src/a.cpp",
+                "int main() { auto n = std::make_shared<rclcpp::Node>(\"a\"); }\n",
+            ),
+            (
+                "p/src/b.cpp",
+                "int main() { auto n = std::make_shared<rclcpp::Node>(\"b\"); }\n",
+            ),
             ("p/launch/inner.launch.xml", inner),
             ("p/launch/top.launch.xml", top),
         ]);

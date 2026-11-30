@@ -2,7 +2,7 @@ use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 use rosfix::config::Config;
 use rosfix::engine::{self, Analysis, Options};
 use rosfix::report::{self, Style};
-use rosfix::rules::{Severity, RULES};
+use rosfix::rules::{RULES, Severity};
 use rosfix::{fix, rules};
 use std::ffi::OsString;
 use std::io::{IsTerminal, Write};
@@ -877,7 +877,9 @@ fn apply_fixes(
         match rosfix::sandbox::verify_build(root, &r, opts.distro.as_deref()) {
             Ok(rosfix::sandbox::Outcome::Passed) => eprintln!("rosfix: build check passed"),
             Ok(rosfix::sandbox::Outcome::Inconclusive(log)) => {
-                eprintln!("rosfix: build check inconclusive: the unmodified workspace does not build either\n{log}")
+                eprintln!(
+                    "rosfix: build check inconclusive: the unmodified workspace does not build either\n{log}"
+                )
             }
             Ok(rosfix::sandbox::Outcome::Failed(log)) => {
                 return Err(format!(
@@ -1243,7 +1245,9 @@ fn shell(path: &Path) -> Result<ExitCode, String> {
                 continue;
             }
             "lsp" => {
-                eprintln!("rosfix: the language server talks to an editor over stdin; start it as `rosfix lsp` from the editor");
+                eprintln!(
+                    "rosfix: the language server talks to an editor over stdin; start it as `rosfix lsp` from the editor"
+                );
                 continue;
             }
             "watch" => eprintln!("rosfix: watch runs until Ctrl-C, which also ends the shell"),
@@ -1337,7 +1341,9 @@ fn policy(a: PolicyArgs) -> Result<ExitCode, String> {
     let (xml, incomplete) = rosfix::policy::generate(&analysis, a.launch.as_deref())?;
     emit(&xml, a.output.as_ref())?;
     if incomplete > 0 {
-        eprintln!("rosfix: {incomplete} profile(s) are incomplete (marked in the policy); complete them with `ros2 security generate_policy`");
+        eprintln!(
+            "rosfix: {incomplete} profile(s) are incomplete (marked in the policy); complete them with `ros2 security generate_policy`"
+        );
     }
     Ok(ExitCode::SUCCESS)
 }
@@ -1489,7 +1495,9 @@ fn run(cli: Run) -> Result<ExitCode, String> {
         match rosfix::fetch::ensure(&analysis.index, cli.show_queries) {
             Ok(o) => {
                 for (repo, n) in &o.built {
-                    eprintln!("rosfix: online: built a local pack from {repo} ({n} package(s) with nodes)");
+                    eprintln!(
+                        "rosfix: online: built a local pack from {repo} ({n} package(s) with nodes)"
+                    );
                 }
                 if !o.unknown.is_empty() {
                     eprintln!(

@@ -590,13 +590,15 @@ mod tests {
         let names: Vec<&str> = m.deps.iter().map(|d| d.name.as_str()).collect();
         assert_eq!(names, ["ament_cmake", "rclcpp", "foo"]);
         assert!(!m.ros1_deps.is_empty());
-        assert!(parse_manifest(
-            0,
-            "<package format=\"3\"><name>q</name><depend>rclcpp</depend></package>"
-        )
-        .unwrap()
-        .ros1_deps
-        .is_empty());
+        assert!(
+            parse_manifest(
+                0,
+                "<package format=\"3\"><name>q</name><depend>rclcpp</depend></package>"
+            )
+            .unwrap()
+            .ros1_deps
+            .is_empty()
+        );
     }
 
     #[test]
@@ -637,12 +639,15 @@ setup(
         let src = "jtc:\n  joints:\n    type: string_array\n    default_value: []\n  gains:\n    __map_joints:\n      p:\n        type: double\n";
         let (d, open) = parse_param_lib_spec(0, src);
         assert!(open);
-        assert!(d
-            .iter()
-            .any(|p| p.name == NamePattern::Exact("joints".into()) && p.ty == ParamType::StrArray));
-        assert!(d
-            .iter()
-            .any(|p| p.name == NamePattern::Suffix(".gains.p".into())
-                || p.name == NamePattern::Suffix(".p".into())));
+        assert!(
+            d.iter()
+                .any(|p| p.name == NamePattern::Exact("joints".into())
+                    && p.ty == ParamType::StrArray)
+        );
+        assert!(
+            d.iter()
+                .any(|p| p.name == NamePattern::Suffix(".gains.p".into())
+                    || p.name == NamePattern::Suffix(".p".into()))
+        );
     }
 }

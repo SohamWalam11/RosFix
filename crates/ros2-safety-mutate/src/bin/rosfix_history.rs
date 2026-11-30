@@ -16,7 +16,7 @@
 //! checked out at each parent commit (do not use a repository with local changes).
 
 use rosfix::config::Config;
-use rosfix::engine::{analyze, fingerprint, Analysis, Options};
+use rosfix::engine::{Analysis, Options, analyze, fingerprint};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -255,7 +255,9 @@ fn main() {
         }
     }
     if repos.is_empty() {
-        eprintln!("usage: rosfix-history <repo>... [--max-commits N] [--out report.md] [--jsonl cases.jsonl]");
+        eprintln!(
+            "usage: rosfix-history <repo>... [--max-commits N] [--out report.md] [--jsonl cases.jsonl]"
+        );
         std::process::exit(2);
     }
     let config = Config::default();
@@ -272,8 +274,14 @@ fn main() {
     }
     // Report.
     let mut md = String::from("# rosfix on real fix commits\n\n");
-    let _ = writeln!(md, "Candidate commits: non-merge, message looks like a fix, only modifies ROS configuration files (≤ 5).\n");
-    let _ = writeln!(md, "| repository | candidates | detected (finding gone after the fix) | with introduced findings |\n|---|---:|---:|---:|");
+    let _ = writeln!(
+        md,
+        "Candidate commits: non-merge, message looks like a fix, only modifies ROS configuration files (≤ 5).\n"
+    );
+    let _ = writeln!(
+        md,
+        "| repository | candidates | detected (finding gone after the fix) | with introduced findings |\n|---|---:|---:|---:|"
+    );
     let mut by_repo: BTreeMap<&str, (usize, usize, usize)> = BTreeMap::new();
     for c in &cases {
         let e = by_repo.entry(&c.repo).or_default();

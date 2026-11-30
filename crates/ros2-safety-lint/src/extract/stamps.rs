@@ -75,7 +75,13 @@ mod tests {
             hits("t.header.stamp = rclcpp::Clock(RCL_ROS_TIME).now();", false),
             1
         );
-        assert_eq!(hits("m->header.stamp = rclcpp::Time(std::chrono::system_clock::now().time_since_epoch().count());", false), 1);
+        assert_eq!(
+            hits(
+                "m->header.stamp = rclcpp::Time(std::chrono::system_clock::now().time_since_epoch().count());",
+                false
+            ),
+            1
+        );
         assert_eq!(hits("msg.header.stamp = now();", false), 0);
         assert_eq!(
             hits("msg.header.stamp = this->get_clock()->now();", false),

@@ -4,7 +4,10 @@ use std::path::Path;
 use std::process::Command;
 
 const FILES: &[(&str, &str)] = &[
-    ("demo/package.xml", "<package format=\"3\">\n  <name>demo</name>\n  <depend>rclcpp</depend>\n</package>\n"),
+    (
+        "demo/package.xml",
+        "<package format=\"3\">\n  <name>demo</name>\n  <depend>rclcpp</depend>\n</package>\n",
+    ),
     (
         "demo/CMakeLists.txt",
         "project(demo)\nfind_package(rclcpp REQUIRED)\nfind_package(std_msgs REQUIRED)\nadd_executable(talker src/talker.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\nament_package()\n",
@@ -13,7 +16,10 @@ const FILES: &[(&str, &str)] = &[
         "demo/src/talker.cpp",
         "#include <rclcpp/rclcpp.hpp>\nclass Talker : public rclcpp::Node {\npublic:\n  Talker() : Node(\"talker\") {\n    declare_parameter(\"max_velocity\", 1.0);\n    declare_parameter(\"rate\", 10);\n  }\n};\n",
     ),
-    ("demo/config/params.yaml", "talker:\n  ros__parameters:\n    max_velocity: 2\n    rate: 5\n"),
+    (
+        "demo/config/params.yaml",
+        "talker:\n  ros__parameters:\n    max_velocity: 2\n    rate: 5\n",
+    ),
     (
         "demo/launch/demo.launch.xml",
         "<launch>\n  <node pkg=\"demo\" exec=\"talker\">\n    <param from=\"$(find-pkg-share demo)/config/params.yaml\"/>\n  </node>\n</launch>\n",
@@ -62,22 +68,24 @@ fn machine_readable_output_is_valid() {
     let ws = workspace();
     let (_, out, _) = rosfix(ws.path(), &["--format", "json"]);
     let v: serde_json::Value = serde_json::from_str(&out).expect("valid JSON");
-    assert!(v["diagnostics"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|d| d["rule"] == "P004"));
+    assert!(
+        v["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["rule"] == "P004")
+    );
     // --fix must not leak text into machine-readable stdout.
     let (_, out, _) = rosfix(ws.path(), &["--format", "sarif", "--fix"]);
     let v: serde_json::Value = serde_json::from_str(&out).expect("valid SARIF");
     assert_eq!(v["version"], "2.1.0");
     let results = v["runs"][0]["results"].as_array().unwrap();
-    assert!(results.iter().all(
-        |r| r["locations"][0]["physicalLocation"]["region"]["startLine"]
+    assert!(results.iter().all(|r| {
+        r["locations"][0]["physicalLocation"]["region"]["startLine"]
             .as_u64()
             .unwrap()
             >= 1
-    ));
+    }));
 }
 
 #[test]
@@ -97,12 +105,16 @@ fn fix_previews_without_writing_then_writes_verified_fixes() {
 
     let (code, _, err) = rosfix(ws.path(), &["--fix", "--write"]);
     assert_eq!(code, 0, "{err}");
-    assert!(std::fs::read_to_string(&params)
-        .unwrap()
-        .contains("max_velocity: 2.0"));
-    assert!(std::fs::read_to_string(&manifest)
-        .unwrap()
-        .contains("<depend>std_msgs</depend>"));
+    assert!(
+        std::fs::read_to_string(&params)
+            .unwrap()
+            .contains("max_velocity: 2.0")
+    );
+    assert!(
+        std::fs::read_to_string(&manifest)
+            .unwrap()
+            .contains("<depend>std_msgs</depend>")
+    );
 
     let (code, out, _) = rosfix(ws.path(), &[]);
     assert_eq!(

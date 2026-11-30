@@ -17,7 +17,7 @@
 //! converters added in newer releases or custom builds cannot produce a false report.
 //! Values filled in later (`{{ … }}`, `$(…)`, `${…}`) are never checked.
 
-use super::{value_span, Agent, Context};
+use super::{Agent, Context, value_span};
 use crate::diag::Diagnostic;
 use crate::extract::yaml::{self, YNode};
 use crate::source::{FileId, Loc};
@@ -269,11 +269,15 @@ fn check_direction(
     }
     let (message, help) = match dir {
         Some(']') if subs && !pubs => (
-            format!("ROS nodes only subscribe to `{topic}`, but `]` bridges it from ROS to Gazebo only, so they never receive Gazebo's messages"),
+            format!(
+                "ROS nodes only subscribe to `{topic}`, but `]` bridges it from ROS to Gazebo only, so they never receive Gazebo's messages"
+            ),
             "Use `[` to bridge from Gazebo to ROS (or `@` for both directions).",
         ),
         Some('[') if pubs && !subs => (
-            format!("ROS nodes only publish `{topic}`, but `[` bridges it from Gazebo to ROS only, so Gazebo never receives these messages"),
+            format!(
+                "ROS nodes only publish `{topic}`, but `[` bridges it from Gazebo to ROS only, so Gazebo never receives these messages"
+            ),
             "Use `]` to bridge from ROS to Gazebo (or `@` for both directions).",
         ),
         _ => return,
@@ -363,7 +367,9 @@ fn check_types(ros: &str, gz: &str) -> Option<TypeIssue> {
                 return None;
             }
             Some(TypeIssue {
-                message: format!("ros_gz_bridge has no converter between `{ros}` and `{gz}`, so this topic is not bridged (\"No template specialization for the pair\")"),
+                message: format!(
+                    "ros_gz_bridge has no converter between `{ros}` and `{gz}`, so this topic is not bridged (\"No template specialization for the pair\")"
+                ),
                 help: Some(format!("`{ros}` converts to {}.", partners.join(", "))),
                 fix: None,
             })
@@ -378,7 +384,9 @@ fn check_types(ros: &str, gz: &str) -> Option<TypeIssue> {
                 return None;
             }
             Some(TypeIssue {
-                message: format!("ros_gz_bridge matches the exact type string `{full}`; `{ros}` matches no converter, so this topic is not bridged"),
+                message: format!(
+                    "ros_gz_bridge matches the exact type string `{full}`; `{ros}` matches no converter, so this topic is not bridged"
+                ),
                 help: None,
                 fix: pair_ok(&full, name).then(|| (true, full.clone())),
             })
@@ -393,7 +401,9 @@ fn check_types(ros: &str, gz: &str) -> Option<TypeIssue> {
             }
             let fixed = format!("gz.msgs.{name}");
             Some(TypeIssue {
-                message: format!("`{gz}` is not a Gazebo type name the bridge matches; write `{fixed}`. As written, this topic is not bridged"),
+                message: format!(
+                    "`{gz}` is not a Gazebo type name the bridge matches; write `{fixed}`. As written, this topic is not bridged"
+                ),
                 help: None,
                 fix: Some((false, fixed)),
             })
@@ -477,7 +487,12 @@ fn check_entry(f: FileId, e: &YNode, out: &mut Vec<Diagnostic>) {
     if text("service_name").is_some() {
         for k in ["gz_req_type_name", "gz_rep_type_name"] {
             if text(k).is_none() {
-                invalid(first, format!("a service entry needs `gz_req_type_name` and `gz_rep_type_name`; `{k}` is missing"));
+                invalid(
+                    first,
+                    format!(
+                        "a service entry needs `gz_req_type_name` and `gz_rep_type_name`; `{k}` is missing"
+                    ),
+                );
             }
         }
     } else if !legacy {
@@ -660,10 +675,12 @@ mod tests {
     fn argument_parsing_matches_parameter_bridge() {
         assert!(parse_argument("/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock").is_ok());
         assert!(parse_argument("/cmd@geometry_msgs/msg/Twist]gz.msgs.Twist").is_ok());
-        assert!(parse_argument(
-            "/s@ros_gz_interfaces/srv/ControlWorld@gz.msgs.WorldControl@gz.msgs.Boolean"
-        )
-        .is_ok_and(|s| s.service));
+        assert!(
+            parse_argument(
+                "/s@ros_gz_interfaces/srv/ControlWorld@gz.msgs.WorldControl@gz.msgs.Boolean"
+            )
+            .is_ok_and(|s| s.service)
+        );
         assert!(parse_argument("/s@ros_gz_interfaces/srv/ControlWorld").is_ok_and(|s| s.service));
         assert!(parse_argument("/bat@sensor_msgs/msg/BatteryState@").is_err());
         assert!(parse_argument("@std_msgs/msg/String@gz.msgs.StringMsg").is_err());
@@ -674,7 +691,9 @@ mod tests {
 
     #[test]
     fn launch_arguments() {
-        let d = launch("'/scan@sensor_msgs/msg/LaserScan[gz.msgs.PointCloudPacked', '/bat@sensor_msgs/msg/BatteryState@', '/chatter@std_msgs/String@gz.msgs.StringMsg', '/cmd_vel@geometry_msgs/msg/Twist]gz::msgs::Twist', '/ok@std_msgs/msg/String@ignition.msgs.StringMsg'");
+        let d = launch(
+            "'/scan@sensor_msgs/msg/LaserScan[gz.msgs.PointCloudPacked', '/bat@sensor_msgs/msg/BatteryState@', '/chatter@std_msgs/String@gz.msgs.StringMsg', '/cmd_vel@geometry_msgs/msg/Twist]gz::msgs::Twist', '/ok@std_msgs/msg/String@ignition.msgs.StringMsg'",
+        );
         let g: Vec<&Diagnostic> = d.iter().filter(|x| x.rule.starts_with('G')).collect();
         assert_eq!(g.len(), 4, "{g:#?}");
         let by = |r: &str, s: &str| {
@@ -683,10 +702,12 @@ mod tests {
                 .copied()
                 .unwrap_or_else(|| panic!("{r} {s}: {g:#?}"))
         };
-        assert!(by("G001", "PointCloudPacked")
-            .help
-            .as_deref()
-            .is_some_and(|h| h.contains("gz.msgs.LaserScan")));
+        assert!(
+            by("G001", "PointCloudPacked")
+                .help
+                .as_deref()
+                .is_some_and(|h| h.contains("gz.msgs.LaserScan"))
+        );
         by("G003", "BatteryState");
         assert!(by("G001", "std_msgs/String").fix.is_some());
         assert!(by("G001", "gz::msgs::Twist").fix.is_some());
@@ -726,10 +747,18 @@ mod tests {
     fn direction_against_the_ros_side() {
         let node = "#include <rclcpp/rclcpp.hpp>\n#include <sensor_msgs/msg/laser_scan.hpp>\nclass Follower : public rclcpp::Node {\npublic:\n  Follower() : Node(\"follower\") {\n    sub_ = create_subscription<sensor_msgs::msg::LaserScan>(\"/scan\", 10, [](sensor_msgs::msg::LaserScan::SharedPtr) {});\n  }\n  rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr sub_;\n};\n";
         let files = |dir: &str| {
-            let py = format!("from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([\n        Node(package='ros_gz_bridge', executable='parameter_bridge', arguments=['/scan@sensor_msgs/msg/LaserScan{dir}gz.msgs.LaserScan']),\n        Node(package='sim', executable='follower'),\n    ])\n");
+            let py = format!(
+                "from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([\n        Node(package='ros_gz_bridge', executable='parameter_bridge', arguments=['/scan@sensor_msgs/msg/LaserScan{dir}gz.msgs.LaserScan']),\n        Node(package='sim', executable='follower'),\n    ])\n"
+            );
             analyze_files(&[
-                ("sim/package.xml", "<package format=\"3\"><name>sim</name><depend>rclcpp</depend><depend>sensor_msgs</depend></package>"),
-                ("sim/CMakeLists.txt", "project(sim)\nfind_package(rclcpp REQUIRED)\nadd_executable(follower src/follower.cpp)\ninstall(TARGETS follower DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\nament_package()\n"),
+                (
+                    "sim/package.xml",
+                    "<package format=\"3\"><name>sim</name><depend>rclcpp</depend><depend>sensor_msgs</depend></package>",
+                ),
+                (
+                    "sim/CMakeLists.txt",
+                    "project(sim)\nfind_package(rclcpp REQUIRED)\nadd_executable(follower src/follower.cpp)\ninstall(TARGETS follower DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\nament_package()\n",
+                ),
                 ("sim/src/follower.cpp", node),
                 ("sim/launch/bridge.launch.py", &py),
             ])
@@ -746,7 +775,9 @@ mod tests {
 
     #[test]
     fn valid_bridges_are_silent() {
-        let d = launch("'/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock', '/tf@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V', '/x@my_msgs/msg/Custom@gz.msgs.Custom', '/s@ros_gz_interfaces/srv/SpawnEntity'");
+        let d = launch(
+            "'/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock', '/tf@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V', '/x@my_msgs/msg/Custom@gz.msgs.Custom', '/s@ros_gz_interfaces/srv/SpawnEntity'",
+        );
         assert!(!d.iter().any(|x| x.rule.starts_with('G')), "{d:#?}");
         let yaml = "- ros_topic_name: /odom\n  ros_type_name: nav_msgs/msg/Odometry\n  gz_type_name: gz.msgs.OdometryWithCovariance\n  direction: GZ_TO_ROS\n  lazy: true\n- service_name: /spawn\n  ros_type_name: ros_gz_interfaces/srv/SpawnEntity\n  gz_req_type_name: gz.msgs.EntityFactory\n  gz_rep_type_name: gz.msgs.Boolean\n";
         let d = analyze_files(&[PKG, ("sim/config/bridge.yaml", yaml)]);

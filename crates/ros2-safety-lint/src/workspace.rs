@@ -5,7 +5,7 @@ use crate::config::Config;
 use crate::extract::{self, launch, params, urdf};
 use crate::facts::*;
 use crate::installed::{self, InstalledEnv};
-use crate::source::{normalize_path, FileId, Loc, SourceFile, SourceMap};
+use crate::source::{FileId, Loc, SourceFile, SourceMap, normalize_path};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 

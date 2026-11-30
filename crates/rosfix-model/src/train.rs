@@ -514,12 +514,7 @@ impl TrainModel {
     /// is cut into at most `SHARDS` contiguous parts; each part's gradient is summed in order
     /// and the parts are added in order, so the result does not depend on the machine's
     /// number of cores. Returns the summed loss.
-    pub fn train_step(
-        &mut self,
-        head: usize,
-        batch: &[Example],
-        opt: &Adam,
-    ) -> f32 {
+    pub fn train_step(&mut self, head: usize, batch: &[Example], opt: &Adam) -> f32 {
         if batch.is_empty() {
             return 0.0;
         }
@@ -533,7 +528,8 @@ impl TrainModel {
                         let mut g = Grads::zeros_like(model);
                         let mut loss = 0.0f32;
                         for e in chunk {
-                            loss += model.rank_loss_into(head, &e.inputs, &e.base, e.answer, &mut g);
+                            loss +=
+                                model.rank_loss_into(head, &e.inputs, &e.base, e.answer, &mut g);
                         }
                         (g, loss)
                     })
@@ -602,7 +598,6 @@ fn slot_lnf(layers: usize) -> usize {
 fn slot_head(layers: usize, h: usize) -> usize {
     4 + 12 * layers + 2 * h
 }
-
 
 impl TrainModel {
     /// The int8 runtime model: matrices and embeddings quantised per row (symmetric, scale =
@@ -809,7 +804,6 @@ fn softmax(x: &mut [f32]) {
         *v /= s;
     }
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -1039,9 +1033,17 @@ mod tests {
     fn threaded_step_equals_serial_shards() {
         let batch: Vec<Example> = (0..13)
             .map(|i| Example {
-                inputs: vec![vec![256, 97 + i, 98], vec![256, 99, i], vec![256, 100 + i % 3]],
+                inputs: vec![
+                    vec![256, 97 + i, 98],
+                    vec![256, 99, i],
+                    vec![256, 100 + i % 3],
+                ],
                 base: vec![0.1 * i as f32, -0.2, 0.0],
-                answer: if i % 3 == 0 { None } else { Some((i % 3) as usize) },
+                answer: if i % 3 == 0 {
+                    None
+                } else {
+                    Some((i % 3) as usize)
+                },
             })
             .collect();
         let opt = Adam::default();

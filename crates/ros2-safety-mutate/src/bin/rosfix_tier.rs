@@ -42,7 +42,11 @@ pub fn read_cases(path: &str) -> Vec<TierCase> {
                 serde_json::from_str(l).unwrap_or_else(|e| panic!("{path}: {e}"));
             let strs = |k: &str| -> Vec<String> {
                 v[k].as_array()
-                    .map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect())
+                    .map(|a| {
+                        a.iter()
+                            .filter_map(|x| x.as_str().map(str::to_string))
+                            .collect()
+                    })
                     .unwrap_or_default()
             };
             TierCase {
@@ -82,7 +86,10 @@ fn stats(cases: &[TierCase], tok: &Tokenizer) {
         "| rule | cases | answer offered | inputs | bytes mean / p95 | tokens mean / p95 / max | {} | context has answer |",
         ctx_names.join(" | ")
     );
-    println!("|---|---:|---:|---:|---|---|{}---:|", "---:|".repeat(tiers.len()));
+    println!(
+        "|---|---:|---:|---:|---|---|{}---:|",
+        "---:|".repeat(tiers.len())
+    );
     for (rule, cs) in &by_rule {
         let mut bytes = Vec::new();
         let mut toks = Vec::new();
@@ -93,7 +100,9 @@ fn stats(cases: &[TierCase], tok: &Tokenizer) {
                 toks.push(tok.encode(inp, usize::MAX).len());
             }
             if let Some(ctx) = c.inputs.first().and_then(|s| s.split_once(" [CTX] ")) {
-                let words = ctx.1.split(|ch: char| !(ch.is_alphanumeric() || ch == '_' || ch == '.'));
+                let words = ctx
+                    .1
+                    .split(|ch: char| !(ch.is_alphanumeric() || ch == '_' || ch == '.'));
                 if c.current != c.target && words.into_iter().any(|w| w == c.target) {
                     leaks += 1;
                 }
@@ -104,12 +113,19 @@ fn stats(cases: &[TierCase], tok: &Tokenizer) {
         let cut: Vec<String> = tiers
             .iter()
             .map(|t| {
-                let c = toks.iter().filter(|&&n| n > t.config().ctx as usize).count();
+                let c = toks
+                    .iter()
+                    .filter(|&&n| n > t.config().ctx as usize)
+                    .count();
                 format!("{:.1}%", 100.0 * c as f64 / n_in as f64)
             })
             .collect();
         let offered = cs.iter().filter(|c| c.answer.is_some()).count();
-        let (bm, tm, tmax) = (mean(&bytes), mean(&toks), toks.iter().copied().max().unwrap_or(0));
+        let (bm, tm, tmax) = (
+            mean(&bytes),
+            mean(&toks),
+            toks.iter().copied().max().unwrap_or(0),
+        );
         println!(
             "| {rule} | {} | {:.1}% | {} | {bm:.0} / {} | {tm:.1} / {} / {tmax} | {} | {leaks} |",
             cs.len(),
@@ -130,7 +146,9 @@ fn stats(cases: &[TierCase], tok: &Tokenizer) {
     }
     let bad = cases
         .iter()
-        .filter(|c| c.inputs.len() != c.options.len() || c.answer.is_some_and(|a| a >= c.options.len()))
+        .filter(|c| {
+            c.inputs.len() != c.options.len() || c.answer.is_some_and(|a| a >= c.options.len())
+        })
         .count();
     println!("\ncases per fold: {per_fold:?}; malformed cases: {bad}");
     println!("cases per corruption: {ops:?}");
@@ -167,7 +185,9 @@ fn score_all(model: &Model, cases: &[&TierCase]) -> Vec<Vec<f32>> {
                 })
             })
             .collect();
-        hs.into_iter().flat_map(|h| h.join().expect("scoring thread")).collect()
+        hs.into_iter()
+            .flat_map(|h| h.join().expect("scoring thread"))
+            .collect()
     })
 }
 
@@ -205,8 +225,12 @@ fn run_fold(
     let seen: BTreeSet<&str> = train.iter().map(|c| c.1.target.as_str()).collect();
     // Residual mode: the built-in ranker's fold-`test` model scores, added to the tier's.
     let base_of = |idx: usize| -> Vec<f32> {
-        base.map(|b| b.get(&(test, idx)).cloned().unwrap_or_else(|| panic!("no base scores for fold {test} case {idx}")))
-            .unwrap_or_default()
+        base.map(|b| {
+            b.get(&(test, idx))
+                .cloned()
+                .unwrap_or_else(|| panic!("no base scores for fold {test} case {idx}"))
+        })
+        .unwrap_or_default()
     };
     let unseen = |f: u8| -> Vec<(usize, &TierCase)> {
         cases
@@ -293,7 +317,10 @@ fn run_fold(
 
     // Calibration: lower all scores until no more wrong edits than the lexical ranker.
     let cal_cases: Vec<&TierCase> = calib_set.iter().map(|x| x.1).collect();
-    let cal_scores = add_base(score_all(&model, &cal_cases), calib_set.iter().map(|x| base_of(x.0)));
+    let cal_scores = add_base(
+        score_all(&model, &cal_cases),
+        calib_set.iter().map(|x| base_of(x.0)),
+    );
     let lex_wrong = cal_cases
         .iter()
         .filter(|c| judge(decide_lexical(&c.current, &c.options), c.answer) == 2)
@@ -319,14 +346,20 @@ fn run_fold(
 
     // Held-out test, case by case against the built-in ranker's fold model.
     let test_cases: Vec<&TierCase> = test_set.iter().map(|x| x.1).collect();
-    let scores = add_base(score_all(&model, &test_cases), test_set.iter().map(|x| base_of(x.0)));
+    let scores = add_base(
+        score_all(&model, &test_cases),
+        test_set.iter().map(|x| base_of(x.0)),
+    );
     let (mut tier, mut bi, mut lex) = ([0usize; 3], [0usize; 3], [0usize; 3]);
     let (mut tier_only, mut builtin_only) = (0usize, 0usize);
     for ((idx, c), s) in test_set.iter().zip(&scores) {
         let d = builtin.get(idx).unwrap_or_else(|| {
             panic!("no built-in decision for case {idx}: run rosfix-train --decisions with the arguments used for --dump-tier")
         });
-        assert!(d.fold == test && d.target == c.target && d.current == c.current, "decisions file does not match the cases (case {idx})");
+        assert!(
+            d.fold == test && d.target == c.target && d.current == c.current,
+            "decisions file does not match the cases (case {idx})"
+        );
         let t = judge(pick(s, 0.0), c.answer);
         let b = judge(d.builtin, c.answer);
         tier[t] += 1;
@@ -336,10 +369,15 @@ fn run_fold(
         builtin_only += usize::from(b == 0 && t != 0);
     }
     let n_builtin = builtin.values().filter(|d| d.fold == test).count();
-    assert_eq!(n_builtin, test_set.len(), "held-out sets differ from rosfix-train's");
+    assert_eq!(
+        n_builtin,
+        test_set.len(),
+        "held-out sets differ from rosfix-train's"
+    );
     let kind = if base.is_some() { "residual" } else { "plain" };
     let path = out.join(format!("{}_{kind}_fold{test}.rfm", o.tier.name()));
-    let sha = rosfix_model::format::save(&path, &model).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let sha = rosfix_model::format::save(&path, &model)
+        .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let r = serde_json::json!({
         "tier": o.tier.name(), "fold": test, "residual": base.is_some(), "n": test_set.len(), "n_calib": cal_cases.len(),
         "train_cases": data.len(), "steps": step, "train_seconds": train_secs, "shift": shift,
@@ -357,7 +395,12 @@ fn add_base(scores: Vec<Vec<f32>>, base: impl Iterator<Item = Vec<f32>>) -> Vec<
     scores
         .into_iter()
         .zip(base)
-        .map(|(s, b)| s.iter().enumerate().map(|(j, x)| x + b.get(j).copied().unwrap_or(0.0)).collect())
+        .map(|(s, b)| {
+            s.iter()
+                .enumerate()
+                .map(|(j, x)| x + b.get(j).copied().unwrap_or(0.0))
+                .collect()
+        })
         .collect()
 }
 
@@ -366,9 +409,23 @@ fn read_base(path: &str) -> BaseScores {
     text.lines()
         .filter(|l| !l.trim().is_empty())
         .map(|l| {
-            let v: serde_json::Value = serde_json::from_str(l).unwrap_or_else(|e| panic!("{path}: {e}"));
-            let s = v["scores"].as_array().map(|a| a.iter().filter_map(|x| x.as_f64().map(|f| f as f32)).collect()).unwrap_or_default();
-            ((v["fold"].as_u64().unwrap_or(0) as u8, v["idx"].as_u64().unwrap_or(0) as usize), s)
+            let v: serde_json::Value =
+                serde_json::from_str(l).unwrap_or_else(|e| panic!("{path}: {e}"));
+            let s = v["scores"]
+                .as_array()
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|x| x.as_f64().map(|f| f as f32))
+                        .collect()
+                })
+                .unwrap_or_default();
+            (
+                (
+                    v["fold"].as_u64().unwrap_or(0) as u8,
+                    v["idx"].as_u64().unwrap_or(0) as usize,
+                ),
+                s,
+            )
         })
         .collect()
 }
@@ -386,7 +443,8 @@ fn read_decisions(path: &str) -> BTreeMap<usize, Decision> {
     text.lines()
         .filter(|l| !l.trim().is_empty())
         .map(|l| {
-            let v: serde_json::Value = serde_json::from_str(l).unwrap_or_else(|e| panic!("{path}: {e}"));
+            let v: serde_json::Value =
+                serde_json::from_str(l).unwrap_or_else(|e| panic!("{path}: {e}"));
             let idx = v["idx"].as_u64().expect("idx") as usize;
             let d = Decision {
                 fold: v["fold"].as_u64().unwrap_or(0) as u8,
@@ -418,17 +476,22 @@ fn main() {
                 kv.insert(k.trim_start_matches("--").to_string(), v.clone());
             }
             let get = |k: &str| kv.get(k).cloned();
-            let need = |k: &str| get(k).unwrap_or_else(|| {
-                eprintln!("{usage}");
-                std::process::exit(2)
-            });
+            let need = |k: &str| {
+                get(k).unwrap_or_else(|| {
+                    eprintln!("{usage}");
+                    std::process::exit(2)
+                })
+            };
             let o = Opts {
-                tier: Tier::parse(&get("tier").unwrap_or("nano".into())).expect("tier: nano|mini|base"),
+                tier: Tier::parse(&get("tier").unwrap_or("nano".into()))
+                    .expect("tier: nano|mini|base"),
                 epochs: get("epochs").and_then(|v| v.parse().ok()).unwrap_or(3),
                 batch: get("batch").and_then(|v| v.parse().ok()).unwrap_or(32),
                 lr: get("lr").and_then(|v| v.parse().ok()).unwrap_or(1e-3),
                 seed: get("seed").and_then(|v| v.parse().ok()).unwrap_or(1),
-                max_steps: get("max-steps").and_then(|v| v.parse().ok()).unwrap_or(usize::MAX),
+                max_steps: get("max-steps")
+                    .and_then(|v| v.parse().ok())
+                    .unwrap_or(usize::MAX),
             };
             let folds: Vec<u8> = get("folds")
                 .unwrap_or("0,1,2,3,4".into())
@@ -441,7 +504,11 @@ fn main() {
             let base = get("base-scores").map(|p| read_base(&p));
             let out = PathBuf::from(need("out"));
             std::fs::create_dir_all(&out).unwrap_or_else(|e| panic!("{}: {e}", out.display()));
-            let results = out.join(format!("{}_{}_results.jsonl", o.tier.name(), if base.is_some() { "residual" } else { "plain" }));
+            let results = out.join(format!(
+                "{}_{}_results.jsonl",
+                o.tier.name(),
+                if base.is_some() { "residual" } else { "plain" }
+            ));
             for k in folds {
                 let r = run_fold(&cases, &builtin, base.as_ref(), &tok, k, &o, &out);
                 let mut f = std::fs::OpenOptions::new()

@@ -19,9 +19,18 @@ fn wanted(p: &Path) -> bool {
         .and_then(|n| n.to_str())
         .unwrap_or("")
         .to_ascii_lowercase();
-    [".yaml", ".yml", ".launch.py", ".launch.xml", ".launch", ".urdf", ".xacro", ".srdf"]
-        .iter()
-        .any(|e| name.ends_with(e))
+    [
+        ".yaml",
+        ".yml",
+        ".launch.py",
+        ".launch.xml",
+        ".launch",
+        ".urdf",
+        ".xacro",
+        ".srdf",
+    ]
+    .iter()
+    .any(|e| name.ends_with(e))
         || name == "package.xml"
 }
 

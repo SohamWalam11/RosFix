@@ -921,7 +921,9 @@ fn main() {
         for (k, run) in runs.iter().enumerate() {
             for (idx, c) in cases.iter().enumerate() {
                 let scores: Vec<f32> = c.x.iter().map(|x| run.weights.forward(x).2).collect();
-                s.push_str(&serde_json::json!({"fold": k, "idx": idx, "scores": scores}).to_string());
+                s.push_str(
+                    &serde_json::json!({"fold": k, "idx": idx, "scores": scores}).to_string(),
+                );
                 s.push('\n');
             }
         }

@@ -22,10 +22,20 @@ fn list_and_pull_without_a_released_tier() {
 
     let (code, out, _) = rosfix(&cache, &["model", "list"]);
     assert_eq!(code, 0);
-    for s in ["builtin", "nano", "mini", "base", "not released", "Model directory:"] {
+    for s in [
+        "builtin",
+        "nano",
+        "mini",
+        "base",
+        "not released",
+        "Model directory:",
+    ] {
         assert!(out.contains(s), "{s} missing from:\n{out}");
     }
-    assert!(out.contains(&cache.join("models").display().to_string()), "{out}");
+    assert!(
+        out.contains(&cache.join("models").display().to_string()),
+        "{out}"
+    );
 
     // Nothing is released: pulling explains it, downloads nothing and fails.
     let (code, out, err) = rosfix(&cache, &["model", "pull", "nano"]);
@@ -40,7 +50,10 @@ fn list_and_pull_without_a_released_tier() {
     // --model nano falls back to the built-in ranker and points at the right fix.
     let ws = cache.join("ws");
     std::fs::create_dir_all(&ws).unwrap();
-    let (_, _, err) = rosfix(&cache, &["check", ws.to_str().unwrap(), "--assist", "--model", "nano"]);
+    let (_, _, err) = rosfix(
+        &cache,
+        &["check", ws.to_str().unwrap(), "--assist", "--model", "nano"],
+    );
     assert!(
         err.contains("no nano model installed") && err.contains("using the built-in ranker"),
         "{err}"

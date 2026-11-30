@@ -81,7 +81,9 @@ impl Tokenizer {
         for t in texts {
             for w in split_words(t) {
                 for piece in w.as_bytes().chunks(MAX_WORD) {
-                    *uniq.entry(piece.iter().map(|&b| u32::from(b)).collect()).or_default() += 1;
+                    *uniq
+                        .entry(piece.iter().map(|&b| u32::from(b)).collect())
+                        .or_default() += 1;
                 }
             }
         }
@@ -162,7 +164,10 @@ impl Tokenizer {
 
     /// The merges as text, one `left right` pair of ids per line.
     pub fn to_text(&self) -> String {
-        self.merges.iter().map(|(a, b)| format!("{a} {b}\n")).collect()
+        self.merges
+            .iter()
+            .map(|(a, b)| format!("{a} {b}\n"))
+            .collect()
     }
 
     /// Parses [`Tokenizer::to_text`]; every id must be a byte or an earlier merge.
@@ -241,7 +246,9 @@ mod tests {
         for t in texts {
             for w in split_words(t) {
                 for piece in w.as_bytes().chunks(MAX_WORD) {
-                    *uniq.entry(piece.iter().map(|&b| u32::from(b)).collect()).or_default() += 1;
+                    *uniq
+                        .entry(piece.iter().map(|&b| u32::from(b)).collect())
+                        .or_default() += 1;
                 }
             }
         }
@@ -327,10 +334,17 @@ mod tests {
 
     #[test]
     fn merges_round_trip_as_text() {
-        let corpus = ["use_sim_time: true", "use_sim_time: false", "base_frame_id: base"];
+        let corpus = [
+            "use_sim_time: true",
+            "use_sim_time: false",
+            "base_frame_id: base",
+        ];
         let tok = Tokenizer::train(corpus.iter().copied(), 30);
         assert_eq!(Tokenizer::from_text(&tok.to_text()).unwrap(), tok);
-        assert!(Tokenizer::from_text("97 98\n300 1\n").is_err(), "id from the future");
+        assert!(
+            Tokenizer::from_text("97 98\n300 1\n").is_err(),
+            "id from the future"
+        );
         assert!(Tokenizer::from_text("97\n").is_err());
     }
 

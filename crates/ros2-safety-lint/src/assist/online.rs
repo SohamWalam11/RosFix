@@ -777,7 +777,8 @@ mod tests {
     #[test]
     fn model_download_allowlist() {
         let hf = "https://huggingface.co/SohamW11/rosfix-assist/resolve/abc123/nano.rfm";
-        let gh = "https://github.com/SohamWalam11/ros2-safety-lint/releases/download/v0.3.0/nano.rfm";
+        let gh =
+            "https://github.com/SohamWalam11/ros2-safety-lint/releases/download/v0.3.0/nano.rfm";
         assert!(model_url_allowed(hf, true) && model_url_allowed(gh, true));
         // First request: only the rosfix model sources, never another repository or host.
         for bad in [
@@ -790,14 +791,20 @@ mod tests {
             assert!(!model_url_allowed(bad, true), "{bad}");
         }
         // Redirects: HTTPS to the download hosts only.
-        assert!(model_url_allowed("https://cas-bridge.xethub.hf.co/xet-bridge-us/a?sig=1", false));
+        assert!(model_url_allowed(
+            "https://cas-bridge.xethub.hf.co/xet-bridge-us/a?sig=1",
+            false
+        ));
         assert!(model_url_allowed(
             "https://release-assets.githubusercontent.com/github-production/x",
             false
         ));
         assert!(!model_url_allowed("http://cdn-lfs.hf.co/x", false));
         assert!(!model_url_allowed("https://example.com/nano.rfm", false));
-        assert!(!model_url_allowed("https://cdn-lfs.hf.co.evil.com/x", false));
+        assert!(!model_url_allowed(
+            "https://cdn-lfs.hf.co.evil.com/x",
+            false
+        ));
         // Location headers: absolute, or relative to the current host; nothing else.
         assert_eq!(
             redirect_target(hf, "/api/resolve-cache/x").as_deref(),

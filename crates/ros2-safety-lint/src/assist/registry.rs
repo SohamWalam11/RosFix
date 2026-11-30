@@ -46,9 +46,13 @@ pub fn model_dir() -> Option<PathBuf> {
 pub enum Installed {
     Missing,
     /// The file of the tier's release.
-    Released { sha256: String },
+    Released {
+        sha256: String,
+    },
     /// A valid model file that is not the released one (it loads only by path).
-    Other { sha256: String },
+    Other {
+        sha256: String,
+    },
     Damaged(String),
 }
 
@@ -72,7 +76,8 @@ pub fn installed_in(dir: &Path, tier: Tier) -> Installed {
 /// deleted if it does not match.
 pub fn install_into(dir: &Path, release: &Release, downloaded: &Path) -> Result<PathBuf, String> {
     let check = || -> Result<(), String> {
-        let bytes = std::fs::read(downloaded).map_err(|e| format!("{}: {e}", downloaded.display()))?;
+        let bytes =
+            std::fs::read(downloaded).map_err(|e| format!("{}: {e}", downloaded.display()))?;
         if bytes.len() as u64 != release.bytes {
             return Err(format!(
                 "downloaded {} bytes, the release has {}",
@@ -88,7 +93,10 @@ pub fn install_into(dir: &Path, release: &Release, downloaded: &Path) -> Result<
             ));
         }
         if model.tier != release.tier {
-            return Err(format!("the file is a `{}` model, not `{}`", model.tier, release.tier));
+            return Err(format!(
+                "the file is a `{}` model, not `{}`",
+                model.tier, release.tier
+            ));
         }
         if model.head(RANK_HEAD).is_none() {
             return Err(format!("the model has no `{RANK_HEAD}` head"));
@@ -117,9 +125,16 @@ fn millions(n: u64) -> String {
 /// `rosfix model list`.
 pub fn list_text() -> String {
     let dir = model_dir();
-    let mut s = String::from("Assist models (use one with `rosfix fix --assist --model <name>`):\n\n");
-    s += &format!("  {:<8} {:>9}  {:<13} {}\n", "name", "numbers", "status", "installed");
-    s += &format!("  {:<8} {:>9}  {:<13} {}\n", "builtin", "321", "built in", "-");
+    let mut s =
+        String::from("Assist models (use one with `rosfix fix --assist --model <name>`):\n\n");
+    s += &format!(
+        "  {:<8} {:>9}  {:<13} {}\n",
+        "name", "numbers", "status", "installed"
+    );
+    s += &format!(
+        "  {:<8} {:>9}  {:<13} {}\n",
+        "builtin", "321", "built in", "-"
+    );
     for t in Tier::ALL {
         let status = if release(t.name()).is_some() {
             "released"
@@ -135,7 +150,12 @@ pub fn list_text() -> String {
             ),
             Some(Installed::Damaged(e)) => format!("damaged: {e}"),
         };
-        s += &format!("  {:<8} {:>9}  {:<13} {inst}\n", t.name(), millions(tier_params(t)), status);
+        s += &format!(
+            "  {:<8} {:>9}  {:<13} {inst}\n",
+            t.name(),
+            millions(tier_params(t)),
+            status
+        );
     }
     match &dir {
         Some(d) => s += &format!("\nModel directory: {}\n", d.display()),
@@ -165,7 +185,8 @@ pub fn pull(name: &str, show_requests: bool) -> Result<String, String> {
              path to --model."
         )
     })?;
-    let dir = model_dir().ok_or("no cache directory to install models in (set ROSFIX_CACHE_DIR)")?;
+    let dir =
+        model_dir().ok_or("no cache directory to install models in (set ROSFIX_CACHE_DIR)")?;
     if let Installed::Released { .. } = installed_in(&dir, tier) {
         return Ok(format!(
             "{name} is already installed ({})",
@@ -428,7 +449,10 @@ mod tests {
         ));
         assert_eq!(swapped.len(), good.len());
         reject(&swapped, &rel, "does not match the release");
-        let other_tier = Release { tier: "nano", ..rel };
+        let other_tier = Release {
+            tier: "nano",
+            ..rel
+        };
         reject(&good, &other_tier, "not `nano`");
         let no_head = format::to_bytes(&tiny(&["confidence"]));
         let sha2 = format::from_bytes(&no_head).unwrap().1;
@@ -460,9 +484,15 @@ mod tests {
         );
         let sha = format::save(&dir.join("nano.rfm"), &m).unwrap();
         // Nothing is released, so a valid file is "another file", loadable only by path.
-        assert_eq!(installed_in(&dir, Tier::Nano), Installed::Other { sha256: sha });
+        assert_eq!(
+            installed_in(&dir, Tier::Nano),
+            Installed::Other { sha256: sha }
+        );
         std::fs::write(dir.join("mini.rfm"), b"not a model").unwrap();
-        assert!(matches!(installed_in(&dir, Tier::Mini), Installed::Damaged(_)));
+        assert!(matches!(
+            installed_in(&dir, Tier::Mini),
+            Installed::Damaged(_)
+        ));
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -470,15 +500,28 @@ mod tests {
     fn pull_refuses_what_is_not_released() {
         assert!(RELEASED.is_empty());
         let e = pull("nano", false).unwrap_err();
-        assert!(e.contains("has not been released") && e.contains("--model"), "{e}");
+        assert!(
+            e.contains("has not been released") && e.contains("--model"),
+            "{e}"
+        );
         assert!(pull("huge", false).unwrap_err().contains("unknown model"));
-        assert!(pull("builtin", false).unwrap().contains("nothing to download"));
+        assert!(pull("builtin", false)
+            .unwrap()
+            .contains("nothing to download"));
     }
 
     #[test]
     fn list_shows_every_model() {
         let s = list_text();
-        for name in ["builtin", "nano", "mini", "base", "not released", "1.46 M", "5.32 M"] {
+        for name in [
+            "builtin",
+            "nano",
+            "mini",
+            "base",
+            "not released",
+            "1.46 M",
+            "5.32 M",
+        ] {
             assert!(s.contains(name), "{name} missing from:\n{s}");
         }
     }

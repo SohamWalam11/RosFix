@@ -245,7 +245,8 @@ mod tests {
             assert!(page.contains(v), "models topic does not mention `{v}`");
         }
         assert!(
-            crate::assist::registry::RELEASED.is_empty() == page.contains("No tier has been released"),
+            crate::assist::registry::RELEASED.is_empty()
+                == page.contains("No tier has been released"),
             "models topic's release status is out of date"
         );
     }

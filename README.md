@@ -151,6 +151,16 @@ and in `rosfix docs`.
 [VS Code extension](https://github.com/SohamWalam11/ros2-safety-lint/tree/main/editors/vscode)
 wraps it.
 
+### AI assistants
+
+`rosfix mcp` is a Model Context Protocol server. An assistant can run the analysis, read
+rules, ask where a parameter's value comes from, and preview verified fixes; writing them
+needs `--allow-write`.
+
+```bash
+claude mcp add rosfix -- rosfix mcp /path/to/ws
+```
+
 ### GitHub Actions
 
 ```yaml

@@ -70,6 +70,31 @@ Keeps running and re-analyses whenever a file changes, printing findings that ap
 that read them run again, so a re-analysis usually takes a fraction of a second. Stop it
 with Ctrl-C.
 
+## mcp
+
+    rosfix mcp [PATH] [--allow-write] [--distro NAME] [--no-ros]
+
+Runs a Model Context Protocol server over stdio, so an AI assistant (Claude Code, Claude
+Desktop, Cursor, VS Code) can use rosfix's analysis. Its tools:
+
+    check        every finding as JSON (optionally of one rule)
+    explain      one rule: what it detects and how to fix it
+    why          where a node's parameters come from and which value wins
+    graph        the resolved launch graph (json, text or mermaid)
+    fix_preview  the verified fixes as a unified diff; writes nothing
+    fix_apply    writes the verified fixes (only with --allow-write)
+
+Each tool takes an optional `path`; the default is PATH. The rule list and every topic of
+this manual are readable resources (`rosfix://rules`, `rosfix://docs/<topic>`). Without
+`--allow-write` the server never changes a file, and with it only fixes that pass the
+same verification as `rosfix fix` are written. Nothing uses the network.
+
+To add it to Claude Code:
+
+    claude mcp add rosfix -- rosfix mcp /path/to/ws
+
+Other clients take the same command in their MCP server settings.
+
 ## lsp
 
     rosfix lsp [PATH]

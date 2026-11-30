@@ -75,6 +75,14 @@ enum Cmd {
     Watch(WatchArgs),
     /// Run as a language server over stdio, for editors
     Lsp(TargetArgs),
+    /// Run as a Model Context Protocol server over stdio, for AI assistants
+    Mcp {
+        #[command(flatten)]
+        target: TargetArgs,
+        /// Offer the fix_apply tool, which writes verified fixes to the workspace
+        #[arg(long)]
+        allow_write: bool,
+    },
     /// Print the resolved launch graph: nodes, and the topics that connect them
     Graph(GraphArgs),
     /// Show where a node's parameters come from: declaration, every file or launch value that
@@ -722,6 +730,25 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
             r.watch = true;
             r.watch_interval_ms = a.interval_ms;
             run(r)
+        }
+        Cmd::Mcp {
+            target,
+            allow_write,
+        } => {
+            let prep = |path: Option<&str>| {
+                let mut r = Run::new(&target);
+                if let Some(p) = path {
+                    r.path = PathBuf::from(p);
+                    r.path_flag = None;
+                }
+                prepare(&r)
+            };
+            let server = rosfix::mcp::Server {
+                prepare: &prep,
+                allow_write,
+            };
+            server.serve(&mut std::io::stdin().lock(), &mut std::io::stdout().lock());
+            Ok(ExitCode::SUCCESS)
         }
         Cmd::Lsp(t) => {
             let mut r = Run::new(&t);

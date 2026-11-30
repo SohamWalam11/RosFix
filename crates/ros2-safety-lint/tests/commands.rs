@@ -258,6 +258,107 @@ fn sarif_merge_keeps_one_run_per_tool() {
     assert!(err.contains("appears twice"), "{err}");
 }
 
+/// Runs `rosfix mcp` with one JSON-RPC message per line; returns the replies by id.
+fn mcp_session(args: &[&str], msgs: &[serde_json::Value]) -> Vec<serde_json::Value> {
+    use std::io::Write as _;
+    let mut c = Command::new(env!("CARGO_BIN_EXE_rosfix"));
+    c.arg("mcp")
+        .args(args)
+        .env_remove("ROS_DISTRO")
+        .env_remove("AMENT_PREFIX_PATH")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped());
+    let mut child = c.spawn().unwrap();
+    let mut input = String::new();
+    for m in msgs {
+        input.push_str(&m.to_string());
+        input.push('\n');
+    }
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(input.as_bytes())
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect()
+}
+
+#[test]
+fn mcp_server_lists_tools_and_answers_calls() {
+    use serde_json::json;
+    let ws = workspace();
+    let call = |id: u64, name: &str, args: serde_json::Value| json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": name, "arguments": args}});
+    let r = mcp_session(
+        &[p(ws.path()), "--no-ros"],
+        &[
+            json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/initialized"}),
+            json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
+            call(3, "check", json!({"rule": "P004"})),
+            call(4, "explain", json!({"rule": "p004"})),
+            call(5, "fix_preview", json!({})),
+            call(6, "fix_apply", json!({})),
+            json!({"jsonrpc": "2.0", "id": 7, "method": "resources/read", "params": {"uri": "rosfix://rules"}}),
+            json!({"jsonrpc": "2.0", "id": 8, "method": "no/such"}),
+            call(9, "why", json!({"node": "talker", "param": "rate"})),
+        ],
+    );
+    // One reply per request; the notification gets none.
+    assert_eq!(r.len(), 9, "{r:#?}");
+    let by = |id: u64| r.iter().find(|m| m["id"] == id).unwrap();
+    assert_eq!(by(1)["result"]["protocolVersion"], "2025-03-26");
+    let names: Vec<&str> = by(2)["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| t["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["check", "explain", "why", "graph", "fix_preview"]);
+    let text = |id: u64| {
+        by(id)["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    };
+    let findings: serde_json::Value = serde_json::from_str(&text(3)).unwrap();
+    let rules: Vec<&str> = findings["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["rule"].as_str().unwrap())
+        .collect();
+    assert!(
+        !rules.is_empty() && rules.iter().all(|r| *r == "P004"),
+        "{rules:?}"
+    );
+    assert!(text(4).starts_with("P004 "), "{}", text(4));
+    assert!(text(5).contains("+    rate: 2.0"), "{}", text(5));
+    assert_eq!(by(6)["result"]["isError"], true);
+    assert!(text(6).contains("--allow-write"));
+    assert!(by(7)["result"]["contents"][0]["text"]
+        .as_str()
+        .unwrap()
+        .contains("| P003 |"));
+    assert_eq!(by(8)["error"]["code"], -32601);
+    assert!(text(9).contains("rate"), "{}", text(9));
+    // Nothing was written without --allow-write.
+    let yaml = std::fs::read_to_string(ws.path().join("demo/config/talker.yaml")).unwrap();
+    assert!(yaml.contains("rate: 2\n"));
+
+    // With --allow-write, fix_apply is offered and writes the verified fix.
+    let r = mcp_session(
+        &[p(ws.path()), "--no-ros", "--allow-write"],
+        &[call(1, "fix_apply", json!({}))],
+    );
+    assert_eq!(r[0]["result"]["isError"], false, "{r:#?}");
+    let yaml = std::fs::read_to_string(ws.path().join("demo/config/talker.yaml")).unwrap();
+    assert!(yaml.contains("rate: 2.0"), "{yaml}");
+}
+
 #[test]
 fn html_report_has_findings_agents_and_graph() {
     let ws = workspace();

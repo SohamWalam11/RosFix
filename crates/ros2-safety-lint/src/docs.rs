@@ -8,7 +8,8 @@ use crate::rules::RULES;
 use std::fmt::Write;
 
 /// (name, one-line description, text); `None` marks a generated topic.
-const TOPICS: &[(&str, &str, Option<&str>)] = &[
+/// The manual's topics: (name, one-line description, file).
+pub const TOPICS: &[(&str, &str, Option<&str>)] = &[
     (
         "overview",
         "what rosfix is and how one analysis works",

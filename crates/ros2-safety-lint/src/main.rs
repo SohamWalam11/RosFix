@@ -124,6 +124,23 @@ enum Cmd {
         /// Topic name, or `all` for the whole manual
         topic: Option<String>,
     },
+    /// Assist models: list the tiers, or download and verify a released one
+    #[command(subcommand)]
+    Model(ModelCmd),
+}
+
+#[derive(Subcommand)]
+enum ModelCmd {
+    /// Show each model, whether it is released and whether it is installed
+    List,
+    /// Download a released tier (nano, mini, base), check its SHA-256 and install it
+    Pull {
+        /// Tier to download
+        tier: String,
+        /// Print the download URL before fetching it
+        #[arg(long)]
+        show_queries: bool,
+    },
 }
 
 #[derive(Args, Clone)]
@@ -706,6 +723,14 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
         Cmd::Shell { path } => shell(&path),
         Cmd::Docs { topic } => {
             print!("{}", rosfix::docs::render(topic.as_deref())?);
+            Ok(ExitCode::SUCCESS)
+        }
+        Cmd::Model(ModelCmd::List) => {
+            print!("{}", rosfix::assist::registry::list_text());
+            Ok(ExitCode::SUCCESS)
+        }
+        Cmd::Model(ModelCmd::Pull { tier, show_queries }) => {
+            println!("{}", rosfix::assist::registry::pull(&tier, show_queries)?);
             Ok(ExitCode::SUCCESS)
         }
     }

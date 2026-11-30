@@ -29,6 +29,24 @@ pub struct FetchRequest {
     /// Source archives to download and unpack (see `crate::fetch`).
     #[serde(default)]
     pub tarballs: Vec<TarballRequest>,
+    /// Files to download as they are (released model tiers, see `assist::registry::pull`).
+    #[serde(default)]
+    pub files: Vec<FileRequest>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct FileRequest {
+    pub url: String,
+    /// File the body is written to.
+    pub dest: PathBuf,
+    /// Larger responses are refused.
+    pub max_bytes: u64,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default, Clone)]
+pub struct FileResult {
+    pub bytes: u64,
+    pub error: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -57,6 +75,9 @@ pub struct FetchResponse {
     /// url → result
     #[serde(default)]
     pub tarballs: BTreeMap<String, TarballResult>,
+    /// url → result
+    #[serde(default)]
+    pub files: BTreeMap<String, FileResult>,
 }
 
 /// Search phrase per rule. Purely generic: nothing from the user's workspace. Rules without a
@@ -409,6 +430,104 @@ pub fn allowed(url: &str, searxng: Option<&str>) -> bool {
     false
 }
 
+/// Where released model files may be downloaded from: the rosfix model repository on Hugging
+/// Face or the rosfix GitHub releases.
+const MODEL_SOURCES: &[&str] = &[
+    "https://huggingface.co/SohamW11/rosfix-assist/resolve/",
+    "https://github.com/SohamWalam11/ros2-safety-lint/releases/download/",
+];
+/// Hosts those sources redirect downloads to (signed, short-lived URLs).
+const MODEL_CDN_HOSTS: &[&str] = &[
+    "huggingface.co",
+    "cdn-lfs.hf.co",
+    "cdn-lfs-us-1.hf.co",
+    "cas-bridge.xethub.hf.co",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+];
+
+/// The allowlist for model downloads: the first request must go to a model source, and every
+/// redirect must stay on HTTPS and on one of the sources' download hosts.
+pub fn model_url_allowed(url: &str, first_hop: bool) -> bool {
+    if first_hop {
+        return MODEL_SOURCES.iter().any(|p| url.starts_with(p)) && !url.contains("..");
+    }
+    url.starts_with("https://") && host_of(url).is_some_and(|h| MODEL_CDN_HOSTS.contains(&h))
+}
+
+/// The URL a `Location` header points to, relative to `current` (absolute or host-relative
+/// only).
+pub fn redirect_target(current: &str, location: &str) -> Option<String> {
+    if location.starts_with("https://") || location.starts_with("http://") {
+        return Some(location.to_string());
+    }
+    if location.starts_with('/') && !location.starts_with("//") {
+        let host = host_of(current)?;
+        return Some(format!("https://{host}{location}"));
+    }
+    None
+}
+
+#[cfg(feature = "online")]
+fn get_file(f: &FileRequest) -> FileResult {
+    let run = || -> Result<u64, String> {
+        let mut url = f.url.clone();
+        if !model_url_allowed(&url, true) {
+            return Err(format!("blocked (not a model source): {url}"));
+        }
+        // Redirects are followed by hand, so that every hop is checked against the allowlist.
+        let agent: ureq::Agent = ureq::Agent::config_builder()
+            .timeout_global(Some(Duration::from_secs(1800)))
+            .max_redirects(0)
+            .max_redirects_will_error(false)
+            .https_only(true)
+            .user_agent("rosfix")
+            .build()
+            .into();
+        for _ in 0..5 {
+            let mut resp = agent.get(&url).call().map_err(|e| e.to_string())?;
+            if resp.status().is_redirection() {
+                let loc = resp
+                    .headers()
+                    .get("location")
+                    .and_then(|v| v.to_str().ok())
+                    .ok_or("redirect without a Location header")?;
+                let next = redirect_target(&url, loc).ok_or("unusable redirect")?;
+                if !model_url_allowed(&next, false) {
+                    return Err(format!(
+                        "blocked redirect to {}",
+                        host_of(&next).unwrap_or("an unknown host")
+                    ));
+                }
+                url = next;
+                continue;
+            }
+            let mut reader = resp.body_mut().with_config().limit(f.max_bytes).reader();
+            let mut out = std::fs::File::create(&f.dest).map_err(|e| e.to_string())?;
+            return std::io::copy(&mut reader, &mut out).map_err(|e| e.to_string());
+        }
+        Err("too many redirects".into())
+    };
+    match run() {
+        Ok(bytes) => FileResult { bytes, error: None },
+        Err(e) => {
+            let _ = std::fs::remove_file(&f.dest);
+            FileResult {
+                bytes: 0,
+                error: Some(e),
+            }
+        }
+    }
+}
+
+#[cfg(not(feature = "online"))]
+fn get_file(_f: &FileRequest) -> FileResult {
+    FileResult {
+        bytes: 0,
+        error: Some("this rosfix build has no online support (feature `online`)".into()),
+    }
+}
+
 #[cfg(feature = "online")]
 fn get_json(url: &str, searxng: Option<&str>) -> Result<serde_json::Value, String> {
     if !allowed(url, searxng) {
@@ -524,6 +643,9 @@ fn fetch_all(req: &FetchRequest) -> FetchResponse {
     }
     for t in req.tarballs.iter().take(16) {
         resp.tarballs.insert(t.url.clone(), get_tarball(t));
+    }
+    for f in req.files.iter().take(4) {
+        resp.files.insert(f.url.clone(), get_file(f));
     }
     let sx = req.searxng_url.as_deref();
     for q in req.queries.iter().take(MAX_QUERIES) {
@@ -651,6 +773,43 @@ fn html_unescape(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn model_download_allowlist() {
+        let hf = "https://huggingface.co/SohamW11/rosfix-assist/resolve/abc123/nano.rfm";
+        let gh = "https://github.com/SohamWalam11/ros2-safety-lint/releases/download/v0.3.0/nano.rfm";
+        assert!(model_url_allowed(hf, true) && model_url_allowed(gh, true));
+        // First request: only the rosfix model sources, never another repository or host.
+        for bad in [
+            "https://huggingface.co/someone-else/model/resolve/main/nano.rfm",
+            "http://huggingface.co/SohamW11/rosfix-assist/resolve/main/nano.rfm",
+            "https://github.com/evil/ros2-safety-lint/releases/download/v1/nano.rfm",
+            "https://huggingface.co/SohamW11/rosfix-assist/resolve/main/../../x",
+            "https://cas-bridge.xethub.hf.co/xet-bridge/abc",
+        ] {
+            assert!(!model_url_allowed(bad, true), "{bad}");
+        }
+        // Redirects: HTTPS to the download hosts only.
+        assert!(model_url_allowed("https://cas-bridge.xethub.hf.co/xet-bridge-us/a?sig=1", false));
+        assert!(model_url_allowed(
+            "https://release-assets.githubusercontent.com/github-production/x",
+            false
+        ));
+        assert!(!model_url_allowed("http://cdn-lfs.hf.co/x", false));
+        assert!(!model_url_allowed("https://example.com/nano.rfm", false));
+        assert!(!model_url_allowed("https://cdn-lfs.hf.co.evil.com/x", false));
+        // Location headers: absolute, or relative to the current host; nothing else.
+        assert_eq!(
+            redirect_target(hf, "/api/resolve-cache/x").as_deref(),
+            Some("https://huggingface.co/api/resolve-cache/x")
+        );
+        assert_eq!(
+            redirect_target(hf, "https://cdn-lfs.hf.co/a").as_deref(),
+            Some("https://cdn-lfs.hf.co/a")
+        );
+        assert_eq!(redirect_target(hf, "//evil.com/a"), None);
+        assert_eq!(redirect_target(hf, "relative/path"), None);
+    }
 
     #[test]
     fn allowlist() {

@@ -31,15 +31,161 @@ impl Agent for ParamsAgent {
         super::GRAPH_INPUTS
     }
     fn relevant(&self, cx: &Context) -> bool {
-        !cx.ix.param_files.is_empty() || cx.graph.instances().any(|(_, _, n)| !n.params.is_empty())
+        !cx.ix.param_files.is_empty()
+            || cx.graph.instances().any(|(_, _, n)| !n.params.is_empty())
+            || cx.ix.code.values().any(|c| {
+                c.nodes
+                    .iter()
+                    .any(|n| !n.params.is_empty() || !n.callbacks.is_empty())
+            })
     }
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
+        code_parameter_use(cx, out);
         p002_missing_ros_parameters(cx, out);
         p001_unmatched_keys(cx, out);
         super::cross::run(cx, out);
         for (_, _, inst) in cx.graph.instances() {
             p003_p004(cx, inst, out);
             p005_required(cx, inst, out);
+        }
+    }
+}
+
+/// P009: a node reads a parameter it never declares (`get_parameter("x")` throws
+/// ParameterNotDeclaredException). Only reads on the node itself, in classes that derive
+/// directly from Node/LifecycleNode, in packages where every declaration is known.
+/// P010: `declare_parameter` inside a subscription, timer or service callback: the second
+/// call throws ParameterAlreadyDeclaredException (unless guarded by `has_parameter`).
+fn code_parameter_use(cx: &Context, out: &mut Vec<Diagnostic>) {
+    use crate::source::Loc;
+    use std::collections::HashMap;
+    static CPP: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    static PY: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let cpp = CPP.get_or_init(|| {
+        regex::Regex::new(r#"(\w+\s*(?:->|\.)\s*)?\bget_parameter\s*\(\s*"([^"]+)"\s*\)"#).unwrap()
+    });
+    let py = PY.get_or_init(|| {
+        regex::Regex::new(r#"(\w+\s*\.\s*)?\bget_parameter\s*\(\s*['"]([^'"]+)['"]\s*\)"#).unwrap()
+    });
+    static LIT: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let lit = LIT.get_or_init(|| {
+        regex::Regex::new(r#"\bdeclare_parameter(?:<[^>]*>)?\s*\(\s*["']"#).unwrap()
+    });
+    let direct_base = |b: &str| {
+        let b = b.trim_start_matches("public").trim();
+        matches!(
+            b,
+            "Node" | "rclcpp::Node" | "LifecycleNode" | "rclcpp_lifecycle::LifecycleNode"
+        )
+    };
+    // Per package: every literal declaration, and whether any declaration is dynamic.
+    let mut declared: HashMap<Option<usize>, (HashSet<String>, bool)> = HashMap::new();
+    for (f, c) in &cx.ix.code {
+        let e = declared
+            .entry(cx.ix.file_pkg.get(*f).copied().flatten())
+            .or_default();
+        for n in &c.nodes {
+            e.1 |= n.params_open;
+            for p in &n.params {
+                match &p.name {
+                    NamePattern::Exact(s) => {
+                        e.0.insert(s.clone());
+                    }
+                    _ => e.1 = true,
+                }
+            }
+        }
+        for (_, d) in &c.class_params {
+            match d.as_ref().map(|d| &d.name) {
+                Some(NamePattern::Exact(s)) => {
+                    e.0.insert(s.clone());
+                }
+                _ => e.1 = true,
+            }
+        }
+        e.1 |= !c.param_prefixes.is_empty() || c.loads_plugins;
+        // generate_parameter_library declares its parameters from a spec file.
+        e.1 |= cx.ix.file(*f).text.contains("ParamListener");
+    }
+    // Package source text, to see whether a name also appears outside `get_parameter`
+    // (passed to a project's own declaration helper, for instance).
+    let pkg_text = |pkg: Option<usize>| -> String {
+        cx.ix
+            .code
+            .keys()
+            .filter(|g| cx.ix.file_pkg.get(**g).copied().flatten() == pkg)
+            .map(|g| cx.ix.file(*g).text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    let mut texts: HashMap<Option<usize>, String> = HashMap::new();
+    let mut files: Vec<&crate::source::FileId> = cx.ix.code.keys().collect();
+    files.sort();
+    for &f in files {
+        let file = cx.ix.file(f);
+        if cx.config.is_test_path(&file.rel_path) {
+            continue;
+        }
+        let facts = &cx.ix.code[&f];
+        let text = &file.text;
+        let python = file.rel_path.ends_with(".py");
+        // P010
+        for n in &facts.nodes {
+            for r in super::code::repeating_callback_ranges(text, facts, n) {
+                let body = super::code::slice(text, r);
+                if body.contains("has_parameter") {
+                    continue;
+                }
+                // Literal names only: names built at run time are usually declared once each.
+                if let Some(m) = lit.find(body) {
+                    let at = r.0 + m.start();
+                    out.push(Diagnostic::new("P010", Loc::new(f, at, at + "declare_parameter".len()), "`declare_parameter` runs inside a callback: the second call throws ParameterAlreadyDeclaredException (and a parameter callback cannot declare at all)")
+                        .help("Declare the parameter once in the constructor (or `on_configure`), and read it with `get_parameter` in the callback."));
+                }
+            }
+        }
+        // P009
+        let pkg = cx.ix.file_pkg.get(f).copied().flatten();
+        let Some((names, open)) = declared.get(&pkg) else {
+            continue;
+        };
+        if *open {
+            continue;
+        }
+        let re = if python { py } else { cpp };
+        for cap in re.captures_iter(text) {
+            let recv = cap
+                .get(1)
+                .map(|m| m.as_str().trim_end_matches(['-', '>', '.', ' ']).trim());
+            if recv.is_some_and(|r| r != "this" && r != "self") {
+                continue;
+            }
+            let name = &cap[2];
+            if names.contains(name) {
+                continue;
+            }
+            let all = texts.entry(pkg).or_insert_with(|| pkg_text(pkg));
+            let quoted = |q: char| all.matches(&format!("{q}{name}{q}")).count();
+            let reads = re.captures_iter(all).filter(|c| &c[2] == name).count();
+            if quoted('"') + quoted('\'') > reads {
+                continue;
+            }
+            let m = cap.get(0).unwrap();
+            let Some(fi) = super::code::enclosing(facts, m.start()) else {
+                continue;
+            };
+            // The class must derive from Node directly: a custom base may declare it.
+            let ok_class = fi.class.is_some()
+                && cx.ix.code.values().flat_map(|c| &c.nodes).any(|n| {
+                    n.class_name == fi.class
+                        && n.base.as_deref().is_some_and(direct_base)
+                        && (n.lang == Lang::Python) == python
+                });
+            if !ok_class {
+                continue;
+            }
+            out.push(Diagnostic::new("P009", Loc::new(f, m.start(), m.end()), format!("`{name}` is read with `get_parameter` but never declared in this package, so the call throws ParameterNotDeclaredException"))
+                .help(format!("Declare it first: `declare_parameter(\"{name}\", <default>)`.")));
         }
     }
 }

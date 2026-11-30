@@ -75,9 +75,14 @@ impl Agent for SimTimeAgent {
             .iter()
             .any(|r| r.nodes.len() > 1 || has_simulator(r))
             || cx.ix.code.values().any(|c| !c.wall_stamps.is_empty())
+            || cx
+                .graph
+                .instances()
+                .any(|(_, _, n)| sim_value(n) == Sim::True)
     }
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
         wall_stamps(cx, out);
+        ctor_now(cx, out);
         for root in &cx.graph.roots {
             let nodes: Vec<(&NodeInstance, Sim)> = root
                 .nodes
@@ -188,6 +193,52 @@ fn wall_stamps(cx: &Context, out: &mut Vec<Diagnostic>) {
                             )
                             .related(n.decl.loc, "launched with use_sim_time: true here")
                             .help("Use the node's clock: `now()` / `get_clock()->now()` in C++, `self.get_clock().now()` in Python."),
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// S005: a sim-time node stores `now()` in its constructor. No `/clock` message has arrived
+/// yet, so the ROS clock still reads 0 there; start times and timeouts computed from it are
+/// wrong.
+fn ctor_now(cx: &Context, out: &mut Vec<Diagnostic>) {
+    use std::collections::BTreeSet;
+    static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let re = RE.get_or_init(|| {
+        regex::Regex::new(r"(\b\w+_|this->\w+|self\.\w+)\s*=\s*(?:this->|self\.)?(?:now\(\)|get_clock\(\)\s*(?:->|\.)\s*now\(\))").unwrap()
+    });
+    let mut done: BTreeSet<(usize, usize)> = BTreeSet::new();
+    for root in &cx.graph.roots {
+        for n in root.nodes.iter().filter(|n| sim_value(n) == Sim::True) {
+            for &(f, idx) in &n.impls {
+                let Some(code) = cx.ix.code.get(&f) else {
+                    continue;
+                };
+                let Some(imp) = code.nodes.get(idx) else {
+                    continue;
+                };
+                if imp.class_name.is_none() || cx.config.is_test_path(&cx.ix.file(f).rel_path) {
+                    continue;
+                }
+                let text = &cx.ix.file(f).text;
+                for fi in code
+                    .functions
+                    .iter()
+                    .filter(|fi| fi.class == imp.class_name && super::code::is_ctor(fi, imp.lang))
+                {
+                    let body = super::code::slice(text, (fi.start, fi.end));
+                    for m in re.find_iter(body) {
+                        let start = fi.start + m.start();
+                        if !done.insert((f, start)) {
+                            continue;
+                        }
+                        out.push(
+                            Diagnostic::new("S005", crate::source::Loc::new(f, start, fi.start + m.end()), format!("node `{}` runs with `use_sim_time: true`, but its constructor stores `now()` before any `/clock` message has arrived, so the value is 0", n.display_name()))
+                                .related(n.decl.loc, "launched with use_sim_time: true here")
+                                .help("Take the time when it is first needed (in a callback), or wait until the clock has started (rclcpp `get_clock()->wait_until_started()`, Iron and later)."),
                         );
                     }
                 }

@@ -59,6 +59,7 @@ pub const GRAPH_INPUTS: &[FileKind] = &[
 ];
 
 pub mod api;
+pub mod code;
 pub mod control;
 pub mod cross;
 pub mod executor;

@@ -19,6 +19,191 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub struct TfAgent;
 
+/// Top-level comma-separated arguments of the call whose `(` is at `open`; None when the
+/// parentheses do not close.
+fn call_args(text: &str, open: usize) -> Option<(Vec<&str>, usize)> {
+    let b = text.as_bytes();
+    let (mut depth, mut start, mut args) = (0i32, open + 1, Vec::new());
+    for (i, &c) in b.iter().enumerate().skip(open) {
+        match c {
+            b'(' | b'[' | b'{' => depth += 1,
+            b')' | b']' | b'}' => {
+                depth -= 1;
+                if depth == 0 {
+                    let a = text[start..i].trim();
+                    if !a.is_empty() {
+                        args.push(a);
+                    }
+                    return Some((args, i + 1));
+                }
+            }
+            b',' if depth == 1 => {
+                args.push(text[start..i].trim());
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// F008: `lookupTransform(target, source, now())` without a timeout. The newest transform
+/// is always older than "now", so the lookup fails with "Lookup would require extrapolation
+/// into the future" unless it waits. Not reported when the function first checks
+/// `canTransform` / `waitForTransform`.
+fn lookups_at_now(cx: &Context, out: &mut Vec<Diagnostic>) {
+    let mut files: Vec<&crate::source::FileId> = cx.ix.code.keys().collect();
+    files.sort();
+    for &f in files {
+        let file = cx.ix.file(f);
+        if cx.config.is_test_path(&file.rel_path) {
+            continue;
+        }
+        let facts = &cx.ix.code[&f];
+        let text = &file.text;
+        for name in ["lookupTransform(", "lookup_transform("] {
+            for (i, _) in text.match_indices(name) {
+                let open = i + name.len() - 1;
+                let Some((args, end)) = call_args(text, open) else {
+                    continue;
+                };
+                if args.len() != 3 || !args[2].contains("now()") {
+                    continue;
+                }
+                let guarded = super::code::enclosing(facts, i).is_some_and(|fi| {
+                    let body = super::code::slice(text, (fi.start, fi.end));
+                    [
+                        "canTransform",
+                        "can_transform",
+                        "waitForTransform",
+                        "wait_for_transform",
+                    ]
+                    .iter()
+                    .any(|g| body.contains(g))
+                });
+                if guarded {
+                    continue;
+                }
+                out.push(
+                    Diagnostic::new("F008", Loc::new(f, i, end), format!("transform lookup at `{}` without a timeout: the newest transform is always older than now, so this fails with \"Lookup would require extrapolation into the future\"", args[2]))
+                        .help("Pass a timeout (C++ `tf2::durationFromSec(0.1)`, Python `timeout=Duration(seconds=0.1)`), or look up the latest transform with `tf2::TimePointZero` / `rclpy.time.Time()`."),
+                );
+            }
+        }
+    }
+}
+
+/// F007: a tf2 TransformListener created inside a callback (each call starts with an empty
+/// buffer, so lookups report "frame does not exist") or kept only in a local of a function
+/// that returns (C++: the listener and its subscription are destroyed).
+fn listener_lifetime(cx: &Context, out: &mut Vec<Diagnostic>) {
+    let mut files: Vec<&crate::source::FileId> = cx.ix.code.keys().collect();
+    files.sort();
+    for &f in files {
+        let file = cx.ix.file(f);
+        if cx.config.is_test_path(&file.rel_path) {
+            continue;
+        }
+        let facts = &cx.ix.code[&f];
+        let text = &file.text;
+        let python = file.rel_path.ends_with(".py");
+        let callbacks: Vec<(usize, usize)> = facts
+            .nodes
+            .iter()
+            .flat_map(|n| super::code::repeating_callback_ranges(text, facts, n))
+            .collect();
+        for (i, _) in text.match_indices("TransformListener") {
+            // The identifier itself, not part of another (`makeTransformListener`).
+            if text[..i]
+                .chars()
+                .last()
+                .is_some_and(|c| c.is_alphanumeric() || c == '_')
+            {
+                continue;
+            }
+            // Constructions only: `TransformListener(` / `<…TransformListener>(` / `TransformListener x(`.
+            let after = &text[i + "TransformListener".len()..];
+            let construct =
+                after.starts_with('(') || after.starts_with(">(") || after.starts_with(">{");
+            let local_obj = !python && {
+                let a = after.trim_start();
+                a.split(|c: char| !(c.is_alphanumeric() || c == '_'))
+                    .next()
+                    .is_some_and(|w| !w.is_empty())
+                    && a[a
+                        .find(|c: char| !(c.is_alphanumeric() || c == '_'))
+                        .unwrap_or(a.len())..]
+                        .trim_start()
+                        .starts_with(['(', '{'])
+                    && !text[..i].trim_end().ends_with("::")
+            };
+            if !construct && !local_obj {
+                continue;
+            }
+            if callbacks.iter().any(|(s, e)| *s <= i && i < *e) {
+                out.push(Diagnostic::new("F007", Loc::new(f, i, i + "TransformListener".len()), "a tf2 TransformListener is created inside a callback, so every call starts with an empty buffer and lookups fail with \"frame does not exist\"")
+                    .help("Create the Buffer and TransformListener once, in the constructor, and keep them as members."));
+                continue;
+            }
+            if python {
+                continue;
+            }
+            let Some(fi) = super::code::enclosing(facts, i) else {
+                continue;
+            };
+            // The statement: from the previous `;`, `{` or `}` to the next `;`.
+            let st_start = text[..i].rfind([';', '{', '}']).map_or(0, |p| p + 1);
+            let st_end = text[i..].find(';').map_or(text.len(), |p| i + p);
+            let stmt = text[st_start..st_end].trim();
+            let var = if local_obj {
+                let a = after.trim_start();
+                a.split(|c: char| !(c.is_alphanumeric() || c == '_'))
+                    .next()
+                    .map(str::to_string)
+            } else if let Some((lhs, _)) = stmt.split_once('=') {
+                let lhs = lhs.trim();
+                (lhs.starts_with("auto ")
+                    || lhs.contains("shared_ptr")
+                    || lhs.contains("unique_ptr"))
+                .then(|| {
+                    lhs.rsplit(|c: char| !(c.is_alphanumeric() || c == '_'))
+                        .next()
+                        .unwrap_or("")
+                        .to_string()
+                })
+            } else {
+                None
+            };
+            let Some(var) = var.filter(|v| !v.is_empty()) else {
+                continue;
+            };
+            let rest = super::code::slice(text, (st_end, fi.end));
+            let used = rest.match_indices(var.as_str()).any(|(j, _)| {
+                let b = rest.as_bytes();
+                let ok = |c: u8| !(c.is_ascii_alphanumeric() || c == b'_');
+                (j == 0 || ok(b[j - 1])) && (j + var.len() >= b.len() || ok(b[j + var.len()]))
+            });
+            // Waiting, or looking up transforms itself (outside callbacks, which run later):
+            // the local listener then serves this function.
+            let looks_up = ["ookupTransform", "anTransform"].iter().any(|w| {
+                rest.match_indices(w).any(|(j, _)| {
+                    let at = st_end + j;
+                    !callbacks.iter().any(|(s, e)| *s <= at && at < *e)
+                })
+            });
+            let keeps_running = looks_up
+                || ["spin", "while", "sleep", "wait", "join("]
+                    .iter()
+                    .any(|w| rest.contains(w));
+            if used || keeps_running || fi.name == "main" {
+                continue;
+            }
+            out.push(Diagnostic::new("F007", Loc::new(f, st_start + (text[st_start..st_end].len() - text[st_start..st_end].trim_start().len()), st_end), format!("the TransformListener `{var}` is a local of `{}`, so it is destroyed when the function returns and its buffer stops receiving transforms", fi.name))
+                .help("Keep the listener as a member next to its Buffer (e.g. `tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);`)."));
+        }
+    }
+}
+
 fn is_ekf(n: &NodeInstance) -> bool {
     n.pkg.as_deref() == Some("robot_localization")
         && matches!(n.exec.as_deref(), Some("ekf_node" | "ukf_node"))
@@ -257,10 +442,17 @@ impl Agent for TfAgent {
             n.exec.as_deref() == Some(STP)
                 || is_ekf(n)
                 || n.params.iter().any(|p| is_frame_param(&p.name))
+        }) || cx.ix.code.keys().any(|f| {
+            let t = &cx.ix.file(*f).text;
+            t.contains("TransformListener")
+                || t.contains("ookup_transform")
+                || t.contains("ookupTransform")
         })
     }
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
         duplicate_odom_tf(cx, out);
+        listener_lifetime(cx, out);
+        lookups_at_now(cx, out);
         // URDF edges only when the robot is unambiguous: exactly one fully-evaluated model.
         let robot = match cx.ix.robots.as_slice() {
             [r] if !r.partial => Some(r),

@@ -109,6 +109,22 @@ fn last_segment(s: &str) -> &str {
     s.rsplit("::").next().unwrap_or(s).trim()
 }
 
+/// Method named by a member pointer such as `&Cls<T>::on_timer`: template arguments removed
+/// first, so `Cls<T>::on_timer` gives `on_timer` (not `Cls`).
+fn method_name(s: &str) -> String {
+    let mut out = String::new();
+    let mut depth = 0;
+    for c in s.trim_start_matches('&').chars() {
+        match c {
+            '<' => depth += 1,
+            '>' if depth > 0 => depth -= 1,
+            _ if depth == 0 => out.push(c),
+            _ => {}
+        }
+    }
+    out.rsplit("::").next().unwrap_or(&out).trim().to_string()
+}
+
 /// (function name, receiver text, template args text) of a call expression.
 fn call_parts<'a>(call: &Node<'a>, src: &'a str) -> (String, Option<String>, Option<String>) {
     let Some(f) = call.child_by_field_name("function") else {
@@ -871,8 +887,9 @@ impl<'a> W<'a> {
                 let (fname, _, _) = call_parts(a, self.src);
                 if fname == "bind" {
                     let first = args(a).into_iter().next()?;
-                    let t = text(&first, self.src).trim_start_matches('&');
-                    return Some(CallbackTarget::Function(last_segment(t).to_string()));
+                    return Some(CallbackTarget::Function(method_name(text(
+                        &first, self.src,
+                    ))));
                 }
                 None
             }
@@ -883,9 +900,7 @@ impl<'a> W<'a> {
                 }
                 None
             }
-            "pointer_expression" => Some(CallbackTarget::Function(
-                last_segment(text(a, self.src).trim_start_matches('&')).to_string(),
-            )),
+            "pointer_expression" => Some(CallbackTarget::Function(method_name(text(a, self.src)))),
             _ => None,
         }
     }

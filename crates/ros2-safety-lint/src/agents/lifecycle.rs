@@ -18,6 +18,68 @@ use std::collections::BTreeSet;
 
 pub struct LifecycleAgent;
 
+/// A C++ class deriving rclcpp_lifecycle's LifecycleNode (not Nav2's wrapper, whose
+/// on_activate conventions differ).
+fn is_lifecycle_class(n: &crate::facts::NodeImpl) -> bool {
+    n.lang == crate::facts::Lang::Cpp
+        && n.class_name.is_some()
+        && n.base
+            .as_deref()
+            .is_some_and(|b| b.contains("LifecycleNode") && !b.contains("nav2"))
+}
+
+/// M003: a lifecycle node overrides `on_activate` without activating its managed entities.
+/// Since Humble the base `LifecycleNode::on_activate` activates every LifecyclePublisher;
+/// an override that neither calls it nor `pub->on_activate()` leaves them inactive, so
+/// every message is dropped after one "publisher is not activated" warning.
+fn inactive_publishers(cx: &Context, out: &mut Vec<Diagnostic>) {
+    let mut files: Vec<&crate::source::FileId> = cx.ix.code.keys().collect();
+    files.sort();
+    for &f in files {
+        if cx.config.is_test_path(&cx.ix.file(f).rel_path) {
+            continue;
+        }
+        let facts = &cx.ix.code[&f];
+        let pkg = cx.ix.file_pkg.get(f).copied().flatten();
+        for imp in facts.nodes.iter().filter(|n| is_lifecycle_class(n)) {
+            // Publishers of this class anywhere in the package (header and source split).
+            let publishes = cx.ix.code.iter().any(|(g, c)| {
+                (*g == f || pkg.is_some() && cx.ix.file_pkg.get(*g).copied().flatten() == pkg)
+                    && c.nodes.iter().any(|n| {
+                        n.class_name == imp.class_name
+                            && n.endpoints
+                                .iter()
+                                .any(|e| e.kind == crate::facts::EndpointKind::Publisher)
+                    })
+            });
+            if !publishes {
+                continue;
+            }
+            for (g, c) in &cx.ix.code {
+                if *g != f && (pkg.is_none() || cx.ix.file_pkg.get(*g).copied().flatten() != pkg) {
+                    continue;
+                }
+                let text = &cx.ix.file(*g).text;
+                for fi in c
+                    .functions
+                    .iter()
+                    .filter(|fi| fi.name == "on_activate" && fi.class == imp.class_name)
+                {
+                    let body = super::code::slice(text, (fi.start, fi.end));
+                    if body.contains("on_activate(") || body.contains("activate()") {
+                        continue;
+                    }
+                    let loc = crate::source::Loc::new(*g, fi.start, fi.end);
+                    out.push(
+                        Diagnostic::new("M003", loc, format!("`{}::on_activate` neither calls `LifecycleNode::on_activate(state)` nor activates its publishers, so they stay inactive and drop every message (\"publisher is not activated\")", imp.class_name.as_deref().unwrap_or("?")))
+                            .help("Call `rclcpp_lifecycle::LifecycleNode::on_activate(state);` in the override (or `pub_->on_activate()` for each publisher)."),
+                    );
+                }
+            }
+        }
+    }
+}
+
 fn is_manager(n: &NodeInstance) -> bool {
     n.exec.as_deref() == Some("lifecycle_manager")
 }
@@ -79,8 +141,14 @@ impl Agent for LifecycleAgent {
     }
     fn relevant(&self, cx: &Context) -> bool {
         cx.graph.instances().any(|(_, _, n)| is_manager(n))
+            || cx
+                .ix
+                .code
+                .values()
+                .any(|c| c.nodes.iter().any(is_lifecycle_class))
     }
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
+        inactive_publishers(cx, out);
         for root in &cx.graph.roots {
             check_root(cx, root, out);
         }

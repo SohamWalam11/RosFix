@@ -31,6 +31,7 @@ pub mod report;
 pub mod resolve;
 pub mod rules;
 pub mod sandbox;
+pub mod sarif_merge;
 pub mod schema;
 pub mod session;
 pub mod since;

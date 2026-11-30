@@ -125,6 +125,7 @@ rosfix check --format gitlab -o gl-code-quality-report.json   # GitLab Code Qual
 rosfix check --since origin/main               # only findings that involve files this branch changed
 rosfix graph --format mermaid                  # resolved launch graph (text, json, dot, mermaid)
 rosfix graph --format callbacks                # static callback graph: executors, timers, subscriptions
+rosfix sarif merge rosfix.sarif clang-tidy=ct.txt -o all.sarif   # one SARIF file with other checkers
 rosfix schema -o schemas                       # JSON Schema per node, so editors check parameter YAML
 rosfix why amcl -p laser_max_range             # where a node's parameter comes from, and which value wins
 rosfix diff sim.launch.py robot.launch.py      # nodes, parameters and remaps that differ between two setups

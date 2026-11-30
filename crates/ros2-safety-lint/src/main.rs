@@ -82,6 +82,9 @@ enum Cmd {
     Why(WhyArgs),
     /// JSON Schema for each launched node's parameter file, for editors
     Schema(SchemaArgs),
+    /// SARIF tools: merge rosfix's report with clang-tidy, ament linter and check_urdf output
+    #[command(subcommand)]
+    Sarif(SarifCmd),
     /// Compare two launch files of the workspace: nodes, effective parameters and remappings
     /// that differ (for example simulation vs. hardware)
     Diff(DiffArgs),
@@ -334,6 +337,24 @@ struct WhyArgs {
     /// Output format
     #[arg(long, value_enum, default_value_t = TriageFormat::Text)]
     format: TriageFormat,
+}
+
+#[derive(Subcommand)]
+enum SarifCmd {
+    /// One SARIF file, one run per tool. Inputs: FILE.sarif, check_urdf=OUTPUT@ROBOT.urdf,
+    /// or TOOL=FILE with compiler-style `path:line[:col]: message` lines (clang-tidy,
+    /// ament_flake8, ament_cpplint, ...)
+    Merge {
+        /// Inputs, for example rosfix.sarif clang-tidy=ct.txt
+        #[arg(required = true)]
+        inputs: Vec<String>,
+        /// Write to a file instead of stdout
+        #[arg(long, short = 'o')]
+        output: Option<PathBuf>,
+        /// Workspace root that absolute paths in text inputs are made relative to
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+    },
 }
 
 #[derive(Args)]
@@ -739,6 +760,22 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
         Cmd::Status(a) => status(a),
         Cmd::Why(a) => why(a),
         Cmd::Schema(a) => schema(a),
+        Cmd::Sarif(SarifCmd::Merge {
+            inputs,
+            output,
+            root,
+        }) => {
+            let parsed = inputs
+                .iter()
+                .map(|s| rosfix::sarif_merge::parse_input(s))
+                .collect::<Result<Vec<_>, _>>()?;
+            let root = std::path::absolute(&root).unwrap_or(root);
+            emit(
+                &rosfix::sarif_merge::merge(&parsed, &root)?,
+                output.as_ref(),
+            )?;
+            Ok(ExitCode::SUCCESS)
+        }
         Cmd::Diff(a) => diff(a),
         Cmd::Report(a) => html_report(a),
         Cmd::Shell { path } => shell(&path),

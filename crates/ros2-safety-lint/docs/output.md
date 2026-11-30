@@ -60,6 +60,24 @@ them to a diff. A finding whose fix passes verification (the same re-analysis as
 github-pr-review reporter turns those into suggested changes. Producing rdjson therefore
 takes as long as `rosfix fix` without `--write`. See `rosfix docs ci`.
 
+## Combined SARIF
+
+    rosfix sarif merge rosfix.sarif clang-tidy=ct.txt ament_cpplint=cpplint.txt         check_urdf=urdf.txt@robot/urdf/robot.urdf -o all.sarif
+
+writes one SARIF file with one run per tool, so code scanning shows every checker of a
+ROS 2 workspace on one page. The other tools' outputs are read, never run:
+
+- `FILE.sarif`: the file's runs, unchanged (rosfix's own report, or any SARIF tool).
+- `check_urdf=OUTPUT@URDF`: each `Error:` line of check_urdf's output, as an error on
+  the URDF.
+- `TOOL=FILE`: compiler-style lines, `path:line[:col]: [error:|warning:|note:] message
+  [check]`, as clang-tidy, gcc, ament_flake8, ament_cpplint and ament_xmllint print them.
+  A trailing `[check]` becomes the rule; otherwise the rule is TOOL. clang-tidy's notes
+  are dropped (they explain the warning before them), and so are lines in another format.
+
+Absolute paths are made relative to `--root` (default: the current directory). Each tool
+may appear once: code scanning treats runs with the same tool name as one analysis.
+
 ## gitlab
 
 `--format gitlab` writes a GitLab Code Quality report: a JSON array with one issue per

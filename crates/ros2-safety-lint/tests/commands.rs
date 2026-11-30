@@ -183,6 +183,82 @@ fn schema_lists_declared_parameters_and_maps_param_files() {
 }
 
 #[test]
+fn sarif_merge_keeps_one_run_per_tool() {
+    let ws = workspace();
+    let d = ws.path();
+    let r = d.join("rosfix.sarif");
+    run(
+        &[
+            "check",
+            p(d),
+            "--no-ros",
+            "--format",
+            "sarif",
+            "-o",
+            p(&r),
+            "--fail-on",
+            "never",
+        ],
+        &[],
+    );
+    let ct = d.join("ct.txt");
+    let cpp = d.join("demo/src/talker.cpp");
+    std::fs::write(
+        &ct,
+        format!(
+            "{}:7:5: warning: use auto [modernize-use-auto]
+2 warnings generated.
+",
+            cpp.display()
+        ),
+    )
+    .unwrap();
+    let urdf_out = d.join("urdf.txt");
+    std::fs::write(
+        &urdf_out,
+        "Error:   No link elements found in urdf file
+",
+    )
+    .unwrap();
+    let out = d.join("all.sarif");
+    let (code, _, err) = run(
+        &[
+            "sarif",
+            "merge",
+            p(&r),
+            &format!("clang-tidy={}", ct.display()),
+            &format!("check_urdf={}@demo/robot.urdf", urdf_out.display()),
+            "--root",
+            p(d),
+            "-o",
+            p(&out),
+        ],
+        &[],
+    );
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+    let runs = v["runs"].as_array().unwrap();
+    let names: Vec<&str> = runs
+        .iter()
+        .map(|r| r["tool"]["driver"]["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["rosfix", "clang-tidy", "check_urdf"]);
+    let ctr = &runs[1]["results"][0];
+    assert_eq!(ctr["ruleId"], "modernize-use-auto");
+    assert_eq!(
+        ctr["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
+        "demo/src/talker.cpp"
+    );
+    assert_eq!(runs[1]["results"].as_array().unwrap().len(), 1);
+    assert_eq!(runs[2]["results"][0]["level"], "error");
+    // The same tool twice would be merged by code scanning: refused.
+    let (code, _, err) = run(&["sarif", "merge", p(&r), p(&r)], &[]);
+    assert_ne!(code, 0);
+    assert!(err.contains("appears twice"), "{err}");
+}
+
+#[test]
 fn html_report_has_findings_agents_and_graph() {
     let ws = workspace();
     let out = ws.path().join("report.html");

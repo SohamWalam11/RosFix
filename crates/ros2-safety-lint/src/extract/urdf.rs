@@ -410,7 +410,30 @@ impl<'a, 'l> X<'a, 'l> {
                 self.model.control.push(block);
             }
             "robot" => self.process(doc, c.id(), "robot"),
-            "gazebo" | "transmission" | "material" => {}
+            "gazebo" => {
+                if let Some(r) = c.attribute("reference") {
+                    let r = self.eval(r);
+                    self.model.gazebo_refs.push((r, loc));
+                }
+                // Plugins behind a xacro condition (`<xacro:if value="${gazebo == 'classic'}">`)
+                // are alternatives for another simulator: not evaluated here, so skipped.
+                let conditional = |x: &Node| {
+                    x.ancestors()
+                        .take_while(|a| a.id() != c.id())
+                        .any(|a| is_xacro(&a))
+                };
+                for p in c
+                    .descendants()
+                    .filter(|x| x.has_tag_name("plugin") && !conditional(x))
+                {
+                    if let Some(f) = p.attribute("filename") {
+                        let f = self.eval(f);
+                        let r = p.range();
+                        self.model.plugins.push((f, Loc::new(file, r.start, r.end)));
+                    }
+                }
+            }
+            "transmission" | "material" => {}
             _ => {}
         }
     }
@@ -513,12 +536,20 @@ impl<'a, 'l> X<'a, 'l> {
                         command_interfaces: Vec::new(),
                         state_interfaces: Vec::new(),
                         loc: Loc::new(file, ch.range().start, ch.range().end),
+                        mimic_param: None,
                     };
                     for i in ch.descendants().filter(|x| x.is_element()) {
                         let iname = i.attribute("name").map(|n| self.eval(n));
                         match (i.tag_name().name(), iname) {
                             ("command_interface", Some(n)) => j.command_interfaces.push(n),
                             ("state_interface", Some(n)) => j.state_interfaces.push(n),
+                            ("param", Some(n))
+                                if (n == "mimic" || n == "multiplier")
+                                    && i.parent().is_some_and(|p| p.id() == ch.id()) =>
+                            {
+                                j.mimic_param =
+                                    Some(Loc::new(file, i.range().start, i.range().end));
+                            }
                             _ => {}
                         }
                     }
@@ -665,6 +696,8 @@ pub fn extract<'a>(
             partial: false,
             inertials: Vec::new(),
             meshes: Vec::new(),
+            gazebo_refs: Vec::new(),
+            plugins: Vec::new(),
         },
         depth: 0,
         expanding: Vec::new(),

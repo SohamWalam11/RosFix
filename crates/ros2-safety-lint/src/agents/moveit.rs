@@ -121,9 +121,21 @@ impl Agent for MoveItAgent {
             }
         }
         let controllers = ros2_control_controllers(cx);
+        let jazzy_or_later = cx
+            .ix
+            .installed
+            .distro
+            .as_deref()
+            .is_some_and(|d| matches!(d, "jazzy" | "kilted" | "rolling"));
         for &f in &files {
             let file = cx.ix.file(f);
             let name = file.rel_path.rsplit('/').next().unwrap_or("");
+            if name.ends_with("_planning.yaml") {
+                if jazzy_or_later {
+                    planning_plugin(f, &file.text, out);
+                }
+                continue;
+            }
             let Ok(docs) = yaml::parse(&file.text) else {
                 continue;
             };
@@ -141,6 +153,32 @@ impl Agent for MoveItAgent {
                 _ => {}
             }
         }
+    }
+}
+
+/// V006: a planning pipeline file with the pre-Jazzy scalar `planning_plugin:`. Since Jazzy
+/// MoveIt reads `planning_plugins` (a list); the old key is ignored and creating the pipeline
+/// throws "Planning plugin name is empty or not defined in namespace …".
+fn planning_plugin(f: FileId, text: &str, out: &mut Vec<Diagnostic>) {
+    static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let re = RE.get_or_init(|| {
+        regex::Regex::new(
+            r"(?m)^([ \t]*)planning_plugin:[ \t]*([^\s#\[\-][^\r\n#]*?)[ \t]*(?:#.*)?$",
+        )
+        .unwrap()
+    });
+    if text.contains("planning_plugins:") {
+        return;
+    }
+    for c in re.captures_iter(text) {
+        let m = c.get(0).unwrap();
+        let (indent, value) = (&c[1], c[2].trim());
+        let start = m.start() + indent.len();
+        let end = c.get(2).unwrap().end();
+        out.push(
+            Diagnostic::new("V006", crate::source::Loc::new(f, start, end), format!("`planning_plugin: {value}` is the pre-Jazzy form; MoveIt now reads only the list `planning_plugins` and fails to load this pipeline with \"Planning plugin name is empty or not defined\""))
+                .safe_fix("write `planning_plugins: [...]`", f, start, end, format!("planning_plugins: [{value}]")),
+        );
     }
 }
 

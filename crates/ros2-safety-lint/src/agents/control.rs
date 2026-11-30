@@ -82,6 +82,52 @@ impl Agent for ControlAgent {
         }
         spawner_checks(cx, out);
         manager_checks(cx, out);
+        mimic_params(cx, out);
+    }
+}
+
+/// C013: the pre-Jazzy `<param name="mimic">` in a `<ros2_control>` joint. Since Jazzy the
+/// resource manager takes mimic joints only from the URDF `<mimic>` tag, so the joint
+/// silently stops following its leader.
+fn mimic_params(cx: &Context, out: &mut Vec<Diagnostic>) {
+    if !cx
+        .ix
+        .installed
+        .distro
+        .as_deref()
+        .is_some_and(|d| matches!(d, "jazzy" | "kilted" | "rolling"))
+    {
+        return;
+    }
+    // Only hardware whose own code read the parameter before Jazzy; a custom plugin may still
+    // read it.
+    let reads_urdf_mimic = |p: &str| {
+        [
+            "mock_components/GenericSystem",
+            "GazeboSimSystem",
+            "GazeboSystem",
+            "IgnitionSystem",
+        ]
+        .iter()
+        .any(|k| p.contains(k))
+    };
+    let mut seen = BTreeSet::new();
+    for r in &cx.ix.robots {
+        for j in r
+            .control
+            .iter()
+            .filter(|b| b.hardware_plugin.as_deref().is_some_and(reads_urdf_mimic))
+            .flat_map(|b| &b.joints)
+        {
+            let Some(loc) = j.mimic_param else { continue };
+            if cx.ix.external_files.contains(&loc.file) || !seen.insert(loc) {
+                continue;
+            }
+            out.push(
+                Diagnostic::new("C013", loc, format!("`<param name=\"mimic\">` on ros2_control joint `{}` is no longer read since Jazzy (mock_components and gz_ros2_control take mimic joints from the URDF `<mimic>` tag), so the joint does not follow its leader", j.name))
+                    .help("Declare the mimic relation in the URDF joint instead (`<mimic joint=\"…\" multiplier=\"…\"/>`) and remove the parameter; the mimic joint needs no command interface."),
+            );
+        }
     }
 }
 

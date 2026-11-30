@@ -842,6 +842,26 @@ pub struct LaunchFile {
     /// (no `ParameterValue(..., value_type=str)`): parameter name and the `Command` call.
     #[serde(default)]
     pub yaml_commands: Vec<(String, Loc)>,
+    /// Launch actions written so that they fail at run time (reported by the launch agent).
+    #[serde(default)]
+    pub findings: Vec<LaunchFinding>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LaunchFindingKind {
+    /// `LoadComposableNodes(target_container=…)` names no container this file starts.
+    UnknownContainer,
+    /// `ExecuteProcess(cmd=['ros2 run a b'])`: one element with spaces and no shell.
+    SpacedCommand,
+    /// `Command(['xacro', path])`: the executable runs into the next part with no space.
+    JoinedCommand,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LaunchFinding {
+    pub kind: LaunchFindingKind,
+    pub detail: String,
+    pub loc: Loc,
 }
 
 // ============================================================================ parameter files
@@ -937,6 +957,9 @@ pub struct ControlJoint {
     pub command_interfaces: Vec<String>,
     pub state_interfaces: Vec<String>,
     pub loc: Loc,
+    /// `<param name="mimic">` / `"multiplier"` directly under the joint (pre-Jazzy syntax).
+    #[serde(default)]
+    pub mimic_param: Option<Loc>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -963,6 +986,12 @@ pub struct RobotModel {
     pub inertials: Vec<UrdfInertial>,
     #[serde(default)]
     pub meshes: Vec<UrdfMesh>,
+    /// `<gazebo reference="…">` elements: (reference, element).
+    #[serde(default)]
+    pub gazebo_refs: Vec<(String, Loc)>,
+    /// Simulator plugins (`<gazebo><plugin filename="…">`): (filename, element).
+    #[serde(default)]
+    pub plugins: Vec<(String, Loc)>,
 }
 
 // ============================================================================ security

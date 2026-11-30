@@ -110,6 +110,7 @@ impl Agent for LaunchArgsAgent {
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
         duplicate_nodes(cx, out);
         yaml_commands(cx, out);
+        launch_findings(cx, out);
         // Per file: declarations and names passed to includes.
         let mut decls: BTreeMap<FileId, Vec<(String, Loc)>> = BTreeMap::new();
         let mut passed: BTreeMap<FileId, BTreeSet<String>> = BTreeMap::new();
@@ -233,6 +234,41 @@ impl Agent for LaunchArgsAgent {
                     out.push(Diagnostic::new("A002", *loc, format!("launch argument `{name}` is declared but never used in this launch file or the files it includes")));
                 }
             }
+        }
+    }
+}
+
+/// A005-A007: launch actions the extractor found written so that they fail when run.
+fn launch_findings(cx: &Context, out: &mut Vec<Diagnostic>) {
+    use crate::facts::LaunchFindingKind as K;
+    let mut files: Vec<&FileId> = cx.ix.launches.keys().collect();
+    files.sort();
+    for &f in files {
+        if cx.ix.external_files.contains(&f) || cx.config.is_test_path(&cx.ix.file(f).rel_path) {
+            continue;
+        }
+        for x in &cx.ix.launches[&f].findings {
+            let d = Diagnostic::new(
+                match x.kind {
+                    K::UnknownContainer => "A005",
+                    K::SpacedCommand => "A006",
+                    K::JoinedCommand => "A007",
+                },
+                x.loc,
+                match x.kind {
+                    K::UnknownContainer => {
+                        let (t, have) = x.detail.split_once('\u{1f}').unwrap_or((&x.detail, ""));
+                        format!("`LoadComposableNodes` targets container `{t}`, but this launch file starts only {have}; loading waits for a container that never appears")
+                    }
+                    K::SpacedCommand => format!("`ExecuteProcess` runs `{}` as one program name (each `cmd` element is one argument and there is no shell), so it fails with \"file not found\"", x.detail),
+                    K::JoinedCommand => format!("`Command` joins its parts without spaces, so `{}` runs into the next part (for example `xacro/path/robot.urdf.xacro`) and the command fails", x.detail),
+                },
+            );
+            out.push(match x.kind {
+                K::UnknownContainer => d.help("Use the container's full name (its namespace and `name`) as `target_container`."),
+                K::SpacedCommand => d.help("Split the command into elements (`cmd=['ros2', 'run', 'pkg', 'exe']`) or pass `shell=True`."),
+                K::JoinedCommand => d.help(format!("Write `'{} '` with a trailing space (or put `' '` between the parts).", x.detail)),
+            });
         }
     }
 }

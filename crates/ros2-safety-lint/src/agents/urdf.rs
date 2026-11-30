@@ -21,6 +21,7 @@ use super::{Agent, Context};
 use crate::diag::Diagnostic;
 use crate::facts::{UrdfInertial, UrdfNumber};
 use crate::source::Loc;
+use crate::util::closest;
 use crate::workspace::FileKind;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -35,7 +36,22 @@ impl Agent for UrdfAgent {
         "Robot description physics (limits, inertia, meshes)"
     }
     fn inputs(&self) -> &'static [FileKind] {
-        &[FileKind::Urdf, FileKind::Manifest]
+        // U006 also reads which simulator the launch graph starts.
+        use FileKind as K;
+        &[
+            K::Urdf,
+            K::Manifest,
+            K::CMakeLists,
+            K::SetupPy,
+            K::SetupCfg,
+            K::LaunchPy,
+            K::LaunchXml,
+            K::LaunchYaml,
+            K::ParamYaml,
+            K::Cpp,
+            K::Python,
+            K::Other,
+        ]
     }
     fn relevant(&self, cx: &Context) -> bool {
         !cx.ix.robots.is_empty()
@@ -50,7 +66,68 @@ impl Agent for UrdfAgent {
                 out.push(d);
             }
         };
+        let jazzy_or_later = cx
+            .ix
+            .installed
+            .distro
+            .as_deref()
+            .is_some_and(|d| matches!(d, "jazzy" | "kilted" | "rolling"));
+        // Which simulators the workspace launches: Classic plugins only matter (and only
+        // fail) when the robot is spawned into the new Gazebo.
+        let launched = |pkgs: &[&str], includes: &[&str]| {
+            cx.graph.roots.iter().any(|r| {
+                r.nodes
+                    .iter()
+                    .any(|n| n.pkg.as_deref().is_some_and(|p| pkgs.contains(&p)))
+                    || r.external_includes
+                        .iter()
+                        .any(|i| includes.iter().any(|k| i.contains(k)))
+            })
+        };
+        let new_gazebo = launched(&["ros_gz_sim"], &["gz_sim", "ros_gz_sim"]);
+        let classic = launched(&["gazebo_ros"], &["gazebo_ros"]);
         for robot in &cx.ix.robots {
+            if cx.config.is_test_path(&cx.ix.file(robot.file).rel_path) {
+                continue;
+            }
+            // U005: `<gazebo reference>` naming no link or joint; its settings are dropped.
+            if !robot.partial {
+                for (r, loc) in &robot.gazebo_refs {
+                    if r.contains("${") || r.contains("$(") || r.contains('{') {
+                        continue;
+                    }
+                    if !robot.links.iter().any(|l| l == r)
+                        && !robot.joints.iter().any(|j| &j.name == r)
+                    {
+                        let near = closest(r, robot.links.iter().map(|s| s.as_str()));
+                        let mut d = Diagnostic::new("U005", *loc, format!("`<gazebo reference=\"{r}\">` names no link or joint of the robot, so its friction, material and sensor settings are silently dropped"));
+                        if let Some(n) = near {
+                            d = d.help(format!("Did you mean link `{n}`?"));
+                        }
+                        push(d);
+                    }
+                }
+            }
+            // U006: simulator plugins that do not exist for this distribution.
+            if jazzy_or_later {
+                for (f, loc) in &robot.plugins {
+                    // A description that offers Gazebo Classic as one option (xacro arguments
+                    // such as `gazebo:=classic`, evaluated here with their defaults).
+                    let optional = cx.ix.file(loc.file).text.contains("classic");
+                    let why = if f.starts_with("libgazebo_ros")
+                        && new_gazebo
+                        && !classic
+                        && !optional
+                    {
+                        "it is a Gazebo Classic plugin, but this workspace spawns the robot into the new Gazebo (gz-sim), and Gazebo Classic is not released for Jazzy and later (use the `gz-sim-*` systems and `gz_ros2_control`)"
+                    } else if f.contains("ign_ros2_control") {
+                        "`ign_ros2_control` was renamed: use `gz_ros2_control-system` (and `gz_ros2_control/GazeboSimSystem` as hardware plugin)"
+                    } else {
+                        continue;
+                    };
+                    push(Diagnostic::new("U006", *loc, format!("simulator plugin `{f}` cannot be loaded: {why}; Gazebo reports \"Failed to load system plugin\"")));
+                }
+            }
             for j in &robot.joints {
                 if j.opaque || !matches!(j.joint_type.as_str(), "revolute" | "prismatic") {
                     continue;

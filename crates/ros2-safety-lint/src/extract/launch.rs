@@ -11,7 +11,8 @@
 
 use super::yaml::{self, YNode};
 use crate::facts::{
-    LVal, LaunchFile, LaunchItem, LaunchNodeDecl, LaunchNodeKind, LaunchParamSource, ParamValue,
+    LVal, LaunchFile, LaunchFinding, LaunchFindingKind, LaunchItem, LaunchNodeDecl, LaunchNodeKind,
+    LaunchParamSource, ParamValue,
 };
 use crate::source::{FileId, Loc};
 use rustpython_parser::ast::{self, Constant, Expr, Ranged, Stmt};
@@ -146,6 +147,7 @@ pub fn parse_xml(file: FileId, rel_path: &str, text: &str) -> Result<LaunchFile,
         items,
         partial,
         yaml_commands: Vec::new(),
+        findings: Vec::new(),
     })
 }
 
@@ -376,6 +378,7 @@ pub fn parse_yaml(file: FileId, rel_path: &str, text: &str) -> Result<LaunchFile
         items,
         partial,
         yaml_commands: Vec::new(),
+        findings: Vec::new(),
     })
 }
 
@@ -638,6 +641,10 @@ struct PyCtx<'a> {
     partial: bool,
     depth: usize,
     yaml_commands: Vec<(String, Loc)>,
+    findings: Vec<LaunchFinding>,
+    /// (target, call) of LoadComposableNodes, and the containers this file starts.
+    load_targets: Vec<(String, Loc)>,
+    containers: Vec<String>,
 }
 
 pub fn parse_python(file: FileId, rel_path: &str, text: &str) -> Result<LaunchFile, String> {
@@ -659,6 +666,9 @@ pub fn parse_python(file: FileId, rel_path: &str, text: &str) -> Result<LaunchFi
         partial: false,
         depth: 0,
         yaml_commands: Vec::new(),
+        findings: Vec::new(),
+        load_targets: Vec::new(),
+        containers: Vec::new(),
     };
     let mut env: HashMap<String, PyVal> = HashMap::new();
     // Module-level constants (e.g. package names).
@@ -679,11 +689,35 @@ pub fn parse_python(file: FileId, rel_path: &str, text: &str) -> Result<LaunchFi
     // Helper functions can be evaluated more than once.
     ctx.yaml_commands.sort_by_key(|(n, l)| (l.start, n.clone()));
     ctx.yaml_commands.dedup();
+    // A005: only against containers this file starts (others may run elsewhere).
+    // Compared by the last name segment: a group's namespace is not part of the check.
+    if !ctx.containers.is_empty() && !ctx.containers.iter().any(|c| c == "\u{0}") {
+        let leaf = |s: &str| {
+            s.trim_matches('/')
+                .rsplit('/')
+                .next()
+                .unwrap_or("")
+                .to_string()
+        };
+        for (target, loc) in std::mem::take(&mut ctx.load_targets) {
+            if !ctx.containers.iter().any(|c| leaf(c) == leaf(&target)) {
+                ctx.findings.push(LaunchFinding {
+                    kind: LaunchFindingKind::UnknownContainer,
+                    detail: format!("{target}\u{1f}{}", ctx.containers.join(", ")),
+                    loc,
+                });
+            }
+        }
+    }
+    ctx.findings.sort_by_key(|f| f.loc.start);
+    ctx.findings
+        .dedup_by(|a, b| a.loc == b.loc && a.kind == b.kind);
     Ok(LaunchFile {
         file,
         items,
         partial: ctx.partial,
         yaml_commands: ctx.yaml_commands,
+        findings: ctx.findings,
     })
 }
 
@@ -1055,6 +1089,13 @@ fn eval_call(
             };
             let decl = py_node_decl(ctx, c, kind, env, added, is_cond, loc);
             if kind == LaunchNodeKind::Container {
+                match (&decl.name, &decl.namespace) {
+                    (Some(LVal::Lit(n)), _) => ctx.containers.push(n.clone()),
+                    // A name we cannot read: any target may match it.
+                    _ => ctx.containers.push("\u{0}".into()),
+                }
+            }
+            if kind == LaunchNodeKind::Container {
                 let mut items = vec![LaunchItem::Node(decl)];
                 if let Some(PyVal::List(l)) =
                     kw(c, "composable_node_descriptions").map(|a| eval(ctx, a, env, added, cond))
@@ -1075,6 +1116,11 @@ fn eval_call(
             PyVal::Item(Box::new(LaunchItem::Node(decl)))
         }
         "LoadComposableNodes" => {
+            if let Some(PyVal::S(LVal::Lit(t))) =
+                kw(c, "target_container").map(|a| eval(ctx, a, env, added, cond))
+            {
+                ctx.load_targets.push((t, loc));
+            }
             match kw(c, "composable_node_descriptions").map(|a| eval(ctx, a, env, added, cond)) {
                 Some(PyVal::List(l)) => {
                     let items: Vec<LaunchItem> = l
@@ -1275,6 +1321,27 @@ fn eval_call(
         | "Shutdown"
         | "LogInfo"
         | "EmitEvent" => {
+            // A006: without `shell=True` every element is one argv entry, so
+            // `cmd=['ros2 run pkg exe']` looks for an executable named "ros2 run pkg exe".
+            if name == "ExecuteProcess" {
+                let shell = matches!(
+                    kw(c, "shell").map(|a| eval(ctx, a, env, added, cond)),
+                    Some(PyVal::Bool(true))
+                );
+                if let (false, Some(PyVal::List(l))) =
+                    (shell, kw(c, "cmd").map(|a| eval(ctx, a, env, added, cond)))
+                {
+                    if let Some(PyVal::S(LVal::Lit(first))) = l.first() {
+                        if first.trim().contains(char::is_whitespace) {
+                            ctx.findings.push(LaunchFinding {
+                                kind: LaunchFindingKind::SpacedCommand,
+                                detail: first.clone(),
+                                loc,
+                            });
+                        }
+                    }
+                }
+            }
             if name == "OpaqueFunction" || name == "TimerAction" {
                 ctx.partial = true;
                 if name == "TimerAction" {
@@ -1296,6 +1363,21 @@ fn eval_call(
         // launch_ros parses a substitution's result as YAML unless value_type is given.
         "Command" => {
             let parts = arg_or_kw(c, 0, "command").map(|a| eval(ctx, a, env, added, cond));
+            // A007: `Command(['xacro', path])` runs `xacro<path>`: the parts are joined as is.
+            if let Some(PyVal::List(l)) = &parts {
+                if let [PyVal::S(LVal::Lit(first)), next, ..] = l.as_slice() {
+                    let joins = !first.is_empty()
+                        && first.chars().last().is_some_and(|ch| ch.is_alphanumeric())
+                        && !matches!(next, PyVal::S(LVal::Lit(n)) if n.starts_with(char::is_whitespace) || n.is_empty());
+                    if joins {
+                        ctx.findings.push(LaunchFinding {
+                            kind: LaunchFindingKind::JoinedCommand,
+                            detail: first.clone(),
+                            loc,
+                        });
+                    }
+                }
+            }
             let shown = format!("{:?}", parts.map(|p| p.to_lval())).to_ascii_lowercase();
             PyVal::Command {
                 loc,

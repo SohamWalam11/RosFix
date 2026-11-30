@@ -153,6 +153,8 @@ fn classify(rel: &str) -> Option<FileKind> {
         "setup.cfg" => FileKind::SetupCfg,
         n if n.ends_with(".srdf") || n.ends_with(".srdf.xacro") => FileKind::MoveIt,
         n if MOVEIT_YAML.contains(&n) => FileKind::MoveIt,
+        // Planning pipeline configuration (ompl_planning.yaml, chomp_planning.yaml, ...).
+        n if n.ends_with("_planning.yaml") => FileKind::MoveIt,
         _ => {
             let ext = lower.rsplit('.').next().unwrap_or("");
             match ext {

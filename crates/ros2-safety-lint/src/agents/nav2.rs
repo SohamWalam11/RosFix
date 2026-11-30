@@ -11,6 +11,56 @@ use std::collections::HashSet;
 
 pub struct Nav2Agent;
 
+/// N011: a map server's `yaml_filename` names a map whose `image:` file does not exist.
+/// map_server resolves `image` relative to the YAML file and fails to load the map
+/// ("Failed to load image file"), so the map server does not activate.
+fn map_images(cx: &Context, out: &mut Vec<Diagnostic>) {
+    use crate::resolve::{resolve_path, PathRes};
+    static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let re = RE.get_or_init(|| {
+        regex::Regex::new(r#"(?m)^image:\s*['"]?([^'"\r\n#]+?)['"]?\s*(?:#.*)?$"#).unwrap()
+    });
+    let mut seen = HashSet::new();
+    for (_, _, n) in cx.graph.instances() {
+        let Some(p) = n.param("yaml_filename") else {
+            continue;
+        };
+        let Some(ParamValue::Str(path)) = &p.value else {
+            continue;
+        };
+        if path.is_empty() || !seen.insert((p.value_loc, path.clone())) {
+            continue;
+        }
+        let (rel, text) = match resolve_path(cx.ix, path) {
+            PathRes::Found(f) => (cx.ix.file(f).rel_path.clone(), cx.ix.file(f).text.clone()),
+            PathRes::Exists(rel) if !rel.starts_with('<') => {
+                match std::fs::read_to_string(cx.ix.root.join(&rel)) {
+                    Ok(t) => (rel, t),
+                    Err(_) => continue,
+                }
+            }
+            _ => continue,
+        };
+        let Some(img) = re.captures(&text).map(|c| c[1].trim().to_string()) else {
+            continue;
+        };
+        if img.contains('$') || std::path::Path::new(&img).is_absolute() || img.starts_with('/') {
+            continue;
+        }
+        let dir = std::path::Path::new(&rel)
+            .parent()
+            .map(|d| d.to_path_buf())
+            .unwrap_or_default();
+        if cx.ix.root.join(&dir).join(&img).exists() {
+            continue;
+        }
+        out.push(
+            Diagnostic::new("N011", p.value_loc, format!("map `{rel}` names image `{img}`, which does not exist next to it, so the map server cannot load the map and does not activate"))
+                .help("Fix `image:` in the map YAML (it is relative to the YAML file) or install the image next to it."),
+        );
+    }
+}
+
 pub(crate) const NAV2_NODES: &[&str] = &[
     "controller_server",
     "planner_server",
@@ -74,8 +124,13 @@ impl Agent for Nav2Agent {
                 .param_files
                 .values()
                 .any(|pf| pf.sections.iter().any(is_nav2_section))
+            || cx
+                .graph
+                .instances()
+                .any(|(_, _, n)| n.param("yaml_filename").is_some())
     }
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
+        map_images(cx, out);
         let ws_plugins: HashSet<String> = cx
             .ix
             .packages

@@ -34,7 +34,7 @@ Nothing here has been sent anywhere. For each patch:
 ## Outcomes
 
 Record each pull request here. Merged, closed and changed counts give a precision measure that
-does not depend on our own review (Section V of the paper).
+does not depend on our own review.
 
 | repository | package | PR | status | maintainer response |
 |---|---|---|---|---|

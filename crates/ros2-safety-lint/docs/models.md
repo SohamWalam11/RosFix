@@ -102,5 +102,4 @@ reproducible byte for byte from a seed.
         compare case by case with the built-in ranker; writes DIR/<tier>_*_fold<k>.rfm
 
 `rosfix-train` and `rosfix-tier` are in the repository's `ros2-safety-mutate` crate and are not
-installed with rosfix. The paper's section "Downloadable Assist Tiers" has the design and every
-measurement.
+installed with rosfix.

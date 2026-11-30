@@ -88,8 +88,7 @@ only if its softmax probability (taken together with the fixed "none" score of 0
   on them.
 
 The ranking data and the training and evaluation driver (`rosfix-train --dump-tier`,
-`rosfix-tier`) live in the rosfix repository. Design, measurements and results are in the
-paper (`paper/rosfix.tex`, section "Downloadable Assist Tiers").
+`rosfix-tier`) live in the rosfix repository.
 
 ## License
 

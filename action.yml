@@ -1,6 +1,6 @@
 # GitHub Action: run rosfix on a ROS 2 repository and upload SARIF to code scanning.
 #
-#   - uses: SohamWalam11/ros2-safety-lint@v1
+#   - uses: SohamWalam11/ros2-safety-lint@v0.2.6
 #     with:
 #       path: src
 #       fail-on: error

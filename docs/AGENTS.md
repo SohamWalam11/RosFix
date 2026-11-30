@@ -1,6 +1,6 @@
 # rosfix agents
 
-rosfix has **19 agents** (99 rules): 18, one per problem area, plus `core`, which reports files
+rosfix has **21 agents** (128 rules): 20, one per problem area, plus `core`, which reports files
 it could not parse (`rosfix rules` lists them). Not every agent is described in detail below. This page explains how they are triggered, what each one reads and reports, and how
 they are tested.
 
@@ -187,6 +187,34 @@ Order is the execution order. "Trigger" is the agent's `relevant()` condition.
 - **Reports:**
   - `I001`: field, constant or type name rosidl rejects (`myField`, `my__field`, `mode_b=1`, `bad_name.msg`). The suggested rename is never applied automatically, because code that uses the field must change too.
   - `I002`: invalid structure: `.srv`/`.action` separator count (a separator must be exactly `---`), a line without a name, a duplicate name, a constant of non-primitive type, or a bare type that is not an interface of the package (ROS 1's `Header`).
+
+### `api`: client-library misuse (`src/agents/api.rs`)
+- **Trigger:** the C++ or Python extractor recorded a misuse, or a timer has a zero period.
+- **Reports:**
+  - `K001`: `shared_from_this()` on the object itself in a constructor (outside lambdas): `std::bad_weak_ptr`.
+  - `K002`: rclpy service callback with no `return <value>` on any path.
+  - `K003`: rclpy action execute callback that never calls `succeed()`/`abort()`/`canceled()` and does not pass the goal handle on. Skipped when the server has a custom `handle_accepted_callback`.
+  - `K004`: rclpy execute callback that checks `is_cancel_requested` on a server without `cancel_callback` (the default rejects every cancel).
+  - `K005`: rclpy `create_publisher`/`create_subscription` without the QoS argument (TypeError).
+  - `K006`: zero-period timer; skipped when the file cancels a timer (one-shot "run soon" pattern).
+
+### `localization`: state estimation and SLAM (`src/agents/localization.rs`)
+- **Reports:**
+  - `H001`: robot_localization `<sensor>N_config` list that is not 15 booleans, is all false, or a sensor with both `_differential` and `_relative`.
+  - `H002`: AMCL / slam_toolbox on the default base frame `base_footprint` when the single robot description has no such link and no static transform could add it.
+  - `H003`: slam_toolbox `map_start_pose` with a length other than 0 or 3.
+
+### Further checks added in 0.2.7–0.2.10
+- `topics` `T006`: literal topic, service or action names that rcl rejects.
+- `control` `C011` (spawner `-c` matches no manager of its graph; not when a simulator may host the manager), `C012` (Jazzy+: `robot_description` parameter the manager ignores; "waits forever" only when no graph running the manager starts robot_state_publisher), `C013` (Jazzy+: `<param name="mimic">` with mock_components or gz_ros2_control hardware).
+- `tf` `F006` (robot_localization and a spawned diff_drive_controller both broadcast `odom` → `base_link`), `F007` (TransformListener created in a repeating callback, or a constructor local that dies; not when the function waits or looks up transforms itself), `F008` (`lookupTransform(…, now())` without a timeout or a preceding `canTransform`).
+- `params` `P009` (`get_parameter("x")` on the node, never declared; silent for packages with dynamic or library declarations, and names that appear elsewhere in the code), `P010` (literal `declare_parameter` in a repeating callback without `has_parameter`).
+- `lifecycle` `M003`: an rclcpp_lifecycle `on_activate` override that neither calls the base nor activates publishers (verified in rclcpp Humble and Jazzy: only the base activates managed entities).
+- `simtime` `S005`: a sim-time node stores `now()` in its constructor.
+- `packaging` `L013`: `camera_info_url` without a scheme, or a `package://` file that does not exist.
+- `launch` `A005`–`A007`: `LoadComposableNodes` into a container the file does not start; `ExecuteProcess(cmd=['ros2 run a b'])`; `Command(['xacro', path])` without a space.
+- `urdf` `U005` (`<gazebo reference>` to no link or joint), `U006` (Jazzy+: Gazebo Classic plugins in a workspace that only launches the new Gazebo, or `ign_ros2_control`).
+- `moveit` `V006` (Jazzy+: scalar `planning_plugin`; safe fix to `planning_plugins: [...]`), `nav2` `N011` (map YAML whose `image:` is missing).
 
 `rosfix --list-rules` prints all rules; `rosfix --explain <ID>` explains one.
 

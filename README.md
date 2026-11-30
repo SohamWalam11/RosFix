@@ -61,28 +61,30 @@ error.
 
 ## What it checks
 
-99 rules in 19 agents (18 domain agents, plus `core`, which reports files it could not parse):
+128 rules in 21 agents (20 domain agents, plus `core`, which reports files it could not parse):
 
 | Agent | Rules | Example |
 |---|---|---|
-| **params** | P001–P008 | YAML key `controller_server` while the node runs as `/robot1/controller_server`; `max_velocty` (typo) not declared by the node; `max_vel: 1` for a `double` (crashes at startup); missing `ros__parameters`; value outside a declared range; parameter renamed between distributions; two parameters that contradict each other. |
-| **topics** | T001–T005 | Subscriber on `/scan` while the publisher is on `/robot1/scan`; remap of a name the node never uses; one topic with two message types. |
+| **params** | P001–P010 | YAML key `controller_server` while the node runs as `/robot1/controller_server`; `max_velocty` (typo) not declared by the node; `max_vel: 1` for a `double` (crashes at startup); missing `ros__parameters`; value outside a declared range; parameter renamed between distributions; two parameters that contradict each other; `get_parameter` of a name never declared; `declare_parameter` inside a callback. |
+| **topics** | T001–T006 | Subscriber on `/scan` while the publisher is on `/robot1/scan`; remap of a name the node never uses; one topic with two message types; a name rcl rejects at startup (`2d_scan`, `cmd-vel`). |
 | **executor** | E001–E004 | Synchronous service call / future wait / spin inside a callback that shares the callback group (or a single-threaded executor) with the response, which deadlocks; sleep in a callback; subscription, timer or parameter callback whose returned handle is discarded, so its callback never runs; two launched nodes whose callbacks call each other's services synchronously, so both wait forever. |
-| **control** | C001–C010 | Controller joint not in any `<ros2_control>` block; velocity controller on a position-only joint; controller type typo; `<ros2_control>` joint missing from the URDF; spawned controller never defined; `update_rate` the controller manager cannot run. |
-| **packaging** | L001–L012 | Launch file starts an executable the package does not build/install; dependency used but not in `package.xml`; `setup.cfg` without `install_scripts`; `launch/` never installed; dependency `rosdep` cannot resolve; `install()` of a path that does not exist; Python subpackage missing from `setup.py`. |
-| **launch** | A001–A004 | `$(var x)` never declared; declared argument never used; two nodes with the same fully qualified name; xacro `robot_description` without `ParameterValue(..., value_type=str)`, parsed as YAML. |
-| **simtime** | S001–S004 | Some nodes on simulated time, others on wall time; simulator launched but a node not using `/clock`; a sim-time node stamping messages with `rclcpp::Clock().now()` or `time.time()`. |
+| **control** | C001–C013 | Controller joint not in any `<ros2_control>` block; velocity controller on a position-only joint; controller type typo; `<ros2_control>` joint missing from the URDF; spawned controller never defined; `update_rate` the controller manager cannot run; spawner `-c` naming no manager; `robot_description` parameter the Jazzy manager ignores; old `mimic` parameter. |
+| **packaging** | L001–L013 | Launch file starts an executable the package does not build/install; dependency used but not in `package.xml`; `setup.cfg` without `install_scripts`; `launch/` never installed; dependency `rosdep` cannot resolve; `install()` of a path that does not exist; Python subpackage missing from `setup.py`; `camera_info_url` without a scheme or with a missing file. |
+| **launch** | A001–A007 | `$(var x)` never declared; declared argument never used; two nodes with the same fully qualified name; xacro `robot_description` without `ParameterValue(..., value_type=str)`, parsed as YAML; `LoadComposableNodes` into a container that does not exist; `ExecuteProcess(cmd=['ros2 run a b'])`; `Command(['xacro', path])` without a space. |
+| **simtime** | S001–S005 | Some nodes on simulated time, others on wall time; simulator launched but a node not using `/clock`; a sim-time node stamping messages with `rclcpp::Clock().now()` or `time.time()`, or storing `now()` (still 0) in its constructor. |
 | **qos** | Q001–Q006 | RELIABLE subscription on a BEST_EFFORT publisher (incl. RViz displays); TRANSIENT_LOCAL subscription on a VOLATILE publisher; `qos_overrides` in YAML for an endpoint that does not accept overrides (silently ignored); KEEP_ALL or depth-0 QoS in a node with intra-process communication. |
-| **nav2** | N001–N006, N008–N010 | Plugin listed without a section; plugin type typo; frame not in the URDF; degenerate footprint; inflation radius smaller than the robot; plugin renamed between distributions; unknown behavior-tree node. |
-| **lifecycle** | M001–M002 | Lifecycle node no manager activates; manager lists a node that does not exist. |
-| **tf** | F001–F005 | Frame with two parents; bad `static_transform_publisher` arguments; leading slash in a lookup; cycle in the static tree. |
+| **nav2** | N001–N006, N008–N011 | Plugin listed without a section; plugin type typo; frame not in the URDF; degenerate footprint; inflation radius smaller than the robot; plugin renamed between distributions; unknown behavior-tree node; map YAML whose image is missing. |
+| **lifecycle** | M001–M003 | Lifecycle node no manager activates; manager lists a node that does not exist; `on_activate` override that never activates the publishers. |
+| **tf** | F001–F008 | Frame with two parents; bad `static_transform_publisher` arguments; leading slash in a lookup; cycle in the static tree; `odom` → `base_link` from both robot_localization and diff_drive_controller; TransformListener in a callback or a dying local; `lookupTransform(…, now())` without a timeout. |
 | **network** | D001–D005 | Invalid `ROS_DOMAIN_ID`; unknown `RMW_IMPLEMENTATION`; missing DDS profile file; deprecated `ROS_LOCALHOST_ONLY`; invalid Zenoh setting. |
 | **security** | X001–X006 | Unauthenticated participants allowed; `<default>ALLOW`; wildcard grants; expired permissions; unknown enclave; node publishing a topic its SROS2 policy denies. |
-| **moveit** | V001–V005 | `kinematics.yaml` group not in the SRDF; integer joint limit; SRDF names a joint the URDF lacks; MoveIt controller no ros2_control config defines. |
-| **urdf** | U001–U004 | Element urdfdom rejects; impossible inertia; missing `package://` mesh; empty joint-limit range. |
+| **moveit** | V001–V006 | `kinematics.yaml` group not in the SRDF; integer joint limit; SRDF names a joint the URDF lacks; MoveIt controller no ros2_control config defines; Humble-style `planning_plugin` on Jazzy. |
+| **urdf** | U001–U006 | Element urdfdom rejects; impossible inertia; missing `package://` mesh; empty joint-limit range; `<gazebo reference>` to no link; simulator plugin that does not exist on Jazzy. |
 | **gzbridge** | G001–G005 | ROS/Gazebo type pair `ros_gz_bridge` cannot convert; malformed bridge argument or YAML entry; one-way bridge pointing the wrong way. |
 | **ros1** | O001–O003 | ROS 1 launch file, `ros/ros.h` include or catkin package left in a ROS 2 workspace. |
 | **interfaces** | I001–I002 | `.msg` field `myField` (ROS 2 needs `my_field`); bare `Header` instead of `std_msgs/Header`; `.srv` separator `--- ` with a trailing space. |
+| **api** | K001–K006 | `shared_from_this()` in a constructor; rclpy service callback that never returns the response; action goal never finished, or cancel always rejected; rclpy publisher without QoS; zero-period timer. |
+| **localization** | H001–H003 | robot_localization `*_config` list that is not 15 entries; AMCL/slam_toolbox on a default `base_footprint` the URDF lacks; slam_toolbox `map_start_pose` that is not `[x, y, theta]`. |
 
 `rosfix rules` lists all rules; `rosfix explain P001` explains one and lists research papers
 on that class of problem, with DOIs.
@@ -358,6 +360,26 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 ([comparison](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/research/data/s2_rerun_2026-11-25_fix.md)).
 
 ## Milestones
+
+**30 November 2026**
+- **128 rules in 21 agents**: 28 new rules in two new agents (`api` for rclcpp/rclpy misuse,
+  `localization` for robot_localization and slam_toolbox) and nine existing ones. Each one is
+  backed by source code of the library it checks (rcl name validation, rclcpp_lifecycle, rclpy
+  actions, robot_localization, controller_manager, MoveIt planning pipelines, slam_toolbox).
+  On 830 cached Jazzy repositories they report 54 findings, all reviewed by hand. The review
+  first removed 228 false positives (of 282 first findings): wrappers named like rclcpp's calls, one-shot
+  timers, project-specific declaration helpers, xacro alternatives for another simulator, ROS 1
+  description collections and test fixtures.
+  - Real problems found: rclpy publishers without QoS (vision_opencv,
+    py_trees_ros), service callbacks that never return the response (grbl_ros), action
+    servers that reject every cancel (jig, PyBulletFleet) or never finish a goal (flexbe),
+    lifecycle nodes whose publishers are never activated (9 in 4 repositories), Jazzy
+    controller managers given an ignored `robot_description` parameter (17) or an ignored
+    `mimic` parameter (6), lookups at `now()` without a timeout (mola, SMACC2), and a
+    constructor that stores `now()` under sim time (webots_ros2).
+  - Fixing them exposed an extractor bug: `std::bind(&Cls<T>::cb, this)` was resolved to the
+    class name, so a templated node's constructor counted as a callback. Callback names now
+    drop template arguments first.
 
 **25 November 2026**
 - **Released v0.2.3** on [crates.io](https://crates.io/crates/rosfix),

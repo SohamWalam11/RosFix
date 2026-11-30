@@ -24,3 +24,7 @@ editors/vscode/*.vsix
 # Python bytecode
 __pycache__/
 *.pyc
+
+# The paper is never pushed: it stays on disk only.
+paper/
+*.pdf

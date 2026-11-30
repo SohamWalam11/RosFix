@@ -22,6 +22,10 @@ Analyses the workspace and prints the findings.
                                or above LEVEL remains (default: fail_on in rosfix.toml,
                                else warning)
     --baseline FILE            hide findings recorded in FILE (see baseline)
+    --since REV                report only findings that involve files changed since the
+                               git revision REV (committed, staged, unstaged, untracked);
+                               the whole workspace is still analysed, and a finding counts
+                               when its location or a related location changed
     --distro NAME              humble, jazzy, kilted or rolling (default: ROS_DISTRO)
     --ros-prefix DIR           installed ROS prefix to read, repeatable (default:
                                AMENT_PREFIX_PATH)
@@ -108,7 +112,55 @@ measured, and callbacks that code creates dynamically are missing.
     rosfix explain P003
 
 `rules` lists every rule with its agent, default severity and name. `explain` prints the
-summary and the full explanation of one rule. `rosfix docs rules` prints all explanations.
+summary and the full explanation of one rule, followed by research papers on that class of
+problem (journal, conference and preprint DOIs). `rosfix docs rules` prints all explanations.
+
+## fix --patch-dir
+
+    rosfix fix [PATH] --patch-dir DIR
+
+Writes the verified fixes as one patch and one commit message per ROS package (`PKG.patch`,
+`PKG.msg`) instead of changing the workspace. Each message names the package, lists every
+problem with its rule summary, and says how the fix was verified, so it can go straight into
+a pull request:
+
+    git apply DIR/PKG.patch && git commit -F DIR/PKG.msg
+
+Paths in the patches are relative to the analysed directory, so apply them at that directory
+(the repository root when you analyse a whole repository).
+
+## why
+
+    rosfix why NODE [PATH] [-p PARAM] [--format text|json]
+
+Shows where a launched node's parameters come from. For each launch graph that starts the
+node, every parameter is listed with its layers in order: the declaration in the node's
+source (or knowledge pack) with its type and default, then every parameter file, inline
+launch value and SetParameter that sets it. The value the node actually gets is marked
+effective (last setting wins; without one, the default). Values the node does not declare are
+marked as ignored, and parameters set in more than one place are noted.
+
+NODE is a fully qualified name (/ns/name) or the node's name. In Git Bash, write
+`MSYS_NO_PATHCONV=1 rosfix why /ns/name`, or drop the leading slash, because the shell rewrites
+arguments that start with `/` into Windows paths. Exits with 1 when no launched node matches.
+
+## diff
+
+    rosfix diff A B [PATH] [--format text|json]
+
+Compares two launch files of the workspace, for example a simulation and a hardware bringup,
+or two robots. A and B are launch file paths, or the end of one (`sim.launch.py`). The output
+lists:
+
+- nodes that only one of them starts;
+- for nodes both start (matched by fully qualified name), every parameter whose effective
+  value differs, including one that only one side sets;
+- remappings that differ;
+- a different package or executable behind the same node name.
+
+Each value comes with the file and line that sets it. Values both sides agree on are not
+shown. If part of either launch graph could not be interpreted, a note says differences may be
+missing.
 
 ## baseline
 

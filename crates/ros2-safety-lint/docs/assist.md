@@ -37,8 +37,12 @@ written only with `--accept-assist`. Review the diff first.
 ## Online references (--online)
 
 Off by default. With `--online`, or `online = true` in rosfix.toml, findings get links to
-related Robotics Stack Exchange questions and GitHub issues, and to results from your own
-SearXNG instance if `searxng_url` is set.
+related Robotics Stack Exchange questions, GitHub issues of the ROS organisations, ROS
+Discourse threads, and results from your own SearXNG instance if `searxng_url` is set. Up to
+two research papers on the finding's class of problem are added, from journals, conference
+proceedings and arXiv (via OpenAlex, limited to Computer Science and Engineering), each with
+venue, year and DOI. Links are background reading only: they never change a fix, which is
+always verified by re-analysis.
 
 What is sent: a query built only from the rule that fired, its name and summary. No file
 content, path, node, package or topic name leaves the machine. `--show-queries` prints
@@ -57,8 +61,11 @@ local pack:
 1. The rosdistro index of the distribution is downloaded and cached for a week.
 2. Each package is looked up in it locally. Packages it does not release are noted and
    skipped until the index is refreshed.
-3. The source archive of the package's repository is downloaded from GitHub at the
-   distribution's branch, at most 8 repositories per run.
+3. The released source of the package is downloaded from GitHub: its tag in the release
+   repository (`release/<distro>/<package>/<version>`), exactly what the binary packages
+   are built from. When no release tag is known, the source repository is downloaded at the
+   distribution's branch. At most 16 downloads per run. A newer release replaces the pack
+   of the previous one once the weekly index refresh announces it.
 4. rosfix's extractors build a pack from it, stored in `<cache>/rosfix/packs/<distro>/`
    (`ROSFIX_CACHE_DIR` overrides the cache root). The analysis is repeated with the new pack.
 

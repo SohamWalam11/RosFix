@@ -1,0 +1,11 @@
+--- a/turtlebot3_navigation2/package.xml
++++ b/turtlebot3_navigation2/package.xml
+@@ -16,6 +16,8 @@
+   <author email="willson@robotis.com">Will Son</author>
+   <buildtool_depend>ament_cmake</buildtool_depend>
+   <exec_depend>nav2_bringup</exec_depend>
++  <exec_depend>launch_ros</exec_depend>
++  <exec_depend>rviz2</exec_depend>
+   <export>
+     <build_type>ament_cmake</build_type>
+   </export>

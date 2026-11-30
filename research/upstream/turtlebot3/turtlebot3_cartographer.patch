@@ -1,0 +1,11 @@
+--- a/turtlebot3_cartographer/package.xml
++++ b/turtlebot3_cartographer/package.xml
+@@ -16,6 +16,8 @@
+   <author email="willson@robotis.com">Will Son</author>
+   <buildtool_depend>ament_cmake</buildtool_depend>
+   <exec_depend>cartographer_ros</exec_depend>
++  <exec_depend>launch_ros</exec_depend>
++  <exec_depend>rviz2</exec_depend>
+   <export>
+     <build_type>ament_cmake</build_type>
+   </export>

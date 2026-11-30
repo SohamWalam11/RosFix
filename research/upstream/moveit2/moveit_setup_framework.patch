@@ -1,0 +1,10 @@
+--- a/moveit_setup_assistant/moveit_setup_framework/package.xml
++++ b/moveit_setup_assistant/moveit_setup_framework/package.xml
+@@ -21,6 +21,7 @@
+   <depend>srdfdom</depend>
+   <depend>urdf</depend>
+   <depend>fmt</depend>
++  <depend>rviz2</depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

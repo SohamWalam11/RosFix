@@ -1,0 +1,25 @@
+--- a/nav2_system_tests/package.xml
++++ b/nav2_system_tests/package.xml
+@@ -44,6 +44,22 @@
+   <test_depend>tf2_ros</test_depend>
+   <test_depend>visualization_msgs</test_depend>
+   <test_depend>nav2_ros_common</test_depend>
++  <depend>angles</depend>
++  <depend>behaviortree_cpp</depend>
++  <depend>pluginlib</depend>
++  <depend>action_msgs</depend>
++  <exec_depend>nav2_behaviors</exec_depend>
++  <exec_depend>nav2_costmap_2d</exec_depend>
++  <depend>lifecycle_msgs</depend>
++  <depend>sensor_msgs</depend>
++  <exec_depend>nav2_controller</exec_depend>
++  <exec_depend>nav2_smoother</exec_depend>
++  <exec_depend>robot_localization</exec_depend>
++  <depend>geographic_msgs</depend>
++  <depend>rcl_interfaces</depend>
++  <depend>nav2_simple_commander</depend>
++  <depend>std_srvs</depend>
++  <exec_depend>ros_gz_sim</exec_depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

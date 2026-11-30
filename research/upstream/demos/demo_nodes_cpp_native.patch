@@ -1,0 +1,10 @@
+--- a/demo_nodes_cpp_native/package.xml
++++ b/demo_nodes_cpp_native/package.xml
+@@ -30,6 +30,7 @@
+   <test_depend>launch_testing</test_depend>
+   <test_depend>launch_testing_ament_cmake</test_depend>
+   <test_depend>launch_testing_ros</test_depend>
++  <depend>rmw</depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

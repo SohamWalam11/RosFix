@@ -1,0 +1,10 @@
+--- a/moveit_ros/hybrid_planning/package.xml
++++ b/moveit_ros/hybrid_planning/package.xml
+@@ -44,6 +44,7 @@
+   <test_depend>forward_command_controller</test_depend>
+   <test_depend>robot_state_publisher</test_depend>
+   <test_depend>ros_testing</test_depend>
++  <depend>generate_parameter_library</depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

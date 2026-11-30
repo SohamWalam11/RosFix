@@ -1,0 +1,12 @@
+--- a/nav2_map_server/package.xml
++++ b/nav2_map_server/package.xml
+@@ -39,6 +39,9 @@
+   <test_depend>launch</test_depend>
+   <test_depend>launch_testing</test_depend>
+   <test_depend>ament_cmake_ros</test_depend>
++  <depend>rclcpp_components</depend>
++  <exec_depend>nav2_lifecycle_manager</exec_depend>
++  <exec_depend>nav2_common</exec_depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

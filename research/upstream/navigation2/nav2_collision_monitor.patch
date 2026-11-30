@@ -1,0 +1,12 @@
+--- a/nav2_collision_monitor/package.xml
++++ b/nav2_collision_monitor/package.xml
+@@ -36,6 +36,9 @@
+   <test_depend>ament_cmake_pytest</test_depend>
+   <test_depend>launch_testing_ament_cmake</test_depend>
+   <test_depend>rosgraph_msgs</test_depend>
++  <exec_depend>launch_ros</exec_depend>
++  <exec_depend>nav2_common</exec_depend>
++  <exec_depend>nav2_lifecycle_manager</exec_depend>
+ 
+ 
+   <export>

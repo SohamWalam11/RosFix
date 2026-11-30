@@ -1,0 +1,11 @@
+--- a/moveit_setup_assistant/moveit_setup_controllers/package.xml
++++ b/moveit_setup_assistant/moveit_setup_controllers/package.xml
+@@ -19,6 +19,8 @@
+   <test_depend>moveit_configs_utils</test_depend>
+   <test_depend>moveit_resources_fanuc_moveit_config</test_depend>
+   <test_depend>moveit_resources_panda_moveit_config</test_depend>
++  <depend>moveit_common</depend>
++  <depend>rviz2</depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

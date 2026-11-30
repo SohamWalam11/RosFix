@@ -1,0 +1,10 @@
+--- a/nav2_route/package.xml
++++ b/nav2_route/package.xml
+@@ -36,6 +36,7 @@
+   <test_depend>launch</test_depend>
+   <test_depend>launch_testing</test_depend>
+   <test_depend>ament_cmake_ros</test_depend>
++  <depend>rclcpp_components</depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

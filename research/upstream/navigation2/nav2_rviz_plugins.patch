@@ -1,0 +1,12 @@
+--- a/nav2_rviz_plugins/package.xml
++++ b/nav2_rviz_plugins/package.xml
+@@ -41,6 +41,9 @@
+   <test_depend>ament_lint_common</test_depend>
+   <test_depend>ament_lint_auto</test_depend>
+   <test_depend>ament_cmake_ros</test_depend>
++  <exec_depend>launch_ros</exec_depend>
++  <exec_depend>rviz2</exec_depend>
++  <exec_depend>nav2_map_server</exec_depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

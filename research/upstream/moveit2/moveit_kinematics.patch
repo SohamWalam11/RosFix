@@ -1,0 +1,11 @@
+--- a/moveit_kinematics/package.xml
++++ b/moveit_kinematics/package.xml
+@@ -49,6 +49,8 @@
+   <test_depend>ros_testing</test_depend>
+   <test_depend>moveit_configs_utils</test_depend>
+   <test_depend>launch_param_builder</test_depend>
++  <depend>kdl_parser</depend>
++  <depend>rclcpp</depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

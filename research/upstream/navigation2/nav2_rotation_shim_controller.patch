@@ -1,0 +1,10 @@
+--- a/nav2_rotation_shim_controller/package.xml
++++ b/nav2_rotation_shim_controller/package.xml
+@@ -33,6 +33,7 @@
+   <test_depend>nav2_regulated_pure_pursuit_controller</test_depend>
+   <test_depend>nav2_controller</test_depend>
+   <test_depend>ament_cmake_ros</test_depend>
++  <depend>nav_msgs</depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

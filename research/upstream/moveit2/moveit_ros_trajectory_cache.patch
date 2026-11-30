@@ -1,0 +1,11 @@
+--- a/moveit_ros/trajectory_cache/package.xml
++++ b/moveit_ros/trajectory_cache/package.xml
+@@ -34,6 +34,8 @@
+   <test_depend>robot_state_publisher</test_depend>
+   <test_depend>ros2_control</test_depend>
+   <test_depend>warehouse_ros_sqlite</test_depend>
++  <depend>moveit_ros_warehouse</depend>
++  <depend>tf2</depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

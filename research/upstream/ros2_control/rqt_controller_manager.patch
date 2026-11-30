@@ -1,0 +1,10 @@
+--- a/rqt_controller_manager/package.xml
++++ b/rqt_controller_manager/package.xml
+@@ -29,6 +29,7 @@
+ 
+   <test_depend>launch_testing</test_depend>
+   <test_depend>launch_testing_ros</test_depend>
++  <depend>ament_index_python</depend>
+ 
+   <export>
+     <build_type>ament_python</build_type>

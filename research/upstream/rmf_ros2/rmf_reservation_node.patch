@@ -1,0 +1,10 @@
+--- a/rmf_reservation_node/package.xml
++++ b/rmf_reservation_node/package.xml
+@@ -15,6 +15,7 @@
+   <depend>rmf_building_map_msgs</depend>
+   <depend>rmf_reservation_msgs</depend>
+   <depend>rmf_fleet_adapter</depend>
++  <depend>rclcpp</depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

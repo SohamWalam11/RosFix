@@ -1,0 +1,13 @@
+--- a/turtlebot3_bringup/package.xml
++++ b/turtlebot3_bringup/package.xml
+@@ -21,6 +21,10 @@
+   <exec_depend>rviz2</exec_depend>
+   <exec_depend>turtlebot3_description</exec_depend>
+   <exec_depend>turtlebot3_node</exec_depend>
++  <exec_depend>launch_ros</exec_depend>
++  <exec_depend>camera_ros</exec_depend>
++  <exec_depend>image_view</exec_depend>
++  <exec_depend>rclcpp_components</exec_depend>
+   <export>
+     <build_type>ament_cmake</build_type>
+   </export>

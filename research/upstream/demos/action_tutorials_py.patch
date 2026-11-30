@@ -1,0 +1,10 @@
+--- a/action_tutorials/action_tutorials_py/package.xml
++++ b/action_tutorials/action_tutorials_py/package.xml
+@@ -22,6 +22,7 @@
+   <test_depend>ament_xmllint</test_depend>
+   <test_depend>python3-pytest</test_depend>
+   <test_depend>ament_mypy</test_depend>
++  <depend>rcl_interfaces</depend>
+ 
+   <export>
+     <build_type>ament_python</build_type>

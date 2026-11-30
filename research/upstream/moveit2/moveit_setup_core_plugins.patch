@@ -1,0 +1,11 @@
+--- a/moveit_setup_assistant/moveit_setup_core_plugins/package.xml
++++ b/moveit_setup_assistant/moveit_setup_core_plugins/package.xml
+@@ -17,6 +17,8 @@
+   <depend>rclcpp</depend>
+   <depend>srdfdom</depend>
+   <depend>urdf</depend>
++  <depend>moveit_common</depend>
++  <depend>rviz2</depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>

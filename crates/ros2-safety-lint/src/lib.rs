@@ -23,6 +23,7 @@ pub mod init;
 pub mod installed;
 pub mod literature;
 pub mod live;
+pub mod lsp_nav;
 pub mod mcp;
 pub mod migrate;
 pub mod nodl;

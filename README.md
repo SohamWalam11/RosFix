@@ -147,7 +147,8 @@ and in `rosfix docs`.
 
 ### Editors
 
-`rosfix lsp` is a language server: findings as you type, fixes as quick fixes. A
+`rosfix lsp` is a language server: findings as you type, fixes as quick fixes, and hover,
+go-to-definition and find-references for parameters and topics across the launch graph. A
 [VS Code extension](https://github.com/SohamWalam11/ros2-safety-lint/tree/main/editors/vscode)
 wraps it.
 

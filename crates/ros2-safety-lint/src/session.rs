@@ -321,6 +321,55 @@ fn code_actions(a: &Analysis, uri: &str, range: &serde_json::Value) -> Vec<serde
     actions
 }
 
+fn lsp_location(a: &Analysis, l: crate::source::Loc) -> serde_json::Value {
+    serde_json::json!({
+        "uri": path_to_uri(&a.index.file(l.file).abs_path),
+        "range": lsp_range(a, l.file, l.start, l.end),
+    })
+}
+
+/// Hover, definition and references at a text position (see `lsp_nav`).
+fn navigate(a: &Analysis, root: &Path, method: &str, p: &serde_json::Value) -> serde_json::Value {
+    use crate::lsp_nav;
+    let null = serde_json::Value::Null;
+    let Some(path) = p["textDocument"]["uri"].as_str().and_then(uri_to_path) else {
+        return null;
+    };
+    let rel = path
+        .strip_prefix(root)
+        .unwrap_or(&path)
+        .to_string_lossy()
+        .replace('\\', "/");
+    let Some(fid) = a.index.find_rel(&rel) else {
+        return null;
+    };
+    let pos = &p["position"];
+    let (line, ch) = (
+        pos["line"].as_u64().unwrap_or(0) as usize,
+        pos["character"].as_u64().unwrap_or(0) as usize,
+    );
+    let Some(byte) = lsp_nav::offset(&a.index.file(fid).text, line, ch) else {
+        return null;
+    };
+    let occ = lsp_nav::occurrences(a);
+    let Some(sym) = lsp_nav::at(&occ, fid, byte).into_iter().next() else {
+        return null;
+    };
+    let locations = |v: Vec<crate::source::Loc>| {
+        serde_json::Value::Array(v.into_iter().map(|l| lsp_location(a, l)).collect())
+    };
+    match method {
+        "textDocument/hover" => serde_json::json!({
+            "contents": {"kind": "markdown", "value": lsp_nav::hover(a, &occ, &sym)}
+        }),
+        "textDocument/definition" => locations(lsp_nav::definition(&occ, &sym)),
+        _ => {
+            let decl = p["context"]["includeDeclaration"].as_bool().unwrap_or(true);
+            locations(lsp_nav::references(&occ, &sym, decl))
+        }
+    }
+}
+
 fn publish(s: &Session, previously: &mut Vec<String>, out: &mut impl std::io::Write) {
     let a = &s.last;
     let mut by_file: BTreeMap<String, Vec<serde_json::Value>> = BTreeMap::new();
@@ -373,7 +422,10 @@ pub fn lsp(
                 &serde_json::json!({"jsonrpc": "2.0", "id": id, "result": {
                     "capabilities": {
                         "textDocumentSync": {"openClose": true, "change": 1, "save": {"includeText": false}},
-                        "codeActionProvider": {"codeActionKinds": ["quickfix"]}
+                        "codeActionProvider": {"codeActionKinds": ["quickfix"]},
+                        "hoverProvider": true,
+                        "definitionProvider": true,
+                        "referencesProvider": true
                     },
                     "serverInfo": {"name": "rosfix", "version": env!("CARGO_PKG_VERSION")}
                 }}),
@@ -427,6 +479,15 @@ pub fn lsp(
                 write_message(
                     out,
                     &serde_json::json!({"jsonrpc": "2.0", "id": id, "result": actions}),
+                );
+            }
+            "textDocument/hover" | "textDocument/definition" | "textDocument/references" => {
+                let result = session.as_ref().map_or(serde_json::Value::Null, |s| {
+                    navigate(&s.last, root, method, &msg["params"])
+                });
+                write_message(
+                    out,
+                    &serde_json::json!({"jsonrpc": "2.0", "id": id, "result": result}),
                 );
             }
             "shutdown" => write_message(
@@ -531,6 +592,133 @@ mod tests {
             text.contains(&uri) || text.to_lowercase().contains(&uri.to_lowercase()),
             "{text}"
         );
+    }
+
+    #[test]
+    fn lsp_hover_definition_and_references() {
+        let d = tempfile::tempdir().unwrap();
+        let w = |r: &str, t: &str| {
+            let p = d.path().join(r);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, t).unwrap();
+        };
+        w("demo/package.xml", "<package format=\"3\"><name>demo</name><depend>rclcpp</depend><depend>std_msgs</depend></package>");
+        w("demo/CMakeLists.txt", "project(demo)\nadd_executable(talker src/talker.cpp)\nadd_executable(listener src/listener.cpp)\ninstall(TARGETS talker listener DESTINATION lib/${PROJECT_NAME})\nament_package()\n");
+        let talker = "#include <rclcpp/rclcpp.hpp>\n#include <std_msgs/msg/string.hpp>\nclass Talker : public rclcpp::Node {\npublic:\n  Talker() : Node(\"talker\") {\n    declare_parameter(\"rate\", 1.0);\n    pub_ = create_publisher<std_msgs::msg::String>(\"chatter\", 10);\n  }\n  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr pub_;\n};\n";
+        let listener = "#include <rclcpp/rclcpp.hpp>\n#include <std_msgs/msg/string.hpp>\nclass Listener : public rclcpp::Node {\npublic:\n  Listener() : Node(\"listener\") {\n    sub_ = create_subscription<std_msgs::msg::String>(\"chatter\", 10, [](std_msgs::msg::String::SharedPtr) {});\n  }\n  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr sub_;\n};\n";
+        w("demo/src/talker.cpp", talker);
+        w("demo/src/listener.cpp", listener);
+        w(
+            "demo/config/talker.yaml",
+            "talker:\n  ros__parameters:\n    rate: 2.0\n",
+        );
+        w("demo/launch/demo.launch.xml", "<launch>\n  <node pkg=\"demo\" exec=\"talker\">\n    <param from=\"$(find-pkg-share demo)/config/talker.yaml\"/>\n  </node>\n  <node pkg=\"demo\" exec=\"listener\"/>\n</launch>\n");
+        let uri = |r: &str| path_to_uri(&d.path().join(r));
+        // Line and character of the first occurrence of `needle` in `text`.
+        let pos = |text: &str, needle: &str| {
+            let i = text.find(needle).unwrap();
+            let line = text[..i].matches('\n').count();
+            let ch = i - text[..i].rfind('\n').map_or(0, |n| n + 1);
+            serde_json::json!({"line": line, "character": ch + 1})
+        };
+        let yaml = "talker:\n  ros__parameters:\n    rate: 2.0\n";
+        let req = |id: u64, m: &str, file: &str, p: serde_json::Value| serde_json::json!({"jsonrpc": "2.0", "id": id, "method": m, "params": {"textDocument": {"uri": uri(file)}, "position": p, "context": {"includeDeclaration": true}}});
+        let msgs = [
+            serde_json::json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}),
+            serde_json::json!({"jsonrpc": "2.0", "method": "initialized", "params": {}}),
+            req(
+                2,
+                "textDocument/hover",
+                "demo/config/talker.yaml",
+                pos(yaml, "rate"),
+            ),
+            req(
+                3,
+                "textDocument/definition",
+                "demo/config/talker.yaml",
+                pos(yaml, "rate"),
+            ),
+            req(
+                4,
+                "textDocument/references",
+                "demo/src/listener.cpp",
+                pos(listener, "\"chatter\""),
+            ),
+            req(
+                5,
+                "textDocument/definition",
+                "demo/src/listener.cpp",
+                pos(listener, "\"chatter\""),
+            ),
+            req(
+                6,
+                "textDocument/hover",
+                "demo/config/talker.yaml",
+                pos(yaml, "talker"),
+            ),
+            serde_json::json!({"jsonrpc": "2.0", "method": "exit"}),
+        ];
+        let mut input = Vec::new();
+        for m in &msgs {
+            let b = m.to_string();
+            input.extend(format!("Content-Length: {}\r\n\r\n{b}", b.len()).into_bytes());
+        }
+        let mut out = Vec::new();
+        lsp(
+            d.path(),
+            Config::default(),
+            Options::default(),
+            &mut std::io::Cursor::new(input),
+            &mut out,
+        );
+        let text = String::from_utf8(out).unwrap();
+        let mut replies = std::collections::HashMap::new();
+        for part in text.split("Content-Length:").skip(1) {
+            let body = &part[part.find('{').unwrap()..];
+            let v: serde_json::Value = serde_json::from_str(body).unwrap();
+            if let Some(id) = v["id"].as_u64() {
+                replies.insert(id, v["result"].clone());
+            }
+        }
+        let caps = &replies[&1]["capabilities"];
+        assert_eq!(caps["hoverProvider"], true);
+        let hover = replies[&2]["contents"]["value"]
+            .as_str()
+            .unwrap_or_default();
+        assert!(
+            hover.contains("rate") && hover.contains("talker.cpp"),
+            "{hover}"
+        );
+        let def = &replies[&3][0];
+        assert!(
+            def["uri"].as_str().unwrap().ends_with("talker.cpp"),
+            "{def}"
+        );
+        assert_eq!(def["range"]["start"]["line"], 5);
+        let files: Vec<String> = replies[&4]
+            .as_array()
+            .unwrap_or_else(|| panic!("{text}"))
+            .iter()
+            .map(|l| {
+                l["uri"]
+                    .as_str()
+                    .unwrap()
+                    .rsplit('/')
+                    .next()
+                    .unwrap()
+                    .to_string()
+            })
+            .collect();
+        assert!(
+            files.contains(&"talker.cpp".to_string())
+                && files.contains(&"listener.cpp".to_string()),
+            "{files:?}"
+        );
+        let pubs = replies[&5].as_array().unwrap();
+        assert_eq!(pubs.len(), 1);
+        assert!(pubs[0]["uri"].as_str().unwrap().ends_with("talker.cpp"));
+        // Not on a parameter or topic: no hover.
+        assert!(replies[&6].is_null(), "{}", replies[&6]);
     }
 
     #[test]

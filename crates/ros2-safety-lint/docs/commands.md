@@ -100,7 +100,18 @@ Other clients take the same command in their MCP server settings.
     rosfix lsp [PATH]
 
 Runs a language server on stdin and stdout. It publishes diagnostics for open files,
-including unsaved edits. See `rosfix docs editors`.
+including unsaved edits, and offers fixes as quick fixes. On a parameter (its name in a
+parameter file, a launch file or the code) and on a topic (in a publisher, a subscription
+or a remap), it also answers:
+
+    hover        a parameter: its declaration, every value given to it and which one
+                 wins (as `rosfix why`); a topic: its publishers and subscribers
+    definition   a parameter's declaration in the node's code; a topic's publishers
+    references   every value and declaration of the parameter; every publisher,
+                 subscription and remap on the topic, across the launch graph
+
+Topics are matched by their resolved name, after namespaces and remaps. See
+`rosfix docs editors`.
 
 ## graph
 

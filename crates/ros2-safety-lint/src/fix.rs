@@ -289,6 +289,86 @@ pub fn unified_diff(r: &FixReport) -> String {
     out
 }
 
+/// The verified fixes of one ROS package, ready to propose upstream.
+#[derive(Debug)]
+pub struct PackagePatch {
+    pub package: String,
+    /// Unified diff with `a/` and `b/` paths relative to the workspace root (`git apply`).
+    pub diff: String,
+    /// Commit message: a subject line, a blank line, then what was wrong and why.
+    pub message: String,
+}
+
+/// Splits the verified fixes by ROS package, one patch and commit message each, so every
+/// package's maintainers get a self-contained change with its reasons.
+pub fn patches_by_package(r: &FixReport, a: &Analysis) -> Vec<PackagePatch> {
+    let pkg_of = |f: FileId| {
+        a.index
+            .package_of(f)
+            .map(|p| p.name.clone())
+            .unwrap_or_else(|| "workspace".to_string())
+    };
+    let mut fixes: BTreeMap<String, Vec<&PlannedFix>> = BTreeMap::new();
+    for f in &r.applied {
+        if let Some(e) = f.edits.first() {
+            fixes.entry(pkg_of(e.file)).or_default().push(f);
+        }
+    }
+    let mut out = Vec::new();
+    for (package, list) in fixes {
+        let files: HashSet<FileId> = list
+            .iter()
+            .flat_map(|f| f.edits.iter().map(|e| e.file))
+            .collect();
+        let paths: HashSet<&PathBuf> = files.iter().map(|f| &a.index.file(*f).abs_path).collect();
+        let sub = FixReport {
+            files: r
+                .files
+                .iter()
+                .filter(|(p, _)| paths.contains(p))
+                .map(|(p, v)| (p.clone(), v.clone()))
+                .collect(),
+            rel_paths: r.rel_paths.clone(),
+            ..Default::default()
+        };
+        let mut rules: Vec<&str> = list.iter().map(|f| f.rule).collect();
+        rules.sort();
+        rules.dedup();
+        let subject = match rules.as_slice() {
+            ["L002"] => format!("{package}: declare missing dependencies in package.xml"),
+            ["P001" | "P002" | "P003"] => {
+                format!("{package}: fix parameter names that ROS 2 ignores")
+            }
+            ["P004"] => format!("{package}: fix parameter types that make the node throw"),
+            _ => format!(
+                "{package}: fix configuration problems ({})",
+                rules.join(", ")
+            ),
+        };
+        let mut body = String::new();
+        for f in &list {
+            let rule = crate::rules::find(f.rule);
+            body.push_str(&format!(
+                "- {}\n  {}\n",
+                f.message,
+                rule.map(|r| r.summary).unwrap_or_default()
+            ));
+        }
+        let message = format!(
+            "{subject}\n\n{body}\nEach change was checked by analysing the workspace again: the \
+             problem is gone and no new one appears.\nFound with rosfix \
+             (https://github.com/SohamWalam11/ros2-safety-lint), rules {}.\n",
+            rules.join(", ")
+        );
+        out.push(PackagePatch {
+            package,
+            diff: unified_diff(&sub),
+            message,
+        });
+    }
+    out
+}
+
 /// Writes patched files atomically (write to a temp file in the same dir, then rename).
 pub fn write(r: &FixReport) -> std::io::Result<usize> {
     for (path, (_, new)) in &r.files {
@@ -359,5 +439,58 @@ mod tests {
         };
         assert_eq!(apply_edits("abcd", &[&e2, &e1]), "Xbc+d");
         assert_eq!(apply_edits("abcd", &[&e1, &e3]), "Xbcd");
+    }
+
+    #[test]
+    fn one_patch_per_package_with_its_reasons() {
+        let dir = tempfile::tempdir().unwrap();
+        let ws = dir.path();
+        let launch = r#"from launch import LaunchDescription
+from launch_ros.actions import Node
+
+def generate_launch_description():
+    return LaunchDescription([])
+"#;
+        for p in ["alpha", "beta"] {
+            std::fs::create_dir_all(ws.join(p).join("launch")).unwrap();
+            std::fs::write(
+                ws.join(p).join("package.xml"),
+                format!(
+                    "<package format=\"3\">
+  <name>{p}</name>
+  <version>0.0.0</version>
+                       <description>d</description>
+  <maintainer email=\"a@b.c\">a</maintainer>
+                       <license>MIT</license>
+  <export><build_type>ament_python</build_type></export>
+</package>
+"
+                ),
+            )
+            .unwrap();
+            std::fs::write(ws.join(p).join("launch/x.launch.py"), launch).unwrap();
+        }
+        let config = Config::default();
+        let opts = Options::default();
+        let a = engine::analyze(ws, &config, &opts);
+        let r = run(ws, &config, &opts, &a, false);
+        let patches = patches_by_package(&r, &a);
+        let names: Vec<&str> = patches.iter().map(|p| p.package.as_str()).collect();
+        assert_eq!(names, ["alpha", "beta"], "{}", unified_diff(&r));
+        for p in &patches {
+            assert!(p.diff.contains(&format!("+++ b/{}/package.xml", p.package)));
+            assert!(!p.diff.contains(if p.package == "alpha" {
+                "beta/"
+            } else {
+                "alpha/"
+            }));
+            assert!(p.message.starts_with(&format!(
+                "{}: declare missing dependencies in package.xml
+
+",
+                p.package
+            )));
+            assert!(p.message.contains("launch_ros"));
+        }
     }
 }

@@ -31,7 +31,35 @@ pub struct Repo {
     pub name: String,
     /// Branch (or tag) of the source entry for this distribution.
     pub version: String,
+    /// The release repository and the released version, if on GitHub.
+    pub release: Option<Release>,
 }
+
+/// A bloom release repository: one tag per package and released version, holding exactly the
+/// source the distribution's binary packages are built from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Release {
+    pub owner: String,
+    pub name: String,
+    /// Released version, e.g. `1.3.14-1`.
+    pub version: String,
+    /// Tag pattern, e.g. `release/jazzy/{package}/{version}`.
+    pub tag: String,
+}
+
+/// What to download for one package.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Source {
+    pub url: String,
+    /// Name of the local pack file (without extension).
+    pub key: String,
+    pub display: String,
+    /// The exact released source of one package (else the repository's branch).
+    pub exact: bool,
+}
+
+/// Local pack files of exact releases start with this; they are merged before branch packs.
+pub const EXACT_PREFIX: &str = "rel__";
 
 impl Repo {
     /// File-system key, also the name of the local pack file.
@@ -48,6 +76,34 @@ impl Repo {
 
     pub fn display(&self) -> String {
         format!("{}/{}@{}", self.owner, self.name, self.version)
+    }
+
+    /// The released source of `pkg` when the release tag is known, else the repository at
+    /// the distribution's branch (which may contain changes that are not released yet).
+    pub fn source_for(&self, pkg: &str) -> Source {
+        if let Some(r) = &self.release {
+            let tag = r
+                .tag
+                .replace("{package}", pkg)
+                .replace("{version}", &r.version);
+            if safe_token(pkg) && !tag.contains('{') && tag.split('/').all(safe_token) {
+                return Source {
+                    url: format!(
+                        "https://codeload.github.com/{}/{}/tar.gz/refs/tags/{tag}",
+                        r.owner, r.name
+                    ),
+                    key: format!("{EXACT_PREFIX}{pkg}__{}", r.version),
+                    display: format!("{pkg} {} (released source)", r.version),
+                    exact: true,
+                };
+            }
+        }
+        Source {
+            url: self.tarball_url(),
+            key: self.key(),
+            display: self.display(),
+            exact: false,
+        }
     }
 }
 
@@ -104,10 +160,26 @@ pub fn parse_distribution(yaml: &str) -> BTreeMap<String, Repo> {
         if !version.split('/').all(safe_token) {
             continue;
         }
+        let rel = match (
+            release["url"].as_str().and_then(github_parts),
+            release["version"].as_str(),
+            release["tags"]["release"].as_str(),
+        ) {
+            (Some((owner, name)), Some(version), Some(tag)) if safe_token(version) => {
+                Some(Release {
+                    owner,
+                    name,
+                    version: version.to_string(),
+                    tag: tag.to_string(),
+                })
+            }
+            _ => None,
+        };
         let repo = Repo {
             owner,
             name,
             version: version.to_string(),
+            release: rel,
         };
         let packages: Vec<String> = match &release["packages"] {
             Yaml::Array(a) => a
@@ -343,7 +415,7 @@ pub fn missing(ix: &Index) -> Vec<String> {
 /// What `ensure` did, for the user.
 #[derive(Debug, Default)]
 pub struct Outcome {
-    /// Repositories downloaded and turned into local packs.
+    /// Sources downloaded and turned into local packs: (description, packages with nodes).
     pub built: Vec<(String, usize)>,
     /// Launched packages the local packs now describe.
     pub covered: Vec<String>,
@@ -352,7 +424,7 @@ pub struct Outcome {
     pub errors: Vec<String>,
 }
 
-const MAX_REPOS_PER_RUN: usize = 8;
+const MAX_DOWNLOADS_PER_RUN: usize = 16;
 const INDEX_MAX_AGE: Duration = Duration::from_secs(7 * 24 * 3600);
 
 fn fresh(p: &Path) -> bool {
@@ -420,75 +492,93 @@ pub fn ensure(ix: &Index, show_requests: bool) -> Result<Outcome, String> {
         .map(str::to_string)
         .collect();
 
-    // Group the wanted packages by repository; skip repositories already built.
-    let mut repos: BTreeMap<String, (Repo, Vec<String>)> = BTreeMap::new();
+    // One download per released package (its exact released source), or per repository when
+    // the release tag is unknown; skip what is already built.
+    let mut units: BTreeMap<String, (Source, Vec<String>)> = BTreeMap::new();
     for p in &wanted {
         match released.get(p) {
-            Some(r) if dir.join(format!("{}.json.gz", r.key())).exists() => {}
-            Some(r) => repos
-                .entry(r.key())
-                .or_insert_with(|| (r.clone(), Vec::new()))
-                .1
-                .push(p.clone()),
+            Some(r) => {
+                let src = r.source_for(p);
+                if !dir.join(format!("{}.json.gz", src.key)).exists() {
+                    units
+                        .entry(src.key.clone())
+                        .or_insert_with(|| (src, Vec::new()))
+                        .1
+                        .push(p.clone());
+                }
+            }
             None => out.unknown.push(p.clone()),
         }
     }
     if out.unknown.iter().any(|p| !known_unknown.contains(p)) {
         let all: BTreeSet<&String> = known_unknown.iter().chain(&out.unknown).collect();
         let _ = std::fs::create_dir_all(&dir);
-        let body: String = all.into_iter().map(|p| format!("{p}\n")).collect();
+        let body: String = all
+            .into_iter()
+            .map(|p| {
+                format!(
+                    "{p}
+"
+                )
+            })
+            .collect();
         let _ = std::fs::write(&unknown_file, body);
     }
     out.unknown.retain(|p| !known_unknown.contains(p));
-    if repos.is_empty() {
+    if units.is_empty() {
         return Ok(out);
     }
 
     let src_root = root.join("src").join(&distro);
-    let todo: Vec<(Repo, Vec<String>)> = repos.into_values().take(MAX_REPOS_PER_RUN).collect();
+    let todo: Vec<(Source, Vec<String>)> =
+        units.into_values().take(MAX_DOWNLOADS_PER_RUN).collect();
     let mut req = crate::assist::online::FetchRequest::default();
-    for (r, _) in &todo {
-        let dest = src_root.join(r.key());
+    for (src, _) in &todo {
+        let dest = src_root.join(&src.key);
         let _ = std::fs::remove_dir_all(&dest);
         if show_requests {
-            eprintln!("rosfix: online request: {}", r.tarball_url());
+            eprintln!("rosfix: online request: {}", src.url);
         }
         req.tarballs.push(crate::assist::online::TarballRequest {
-            url: r.tarball_url(),
+            url: src.url.clone(),
             dest,
         });
     }
     let resp = crate::assist::online::run_helper(&req, Duration::from_secs(600))?;
     out.errors.extend(resp.errors);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    for (r, pkgs) in todo {
-        let dest = src_root.join(r.key());
-        let res = resp
-            .tarballs
-            .get(&r.tarball_url())
-            .cloned()
-            .unwrap_or_default();
+    for (src, pkgs) in todo {
+        let dest = src_root.join(&src.key);
+        let res = resp.tarballs.get(&src.url).cloned().unwrap_or_default();
         if let Some(e) = res.error {
-            out.errors.push(format!("{}: {e}", r.display()));
+            out.errors.push(format!("{}: {e}", src.display));
             let _ = std::fs::remove_dir_all(&dest);
             continue;
         }
-        let rev = res.commit.unwrap_or_else(|| r.version.clone());
-        let built = pack::build(
-            &distro,
-            &[(
-                dest.clone(),
-                format!("https://github.com/{}/{}", r.owner, r.name),
-                rev,
-            )],
-        );
+        let rev = res.commit.unwrap_or_else(|| src.url.clone());
+        let built = pack::build(&distro, &[(dest.clone(), src.url.clone(), rev)]);
         let _ = std::fs::remove_dir_all(&dest);
-        out.covered
-            .extend(pkgs.into_iter().filter(|p| built.packages.contains_key(p)));
-        out.built.push((r.display(), built.packages.len()));
-        // Written even when it describes no node, so the repository is not downloaded again.
+        out.covered.extend(
+            pkgs.iter()
+                .filter(|p| built.packages.contains_key(*p))
+                .cloned(),
+        );
+        out.built.push((src.display.clone(), built.packages.len()));
+        if src.exact {
+            // A new release replaces the pack of the previous one.
+            if let Ok(rd) = std::fs::read_dir(&dir) {
+                let stale = format!("{EXACT_PREFIX}{}__", pkgs[0]);
+                for e in rd.flatten() {
+                    let n = e.file_name().to_string_lossy().into_owned();
+                    if n.starts_with(&stale) {
+                        let _ = std::fs::remove_file(e.path());
+                    }
+                }
+            }
+        }
+        // Written even when it describes no node, so the source is not downloaded again.
         std::fs::write(
-            dir.join(format!("{}.json.gz", r.key())),
+            dir.join(format!("{}.json.gz", src.key)),
             pack::encode(&built),
         )
         .map_err(|e| e.to_string())?;
@@ -542,8 +632,22 @@ repositories:
             nav.tarball_url(),
             "https://codeload.github.com/ros-navigation/navigation2/tar.gz/jazzy"
         );
+        // Each package is downloaded from its release tag: exactly the released source.
+        let amcl = nav.source_for("nav2_amcl");
+        assert!(amcl.exact);
+        assert_eq!(
+            amcl.url,
+            "https://codeload.github.com/ros2-gbp/navigation2-release/tar.gz/refs/tags/release/jazzy/nav2_amcl/1.3.4-1"
+        );
+        assert_eq!(amcl.key, "rel__nav2_amcl__1.3.4-1");
+        assert!(crate::assist::online::allowed(&amcl.url, None));
+        assert_ne!(nav.source_for("nav2_controller").key, amcl.key);
         // A released repository without a package list releases one package of its name.
         assert_eq!(m["slam_toolbox"].name, "slam_toolbox");
+        // Without a release tag pattern, the branch of the source repository is used.
+        let slam = m["slam_toolbox"].source_for("slam_toolbox");
+        assert!(!slam.exact);
+        assert_eq!(slam.url, m["slam_toolbox"].tarball_url());
         // Unreleased, non-GitHub and malformed entries are left out.
         assert!(!m.contains_key("source_only"));
         assert!(!m.contains_key("gitlab_pkg"));

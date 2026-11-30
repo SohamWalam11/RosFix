@@ -59,8 +59,23 @@ pub struct FetchResponse {
     pub tarballs: BTreeMap<String, TarballResult>,
 }
 
-/// Search phrase per rule. Purely generic: nothing from the user's workspace.
-pub fn query_for_rule(rule: &str) -> Option<&'static str> {
+/// Search phrase per rule. Purely generic: nothing from the user's workspace. Rules without a
+/// tuned phrase use their own one-line summary, so every rule, including new ones, is covered.
+pub fn query_for_rule(rule: &str) -> Option<String> {
+    if let Some(q) = tuned_query(rule) {
+        return Some(q.to_string());
+    }
+    let r = crate::rules::find(rule)?;
+    let words: Vec<&str> = r
+        .summary
+        .trim_end_matches('.')
+        .split_whitespace()
+        .take(12)
+        .collect();
+    Some(format!("ros2 {}", words.join(" ")))
+}
+
+fn tuned_query(rule: &str) -> Option<&'static str> {
     Some(match rule {
         "P001" => "ros2 parameter yaml node name namespace not applied",
         "P002" => "ros2 yaml ros__parameters missing parameters not loaded",
@@ -91,9 +106,95 @@ pub fn query_for_rule(rule: &str) -> Option<&'static str> {
         "N004" | "N005" => "nav2 costmap footprint robot_radius inflation_radius",
         "N006" => "nav2 parameter name",
         "X001" | "X002" | "X003" | "X004" | "X005" | "X006" => "sros2 security enclave permissions",
+        "R001" => "ros2 launch file parse error",
+        "P006" => "ros2 parameter descriptor range constraint rejected",
+        "P007" => "ros2 parameter renamed new distribution migration",
+        "P008" => "ros2 conflicting parameters same node",
+        "T004" => "ros2 absolute topic name ignores namespace",
+        "E003" => "ros2 timer subscription handle destroyed callback never called",
+        "C004" | "C009" => "ros2_control controller parameters invalid configuration",
+        "C007" => "ros2_control spawner controller not found in controller_manager",
+        "C008" => "ros2_control controller configured but never spawned",
+        "C010" => "ros2_control controller update_rate higher than controller_manager",
+        "L006" => "rclcpp_components_register_node component not found",
+        "L007" | "L008" => "ros2 custom message rosidl_interface_packages not generated",
+        "L009" => "rosdep cannot resolve key package.xml",
+        "L010" => "ros2 component library not installed",
+        "L011" => "ament_cmake install directory does not exist",
+        "L012" => "ros2 python setup.py subpackage not installed",
+        "S004" => "ros2 header stamp wall clock use_sim_time",
+        "Q003" => "ros2 qos deadline liveliness incompatible",
+        "Q006" => "ros2 intra process communication qos incompatible",
+        "N008" => "nav2 plugin renamed new distribution",
+        "N009" | "N010" => "nav2 behavior tree node not registered",
+        "A001" => "ros2 launch configuration not declared argument",
+        "A002" => "ros2 launch argument declared unused",
+        "A003" => "ros2 two nodes same name launch",
+        "A004" => "ros2 launch_ros robot_description parsed as yaml",
+        "D001" => "ROS_DOMAIN_ID valid range",
+        "D002" => "RMW_IMPLEMENTATION not found rmw",
+        "D003" => "fastdds cyclonedds xml profile not loaded",
+        "D004" => "ROS_LOCALHOST_ONLY deprecated ROS_AUTOMATIC_DISCOVERY_RANGE",
+        "D005" => "rmw_zenoh router configuration",
+        "M001" | "M002" => "nav2 lifecycle_manager node_names not activated",
+        "F001" => "tf frame has two parents",
+        "F002" => "ros2 static_transform_publisher arguments order",
+        "F003" => "tf2 frame id leading slash invalid",
+        "F004" => "tf2 frame does not exist lookupTransform",
+        "F005" => "tf tree loop cycle",
+        "V001" | "V004" => "moveit kinematics.yaml group not found srdf",
+        "V002" | "V003" => "moveit joint_limits.yaml invalid",
+        "V005" => "moveit controller not found ros2_control",
+        "U001" => "urdf parse error robot_state_publisher",
+        "U002" => "urdf inertia invalid gazebo",
+        "U003" => "urdf mesh package not found",
+        "U004" => "urdf joint limit lower upper",
+        "O001" | "O002" | "O003" => "migrating ros1 package to ros2",
+        "I001" | "I002" => "ros2 msg file field name invalid",
+        "G001" | "G002" | "G003" | "G004" | "G005" => "ros_gz_bridge topic not bridged",
+        "T006" => "ros2 topic name token must not start with a number invalid name",
+        "K001" => "rclcpp shared_from_this constructor bad_weak_ptr node",
+        "K002" => "rclpy service callback return response TypeError",
+        "K003" => "rclpy action goal state not set assuming aborted",
+        "K004" => "rclpy action server cancel_callback default reject",
+        "K005" => "rclpy create_publisher missing qos_profile argument TypeError",
+        "K006" => "ros2 timer zero period busy loop cpu",
         _ => return None,
     })
 }
+
+/// Search phrase for the research literature on a rule's class of problem. Like
+/// [`query_for_rule`] it is generic and built only from the rule's family. The phrases were
+/// checked against OpenAlex (Computer Science and Engineering) to return on-topic papers.
+pub fn research_query_for_rule(rule: &str) -> Option<&'static str> {
+    Some(match rule.as_bytes().first()? {
+        b'P' | b'R' => "ROS parameter misconfiguration",
+        b'T' => "ROS topic architecture misconfiguration",
+        b'E' => "ROS 2 executor callback scheduling",
+        b'C' => "ros2_control controllers",
+        b'L' => "ROS package dependency bugs",
+        b'S' => "Robot Operating System simulation time use_sim_time",
+        b'Q' => "ROS 2 DDS quality of service policies",
+        b'N' => "Nav2 ROS 2 navigation",
+        b'M' => "ROS 2 managed lifecycle node",
+        b'F' => "ROS tf2 coordinate frame transforms",
+        b'A' => "ROS launch file configuration",
+        b'D' => "ROS 2 DDS middleware discovery",
+        b'X' => "SROS2 ROS 2 security",
+        b'V' => "MoveIt motion planning",
+        b'U' => "URDF robot description",
+        b'O' => "migration from ROS 1 to ROS 2",
+        b'I' => "ROS 2 message interface definitions",
+        b'G' => "Gazebo ROS 2 bridge simulation",
+        b'K' => "ROS client library API misuse bugs",
+        b'H' => "robot_localization EKF state estimation ROS",
+        // A new rule family: the literature on ROS misconfiguration in general.
+        _ => "ROS misconfiguration",
+    })
+}
+
+/// Cache key and helper query of a research lookup (kept apart from the practical ones).
+const RESEARCH: &str = "research: ";
 
 fn cache_path() -> Option<PathBuf> {
     let base = std::env::var_os("XDG_CACHE_HOME")
@@ -127,8 +228,11 @@ pub fn lookup(
     let mut wanted: Vec<String> = a
         .diagnostics
         .iter()
-        .filter_map(|d| query_for_rule(d.rule))
-        .map(|s| s.to_string())
+        .flat_map(|d| {
+            let practical = query_for_rule(d.rule);
+            let research = research_query_for_rule(d.rule).map(|q| format!("{RESEARCH}{q}"));
+            practical.into_iter().chain(research)
+        })
         .collect();
     wanted.sort();
     wanted.dedup();
@@ -150,7 +254,7 @@ pub fn lookup(
                 searxng_url,
                 ..Default::default()
             },
-            Duration::from_secs(30),
+            Duration::from_secs(60),
         )?;
         for e in &resp.errors {
             eprintln!("rosfix: online: {e}");
@@ -162,12 +266,17 @@ pub fn lookup(
     }
     let mut n = 0;
     for d in &mut a.diagnostics {
-        if let Some(q) = query_for_rule(d.rule) {
-            if let Some(refs) = cache.get(q) {
-                d.references = refs.iter().take(3).cloned().collect();
-                n += usize::from(!d.references.is_empty());
-            }
-        }
+        // Up to three practical references (Q&A, issues, discussions) and two papers.
+        let practical = query_for_rule(d.rule).and_then(|q| cache.get(&q));
+        let research =
+            research_query_for_rule(d.rule).and_then(|q| cache.get(&format!("{RESEARCH}{q}")));
+        d.references = practical
+            .into_iter()
+            .flat_map(|r| r.iter().take(3))
+            .chain(research.into_iter().flat_map(|r| r.iter().take(2)))
+            .cloned()
+            .collect();
+        n += usize::from(!d.references.is_empty());
     }
     Ok(n)
 }
@@ -243,9 +352,17 @@ pub fn helper_main() -> i32 {
     0
 }
 
-const ALLOWED_HOSTS: &[&str] = &["api.stackexchange.com", "api.github.com"];
+const ALLOWED_HOSTS: &[&str] = &[
+    "api.stackexchange.com",
+    "api.github.com",
+    // Research literature: journals, conference proceedings and preprints (incl. arXiv).
+    "api.openalex.org",
+    // The ROS community forum: design discussions, methods and workarounds.
+    "discourse.openrobotics.org",
+];
 const GITHUB_ORGS: &str = "+org:ros2+org:ros+org:ros-navigation+org:ros-controls+org:moveit+org:ros-planning+org:ament+org:ros-tooling+org:gazebosim";
-const MAX_QUERIES: usize = 12;
+/// Practical and research queries together (two per rule family that fired).
+const MAX_QUERIES: usize = 24;
 
 fn url_encode(s: &str) -> String {
     s.bytes()
@@ -410,6 +527,43 @@ fn fetch_all(req: &FetchRequest) -> FetchResponse {
     }
     let sx = req.searxng_url.as_deref();
     for q in req.queries.iter().take(MAX_QUERIES) {
+        if let Some(topic) = q.strip_prefix(RESEARCH) {
+            // Papers from journals, conference proceedings and preprint servers, restricted
+            // to Computer Science and Engineering ("ROS" alone also matches chemistry).
+            let url = format!(
+                "https://api.openalex.org/works?search={}&per_page=3\
+                 &filter=publication_year:%3E2009,type:article%7Cpreprint%7Creview,\
+                 primary_topic.field.id:17%7C22\
+                 &select=title,publication_year,doi,primary_location",
+                url_encode(topic)
+            );
+            let mut refs = Vec::new();
+            match get_json(&url, sx) {
+                Ok(v) => {
+                    for w in v["results"].as_array().into_iter().flatten() {
+                        let Some(title) = w["title"].as_str() else {
+                            continue;
+                        };
+                        let loc = &w["primary_location"];
+                        let Some(link) = w["doi"].as_str().or(loc["landing_page_url"].as_str())
+                        else {
+                            continue;
+                        };
+                        let venue = loc["source"]["display_name"].as_str();
+                        let year = w["publication_year"].as_i64();
+                        let cite = match (venue, year) {
+                            (Some(v), Some(y)) => format!(" ({v}, {y})"),
+                            (None, Some(y)) => format!(" ({y})"),
+                            _ => String::new(),
+                        };
+                        refs.push((format!("Paper: {title}{cite}"), link.to_string()));
+                    }
+                }
+                Err(e) => resp.errors.push(format!("openalex: {e}")),
+            }
+            resp.results.insert(q.clone(), refs);
+            continue;
+        }
         let qe = url_encode(q);
         // One list per source, interleaved below so that every source reaches the top three
         // references a finding shows (appending would hide everything after the first source).
@@ -440,6 +594,24 @@ fn fetch_all(req: &FetchRequest) -> FetchResponse {
                 }
             }
             Err(e) => resp.errors.push(format!("github: {e}")),
+        }
+        sources.push(std::mem::take(&mut refs));
+        // ROS Discourse: design discussions, methods and workarounds from the community.
+        let ds = format!("https://discourse.openrobotics.org/search.json?q={qe}");
+        match get_json(&ds, sx) {
+            Ok(v) => {
+                for t in v["topics"].as_array().into_iter().flatten().take(2) {
+                    if let (Some(title), Some(slug), Some(id)) =
+                        (t["title"].as_str(), t["slug"].as_str(), t["id"].as_u64())
+                    {
+                        refs.push((
+                            format!("ROS Discourse: {title}"),
+                            format!("https://discourse.openrobotics.org/t/{slug}/{id}"),
+                        ));
+                    }
+                }
+            }
+            Err(e) => resp.errors.push(format!("discourse: {e}")),
         }
         sources.push(std::mem::take(&mut refs));
         if let Some(base) = sx {
@@ -517,6 +689,21 @@ mod tests {
         ));
         assert!(!allowed("https://codeload.github.com/a/b/zip/main", None));
         assert!(!allowed("http://codeload.github.com/a/b/tar.gz/main", None));
+    }
+
+    #[test]
+    fn every_rule_has_a_practical_and_a_research_query() {
+        for r in crate::rules::RULES {
+            assert!(query_for_rule(r.id).is_some(), "{}: no query", r.id);
+            let q = research_query_for_rule(r.id)
+                .unwrap_or_else(|| panic!("{}: no research query", r.id));
+            assert!(q.split_whitespace().count() >= 2, "{q}");
+        }
+        assert!(allowed("https://api.openalex.org/works?search=x", None));
+        assert!(allowed(
+            "https://discourse.openrobotics.org/search.json?q=x",
+            None
+        ));
     }
 
     #[test]

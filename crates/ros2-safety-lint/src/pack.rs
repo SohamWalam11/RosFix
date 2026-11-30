@@ -161,7 +161,8 @@ pub fn local_dir(distro: &str) -> Option<PathBuf> {
     Some(cache_root()?.join("packs").join(distro))
 }
 
-/// The local packs of a distribution, in file-name order (so merging is deterministic).
+/// The local packs of a distribution: exact-release packs first, then in file-name order (so
+/// merging is deterministic).
 pub fn local(distro: &str) -> Vec<Pack> {
     let Some(dir) = local_dir(distro) else {
         return Vec::new();
@@ -173,7 +174,12 @@ pub fn local(distro: &str) -> Vec<Pack> {
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| p.to_string_lossy().ends_with(".json.gz"))
         .collect();
-    files.sort();
+    // Exact-release packs first: on a package both describe, the first pack wins in `merge`.
+    files.sort_by_key(|p| {
+        let name = p.file_name().map(|n| n.to_string_lossy().into_owned());
+        let name = name.unwrap_or_default();
+        (!name.starts_with(crate::fetch::EXACT_PREFIX), name)
+    });
     files
         .iter()
         .filter_map(|p| std::fs::read(p).ok())

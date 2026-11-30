@@ -75,6 +75,12 @@ enum Cmd {
     Lsp(TargetArgs),
     /// Print the resolved launch graph: nodes, and the topics that connect them
     Graph(GraphArgs),
+    /// Show where a node's parameters come from: declaration, every file or launch value that
+    /// sets them, and which one wins
+    Why(WhyArgs),
+    /// Compare two launch files of the workspace: nodes, effective parameters and remappings
+    /// that differ (for example simulation vs. hardware)
+    Diff(DiffArgs),
     /// List every rule
     Rules,
     /// Explain one rule
@@ -159,6 +165,9 @@ struct ReportArgs {
     /// Hide findings recorded in this baseline file
     #[arg(long)]
     baseline: Option<PathBuf>,
+    /// Report only findings that involve files changed since this git revision (e.g. origin/main)
+    #[arg(long, value_name = "REV")]
+    since: Option<String>,
     /// Let the fix assistant choose repairs among each finding's valid options (offline)
     #[arg(long)]
     assist: bool,
@@ -208,6 +217,11 @@ struct FixArgs {
     /// With --write: also write the fix assistant's choices (needs --assist)
     #[arg(long, requires = "write")]
     accept_assist: bool,
+    /// Write the verified fixes as one patch and commit message per ROS package into DIR,
+    /// for proposing them upstream (`git apply PKG.patch && git commit -F PKG.msg`); the
+    /// workspace itself is not changed
+    #[arg(long, value_name = "DIR", conflicts_with = "write")]
+    patch_dir: Option<PathBuf>,
 }
 
 #[derive(Args)]
@@ -264,6 +278,33 @@ struct InitArgs {
 
 #[derive(Args)]
 struct StatusArgs {
+    #[command(flatten)]
+    target: TargetArgs,
+    /// Output format
+    #[arg(long, value_enum, default_value_t = TriageFormat::Text)]
+    format: TriageFormat,
+}
+
+#[derive(Args)]
+struct DiffArgs {
+    /// First launch file (its path in the workspace, or the end of it, e.g. sim.launch.py)
+    a: String,
+    /// Second launch file
+    b: String,
+    #[command(flatten)]
+    target: TargetArgs,
+    /// Output format
+    #[arg(long, value_enum, default_value_t = TriageFormat::Text)]
+    format: TriageFormat,
+}
+
+#[derive(Args)]
+struct WhyArgs {
+    /// Node: fully qualified name (/ns/name) or its name
+    node: String,
+    /// Only this parameter; without it, every parameter the node declares or is given
+    #[arg(long, short = 'p')]
+    param: Option<String>,
     #[command(flatten)]
     target: TargetArgs,
     /// Output format
@@ -429,6 +470,11 @@ struct Run {
     #[arg(long)]
     baseline: Option<PathBuf>,
 
+    /// Report only findings that involve files changed since this git revision (committed,
+    /// staged, unstaged and untracked changes), e.g. `--since origin/main` on a pull request.
+    #[arg(long, value_name = "REV")]
+    since: Option<String>,
+
     /// Record all current findings into a baseline file and exit 0.
     #[arg(long)]
     write_baseline: Option<PathBuf>,
@@ -524,6 +570,10 @@ struct Run {
     /// Set by `rosfix graph --format`.
     #[arg(skip)]
     graph_format: GraphFormat,
+
+    /// Set by `rosfix fix --patch-dir`.
+    #[arg(skip)]
+    patch_dir: Option<PathBuf>,
 }
 
 impl Run {
@@ -544,6 +594,7 @@ impl Run {
         self.output = p.output.clone();
         self.fail_on = p.fail_on;
         self.baseline = p.baseline.clone();
+        self.since = p.since.clone();
         self.assist = p.assist;
         self.model = p.model.clone();
         self.online = p.online;
@@ -605,6 +656,7 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
             r.write = a.write;
             r.verify_build = a.verify_build;
             r.accept_assist = a.accept_assist;
+            r.patch_dir = a.patch_dir;
             run(r)
         }
         Cmd::Watch(a) => {
@@ -648,6 +700,8 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
         Cmd::CheckBag(a) => check_bag(a),
         Cmd::Policy(a) => policy(a),
         Cmd::Status(a) => status(a),
+        Cmd::Why(a) => why(a),
+        Cmd::Diff(a) => diff(a),
         Cmd::Report(a) => html_report(a),
         Cmd::Shell { path } => shell(&path),
         Cmd::Docs { topic } => {
@@ -778,6 +832,8 @@ struct FixRequest {
     include_assisted: bool,
     /// The diff goes to stderr when a machine-readable report owns stdout.
     diff_to_stdout: bool,
+    /// Write per-package patches here instead of showing or applying the fixes.
+    patch_dir: Option<PathBuf>,
 }
 
 /// Verifies the fixes for `a`, then shows them as a diff or writes them. Returns the
@@ -809,6 +865,22 @@ fn apply_fixes(
     let mut fixed = Vec::new();
     if diff.is_empty() {
         eprintln!("rosfix: no automatic fixes available");
+    } else if let Some(dir) = &req.patch_dir {
+        std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        let patches = fix::patches_by_package(&r, a);
+        for p in &patches {
+            for (ext, body) in [("patch", &p.diff), ("msg", &p.message)] {
+                let path = dir.join(format!("{}.{ext}", p.package));
+                std::fs::write(&path, body).map_err(|e| format!("{}: {e}", path.display()))?;
+            }
+        }
+        eprintln!(
+            "rosfix: wrote {} verified fix(es) as {} package patch(es) to {}
+             apply one with: git apply PKG.patch && git commit -F PKG.msg",
+            r.applied.len(),
+            patches.len(),
+            dir.display()
+        );
     } else if req.write {
         let n = fix::write(&r).map_err(|e| format!("writing fixes: {e}"))?;
         eprintln!(
@@ -1194,6 +1266,35 @@ fn status(a: StatusArgs) -> Result<ExitCode, String> {
     Ok(ExitCode::SUCCESS)
 }
 
+fn diff(a: DiffArgs) -> Result<ExitCode, String> {
+    let (root, config, opts) = prepare(&Run::new(&a.target))?;
+    let analysis = engine::analyze(&root, &config, &opts);
+    let d = rosfix::diff::diff(&analysis, &a.a, &a.b)?;
+    match a.format {
+        TriageFormat::Text => print!("{}", rosfix::diff::text(&d)),
+        TriageFormat::Json => println!("{}", serde_json::to_string_pretty(&d).unwrap_or_default()),
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn why(a: WhyArgs) -> Result<ExitCode, String> {
+    let (root, config, opts) = prepare(&Run::new(&a.target))?;
+    let analysis = engine::analyze(&root, &config, &opts);
+    let reports = rosfix::why::why(&analysis, &a.node, a.param.as_deref());
+    match a.format {
+        TriageFormat::Text => print!("{}", rosfix::why::text(&reports, &a.node)),
+        TriageFormat::Json => println!(
+            "{}",
+            serde_json::to_string_pretty(&reports).unwrap_or_default()
+        ),
+    }
+    Ok(if reports.is_empty() {
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
+    })
+}
+
 fn html_report(a: HtmlArgs) -> Result<ExitCode, String> {
     let (root, config, opts) = prepare(&Run::new(&a.target))?;
     let analysis = engine::analyze(&root, &config, &opts);
@@ -1332,6 +1433,13 @@ fn run(cli: Run) -> Result<ExitCode, String> {
             r.summary,
             r.explanation
         );
+        let papers = rosfix::literature::for_rule(r.id);
+        if !papers.is_empty() {
+            println!("\nResearch on this class of problem:");
+            for p in papers {
+                println!("  - {}. https://doi.org/{}", p.cite, p.doi);
+            }
+        }
         return Ok(ExitCode::SUCCESS);
     }
     let (root, config, opts) = prepare(&cli)?;
@@ -1423,6 +1531,13 @@ fn run(cli: Run) -> Result<ExitCode, String> {
         Some(p) => engine::apply_baseline(p, &mut analysis)?,
         None => 0,
     };
+    if let Some(rev) = &cli.since {
+        let changed = rosfix::since::changed_files(&root, rev)?;
+        let n = rosfix::since::retain_changed(&mut analysis, &changed);
+        if n > 0 {
+            eprintln!("rosfix: {n} finding(s) in files unchanged since {rev} not shown (--since).");
+        }
+    }
 
     // Fix assistant: pick repairs from each finding's closed candidate set.
     if cli.assist {
@@ -1471,6 +1586,7 @@ fn run(cli: Run) -> Result<ExitCode, String> {
             // Assisted fixes are previewed with --assist, but written only with --accept-assist.
             include_assisted: cli.assist && (!cli.write || cli.accept_assist),
             diff_to_stdout: cli.format == Format::Text && cli.output.is_none(),
+            patch_dir: cli.patch_dir.clone(),
         };
         fixed = apply_fixes(&root, &config, &opts, &analysis, &req)?;
     }
@@ -1516,6 +1632,7 @@ fn migrate(a: MigrateArgs) -> Result<ExitCode, String> {
             verify_build: false,
             include_assisted: false,
             diff_to_stdout: a.format == Format::Text && a.output.is_none(),
+            patch_dir: None,
         };
         fixed = apply_fixes(&a.path, &config, &m.opts, &m.after, &req)?;
     }

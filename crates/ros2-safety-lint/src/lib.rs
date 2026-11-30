@@ -10,6 +10,7 @@ pub mod assist;
 pub mod catalog;
 pub mod config;
 pub mod diag;
+pub mod diff;
 pub mod docs;
 pub mod doctor;
 pub mod engine;
@@ -20,6 +21,7 @@ pub mod fix;
 pub mod html;
 pub mod init;
 pub mod installed;
+pub mod literature;
 pub mod live;
 pub mod migrate;
 pub mod nodl;
@@ -30,10 +32,12 @@ pub mod resolve;
 pub mod rules;
 pub mod sandbox;
 pub mod session;
+pub mod since;
 pub mod source;
 pub mod status;
 pub mod triage;
 pub mod util;
+pub mod why;
 pub mod workspace;
 
 #[cfg(test)]

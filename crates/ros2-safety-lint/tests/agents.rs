@@ -123,6 +123,8 @@ int main(int argc, char** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::ma
 
     // ---- svc: rclpy API misuse (api: K002-K006) and an invalid topic name (topics: T006)
     add("svc/package.xml", "<package format=\"3\"><name>svc</name><depend>rclpy</depend><export><build_type>ament_python</build_type></export></package>");
+    // robot_localization list with a missing entry (localization: H001)
+    add("svc/config/ekf.yaml", "ekf_filter_node:\n  ros__parameters:\n    odom0_config: [true, true, false, false, false, true, false, false, false, false, false, true, false, false]\n");
     add(
         "svc/svc/node.py",
         r#"import rclpy
@@ -446,6 +448,7 @@ const EXPECTED: &[(&str, &[&str])] = &[
     ("ros1", &["O001", "O002", "O003"]),
     ("interfaces", &["I001", "I002"]),
     ("api", &["K001", "K002", "K003", "K004", "K005", "K006"]),
+    ("localization", &["H001"]),
 ];
 
 fn write(dir: &Path, files: &[(&str, String)]) {

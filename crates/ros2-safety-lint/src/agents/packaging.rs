@@ -25,6 +25,7 @@ impl Agent for PackagingAgent {
         !cx.ix.packages.is_empty()
     }
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
+        camera_info_urls(cx, out);
         unregistered_component_classes(cx, out);
         interface_packages(cx, out);
         rosdep_keys(cx, out);
@@ -48,6 +49,85 @@ impl Agent for PackagingAgent {
 
 /// L011: `install(FILES|PROGRAMS|DIRECTORY x …)` where `x` does not exist: the install step
 /// of `colcon build` fails ("file INSTALL cannot find").
+/// L013: a `camera_info_url` that camera_info_manager cannot load: no `file://` or
+/// `package://` scheme, or a `package://` file of a workspace package that does not exist.
+/// The camera then runs uncalibrated, with only a warning. Values from parameter files and
+/// literal launch parameters; substitutions and absolute `file://` paths are not checked.
+fn camera_info_urls(cx: &Context, out: &mut Vec<Diagnostic>) {
+    use crate::facts::{LaunchItem, LaunchParamSource, ParamValue};
+    let mut urls: Vec<(String, Loc)> = Vec::new();
+    for (f, pf) in &cx.ix.param_files {
+        if cx.ix.external_files.contains(f) {
+            continue;
+        }
+        for e in pf.sections.iter().flat_map(|s| &s.params) {
+            if let (true, ParamValue::Str(v)) = (e.name.ends_with("camera_info_url"), &e.value) {
+                urls.push((v.clone(), e.value_loc));
+            }
+        }
+    }
+    fn walk(items: &[LaunchItem], urls: &mut Vec<(String, Loc)>) {
+        for it in items {
+            match it {
+                LaunchItem::Node(n) => {
+                    for p in &n.params {
+                        if let LaunchParamSource::Inline {
+                            name, value, loc, ..
+                        } = p
+                        {
+                            if let (true, Some(v)) =
+                                (name.ends_with("camera_info_url"), value.as_lit())
+                            {
+                                urls.push((v.to_string(), *loc));
+                            }
+                        }
+                    }
+                }
+                LaunchItem::Group { items, .. } | LaunchItem::Cond { items, .. } => {
+                    walk(items, urls)
+                }
+                _ => {}
+            }
+        }
+    }
+    for (f, lf) in &cx.ix.launches {
+        if !cx.ix.external_files.contains(f) {
+            walk(&lf.items, &mut urls);
+        }
+    }
+    let mut seen = HashSet::new();
+    for (url, loc) in urls {
+        if url.is_empty() || url.contains('$') || !seen.insert((loc, url.clone())) {
+            continue;
+        }
+        let why = if let Some(rest) = url.strip_prefix("package://") {
+            let Some((pkg, rel)) = rest.split_once('/') else {
+                continue;
+            };
+            let Some(p) = cx.ix.packages.iter().find(|p| p.name == pkg) else {
+                continue;
+            };
+            let base = if p.dir.is_empty() {
+                cx.ix.root.clone()
+            } else {
+                cx.ix.root.join(&p.dir)
+            };
+            if base.join(rel).exists() {
+                continue;
+            }
+            format!("`{rel}` does not exist in package `{pkg}`")
+        } else if url.starts_with("file://") {
+            continue;
+        } else {
+            "it has no `file://` or `package://` scheme".to_string()
+        };
+        out.push(
+            Diagnostic::new("L013", loc, format!("camera_info_manager cannot load calibration `{url}`: {why}; the camera runs uncalibrated and logs only a warning"))
+                .help("Use `package://<pkg>/<path>.yaml` (installed into the package's share directory) or `file:///absolute/path.yaml`."),
+        );
+    }
+}
+
 fn missing_install_sources(cx: &Context, out: &mut Vec<Diagnostic>) {
     for p in &cx.ix.packages {
         let mut seen = HashSet::new();

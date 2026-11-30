@@ -19,6 +19,104 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub struct TfAgent;
 
+fn is_ekf(n: &NodeInstance) -> bool {
+    n.pkg.as_deref() == Some("robot_localization")
+        && matches!(n.exec.as_deref(), Some("ekf_node" | "ukf_node"))
+}
+
+/// A node parameter as text / bool, or the node's default when it is not set.
+fn str_param(n: &NodeInstance, name: &str, default: &str) -> Option<String> {
+    match n.param(name).map(|p| p.value.as_ref()) {
+        None => Some(default.to_string()),
+        Some(Some(ParamValue::Str(s))) => Some(s.clone()),
+        Some(_) => None,
+    }
+}
+
+fn bool_param(n: &NodeInstance, name: &str, default: bool) -> Option<bool> {
+    match n.param(name) {
+        None => Some(default),
+        Some(p) => p.value.as_ref().and_then(ParamValue::as_bool),
+    }
+}
+
+/// F006: robot_localization and a diff_drive_controller both broadcast `odom → base_link`.
+/// Both do it by default (`publish_tf`, `enable_odom_tf`); tf2 then gets two sources for
+/// one transform and the robot's pose jumps between them. Only for launch graphs whose
+/// parameter sources are all known, and controller managers in the root namespace (frame
+/// prefixes apply elsewhere).
+fn duplicate_odom_tf(cx: &Context, out: &mut Vec<Diagnostic>) {
+    use super::control::{controllers, is_manager, is_spawner, param_files_of, parse_spawner};
+    let mut seen = BTreeSet::new();
+    for root in &cx.graph.roots {
+        let spawned: BTreeSet<String> = root
+            .nodes
+            .iter()
+            .filter(|n| is_spawner(n) && !n.conditional)
+            .filter_map(parse_spawner)
+            .flat_map(|s| s.names)
+            .collect();
+        for ekf in root
+            .nodes
+            .iter()
+            .filter(|n| is_ekf(n) && !n.conditional && n.param_sources_complete)
+        {
+            let (Some(true), Some(odom), Some(base)) = (
+                bool_param(ekf, "publish_tf", true),
+                str_param(ekf, "odom_frame", "odom"),
+                str_param(ekf, "base_link_frame", "base_link"),
+            ) else {
+                continue;
+            };
+            if str_param(ekf, "world_frame", &odom).as_deref() != Some(odom.as_str()) {
+                continue;
+            }
+            for m in root
+                .nodes
+                .iter()
+                .filter(|n| is_manager(n) && n.namespace == "/")
+            {
+                let Some(files) = param_files_of(cx, m) else {
+                    continue;
+                };
+                for pf in files.iter().filter_map(|f| cx.ix.param_files.get(f)) {
+                    for c in controllers(pf) {
+                        let diff =
+                            c.ty.as_ref()
+                                .is_some_and(|(t, _, _)| t.contains("DiffDriveController"));
+                        let Some(sec) = c.section else { continue };
+                        if !diff || !spawned.contains(&c.name) {
+                            continue;
+                        }
+                        let get =
+                            |k: &str| sec.params.iter().find(|e| e.name == k).map(|e| &e.value);
+                        let enabled = get("enable_odom_tf").map_or(Some(true), ParamValue::as_bool);
+                        let s = |k: &str, d: &str| match get(k) {
+                            None => Some(d.to_string()),
+                            Some(ParamValue::Str(v)) => Some(v.clone()),
+                            Some(_) => None,
+                        };
+                        if enabled != Some(true)
+                            || s("odom_frame_id", "odom").as_deref() != Some(odom.as_str())
+                            || s("base_frame_id", "base_link").as_deref() != Some(base.as_str())
+                        {
+                            continue;
+                        }
+                        if !seen.insert(ekf.decl.loc) {
+                            continue;
+                        }
+                        out.push(
+                            Diagnostic::new("F006", ekf.decl.loc, format!("`{}` and controller `{}` both broadcast `{odom}` → `{base}` (robot_localization `publish_tf` and diff_drive_controller `enable_odom_tf` default to true); tf2 gets two sources for one transform and the robot's pose jumps between them", ekf.display_name(), c.name))
+                                .related(sec.key_loc, format!("`{}` publishes the same transform", c.name))
+                                .help(format!("Set `enable_odom_tf: false` for `{}` when the filter fuses its odometry (or `publish_tf: false` on the filter).", c.name)),
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
 const STP: &str = "static_transform_publisher";
 
 /// Flags of the ROS 2 (Foxy+) `static_transform_publisher`; each takes a value.
@@ -156,10 +254,13 @@ impl Agent for TfAgent {
     }
     fn relevant(&self, cx: &Context) -> bool {
         cx.graph.instances().any(|(_, _, n)| {
-            n.exec.as_deref() == Some(STP) || n.params.iter().any(|p| is_frame_param(&p.name))
+            n.exec.as_deref() == Some(STP)
+                || is_ekf(n)
+                || n.params.iter().any(|p| is_frame_param(&p.name))
         })
     }
     fn run(&self, cx: &Context, out: &mut Vec<Diagnostic>) {
+        duplicate_odom_tf(cx, out);
         // URDF edges only when the robot is unambiguous: exactly one fully-evaluated model.
         let robot = match cx.ix.robots.as_slice() {
             [r] if !r.partial => Some(r),

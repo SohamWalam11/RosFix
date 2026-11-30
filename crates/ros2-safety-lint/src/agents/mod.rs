@@ -66,6 +66,7 @@ pub mod gzbridge;
 pub mod interfaces;
 pub mod launch;
 pub mod lifecycle;
+pub mod localization;
 pub mod moveit;
 pub mod nav2;
 pub mod network;
@@ -203,6 +204,7 @@ pub fn all_agents() -> Vec<Box<dyn Agent>> {
         Box::new(ros1::Ros1Agent),
         Box::new(interfaces::InterfaceAgent),
         Box::new(api::ApiAgent),
+        Box::new(localization::LocalizationAgent),
         Box::new(security::SecurityAgent),
     ]
 }

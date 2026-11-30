@@ -152,6 +152,12 @@ pub static RULES: &[Rule] = &[
     rule!("C010", "control-update-rate", "control", Warning, true,
         "A controller's `update_rate` is higher than the controller manager's, or does not divide it.",
         "The controller manager calls controllers from its own loop: a controller cannot run faster than `controller_manager.update_rate`, and a rate that does not divide it is only approximated (the manager skips cycles). Use a divisor of the manager's rate."),
+    rule!("C011", "control-spawner-unknown-manager", "control", Error, true,
+        "A spawner addresses a controller manager that its launch graph does not run.",
+        "`spawner` calls the services of the manager named by `-c`/`--controller-manager` (default `controller_manager`, resolved in the spawner's namespace). When that name matches no `ros2_control_node` of the launch graph, typically because the manager runs in a namespace, the spawner prints \"waiting for service /controller_manager/list_controllers\" and times out, and no controller starts. Not reported when a simulator (whose plugin may host the manager) or an unreadable include is part of the graph."),
+    rule!("C012", "control-robot-description-parameter", "control", Warning, true,
+        "On Jazzy and later, `robot_description` is passed to the controller manager as a parameter, which it no longer reads.",
+        "Since Jazzy the controller manager gets the robot description only from the `robot_description` topic (relative to its namespace), published by robot_state_publisher. The parameter is ignored. When no robot_state_publisher runs in the manager's namespace, the manager waits forever and never loads the hardware or its controllers."),
     // ---------------------------------------------------------------- launch / packaging
     rule!("L001", "launch-unknown-executable", "packaging", Error, true,
         "A launch file starts an executable that the package does not build or install.",
@@ -189,6 +195,9 @@ pub static RULES: &[Rule] = &[
     rule!("L012", "python-subpackage-not-installed", "packaging", Warning, true,
         "setup.py lists its packages by hand and leaves out a subpackage that exists.",
         "setuptools installs exactly the packages listed in `packages=`. A subpackage (a directory with `__init__.py`) missing from the list is not installed, so `import pkg.sub` fails from the install space while it works from the source tree. `find_packages()` lists them automatically."),
+    rule!("L013", "camera-info-url-invalid", "packaging", Warning, true,
+        "A `camera_info_url` cannot be loaded: it has no `file://` or `package://` scheme, or names a file the package does not have.",
+        "camera_info_manager accepts only `file:///absolute/path.yaml` and `package://<pkg>/<path>.yaml`. Anything else, or a missing file, makes the camera driver log a warning and publish `camera_info` without calibration, so rectification and depth are silently wrong. Only literal values are checked; absolute `file://` paths depend on the target machine and are not."),
     // ---------------------------------------------------------------- sim time
     rule!("S001", "simtime-mixed", "simtime", Warning, true,
         "Nodes in one launch graph disagree on `use_sim_time`.",
@@ -301,6 +310,9 @@ pub static RULES: &[Rule] = &[
     rule!("F005", "tf-cycle", "tf", Error, true,
         "The static transform tree contains a cycle (a frame is its own ancestor).",
         "tf2 requires the frames to form a tree. A static transform or URDF joint that closes a loop, including one whose parent and child are the same frame, makes lookups across the loop fail."),
+    rule!("F006", "tf-odom-published-twice", "tf", Error, true,
+        "robot_localization and a diff_drive_controller both broadcast the `odom` → `base_link` transform.",
+        "Both publish this transform by default: robot_localization's `publish_tf` (when `world_frame` is the odom frame) and diff_drive_controller's `enable_odom_tf`. tf2 then receives two sources for one transform, and the robot's pose jumps between the fused and the raw odometry in RViz and Nav2, without any error. When the filter fuses the wheel odometry, set `enable_odom_tf: false` on the controller."),
     // ---------------------------------------------------------------- SROS2
     rule!("X001", "sros2-governance-weak", "security", Warning, true,
         "The DDS-Security governance allows unauthenticated participants or disables protection.",
@@ -366,6 +378,10 @@ pub static RULES: &[Rule] = &[
     rule!("I002", "interface-structure-invalid", "interfaces", Error, true,
         "A `.msg`/`.srv`/`.action` file has a structure rosidl rejects.",
         "A `.srv` needs exactly one line that is exactly `---` (no trailing spaces) and an `.action` exactly two. Every line needs a type and a name, a name may appear once per section, and constants must have a primitive type. A type written without its package must be an interface of the same package: ROS 1 resolved a bare `Header`, ROS 2 needs `std_msgs/Header`. rosidl stops the build of the package at configure time."),
+    // ---------------------------------------------------------------- localization
+    rule!("H001", "localization-sensor-config", "localization", Error, true,
+        "A robot_localization sensor `*_config` list is not 15 booleans, uses nothing, or combines `_differential` with `_relative`.",
+        "Each `odomN_config`, `poseN_config`, `twistN_config` and `imuN_config` lists 15 flags by position: x, y, z, roll, pitch, yaw, their six velocities, then the three linear accelerations. robot_localization declares the list without checking its size, so a missing comma or entry shifts every later flag and the filter fuses the wrong variables, with no error. A list of only `false` subscribes to the sensor without using it. With both `_differential` and `_relative` true, robot_localization logs \"Using differential mode\" and ignores `_relative`."),
     // ---------------------------------------------------------------- client libraries
     rule!("K001", "api-shared-from-this-in-constructor", "api", Error, true,
         "`shared_from_this()` is called in a constructor, which throws `std::bad_weak_ptr`.",

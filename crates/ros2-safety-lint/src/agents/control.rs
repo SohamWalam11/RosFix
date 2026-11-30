@@ -11,11 +11,11 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 pub struct ControlAgent;
 
-struct Controller<'a> {
-    name: String,
-    ty: Option<(String, Loc, Option<String>)>,
-    section: Option<&'a ParamSection>,
-    listed_loc: Option<Loc>,
+pub(crate) struct Controller<'a> {
+    pub(crate) name: String,
+    pub(crate) ty: Option<(String, Loc, Option<String>)>,
+    pub(crate) section: Option<&'a ParamSection>,
+    pub(crate) listed_loc: Option<Loc>,
 }
 
 impl Agent for ControlAgent {
@@ -81,6 +81,124 @@ impl Agent for ControlAgent {
             }
         }
         spawner_checks(cx, out);
+        manager_checks(cx, out);
+    }
+}
+
+/// C011: a spawner addresses a controller manager that is not in its launch graph.
+/// C012: on Jazzy and later, `robot_description` passed to the controller manager as a
+/// parameter, which it no longer reads.
+fn manager_checks(cx: &Context, out: &mut Vec<Diagnostic>) {
+    let new_distro = cx
+        .ix
+        .installed
+        .distro
+        .as_deref()
+        .is_some_and(|d| matches!(d, "jazzy" | "kilted" | "rolling"));
+    let mut seen: BTreeSet<Loc> = BTreeSet::new();
+    // C012 per manager declaration: is the description published in any launch graph that
+    // runs it (a file is often included by a parent that starts robot_state_publisher)?
+    let mut c012: BTreeMap<Loc, (&NodeInstance, Loc, bool)> = BTreeMap::new();
+    if new_distro {
+        for root in &cx.graph.roots {
+            for m in root.nodes.iter().filter(|n| is_manager(n)) {
+                let Some(p) = m.param("robot_description") else {
+                    continue;
+                };
+                let published = m
+                    .remaps
+                    .iter()
+                    .any(|(f, _, _)| f.ends_with("robot_description"))
+                    || root.nodes.iter().any(|n| {
+                        n.pkg.as_deref() == Some("robot_state_publisher")
+                            && n.namespace == m.namespace
+                    })
+                    || !root.external_includes.is_empty()
+                    || root.partial;
+                let e = c012.entry(m.decl.loc).or_insert((m, p.key_loc, false));
+                e.2 |= published;
+            }
+        }
+    }
+    for root in &cx.graph.roots {
+        let managers: Vec<&NodeInstance> = root.nodes.iter().filter(|n| is_manager(n)).collect();
+        if new_distro {
+            for m in &managers {
+                let Some(&(_, key_loc, published)) = c012.get(&m.decl.loc) else {
+                    continue;
+                };
+                let p_loc = key_loc;
+                if !seen.insert(m.decl.loc) {
+                    continue;
+                }
+                let tail = if published {
+                    "it reads the description from the `robot_description` topic instead"
+                } else {
+                    "it waits for the `robot_description` topic, which nothing in this launch graph publishes in its namespace, so it never loads the hardware"
+                };
+                out.push(
+                    Diagnostic::new("C012", p_loc, format!("controller manager `{}` gets `robot_description` as a parameter, which it ignores since Jazzy; {tail}", m.display_name()))
+                        .related(m.decl.loc, "controller manager launched here")
+                        .help("Remove the parameter and run robot_state_publisher in the same namespace (or remap `robot_description` to the topic it publishes)."),
+                );
+            }
+        }
+        // C011 needs every manager of the graph: none from a simulator plugin or an
+        // unreadable include.
+        if root.partial
+            || managers.is_empty()
+            || root.nodes.iter().any(|n| {
+                n.pkg
+                    .as_deref()
+                    .is_some_and(|p| crate::catalog::SIM_PACKAGES.contains(&p))
+            })
+        {
+            continue;
+        }
+        // ros2_control_node names its node `controller_manager` unless launch renames it.
+        let Some(names) = managers
+            .iter()
+            .map(|m| {
+                m.fq_name.clone().or_else(|| {
+                    m.decl.name.is_none().then(|| {
+                        format!("{}/controller_manager", m.namespace.trim_end_matches('/'))
+                    })
+                })
+            })
+            .collect::<Option<Vec<String>>>()
+        else {
+            continue;
+        };
+        for sp in root.nodes.iter().filter(|n| is_spawner(n)) {
+            let Some(s) = parse_spawner(sp) else { continue };
+            if s.namespaced || !seen.insert(sp.decl.loc) {
+                continue;
+            }
+            let target = s
+                .manager
+                .clone()
+                .unwrap_or_else(|| "controller_manager".into());
+            if target.contains('$') {
+                continue;
+            }
+            let full = if target.starts_with('/') {
+                target.clone()
+            } else {
+                format!("{}/{target}", sp.namespace.trim_end_matches('/'))
+            };
+            if names.iter().any(|n| n.trim_end_matches('/') == full) {
+                continue;
+            }
+            let how = if s.manager.is_some() {
+                "`-c`"
+            } else {
+                "the default name"
+            };
+            out.push(
+                Diagnostic::new("C011", sp.decl.loc, format!("spawner addresses controller manager `{full}` ({how}), but this launch graph runs {}; the spawner waits for its services and times out", names.iter().map(|n| format!("`{n}`")).collect::<Vec<_>>().join(", ")))
+                    .help("Pass `-c <full name of the controller manager>` (its namespace included)."),
+            );
+        }
     }
 }
 
@@ -132,7 +250,7 @@ fn update_rates(pf: &ParamFile, out: &mut Vec<Diagnostic>) {
 }
 
 /// The parameter files a node instance loads (None if one cannot be resolved).
-fn param_files_of(cx: &Context, n: &NodeInstance) -> Option<Vec<FileId>> {
+pub(crate) fn param_files_of(cx: &Context, n: &NodeInstance) -> Option<Vec<FileId>> {
     let mut v = Vec::new();
     for src in &n.decl.params {
         let LaunchParamSource::File { path, .. } = src else {
@@ -270,25 +388,29 @@ fn spec_constraints(cx: &Context, c: &Controller, out: &mut Vec<Diagnostic>) {
     }
 }
 
-fn is_spawner(n: &NodeInstance) -> bool {
+pub(crate) fn is_spawner(n: &NodeInstance) -> bool {
     n.pkg.as_deref() == Some("controller_manager")
         && matches!(n.exec.as_deref(), Some("spawner" | "spawner.py"))
 }
 
-fn is_manager(n: &NodeInstance) -> bool {
+pub(crate) fn is_manager(n: &NodeInstance) -> bool {
     n.pkg.as_deref() == Some("controller_manager") && n.exec.as_deref() == Some("ros2_control_node")
 }
 
-struct Spawn {
-    names: Vec<String>,
+pub(crate) struct Spawn {
+    pub(crate) names: Vec<String>,
     /// `--controller-type`: the spawner supplies the type itself.
     typed: bool,
     /// `--param-file <path>`: definitions come from this file.
     param_file: Option<String>,
+    /// `-c` / `--controller-manager <name>`.
+    manager: Option<String>,
+    /// `-n` / `--namespace` (its meaning changed between releases).
+    namespaced: bool,
 }
 
 /// Parses spawner arguments; None when an argument is unresolved or unrecognised.
-fn parse_spawner(n: &NodeInstance) -> Option<Spawn> {
+pub(crate) fn parse_spawner(n: &NodeInstance) -> Option<Spawn> {
     const WITH_VALUE: &[&str] = &[
         "-c",
         "--controller-manager",
@@ -325,6 +447,8 @@ fn parse_spawner(n: &NodeInstance) -> Option<Spawn> {
         names: Vec::new(),
         typed: false,
         param_file: None,
+        manager: None,
+        namespaced: false,
     };
     let mut i = 0;
     while i < args.len() {
@@ -333,6 +457,8 @@ fn parse_spawner(n: &NodeInstance) -> Option<Spawn> {
             match a {
                 "-t" | "--controller-type" => s.typed = true,
                 "-p" | "--param-file" => s.param_file = Some(args.get(i + 1)?.clone()),
+                "-c" | "--controller-manager" => s.manager = Some(args.get(i + 1)?.clone()),
+                "-n" | "--namespace" => s.namespaced = true,
                 _ => {}
             }
             i += 2;
@@ -508,7 +634,7 @@ fn urdf_checks(cx: &Context, out: &mut Vec<Diagnostic>) {
     }
 }
 
-fn controllers(pf: &ParamFile) -> Vec<Controller<'_>> {
+pub(crate) fn controllers(pf: &ParamFile) -> Vec<Controller<'_>> {
     let mut map: Vec<Controller> = Vec::new();
     let leaf = |k: &str| k.rsplit('/').next().unwrap_or(k).to_string();
     for s in &pf.sections {
@@ -936,5 +1062,40 @@ generate_parameter_library(ddc_params src/p.yaml)
             c010.iter().any(|m| m.contains("`fast`")) && c010.iter().any(|m| m.contains("`odd`")),
             "{c010:#?}"
         );
+    }
+}
+
+#[cfg(test)]
+mod graph_tests {
+    use crate::config::Config;
+    use crate::engine::{analyze, Options};
+
+    /// One mobile-base workspace planting F006, C011, C012 and L013.
+    #[test]
+    fn manager_odom_and_camera_checks() {
+        let dir = tempfile::tempdir().unwrap();
+        let launch = "from launch import LaunchDescription\nfrom launch_ros.actions import Node\nimport os\nfrom ament_index_python.packages import get_package_share_directory\ndef generate_launch_description():\n    share = get_package_share_directory('mob')\n    return LaunchDescription([\n        Node(package='controller_manager', executable='ros2_control_node', parameters=[os.path.join(share, 'config', 'controllers.yaml'), {'robot_description': 'x'}]),\n        Node(package='controller_manager', executable='spawner', arguments=['diff_cont']),\n        Node(package='controller_manager', executable='spawner', arguments=['joint_broad', '-c', '/robot1/controller_manager']),\n        Node(package='robot_localization', executable='ekf_node', parameters=[os.path.join(share, 'config', 'ekf.yaml')]),\n        Node(package='usb_cam', executable='usb_cam_node_exe', parameters=[{'camera_info_url': 'camera.yaml'}, {'other_camera_info_url': 'package://mob/config/missing.yaml'}]),\n    ])\n";
+        let files = [
+            ("mob/package.xml", "<package format=\"3\"><name>mob</name></package>"),
+            ("mob/CMakeLists.txt", "project(mob)\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\n"),
+            ("mob/launch/bringup.launch.py", launch),
+            ("mob/config/controllers.yaml", "controller_manager:\n  ros__parameters:\n    update_rate: 100\n    diff_cont:\n      type: diff_drive_controller/DiffDriveController\n    joint_broad:\n      type: joint_state_broadcaster/JointStateBroadcaster\ndiff_cont:\n  ros__parameters:\n    left_wheel_names: [l]\n    right_wheel_names: [r]\n"),
+            ("mob/config/ekf.yaml", "ekf_filter_node:\n  ros__parameters:\n    world_frame: odom\n    odom0: /odom\n"),
+        ];
+        for (rel, text) in files {
+            let p = dir.path().join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, text).unwrap();
+        }
+        let opts = Options {
+            distro: Some("jazzy".into()),
+            ..Default::default()
+        };
+        let d = analyze(dir.path(), &Config::default(), &opts).diagnostics;
+        let count = |r: &str| d.iter().filter(|x| x.rule == r).count();
+        assert_eq!(count("C011"), 1, "{d:#?}");
+        assert_eq!(count("C012"), 1, "{d:#?}");
+        assert_eq!(count("F006"), 1, "{d:#?}");
+        assert_eq!(count("L013"), 2, "{d:#?}");
     }
 }

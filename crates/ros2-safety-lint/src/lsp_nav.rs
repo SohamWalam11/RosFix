@@ -166,6 +166,68 @@ pub fn references(occ: &[(Symbol, Role, Loc)], s: &Symbol, include_declaration: 
         .collect()
 }
 
+/// Inline values for launch arguments: after each `LaunchConfiguration('x')` (Python) and
+/// `$(var x)` (XML, YAML), the value `x` has there, as (byte offset, label). An argument
+/// with different values in different launch graphs (the file is included with other
+/// arguments) shows each of them; one with no known value shows nothing.
+pub fn launch_arg_hints(a: &Analysis, file: FileId) -> Vec<(usize, String)> {
+    let mut values: std::collections::BTreeMap<&str, BTreeSet<&str>> = Default::default();
+    for r in &a.graph.roots {
+        for (f, args) in &r.arg_values {
+            if *f == file {
+                for (k, v) in args {
+                    if let Some(v) = v {
+                        values.entry(k.as_str()).or_default().insert(v.as_str());
+                    }
+                }
+            }
+        }
+    }
+    if values.is_empty() {
+        return Vec::new();
+    }
+    let text = &a.index.file(file).text;
+    let mut out = Vec::new();
+    let mut push = |end: usize, name: &str| {
+        if let Some(vs) = values.get(name) {
+            let shown: Vec<String> = vs
+                .iter()
+                .map(|v| {
+                    let v = crate::why::display_value(v);
+                    if v.chars().count() > 40 {
+                        format!("{}…", v.chars().take(39).collect::<String>())
+                    } else {
+                        v
+                    }
+                })
+                .collect();
+            out.push((end, format!("= {}", shown.join(" | "))));
+        }
+    };
+    for (i, _) in text.match_indices("LaunchConfiguration(") {
+        let rest = &text[i + "LaunchConfiguration(".len()..];
+        let r = rest.trim_start();
+        let Some(q) = r.chars().next().filter(|c| *c == '\'' || *c == '"') else {
+            continue;
+        };
+        let Some(len) = r[1..].find(q) else { continue };
+        let name = &r[1..1 + len];
+        let Some(close) = rest.find(')') else {
+            continue;
+        };
+        push(i + "LaunchConfiguration(".len() + close + 1, name);
+    }
+    for (i, _) in text.match_indices("$(var ") {
+        let rest = &text[i + 6..];
+        let Some(close) = rest.find(')') else {
+            continue;
+        };
+        push(i + 6 + close + 1, rest[..close].trim());
+    }
+    out.sort();
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::offset;

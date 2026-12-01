@@ -189,7 +189,13 @@ pub struct RootGraph {
     /// Include edges: (included file, the `<include>` / `IncludeLaunchDescription` that
     /// loaded it). The first edge per file is the path that reached it first.
     pub includes: Vec<(FileId, Loc)>,
+    /// Launch argument values as each launched file sees them once its own declarations
+    /// are applied (None: no value is known). For editors, which show them inline.
+    pub arg_values: Vec<(FileId, ArgValues)>,
 }
+
+/// Launch arguments by name, with their value when known.
+pub type ArgValues = Vec<(String, Option<String>)>;
 
 #[derive(Debug, Default)]
 pub struct Graph {
@@ -403,6 +409,7 @@ pub fn build_reusing(ix: &Index, previous: Option<(&[RootGraph], &HashSet<FileId
                 external_includes: Vec::new(),
                 param_deps: Vec::new(),
                 includes: Vec::new(),
+                arg_values: Vec::new(),
             },
             stack: Vec::new(),
         };
@@ -449,6 +456,10 @@ impl<'a> Builder<'a> {
         self.stack.push(file);
         let mut scope = scope;
         self.items(&lf.items, env, &mut scope);
+        let mut seen: Vec<(String, Option<String>)> =
+            env.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+        seen.sort();
+        self.root.arg_values.push((file, seen));
         self.stack.pop();
     }
 

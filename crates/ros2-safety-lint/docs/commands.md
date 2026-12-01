@@ -110,7 +110,10 @@ or a remap), it also answers:
     references   every value and declaration of the parameter; every publisher,
                  subscription and remap on the topic, across the launch graph
 
-Topics are matched by their resolved name, after namespaces and remaps. See
+In launch files, the value of each launch argument is shown inline after
+`LaunchConfiguration('x')` and `$(var x)` (several values when the file is included with
+different arguments). Topics are matched by their resolved name, after namespaces and
+remaps. See
 `rosfix docs editors`.
 
 ## graph

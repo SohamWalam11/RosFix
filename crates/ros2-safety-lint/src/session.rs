@@ -328,6 +328,41 @@ fn lsp_location(a: &Analysis, l: crate::source::Loc) -> serde_json::Value {
     })
 }
 
+/// The workspace file an LSP `textDocument` names.
+fn doc_file(a: &Analysis, root: &Path, p: &serde_json::Value) -> Option<crate::source::FileId> {
+    let path = p["textDocument"]["uri"].as_str().and_then(uri_to_path)?;
+    let rel = path
+        .strip_prefix(root)
+        .unwrap_or(&path)
+        .to_string_lossy()
+        .replace(std::path::MAIN_SEPARATOR, "/");
+    a.index.find_rel(&rel)
+}
+
+/// Launch argument values inline (see `lsp_nav::launch_arg_hints`).
+fn inlay_hints(a: &Analysis, root: &Path, p: &serde_json::Value) -> serde_json::Value {
+    let Some(fid) = doc_file(a, root, p) else {
+        return serde_json::Value::Null;
+    };
+    let line = |k: &str| p["range"][k]["line"].as_u64().map(|l| l as usize);
+    let (from, to) = (
+        line("start").unwrap_or(0),
+        line("end").unwrap_or(usize::MAX),
+    );
+    let f = a.index.file(fid);
+    let hints: Vec<serde_json::Value> = crate::lsp_nav::launch_arg_hints(a, fid)
+        .into_iter()
+        .filter_map(|(byte, label)| {
+            let (l, c) = f.line_col(byte);
+            let (l, c) = (l.saturating_sub(1), c.saturating_sub(1));
+            (from..=to).contains(&l).then(|| {
+                serde_json::json!({"position": {"line": l, "character": c}, "label": label, "paddingLeft": true})
+            })
+        })
+        .collect();
+    serde_json::Value::Array(hints)
+}
+
 /// Hover, definition and references at a text position (see `lsp_nav`).
 fn navigate(a: &Analysis, root: &Path, method: &str, p: &serde_json::Value) -> serde_json::Value {
     use crate::lsp_nav;
@@ -425,7 +460,8 @@ pub fn lsp(
                         "codeActionProvider": {"codeActionKinds": ["quickfix"]},
                         "hoverProvider": true,
                         "definitionProvider": true,
-                        "referencesProvider": true
+                        "referencesProvider": true,
+                        "inlayHintProvider": true
                     },
                     "serverInfo": {"name": "rosfix", "version": env!("CARGO_PKG_VERSION")}
                 }}),
@@ -479,6 +515,15 @@ pub fn lsp(
                 write_message(
                     out,
                     &serde_json::json!({"jsonrpc": "2.0", "id": id, "result": actions}),
+                );
+            }
+            "textDocument/inlayHint" => {
+                let result = session.as_ref().map_or(serde_json::Value::Null, |s| {
+                    inlay_hints(&s.last, root, &msg["params"])
+                });
+                write_message(
+                    out,
+                    &serde_json::json!({"jsonrpc": "2.0", "id": id, "result": result}),
                 );
             }
             "textDocument/hover" | "textDocument/definition" | "textDocument/references" => {
@@ -719,6 +764,65 @@ mod tests {
         assert!(pubs[0]["uri"].as_str().unwrap().ends_with("talker.cpp"));
         // Not on a parameter or topic: no hover.
         assert!(replies[&6].is_null(), "{}", replies[&6]);
+    }
+
+    #[test]
+    fn lsp_shows_launch_argument_values_inline() {
+        let d = tempfile::tempdir().unwrap();
+        let w = |r: &str, t: &str| {
+            let p = d.path().join(r);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, t).unwrap();
+        };
+        w(
+            "demo/package.xml",
+            "<package format=\"3\"><name>demo</name></package>",
+        );
+        let py = "from launch import LaunchDescription\nfrom launch.actions import DeclareLaunchArgument\nfrom launch.substitutions import LaunchConfiguration\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([\n        DeclareLaunchArgument('robot', default_value='r1'),\n        Node(package='demo', executable='talker', namespace=LaunchConfiguration('robot')),\n    ])\n";
+        w("demo/launch/a.launch.py", py);
+        w("demo/launch/b.launch.xml", "<launch>\n  <arg name=\"rate\" default=\"10\"/>\n  <node pkg=\"demo\" exec=\"talker\">\n    <param name=\"rate\" value=\"$(var rate)\"/>\n  </node>\n</launch>\n");
+        let req = |id: u64, file: &str| serde_json::json!({"jsonrpc": "2.0", "id": id, "method": "textDocument/inlayHint", "params": {"textDocument": {"uri": path_to_uri(&d.path().join(file))}, "range": {"start": {"line": 0, "character": 0}, "end": {"line": 99, "character": 0}}}});
+        let msgs = [
+            serde_json::json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}),
+            serde_json::json!({"jsonrpc": "2.0", "method": "initialized", "params": {}}),
+            req(2, "demo/launch/a.launch.py"),
+            req(3, "demo/launch/b.launch.xml"),
+            serde_json::json!({"jsonrpc": "2.0", "method": "exit"}),
+        ];
+        let mut input = Vec::new();
+        for m in &msgs {
+            let b = m.to_string();
+            input.extend(format!("Content-Length: {}\r\n\r\n{b}", b.len()).into_bytes());
+        }
+        let mut out = Vec::new();
+        lsp(
+            d.path(),
+            Config::default(),
+            Options::default(),
+            &mut std::io::Cursor::new(input),
+            &mut out,
+        );
+        let text = String::from_utf8(out).unwrap();
+        let mut replies = std::collections::HashMap::new();
+        for part in text.split("Content-Length:").skip(1) {
+            let v: serde_json::Value =
+                serde_json::from_str(&part[part.find('{').unwrap()..]).unwrap();
+            if let Some(id) = v["id"].as_u64() {
+                replies.insert(id, v["result"].clone());
+            }
+        }
+        let py_hints = replies[&2].as_array().unwrap_or_else(|| panic!("{text}"));
+        assert_eq!(py_hints.len(), 1, "{text}");
+        assert_eq!(py_hints[0]["label"], "= r1");
+        // Right after `LaunchConfiguration('robot')` on line 7.
+        assert_eq!(py_hints[0]["position"]["line"], 7);
+        let line7 = py.lines().nth(7).unwrap();
+        let end = line7.find("('robot')").unwrap() + "('robot')".len();
+        assert_eq!(py_hints[0]["position"]["character"], end);
+        let xml_hints = replies[&3].as_array().unwrap();
+        assert_eq!(xml_hints.len(), 1, "{text}");
+        assert_eq!(xml_hints[0]["label"], "= 10");
+        assert_eq!(xml_hints[0]["position"]["line"], 3);
     }
 
     #[test]

@@ -1,0 +1,893 @@
+{
+ "rules": 128,
+ "rules_mapped": [
+  "A001",
+  "A002",
+  "A003",
+  "A004",
+  "A005",
+  "A006",
+  "A007",
+  "C001",
+  "C002",
+  "C003",
+  "C004",
+  "C005",
+  "C006",
+  "C007",
+  "C008",
+  "C009",
+  "C010",
+  "C011",
+  "C012",
+  "C013",
+  "D001",
+  "D002",
+  "D003",
+  "D004",
+  "D005",
+  "E001",
+  "E002",
+  "E003",
+  "E004",
+  "F001",
+  "F002",
+  "F003",
+  "F004",
+  "F005",
+  "F006",
+  "F007",
+  "F008",
+  "G001",
+  "G002",
+  "G003",
+  "G004",
+  "G005",
+  "H001",
+  "H002",
+  "H003",
+  "I001",
+  "I002",
+  "K001",
+  "K002",
+  "K003",
+  "K004",
+  "K005",
+  "K006",
+  "L001",
+  "L002",
+  "L003",
+  "L004",
+  "L005",
+  "L006",
+  "L007",
+  "L008",
+  "L009",
+  "L010",
+  "L011",
+  "L012",
+  "L013",
+  "M001",
+  "M002",
+  "M003",
+  "N001",
+  "N002",
+  "N003",
+  "N004",
+  "N005",
+  "N006",
+  "N008",
+  "N009",
+  "N010",
+  "N011",
+  "O001",
+  "O002",
+  "O003",
+  "P001",
+  "P002",
+  "P003",
+  "P004",
+  "P005",
+  "P006",
+  "P007",
+  "P008",
+  "P009",
+  "P010",
+  "Q001",
+  "Q002",
+  "Q003",
+  "Q004",
+  "Q005",
+  "Q006",
+  "R001",
+  "S001",
+  "S002",
+  "S003",
+  "S004",
+  "S005",
+  "T001",
+  "T002",
+  "T003",
+  "T004",
+  "T005",
+  "T006",
+  "U001",
+  "U002",
+  "U003",
+  "U004",
+  "U005",
+  "U006",
+  "V001",
+  "V002",
+  "V003",
+  "V004",
+  "V005",
+  "V006",
+  "X001",
+  "X002",
+  "X003",
+  "X004",
+  "X005",
+  "X006"
+ ],
+ "rules_unmapped": [],
+ "rows": [
+  {
+   "category": "Messages",
+   "subcategory": "Format",
+   "verdict": "partial",
+   "rules": [
+    "T003",
+    "G001",
+    "I001",
+    "I002"
+   ],
+   "note": "type disagreements between endpoints and invalid interface files; not wrong field contents",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Messages",
+   "subcategory": "No Publisher",
+   "verdict": "covered",
+   "rules": [
+    "T005",
+    "T001"
+   ],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Messages",
+   "subcategory": "Conflicting Publishers",
+   "verdict": "gap",
+   "rules": [],
+   "note": "two publishers on a topic that expects one (F006 covers the TF case)",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Messages",
+   "subcategory": "Filters",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Messages",
+   "subcategory": "Periodic",
+   "verdict": "partial",
+   "rules": [
+    "K006"
+   ],
+   "note": "only a zero-period timer",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Messages",
+   "subcategory": "Frequency",
+   "verdict": "partial",
+   "rules": [
+    "C010"
+   ],
+   "note": "only controller update rates",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Messages",
+   "subcategory": "Stale Data",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Messages",
+   "subcategory": "Synchronization",
+   "verdict": "covered",
+   "rules": [
+    "Q001",
+    "Q002",
+    "Q003",
+    "Q004",
+    "Q005",
+    "Q006"
+   ],
+   "note": "QoS incompatibilities",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Launch",
+   "subcategory": "Includes",
+   "verdict": "covered",
+   "rules": [
+    "L005",
+    "A001",
+    "R001"
+   ],
+   "note": "",
+   "study1_fixes": 4
+  },
+  {
+   "category": "Launch",
+   "subcategory": "Duplication",
+   "verdict": "covered",
+   "rules": [
+    "A003"
+   ],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Launch",
+   "subcategory": "Race Conditions",
+   "verdict": "partial",
+   "rules": [
+    "M001",
+    "M002",
+    "A005"
+   ],
+   "note": "lifecycle bring-up and container targets; not general start-up order",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Launch",
+   "subcategory": "Arguments",
+   "verdict": "covered",
+   "rules": [
+    "A001",
+    "A002",
+    "A004",
+    "A006",
+    "A007"
+   ],
+   "note": "",
+   "study1_fixes": 10
+  },
+  {
+   "category": "Launch",
+   "subcategory": "Environment variables",
+   "verdict": "covered",
+   "rules": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "X006"
+   ],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Parameters",
+   "subcategory": "Missing",
+   "verdict": "covered",
+   "rules": [
+    "P005",
+    "P009"
+   ],
+   "note": "",
+   "study1_fixes": 5
+  },
+  {
+   "category": "Parameters",
+   "subcategory": "Default",
+   "verdict": "partial",
+   "rules": [
+    "P005"
+   ],
+   "note": "a missing default; not a default that is wrong for the robot",
+   "study1_fixes": 1
+  },
+  {
+   "category": "Parameters",
+   "subcategory": "Dead Writes",
+   "verdict": "covered",
+   "rules": [
+    "P001",
+    "P002",
+    "P003",
+    "P007",
+    "Q005",
+    "G004",
+    "V001",
+    "V002"
+   ],
+   "note": "",
+   "study1_fixes": 11
+  },
+  {
+   "category": "Parameters",
+   "subcategory": "Incorrect",
+   "verdict": "covered",
+   "rules": [
+    "P004",
+    "P006",
+    "C009",
+    "V003",
+    "H001",
+    "H003",
+    "N004"
+   ],
+   "note": "types, declared ranges and validators; not values that are valid but wrong",
+   "study1_fixes": 2
+  },
+  {
+   "category": "Parameters",
+   "subcategory": "Dependency",
+   "verdict": "partial",
+   "rules": [
+    "P008",
+    "N005",
+    "C004"
+   ],
+   "note": "known contradictions only",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Semantic Types",
+   "subcategory": "Constraints",
+   "verdict": "partial",
+   "rules": [
+    "P006",
+    "C009"
+   ],
+   "note": "declared constraints only",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Semantic Types",
+   "subcategory": "Color Format",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Semantic Types",
+   "subcategory": "Pointcloud Transformations",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Semantic Types",
+   "subcategory": "Image Transformations",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Semantic Types",
+   "subcategory": "Physical Units",
+   "verdict": "partial",
+   "rules": [
+    "U002",
+    "U004"
+   ],
+   "note": "physically impossible inertia and empty joint limits",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Names",
+   "subcategory": "Mismatches",
+   "verdict": "covered",
+   "rules": [
+    "T001",
+    "T002",
+    "T005",
+    "T006",
+    "F004",
+    "N003",
+    "C001",
+    "C005",
+    "V004",
+    "H002"
+   ],
+   "note": "",
+   "study1_fixes": 4
+  },
+  {
+   "category": "Names",
+   "subcategory": "Namespaces",
+   "verdict": "covered",
+   "rules": [
+    "T004",
+    "F003"
+   ],
+   "note": "",
+   "study1_fixes": 1
+  },
+  {
+   "category": "Names",
+   "subcategory": "Remapping",
+   "verdict": "covered",
+   "rules": [
+    "T002"
+   ],
+   "note": "",
+   "study1_fixes": 2
+  },
+  {
+   "category": "Nodes",
+   "subcategory": "Missing",
+   "verdict": "covered",
+   "rules": [
+    "L001",
+    "M002",
+    "A005"
+   ],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Nodes",
+   "subcategory": "Incorrect",
+   "verdict": "covered",
+   "rules": [
+    "L001",
+    "L003",
+    "L006",
+    "L010",
+    "C003",
+    "N002",
+    "N008",
+    "N009",
+    "U006"
+   ],
+   "note": "wrong executable, plugin or component names",
+   "study1_fixes": 7
+  },
+  {
+   "category": "Nodes",
+   "subcategory": "Nodelet manager",
+   "verdict": "covered",
+   "rules": [
+    "A005",
+    "L006",
+    "L010"
+   ],
+   "note": "ROS 2 component containers",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Timeliness",
+   "subcategory": "Simulation time",
+   "verdict": "covered",
+   "rules": [
+    "S001",
+    "S002",
+    "S003",
+    "S004",
+    "S005"
+   ],
+   "note": "",
+   "study1_fixes": 3
+  },
+  {
+   "category": "Timeliness",
+   "subcategory": "Timing assumptions",
+   "verdict": "partial",
+   "rules": [
+    "E001",
+    "E002",
+    "E004",
+    "F008"
+   ],
+   "note": "executor deadlocks and blocking callbacks; not timing between machines",
+   "study1_fixes": 0
+  },
+  {
+   "category": "TF",
+   "subcategory": "Incorrect Transform",
+   "verdict": "partial",
+   "rules": [
+    "F002",
+    "F003",
+    "F005"
+   ],
+   "note": "malformed or cyclic static transforms; not wrong offsets",
+   "study1_fixes": 0
+  },
+  {
+   "category": "TF",
+   "subcategory": "Missing Transform",
+   "verdict": "partial",
+   "rules": [
+    "F004",
+    "N003",
+    "H002"
+   ],
+   "note": "frames named in parameters; transforms broadcast at runtime need a broadcaster catalog",
+   "study1_fixes": 0
+  },
+  {
+   "category": "TF",
+   "subcategory": "Duplication of transforms",
+   "verdict": "covered",
+   "rules": [
+    "F001",
+    "F006"
+   ],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Embedded DSL",
+   "subcategory": "Navigation Stack",
+   "verdict": "covered",
+   "rules": [
+    "N001",
+    "N002",
+    "N003",
+    "N004",
+    "N005",
+    "N006",
+    "N008",
+    "N009",
+    "N010",
+    "N011"
+   ],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Embedded DSL",
+   "subcategory": "URDF",
+   "verdict": "covered",
+   "rules": [
+    "U001",
+    "U002",
+    "U003",
+    "U004",
+    "U005",
+    "U006"
+   ],
+   "note": "",
+   "study1_fixes": 5
+  },
+  {
+   "category": "Embedded DSL",
+   "subcategory": "MoveIt!",
+   "verdict": "covered",
+   "rules": [
+    "V001",
+    "V002",
+    "V003",
+    "V004",
+    "V005",
+    "V006"
+   ],
+   "note": "",
+   "study1_fixes": 1
+  },
+  {
+   "category": "Embedded DSL",
+   "subcategory": "ROS Control",
+   "verdict": "covered",
+   "rules": [
+    "C001",
+    "C002",
+    "C003",
+    "C004",
+    "C005",
+    "C006",
+    "C007",
+    "C008",
+    "C009",
+    "C010",
+    "C011",
+    "C012",
+    "C013"
+   ],
+   "note": "",
+   "study1_fixes": 2
+  },
+  {
+   "category": "Embedded DSL",
+   "subcategory": "Robot Localization",
+   "verdict": "covered",
+   "rules": [
+    "H001",
+    "F006"
+   ],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Calibration",
+   "subcategory": "Cameras",
+   "verdict": "partial",
+   "rules": [
+    "L013"
+   ],
+   "note": "only a camera_info_url that cannot be loaded",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Calibration",
+   "subcategory": "Odometry",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Calibration",
+   "subcategory": "PID controller parameters",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Contextual",
+   "subcategory": "Simulation vs. Real",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Contextual",
+   "subcategory": "Application-Environment",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Contextual",
+   "subcategory": "Actuators",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Contextual",
+   "subcategory": "Sensors",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Contextual",
+   "subcategory": "Mechanical",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Contextual",
+   "subcategory": "Compute",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Other Challenges",
+   "subcategory": "Documentation",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Other Challenges",
+   "subcategory": "BUG:Component",
+   "verdict": "partial",
+   "rules": [
+    "K001",
+    "K002",
+    "K003",
+    "K004",
+    "K005",
+    "E003",
+    "F007",
+    "M003",
+    "P010"
+   ],
+   "note": "known API misuse in node code",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Other Challenges",
+   "subcategory": "BUG:Infrastructure",
+   "verdict": "not static",
+   "rules": [],
+   "note": "",
+   "study1_fixes": 2
+  },
+  {
+   "category": "Other Challenges",
+   "subcategory": "Simulation",
+   "verdict": "partial",
+   "rules": [
+    "G001",
+    "G002",
+    "G003",
+    "G004",
+    "G005",
+    "U005",
+    "U006"
+   ],
+   "note": "ros_gz_bridge and simulator plugins",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Launch",
+   "subcategory": "Syntax",
+   "verdict": "partial",
+   "rules": [
+    "R001"
+   ],
+   "note": "a file that does not parse; not wrong code that parses",
+   "study1_fixes": 1
+  },
+  {
+   "category": "Launch",
+   "subcategory": "Malformed XML",
+   "verdict": "covered",
+   "rules": [
+    "R001"
+   ],
+   "note": "",
+   "study1_fixes": 1
+  },
+  {
+   "category": "Launch",
+   "subcategory": "Merge conflict markers",
+   "verdict": "covered",
+   "rules": [
+    "R001"
+   ],
+   "note": "the file does not parse",
+   "study1_fixes": 1
+  },
+  {
+   "category": "Launch",
+   "subcategory": "File path",
+   "verdict": "covered",
+   "rules": [
+    "L005",
+    "L011"
+   ],
+   "note": "",
+   "study1_fixes": 1
+  },
+  {
+   "category": "Packaging",
+   "subcategory": "Dependency",
+   "verdict": "covered",
+   "rules": [
+    "L002",
+    "L009"
+   ],
+   "note": "",
+   "study1_fixes": 170
+  },
+  {
+   "category": "Packaging",
+   "subcategory": "Install",
+   "verdict": "covered",
+   "rules": [
+    "L003",
+    "L004",
+    "L010",
+    "L011"
+   ],
+   "note": "",
+   "study1_fixes": 36
+  },
+  {
+   "category": "Packaging",
+   "subcategory": "Entry point",
+   "verdict": "covered",
+   "rules": [
+    "L003",
+    "L012"
+   ],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Packaging",
+   "subcategory": "Build sources",
+   "verdict": "partial",
+   "rules": [
+    "L007",
+    "L011"
+   ],
+   "note": "interface and install sources; not CMake source lists",
+   "study1_fixes": 3
+  },
+  {
+   "category": "Packaging",
+   "subcategory": "Build config",
+   "verdict": "partial",
+   "rules": [
+    "L008"
+   ],
+   "note": "interface packages only",
+   "study1_fixes": 2
+  },
+  {
+   "category": "Packaging",
+   "subcategory": "ROS 1 leftovers",
+   "verdict": "covered",
+   "rules": [
+    "O001",
+    "O002",
+    "O003"
+   ],
+   "note": "",
+   "study1_fixes": 0
+  },
+  {
+   "category": "Packaging",
+   "subcategory": "Build condition",
+   "verdict": "gap",
+   "rules": [],
+   "note": "planned: CMake and package.xml checks (0.3.3)",
+   "study1_fixes": 1
+  },
+  {
+   "category": "Packaging",
+   "subcategory": "Build flags",
+   "verdict": "gap",
+   "rules": [],
+   "note": "planned: CMake and package.xml checks (0.3.3)",
+   "study1_fixes": 1
+  },
+  {
+   "category": "Packaging",
+   "subcategory": "CMake API",
+   "verdict": "gap",
+   "rules": [],
+   "note": "planned: CMake and package.xml checks (0.3.3)",
+   "study1_fixes": 1
+  },
+  {
+   "category": "Security",
+   "subcategory": "SROS2",
+   "verdict": "covered",
+   "rules": [
+    "X001",
+    "X002",
+    "X003",
+    "X004",
+    "X005",
+    "X006"
+   ],
+   "note": "not in the taxonomy",
+   "study1_fixes": 0
+  }
+ ],
+ "study1_unmapped": {}
+}

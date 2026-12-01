@@ -360,6 +360,70 @@ fn mcp_server_lists_tools_and_answers_calls() {
 }
 
 #[test]
+fn drift_compares_files_with_a_param_dump() {
+    let ws = workspace();
+    let dump = ws.path().join("dump.yaml");
+    // talker.yaml sets rate: 2; the running talker reports 5.0 and lacks nothing else;
+    // /stray is not started by any launch file.
+    std::fs::write(
+        &dump,
+        "/talker:\n  ros__parameters:\n    rate: 5.0\n    use_sim_time: false\n/stray:\n  ros__parameters:\n    x: 1\n",
+    )
+    .unwrap();
+    let (code, out, err) = run(
+        &[
+            "drift",
+            p(ws.path()),
+            "--no-ros",
+            "--params",
+            p(&dump),
+            "--format",
+            "json",
+        ],
+        &[],
+    );
+    assert_eq!(code, 1, "{err}");
+    let v: serde_json::Value = serde_json::from_str(&out).unwrap();
+    let items = v.as_array().unwrap();
+    let rate = items
+        .iter()
+        .find(|i| i["param"] == "rate")
+        .unwrap_or_else(|| panic!("{out}"));
+    assert_eq!(rate["kind"], "value_differs");
+    assert_eq!(rate["live"], "5");
+    assert!(
+        rate["location"].as_str().unwrap().contains("talker.yaml"),
+        "{out}"
+    );
+    assert!(items
+        .iter()
+        .any(|i| i["kind"] == "node_not_launched" && i["node"] == "/stray"));
+
+    // The same value (2 written as 2.0) and a missing parameter the files set.
+    std::fs::write(&dump, "/talker:\n  ros__parameters:\n    rate: 2.0\n").unwrap();
+    let (code, out, _) = run(
+        &["drift", p(ws.path()), "--no-ros", "--params", p(&dump)],
+        &[],
+    );
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("No drift"), "{out}");
+    std::fs::write(
+        &dump,
+        "/talker:\n  ros__parameters:\n    use_sim_time: false\n",
+    )
+    .unwrap();
+    let (code, out, _) = run(
+        &["drift", p(ws.path()), "--no-ros", "--params", p(&dump)],
+        &[],
+    );
+    assert_eq!(code, 1);
+    assert!(
+        out.contains("not applied") && out.contains("`rate`"),
+        "{out}"
+    );
+}
+
+#[test]
 fn html_report_has_findings_agents_and_graph() {
     let ws = workspace();
     let out = ws.path().join("report.html");

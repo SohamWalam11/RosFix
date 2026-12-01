@@ -127,6 +127,7 @@ rosfix graph --format mermaid                  # resolved launch graph (text, js
 rosfix graph --format callbacks                # static callback graph: executors, timers, subscriptions
 rosfix sarif merge rosfix.sarif clang-tidy=ct.txt -o all.sarif   # one SARIF file with other checkers
 rosfix schema -o schemas                       # JSON Schema per node, so editors check parameter YAML
+rosfix drift --params dump.yaml                 # files vs a running system (ros2 param dump)
 rosfix why amcl -p laser_max_range             # where a node's parameter comes from, and which value wins
 rosfix diff sim.launch.py robot.launch.py      # nodes, parameters and remaps that differ between two setups
 rosfix fix --patch-dir patches/                # one patch + commit message per package, for upstream PRs

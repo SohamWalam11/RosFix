@@ -165,6 +165,23 @@ a pull request:
 Paths in the patches are relative to the analysed directory, so apply them at that directory
 (the repository root when you analyse a whole repository).
 
+## drift
+
+    rosfix drift [PATH] --params DUMP.yaml [--format text|json] [-o FILE]
+
+Compares the parameter values rosfix works out from the files with the values a running
+system reports. Record them with `ros2 param dump /node > dump.yaml` (several dumps can
+be concatenated). For each running node:
+
+    value differs   the live value is not the one the files give: something else set it
+    not applied     the files set a parameter the running node does not have, so ROS 2
+                    dropped the value (misspelled name, wrong node key, not declared)
+    not launched    the node runs, but no launch file of the workspace starts it
+
+Values that are not literals in the files (substitutions, computed values) are skipped,
+and `2` equals `2.0`. Exits with 1 on a differing or dropped value. For topics, types and
+QoS against a recording, use `rosfix check-bag`.
+
 ## schema
 
     rosfix schema [PATH] [--node NAME] [-o DIR]

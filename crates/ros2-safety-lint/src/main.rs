@@ -90,6 +90,8 @@ enum Cmd {
     Why(WhyArgs),
     /// JSON Schema for each launched node's parameter file, for editors
     Schema(SchemaArgs),
+    /// Compare the parameters the files give with a running system's `ros2 param dump`
+    Drift(DriftArgs),
     /// SARIF tools: merge rosfix's report with clang-tidy, ament linter and check_urdf output
     #[command(subcommand)]
     Sarif(SarifCmd),
@@ -363,6 +365,21 @@ enum SarifCmd {
         #[arg(long, default_value = ".")]
         root: PathBuf,
     },
+}
+
+#[derive(Args)]
+struct DriftArgs {
+    /// Output of `ros2 param dump` (one or more nodes)
+    #[arg(long)]
+    params: PathBuf,
+    #[command(flatten)]
+    target: TargetArgs,
+    /// Output format
+    #[arg(long, value_enum, default_value_t = TriageFormat::Text)]
+    format: TriageFormat,
+    /// Write the result to a file instead of stdout
+    #[arg(long, short = 'o')]
+    output: Option<PathBuf>,
 }
 
 #[derive(Args)]
@@ -787,6 +804,7 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
         Cmd::Status(a) => status(a),
         Cmd::Why(a) => why(a),
         Cmd::Schema(a) => schema(a),
+        Cmd::Drift(a) => drift(a),
         Cmd::Sarif(SarifCmd::Merge {
             inputs,
             output,
@@ -1474,6 +1492,33 @@ fn policy(a: PolicyArgs) -> Result<ExitCode, String> {
         eprintln!("rosfix: {incomplete} profile(s) are incomplete (marked in the policy); complete them with `ros2 security generate_policy`");
     }
     Ok(ExitCode::SUCCESS)
+}
+
+fn drift(a: DriftArgs) -> Result<ExitCode, String> {
+    let text =
+        std::fs::read_to_string(&a.params).map_err(|e| format!("{}: {e}", a.params.display()))?;
+    let dump =
+        rosfix::drift::read_dump(&text).map_err(|e| format!("{}: {e}", a.params.display()))?;
+    let (root, config, opts) = prepare(&Run::new(&a.target))?;
+    let analysis = engine::analyze(&root, &config, &opts);
+    let items = rosfix::drift::compare(&analysis, &dump);
+    let body = match a.format {
+        TriageFormat::Text => rosfix::drift::text(&items, dump.len()),
+        TriageFormat::Json => serde_json::to_string_pretty(&items).unwrap_or_default() + "\n",
+    };
+    emit(&body, a.output.as_ref())?;
+    // A dropped or overridden value is a real difference; a node outside the launch files
+    // may be started by hand.
+    Ok(
+        if items
+            .iter()
+            .any(|i| i.kind != rosfix::drift::Kind::NodeNotLaunched)
+        {
+            ExitCode::from(1)
+        } else {
+            ExitCode::SUCCESS
+        },
+    )
 }
 
 fn check_bag(a: CheckBagArgs) -> Result<ExitCode, String> {

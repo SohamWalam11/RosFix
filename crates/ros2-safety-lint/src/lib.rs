@@ -13,6 +13,7 @@ pub mod diag;
 pub mod diff;
 pub mod docs;
 pub mod doctor;
+pub mod drift;
 pub mod engine;
 pub mod extract;
 pub mod facts;

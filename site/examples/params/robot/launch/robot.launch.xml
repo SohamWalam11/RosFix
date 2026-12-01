@@ -1,0 +1,8 @@
+<launch>
+  <node pkg="robot" exec="driver">
+    <param from="$(find-pkg-share robot)/config/driver.yaml"/>
+  </node>
+  <node pkg="robot" exec="planer">
+    <param from="$(find-pkg-share robot)/config/planner.yaml"/>
+  </node>
+</launch>

@@ -377,6 +377,20 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 
 ## Milestones
 
+**1 December 2026**
+- **Taxonomy coverage.** Every sub-category of the ISSTA 2024 misconfiguration taxonomy
+  (Canelas et al.) is mapped to the rules that detect it: of 52 sub-categories, 22 are
+  covered, 14 partly, 1 is a gap, and 15 cannot be detected from files (calibration, timing,
+  the physical world). 266 of Study 1's 278 hand-labelled real fixes fall in covered
+  sub-categories; measured recall on those fixes is a separate number (see Study 1).
+  [Table](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/research/data/s7_coverage.md).
+- **ROSDiscover's benchmark, ported to ROS 2.** Its 30 subjects are ROS 1 systems; the 14
+  with both recovered architectures were rewritten as ROS 2 workspaces. With T005 on (the
+  whole system is in the workspace, ROSDiscover's assumption) rosfix detects 5, ROSDiscover
+  6; with default rules rosfix detects none. Each miss is explained in the
+  [results](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/research/data/s8_rosdiscover/RESULTS.md).
+  ROBUST's 221 bugs are all ROS 1, so its recall is not measured.
+
 **30 November 2026**
 - **128 rules in 21 agents**: 28 new rules in two new agents (`api` for rclcpp/rclpy misuse,
   `localization` for robot_localization and slam_toolbox) and nine existing ones. Each one is

@@ -1,6 +1,6 @@
 # rosfix coverage of the ISSTA 2024 misconfiguration taxonomy
 
-128 rules; 128 of them are mapped below. 52 sub-categories of the taxonomy: 22 covered, 14 partial, 1 gap, 15 not static.
+128 rules; 128 of them are mapped below. 52 sub-categories of the taxonomy, as Study 1's labelling guide lists them (research/s1_mined/LABELING.md; it splits Timeliness into simulation time and other timing assumptions): 22 covered, 14 partial, 1 gap, 15 not static.
 
 Study 1 has 278 hand-labelled genuine fixes. By the verdict of their sub-category: 266 covered, 7 partial, 3 gap, 2 not static, 0 under labels outside this table.
 

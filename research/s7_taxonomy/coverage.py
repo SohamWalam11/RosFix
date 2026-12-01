@@ -143,7 +143,9 @@ def main(rules_rs, labels_dir, out):
 
     md = ["# rosfix coverage of the ISSTA 2024 misconfiguration taxonomy", "",
           f"{len(known)} rules; {len(used)} of them are mapped below. "
-          f"{len(taxonomy)} sub-categories of the taxonomy: " +
+          f"{len(taxonomy)} sub-categories of the taxonomy, as Study 1's labelling guide lists them "
+          "(research/s1_mined/LABELING.md; it splits Timeliness into simulation time and other "
+          "timing assumptions): " +
           ", ".join(f"{by[v]} {v}" for v in ("covered", "partial", "gap", "not static")) + ".", "",
           f"Study 1 has {sum(fixes.values())} hand-labelled genuine fixes. By the verdict of their "
           "sub-category: " + ", ".join(f"{weighted[v]} {v}" for v in ("covered", "partial", "gap", "not static")) +

@@ -379,7 +379,8 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 
 **1 December 2026**
 - **Taxonomy coverage.** Every sub-category of the ISSTA 2024 misconfiguration taxonomy
-  (Canelas et al.) is mapped to the rules that detect it: of 52 sub-categories, 22 are
+  (Canelas et al.), as Study 1's labelling guide lists it, is mapped to the rules that detect
+  it: of 52 sub-categories, 22 are
   covered, 14 partly, 1 is a gap, and 15 cannot be detected from files (calibration, timing,
   the physical world). 266 of Study 1's 278 hand-labelled real fixes fall in covered
   sub-categories; measured recall on those fixes is a separate number (see Study 1).

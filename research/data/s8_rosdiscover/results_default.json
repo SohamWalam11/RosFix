@@ -1,0 +1,302 @@
+{
+ "summary": {
+  "subjects": 30,
+  "portable": 14,
+  "with_truth": 8,
+  "rosfix_detected": 0,
+  "rosdiscover_detected_on_portable": 6,
+  "rosdiscover_detected_all": 6,
+  "closed_world": false
+ },
+ "results": [
+  {
+   "subject": "autorally-01",
+   "portable": true,
+   "nodes": 18,
+   "truth": [
+    "/alpha/pose_estimate",
+    "/alpha/pose_estimate_new",
+    "/beta/pose_estimate",
+    "/beta/pose_estimate_new"
+   ],
+   "rosdiscover": true,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "autorally-02",
+   "portable": true,
+   "nodes": 3,
+   "truth": [],
+   "rosdiscover": null,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "autorally-03",
+   "portable": true,
+   "nodes": 13,
+   "truth": [
+    "/camera/left/camera_info",
+    "/camera/left/image_raw",
+    "/camera/left/image_raw/compressed",
+    "/camera/left/image_raw/compressedDepth",
+    "/camera/left/image_raw/theora",
+    "/camera/right/camera_info",
+    "/camera/right/image_raw",
+    "/camera/right/image_raw/compressed",
+    "/camera/right/image_raw/compressedDepth",
+    "/camera/right/image_raw/theora",
+    "/left_camera/camera_info",
+    "/left_camera/image_raw",
+    "/left_camera/image_raw/compressed",
+    "/left_camera/image_raw/compressedDepth",
+    "/left_camera/image_raw/theora",
+    "/right_camera/camera_info",
+    "/right_camera/image_raw",
+    "/right_camera/image_raw/compressed",
+    "/right_camera/image_raw/compressedDepth",
+    "/right_camera/image_raw/theora"
+   ],
+   "rosdiscover": true,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "autorally-04",
+   "portable": true,
+   "nodes": 6,
+   "truth": [],
+   "rosdiscover": false,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "autorally-05",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "autorally-06",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "autorally-07",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "autorally-08",
+   "portable": true,
+   "nodes": 5,
+   "truth": [],
+   "rosdiscover": null,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "autoware-01",
+   "portable": true,
+   "nodes": 11,
+   "truth": [
+    "/vector_map",
+    "/vector_map_info/dtlane",
+    "/vector_map_info/lane",
+    "/vector_map_info/line",
+    "/vector_map_info/line_class",
+    "/vector_map_info/node",
+    "/vector_map_info/point",
+    "/vector_map_info/point_class",
+    "/vector_map_info/signal",
+    "/vector_map_info/stop_line",
+    "/vector_map_info/vector",
+    "/vector_map_info/vector_class",
+    "/vector_map_info/white_line",
+    "/vmap_stat"
+   ],
+   "rosdiscover": true,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "autoware-02",
+   "portable": true,
+   "nodes": 4,
+   "truth": [
+    "/base_waypoints",
+    "/control_pose",
+    "/current_pose",
+    "/current_velocity",
+    "/final_waypoints",
+    "/gnss_pose",
+    "/initialpose",
+    "/odom_pose",
+    "/sim_pose",
+    "/twist_cmd"
+   ],
+   "rosdiscover": null,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "autoware-03",
+   "portable": true,
+   "nodes": 9,
+   "truth": [],
+   "rosdiscover": null,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "autoware-04",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "autoware-05",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "autoware-07",
+   "portable": true,
+   "nodes": 9,
+   "truth": [
+    "/based/lane_waypoints_array",
+    "/based/lane_waypoints_raw",
+    "/config/waypoint_loader",
+    "/config/waypoint_replanner",
+    "/lane_waypoints_array"
+   ],
+   "rosdiscover": null,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "autoware-08",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "autoware-09",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "autoware-10",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "autoware-11",
+   "portable": true,
+   "nodes": 4,
+   "truth": [
+    "/clicked_point",
+    "/initialpose"
+   ],
+   "rosdiscover": true,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "autoware-12",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "autoware-13",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "autoware-14",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "husky-01",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "husky-02",
+   "portable": true,
+   "nodes": 11,
+   "truth": [
+    "/imu/data",
+    "/imu/data/bias",
+    "/imu/data/set_accel_bias",
+    "/imu/data/set_rate_bias",
+    "/imu/data_compass",
+    "/imu/data_compass/bias",
+    "/imu/data_compass/set_accel_bias",
+    "/imu/data_compass/set_rate_bias",
+    "/imu/data_compasscalibrate",
+    "/imu/datacalibrate"
+   ],
+   "rosdiscover": true,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "husky-03",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "husky-04",
+   "portable": true,
+   "nodes": 11,
+   "truth": [
+    "/imu/data",
+    "/imu/data/bias",
+    "/imu/data/set_accel_bias",
+    "/imu/data/set_rate_bias",
+    "/imu/data_compass",
+    "/imu/data_compass/bias",
+    "/imu/data_compass/set_accel_bias",
+    "/imu/data_compass/set_rate_bias",
+    "/imu/data_compasscalibrate",
+    "/imu/datacalibrate"
+   ],
+   "rosdiscover": true,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "husky-06",
+   "portable": true,
+   "nodes": 14,
+   "truth": [],
+   "rosdiscover": false,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "husky-07",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "mavros-02",
+   "portable": false,
+   "rosdiscover": null
+  },
+  {
+   "subject": "turtlebot-01",
+   "portable": true,
+   "nodes": 16,
+   "truth": [],
+   "rosdiscover": false,
+   "rosfix": false,
+   "rosfix_findings": []
+  },
+  {
+   "subject": "turtlebot-02",
+   "portable": false,
+   "rosdiscover": null
+  }
+ ]
+}

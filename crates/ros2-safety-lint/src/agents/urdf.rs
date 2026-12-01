@@ -167,15 +167,14 @@ impl Agent for UrdfAgent {
                                 l.loc,
                                 format!("the `<limit>` of {} joint `{}` sets neither `lower` nor `upper`; both default to 0, so the joint cannot move", j.joint_type, j.name),
                             ));
-                        } else if let (Some(Some(lo)), Some(Some(hi))) = (l.lower, l.upper) {
-                            if lo > hi {
+                        } else if let (Some(Some(lo)), Some(Some(hi))) = (l.lower, l.upper)
+                            && lo > hi {
                                 push(Diagnostic::new(
                                     "U004",
                                     l.loc,
                                     format!("joint `{}` has `lower` {lo} above `upper` {hi}; no position satisfies the limits", j.name),
                                 ));
                             }
-                        }
                     }
                 }
             }
@@ -241,18 +240,18 @@ fn inertial(i: &UrdfInertial, moving: bool, push: &mut impl FnMut(Diagnostic)) {
     if !moving {
         return;
     }
-    if let Some(m) = mass {
-        if m <= 0.0 {
-            push(Diagnostic::new(
-                "U002",
-                i.loc,
-                format!(
-                    "link `{}` has mass {m}; physics engines need a positive mass and drop or destabilize the link",
-                    i.link
-                ),
-            ));
-            return;
-        }
+    if let Some(m) = mass
+        && m <= 0.0
+    {
+        push(Diagnostic::new(
+            "U002",
+            i.loc,
+            format!(
+                "link `{}` has mass {m}; physics engines need a positive mass and drop or destabilize the link",
+                i.link
+            ),
+        ));
+        return;
     }
     let v: Vec<f64> = inertia
         .iter()

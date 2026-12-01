@@ -421,11 +421,11 @@ pub fn allowed(url: &str, searxng: Option<&str>) -> bool {
         return true;
     }
     // A user-configured SearXNG instance (http allowed only for localhost).
-    if let Some(sx) = searxng.and_then(host_of) {
-        if host == sx && (url.starts_with("https://") || matches!(host, "localhost" | "127.0.0.1"))
-        {
-            return true;
-        }
+    if let Some(sx) = searxng.and_then(host_of)
+        && host == sx
+        && (url.starts_with("https://") || matches!(host, "localhost" | "127.0.0.1"))
+    {
+        return true;
     }
     false
 }

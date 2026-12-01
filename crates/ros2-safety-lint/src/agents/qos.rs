@@ -314,16 +314,16 @@ fn incompatibilities(p: &Ep, s: &Ep) -> Vec<(&'static str, String)> {
     {
         v.push(("Q002", format!("subscription requests TRANSIENT_LOCAL ({}) but publisher `{}` offers VOLATILE — no messages will be delivered", s.qos.origin, p.owner)));
     }
-    if let (Some(pd), Some(sd)) = (p.qos.deadline_ns, s.qos.deadline_ns) {
-        if pd > sd {
-            v.push((
-                "Q003",
-                format!(
-                    "publisher `{}` offers a longer deadline than the subscription requests",
-                    p.owner
-                ),
-            ));
-        }
+    if let (Some(pd), Some(sd)) = (p.qos.deadline_ns, s.qos.deadline_ns)
+        && pd > sd
+    {
+        v.push((
+            "Q003",
+            format!(
+                "publisher `{}` offers a longer deadline than the subscription requests",
+                p.owner
+            ),
+        ));
     }
     if let (Some(LivelinessKind::Automatic), Some(LivelinessKind::ManualByTopic)) =
         (p.qos.liveliness, s.qos.liveliness)
@@ -336,16 +336,16 @@ fn incompatibilities(p: &Ep, s: &Ep) -> Vec<(&'static str, String)> {
             ),
         ));
     }
-    if let (Some(pl), Some(sl)) = (p.qos.lease_ns, s.qos.lease_ns) {
-        if pl > sl {
-            v.push((
-                "Q003",
-                format!(
-                    "publisher `{}` offers a longer liveliness lease than requested",
-                    p.owner
-                ),
-            ));
-        }
+    if let (Some(pl), Some(sl)) = (p.qos.lease_ns, s.qos.lease_ns)
+        && pl > sl
+    {
+        v.push((
+            "Q003",
+            format!(
+                "publisher `{}` offers a longer liveliness lease than requested",
+                p.owner
+            ),
+        ));
     }
     v
 }

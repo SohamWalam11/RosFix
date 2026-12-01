@@ -345,20 +345,21 @@ fn joint_limits(
     };
     for (k, v) in limits.entries() {
         let Some(joint) = k.as_str() else { continue };
-        if let Some(j) = joints {
-            if !j.contains(joint) && !templated(joint) {
-                let mut d = Diagnostic::new(
-                    "V002",
-                    Loc::new(f, k.start(), k.end()),
-                    format!(
-                        "joint `{joint}` is not in the robot description; its limits are never used"
-                    ),
-                );
-                if let Some(c) = closest(joint, j.iter().map(String::as_str)) {
-                    d = d.help(format!("Did you mean `{c}`?"));
-                }
-                out.push(d);
+        if let Some(j) = joints
+            && !j.contains(joint)
+            && !templated(joint)
+        {
+            let mut d = Diagnostic::new(
+                "V002",
+                Loc::new(f, k.start(), k.end()),
+                format!(
+                    "joint `{joint}` is not in the robot description; its limits are never used"
+                ),
+            );
+            if let Some(c) = closest(joint, j.iter().map(String::as_str)) {
+                d = d.help(format!("Did you mean `{c}`?"));
             }
+            out.push(d);
         }
         for (lk, lv) in v.entries() {
             let (

@@ -537,18 +537,17 @@ fn check_entry(f: FileId, e: &YNode, out: &mut Vec<Diagnostic>) {
         }
         out.push(d);
     }
-    if let (Some(ros), Some(gz)) = (e.get("ros_type_name"), e.get("gz_type_name")) {
-        if let (Some(r), Some(g)) = (ros.as_str(), gz.as_str()) {
-            if let Some(issue) = check_types(r, g) {
-                let target = match &issue.fix {
-                    Some((true, _)) => ros,
-                    _ => gz,
-                };
-                let (s, en) = inner(target);
-                let loc = Loc::new(f, target.start(), target.end());
-                out.push(type_diag(issue, loc, Some((f, s, en))));
-            }
-        }
+    if let (Some(ros), Some(gz)) = (e.get("ros_type_name"), e.get("gz_type_name"))
+        && let (Some(r), Some(g)) = (ros.as_str(), gz.as_str())
+        && let Some(issue) = check_types(r, g)
+    {
+        let target = match &issue.fix {
+            Some((true, _)) => ros,
+            _ => gz,
+        };
+        let (s, en) = inner(target);
+        let loc = Loc::new(f, target.start(), target.end());
+        out.push(type_diag(issue, loc, Some((f, s, en))));
     }
 }
 

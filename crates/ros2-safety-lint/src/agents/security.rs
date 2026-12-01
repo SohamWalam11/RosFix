@@ -68,31 +68,31 @@ impl Agent for SecurityAgent {
                     ),
                 ));
             }
-            if let Some((d, loc)) = &g.not_after {
-                if parse_date_days(d).is_some_and(|x| x < today) {
-                    out.push(Diagnostic::new(
-                        "X003",
-                        *loc,
-                        format!(
-                            "permissions for `{}` expired on {}",
-                            g.subject,
-                            &d[..10.min(d.len())]
-                        ),
-                    ));
-                }
+            if let Some((d, loc)) = &g.not_after
+                && parse_date_days(d).is_some_and(|x| x < today)
+            {
+                out.push(Diagnostic::new(
+                    "X003",
+                    *loc,
+                    format!(
+                        "permissions for `{}` expired on {}",
+                        g.subject,
+                        &d[..10.min(d.len())]
+                    ),
+                ));
             }
-            if let Some((d, loc)) = &g.not_before {
-                if parse_date_days(d).is_some_and(|x| x > today) {
-                    out.push(Diagnostic::new(
-                        "X003",
-                        *loc,
-                        format!(
-                            "permissions for `{}` are not valid until {}",
-                            g.subject,
-                            &d[..10.min(d.len())]
-                        ),
-                    ));
-                }
+            if let Some((d, loc)) = &g.not_before
+                && parse_date_days(d).is_some_and(|x| x > today)
+            {
+                out.push(Diagnostic::new(
+                    "X003",
+                    *loc,
+                    format!(
+                        "permissions for `{}` are not valid until {}",
+                        g.subject,
+                        &d[..10.min(d.len())]
+                    ),
+                ));
             }
         }
         let known: Vec<String> = s
@@ -103,41 +103,41 @@ impl Agent for SecurityAgent {
             .collect();
         for root in &cx.graph.roots {
             for e in &root.env {
-                if e.name == "ROS_SECURITY_KEYSTORE" {
-                    if let Some(v) = &e.value {
-                        let abs = v.starts_with('/')
-                            || v.starts_with('~')
-                            || v.get(1..3) == Some(":\\")
-                            || v.get(1..3) == Some(":/");
-                        if abs {
-                            out.push(Diagnostic::new(
-                                "X006",
-                                e.loc,
-                                format!("ROS_SECURITY_KEYSTORE is the absolute path `{v}`"),
-                            ));
-                        }
+                if e.name == "ROS_SECURITY_KEYSTORE"
+                    && let Some(v) = &e.value
+                {
+                    let abs = v.starts_with('/')
+                        || v.starts_with('~')
+                        || v.get(1..3) == Some(":\\")
+                        || v.get(1..3) == Some(":/");
+                    if abs {
+                        out.push(Diagnostic::new(
+                            "X006",
+                            e.loc,
+                            format!("ROS_SECURITY_KEYSTORE is the absolute path `{v}`"),
+                        ));
                     }
                 }
             }
             for n in &root.nodes {
-                if let (Some(enc), false) = (&n.enclave, known.is_empty()) {
-                    if !known.iter().any(|k| k == enc) {
-                        let mut d = Diagnostic::new(
-                            "X004",
-                            n.decl.loc,
-                            format!(
-                                "node `{}` uses enclave `{enc}`, which no policy or keystore in the workspace defines",
-                                n.display_name()
-                            ),
-                        );
-                        if let Some(c) = closest(enc, known.iter().map(|s| s.as_str())) {
-                            d = d.help(format!("Did you mean `{c}`?"));
-                        }
-                        if let Some(span) = super::value_span(cx.ix, n.decl.loc, enc) {
-                            d = d.repair(span, enc.as_str(), known.clone());
-                        }
-                        out.push(d);
+                if let (Some(enc), false) = (&n.enclave, known.is_empty())
+                    && !known.iter().any(|k| k == enc)
+                {
+                    let mut d = Diagnostic::new(
+                        "X004",
+                        n.decl.loc,
+                        format!(
+                            "node `{}` uses enclave `{enc}`, which no policy or keystore in the workspace defines",
+                            n.display_name()
+                        ),
+                    );
+                    if let Some(c) = closest(enc, known.iter().map(|s| s.as_str())) {
+                        d = d.help(format!("Did you mean `{c}`?"));
                     }
+                    if let Some(span) = super::value_span(cx.ix, n.decl.loc, enc) {
+                        d = d.repair(span, enc.as_str(), known.clone());
+                    }
+                    out.push(d);
                 }
                 policy_vs_graph(cx, n, out);
             }

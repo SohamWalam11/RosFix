@@ -58,10 +58,10 @@ pub fn ros1_python_import(text: &str) -> Option<(&'static str, usize)> {
                     .and_then(|r| r.split_once(" import").map(|(m, _)| m))
             })
             .map(|m| m.split([',', ' ', '.']).next().unwrap_or(""));
-        if let Some(m) = module {
-            if let Some(hit) = ROS1_PY.iter().find(|r| **r == m) {
-                return Some((hit, offset + (line.len() - line.trim_start().len())));
-            }
+        if let Some(m) = module
+            && let Some(hit) = ROS1_PY.iter().find(|r| **r == m)
+        {
+            return Some((hit, offset + (line.len() - line.trim_start().len())));
         }
         offset += line.len();
     }

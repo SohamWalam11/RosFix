@@ -26,11 +26,11 @@ pub fn commands(src: &str) -> Vec<Command> {
     while i < b.len() {
         let c = b[i];
         if c == b'#' {
-            if src[i..].starts_with("#[[") || src[i..].starts_with("#[=") {
-                if let Some(e) = src[i..].find("]]") {
-                    i += e + 2;
-                    continue;
-                }
+            if (src[i..].starts_with("#[[") || src[i..].starts_with("#[="))
+                && let Some(e) = src[i..].find("]]")
+            {
+                i += e + 2;
+                continue;
             }
             while i < b.len() && b[i] != b'\n' {
                 i += 1;
@@ -211,11 +211,10 @@ pub fn interpret(file: FileId, src: &str, pkg_name: &str, pkg_dir: &str) -> Cmak
         let loc = Loc::new(file, c.start, c.end);
         match c.name.as_str() {
             "project" => {
-                if let Some(Some(n)) = ex.first() {
-                    if let Some(n) = n.first() {
+                if let Some(Some(n)) = ex.first()
+                    && let Some(n) = n.first() {
                         vars.insert("PROJECT_NAME".into(), vec![n.clone()]);
                     }
-                }
             }
             "set" => {
                 if let Some((name, _, _)) = c.args.first() {
@@ -276,8 +275,8 @@ pub fn interpret(file: FileId, src: &str, pkg_name: &str, pkg_dir: &str) -> Cmak
                 targets.push((name, sources, is_exe, loc));
             }
             "target_link_libraries" | "ament_target_dependencies" => {
-                if let Some(Some(t)) = ex.first() {
-                    if let Some(t) = t.first() {
+                if let Some(Some(t)) = ex.first()
+                    && let Some(t) = t.first() {
                         let (libs, _) = flat(1);
                         if c.name == "ament_target_dependencies" {
                             for l in &libs {
@@ -292,18 +291,16 @@ pub fn interpret(file: FileId, src: &str, pkg_name: &str, pkg_dir: &str) -> Cmak
                         }
                         links.push((t.clone(), libs));
                     }
-                }
             }
             "find_package" => {
-                if let Some(Some(n)) = ex.first() {
-                    if let Some(n) = n.first() {
+                if let Some(Some(n)) = ex.first()
+                    && let Some(n) = n.first() {
                         f.uses.push(PackageUse {
                             name: n.clone(),
                             kind: UseKind::CmakeFindPackage,
                             loc,
                         });
                     }
-                }
             }
             "install" => {
                 let (args, ok) = flat(0);
@@ -361,11 +358,10 @@ pub fn interpret(file: FileId, src: &str, pkg_name: &str, pkg_dir: &str) -> Cmak
                 while let Some(a) = it.next() {
                     if a == "EXECUTABLE" {
                         exe = it.next().cloned();
-                    } else if a == "PLUGIN" {
-                        if let Some(p) = it.next() {
+                    } else if a == "PLUGIN"
+                        && let Some(p) = it.next() {
                             f.components.push(p.clone());
                         }
-                    }
                 }
                 let lib_sources = targets
                     .iter()
@@ -378,21 +374,19 @@ pub fn interpret(file: FileId, src: &str, pkg_name: &str, pkg_dir: &str) -> Cmak
                 }
             }
             "rclcpp_components_register_nodes" => {
-                if let Some(Some(l)) = ex.first() {
-                    if let Some(lib) = l.first() {
+                if let Some(Some(l)) = ex.first()
+                    && let Some(lib) = l.first() {
                         component_libs.push((lib.clone(), loc));
                     }
-                }
                 let (args, _) = flat(1);
                 f.components
                     .extend(args.into_iter().filter(|a| a.contains("::")));
             }
             "pluginlib_export_plugin_description_file" => {
-                if let Some(Some(xml)) = ex.get(1) {
-                    if let Some(x) = xml.first() {
+                if let Some(Some(xml)) = ex.get(1)
+                    && let Some(x) = xml.first() {
                         f.plugin_xmls.push(x.trim_start_matches("${CMAKE_CURRENT_SOURCE_DIR}/").trim_start_matches('/').to_string());
                     }
-                }
             }
             "rosidl_generate_interfaces" => {
                 // rosidl_generate_interfaces(<target> "msg/A.msg" ... DEPENDENCIES ... ADD_LINTER_TESTS)
@@ -430,11 +424,10 @@ pub fn interpret(file: FileId, src: &str, pkg_name: &str, pkg_dir: &str) -> Cmak
                 f.rosidl = Some(RosidlCall { files, complete, skip_group_check: skip_group, loc });
             }
             "generate_parameter_library" => {
-                if let Some(Some(spec)) = ex.get(1) {
-                    if let Some(s) = spec.first() {
+                if let Some(Some(spec)) = ex.get(1)
+                    && let Some(s) = spec.first() {
                         f.param_specs.push(rel(s));
                     }
-                }
             }
             "ament_auto_package" => {
                 ament_auto = true;

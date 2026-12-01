@@ -2,7 +2,7 @@
 name = "rosfix"
 version = "0.2.10"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.95"
 readme = "../../README.md"
 description = "Static checker for silent ROS 2 misconfigurations: parameters, topic wiring, QoS, executors, ros2_control, Nav2, launch/packaging and SROS2"
 license = "MIT OR Apache-2.0"
@@ -24,26 +24,26 @@ parallel = ["dep:rayon"]
 online = ["dep:ureq"]
 
 [dependencies]
-ureq = { version = "3", optional = true, default-features = false, features = ["rustls", "gzip"] }
-clap = { version = "4.5", features = ["derive"] }
+ureq = { version = "3.5", optional = true, default-features = false, features = ["rustls", "gzip"] }
+clap = { version = "4.6", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 # Runtime for the downloadable assist tiers (--model); no dependencies of its own.
 rosfix-model = { path = "../rosfix-model", version = "0.1.0" }
-toml = "0.8"
-roxmltree = "0.20"
-yaml-rust2 = "0.9"
+toml = "1.2"
+roxmltree = "0.21"
+yaml-rust2 = "0.13"
 rustpython-parser = "0.4.0"
-tree-sitter = "0.20"
-tree-sitter-cpp = "0.20"
-regex = "1.10"
+tree-sitter = "0.27"
+tree-sitter-cpp = "0.23"
+regex = "1.13"
 walkdir = "2.5"
 globset = "0.4"
-similar = "2.6"
-flate2 = { version = "1.0", default-features = false, features = ["rust_backend"] }
-rayon = { version = "1.10", optional = true }
+similar = "3.2"
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+rayon = { version = "1.12", optional = true }
 # Line editing, history and completion in `rosfix shell`.
-rustyline = { version = "15.0", default-features = false, features = ["with-file-history"] }
+rustyline = { version = "19.0", default-features = false, features = ["with-file-history"] }
 
 [dev-dependencies]
-tempfile = "3.10"
+tempfile = "3.27"

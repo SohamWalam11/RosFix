@@ -86,13 +86,13 @@ pub fn parse_manifest(file: FileId, text: &str) -> Result<Manifest, String> {
         };
         if let Some(kind) = kind {
             // REP 149: a dependency for ROS 1 only is not a dependency on ROS 2.
-            if let Some(cond) = n.attribute("condition") {
-                if !condition_holds_on_ros2(cond) {
-                    if !txt.is_empty() && !m.ros1_deps.contains(&txt) {
-                        m.ros1_deps.push(txt);
-                    }
-                    continue;
+            if let Some(cond) = n.attribute("condition")
+                && !condition_holds_on_ros2(cond)
+            {
+                if !txt.is_empty() && !m.ros1_deps.contains(&txt) {
+                    m.ros1_deps.push(txt);
                 }
+                continue;
             }
             if !txt.is_empty() {
                 m.deps.push(Dependency {
@@ -155,11 +155,10 @@ pub fn parse_setup_py(
     };
     let mut consts: Vec<(String, String)> = vec![("package_name".into(), pkg_name.to_string())];
     for stmt in &m.body {
-        if let Stmt::Assign(a) = stmt {
-            if let (Some(Expr::Name(n)), Some(v)) = (a.targets.first(), str_expr(&a.value, &consts))
-            {
-                consts.push((n.id.to_string(), v));
-            }
+        if let Stmt::Assign(a) = stmt
+            && let (Some(Expr::Name(n)), Some(v)) = (a.targets.first(), str_expr(&a.value, &consts))
+        {
+            consts.push((n.id.to_string(), v));
         }
     }
     let mut setup_calls = Vec::new();
@@ -359,12 +358,12 @@ pub fn setup_cfg_ok(text: &str) -> bool {
             section = l[1..l.len() - 1].trim().to_ascii_lowercase();
             continue;
         }
-        if section == "install" {
-            if let Some((k, v)) = l.split_once('=') {
-                let k = k.trim().replace('-', "_");
-                if k == "install_scripts" && v.contains("lib/") {
-                    return true;
-                }
+        if section == "install"
+            && let Some((k, v)) = l.split_once('=')
+        {
+            let k = k.trim().replace('-', "_");
+            if k == "install_scripts" && v.contains("lib/") {
+                return true;
             }
         }
     }

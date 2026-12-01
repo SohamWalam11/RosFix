@@ -77,10 +77,11 @@ fn duration_ms(t: &str) -> Option<f64> {
     let split = t
         .find(|c: char| !(c.is_ascii_digit() || c == '.'))
         .unwrap_or(t.len());
-    if split > 0 && split < t.len() {
-        if let (Some(n), Some(u)) = (num(&t[..split]), unit_ms(&t[split..])) {
-            return Some(n * u);
-        }
+    if split > 0
+        && split < t.len()
+        && let (Some(n), Some(u)) = (num(&t[..split]), unit_ms(&t[split..]))
+    {
+        return Some(n * u);
     }
     // `std::chrono::milliseconds(100)` / `{100}`
     let open = t.find(['(', '{'])?;
@@ -202,14 +203,12 @@ fn param_name(n: &Node, src: &str) -> Option<NamePattern> {
     if let Some(s) = string_value(n, src) {
         return Some(NamePattern::Exact(s));
     }
-    if n.kind() == "binary_expression" {
-        if let Some(r) = n.child_by_field_name("right") {
-            if let Some(s) = string_value(&r, src) {
-                if !s.is_empty() {
-                    return Some(NamePattern::Suffix(s));
-                }
-            }
-        }
+    if n.kind() == "binary_expression"
+        && let Some(r) = n.child_by_field_name("right")
+        && let Some(s) = string_value(&r, src)
+        && !s.is_empty()
+    {
+        return Some(NamePattern::Suffix(s));
     }
     None
 }
@@ -753,15 +752,15 @@ impl<'a> W<'a> {
             return;
         }
         let rt = text(&r, self.src);
-        if rt.contains("QoS(") || rt.contains("SensorDataQoS") || rt.contains("rmw_qos_profile") {
-            if let Some(s) = qos_from_text(rt) {
-                self.qos_events.push((
-                    lt.clone(),
-                    n.start_byte(),
-                    func.map_or(0, |f| f.0),
-                    QosEvent::Set(s),
-                ));
-            }
+        if (rt.contains("QoS(") || rt.contains("SensorDataQoS") || rt.contains("rmw_qos_profile"))
+            && let Some(s) = qos_from_text(rt)
+        {
+            self.qos_events.push((
+                lt.clone(),
+                n.start_byte(),
+                func.map_or(0, |f| f.0),
+                QosEvent::Set(s),
+            ));
         }
         self.on_value_binding(&lt, r, func);
     }
@@ -801,15 +800,15 @@ impl<'a> W<'a> {
                         not_auto_added: not_auto,
                         loc,
                     });
-                } else if fname == "make_shared" || fname == "make_unique" {
-                    if let Some(k) = targs.as_deref().and_then(executor_kind) {
-                        let loc = self.loc(&v);
-                        self.facts.executors.push(ExecutorUse {
-                            kind: k,
-                            var: Some(var.to_string()),
-                            loc,
-                        });
-                    }
+                } else if (fname == "make_shared" || fname == "make_unique")
+                    && let Some(k) = targs.as_deref().and_then(executor_kind)
+                {
+                    let loc = self.loc(&v);
+                    self.facts.executors.push(ExecutorUse {
+                        kind: k,
+                        var: Some(var.to_string()),
+                        loc,
+                    });
                 }
             }
             _ => {}
@@ -911,18 +910,17 @@ impl<'a> W<'a> {
             return;
         }
         self.facts.call_sites.push((fname.clone(), n.start_byte()));
-        if HANDLE_FNS.contains(&fname.as_str())
+        if (HANDLE_FNS.contains(&fname.as_str())
             || fname == "create_server"
-                && recv.as_deref().is_some_and(|r| r.contains("rclcpp_action"))
+                && recv.as_deref().is_some_and(|r| r.contains("rclcpp_action")))
+            && let Some(local) = self.dropped_local(&n, func)
         {
-            if let Some(local) = self.dropped_local(&n, func) {
-                let loc = self.loc(&n);
-                self.facts.dropped_handles.push(DroppedHandle {
-                    call: fname.clone(),
-                    local,
-                    loc,
-                });
-            }
+            let loc = self.loc(&n);
+            self.facts.dropped_handles.push(DroppedHandle {
+                call: fname.clone(),
+                local,
+                loc,
+            });
         }
         // Only the object under construction: `other->shared_from_this()` is fine.
         if fname == "shared_from_this"
@@ -969,10 +967,10 @@ impl<'a> W<'a> {
                 let pattern = name_arg.and_then(|x| param_name(x, self.src));
                 let mut ty = targs.as_deref().map_or(ParamType::Unknown, template_type);
                 let default = a.get(val_idx);
-                if ty == ParamType::Unknown {
-                    if let Some(d) = default {
-                        ty = literal_type(d, self.src);
-                    }
+                if ty == ParamType::Unknown
+                    && let Some(d) = default
+                {
+                    ty = literal_type(d, self.src);
                 }
                 let has_default = default.is_some_and(|d| {
                     let t = text(d, self.src);
@@ -1048,11 +1046,11 @@ impl<'a> W<'a> {
                         || recv.as_deref().is_some_and(is_node_base)
                         || is_node_base(&fname)) =>
             {
-                if let Some(s) = a.first().and_then(|x| string_value(x, self.src)) {
-                    if let Some(i) = self.impl_for(None, true, loc) {
-                        self.facts.nodes[i].default_name = Some(s);
-                        self.facts.nodes[i].loc = loc;
-                    }
+                if let Some(s) = a.first().and_then(|x| string_value(x, self.src))
+                    && let Some(i) = self.impl_for(None, true, loc)
+                {
+                    self.facts.nodes[i].default_name = Some(s);
+                    self.facts.nodes[i].loc = loc;
                 }
             }
             // ------------------------------------------------------------ endpoints
@@ -1166,17 +1164,17 @@ impl<'a> W<'a> {
             | "keep_all"
             | "keep_last"
             | "history" => {
-                if let Some(r) = recv_norm.as_deref() {
-                    if self.qos_events.iter().any(|e| e.0 == r) {
-                        let m: String = full.chars().filter(|c| !c.is_whitespace()).collect();
-                        let m = m.trim_start_matches(r).to_string();
-                        self.qos_events.push((
-                            r.to_string(),
-                            n.start_byte(),
-                            func.map_or(0, |f| f.0),
-                            QosEvent::Modify(m),
-                        ));
-                    }
+                if let Some(r) = recv_norm.as_deref()
+                    && self.qos_events.iter().any(|e| e.0 == r)
+                {
+                    let m: String = full.chars().filter(|c| !c.is_whitespace()).collect();
+                    let m = m.trim_start_matches(r).to_string();
+                    self.qos_events.push((
+                        r.to_string(),
+                        n.start_byte(),
+                        func.map_or(0, |f| f.0),
+                        QosEvent::Modify(m),
+                    ));
                 }
             }
             _ => {}
@@ -1531,7 +1529,7 @@ fn function_name(n: &Node, src: &str) -> (String, Option<String>) {
 pub fn extract(file: FileId, src: &str) -> Result<CodeFacts, String> {
     let mut parser = Parser::new();
     parser
-        .set_language(tree_sitter_cpp::language())
+        .set_language(&tree_sitter_cpp::LANGUAGE.into())
         .map_err(|e| e.to_string())?;
     let tree = parser
         .parse(src, None)

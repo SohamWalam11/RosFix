@@ -593,81 +593,72 @@ fn discover(a: &Analysis, max: usize) -> Vec<Mutation> {
             };
             // P003: typo the key of a declared, top-level parameter.
             if key == b.name && matches!(decl.name, NamePattern::Exact(_)) {
-                if let Some(t) = typo(key) {
-                    if !exact.contains(t.as_str()) {
-                        push(
-                            Mutation {
-                                op: "param-key-typo",
-                                expect_rule: "P003",
-                                file: f.abs_path.clone(),
-                                rel: f.rel_path.clone(),
-                                new_text: replace_at(&f.text, b.key_loc.start, b.key_loc.end, &t),
-                                line: Some(f.line_col(b.key_loc.start).0),
-                                message_has: None,
-                                message_pkg: None,
-                                original: None,
+                if let Some(t) = typo(key)
+                    && !exact.contains(t.as_str())
+                {
+                    push(
+                        Mutation {
+                            op: "param-key-typo",
+                            expect_rule: "P003",
+                            file: f.abs_path.clone(),
+                            rel: f.rel_path.clone(),
+                            new_text: replace_at(&f.text, b.key_loc.start, b.key_loc.end, &t),
+                            line: Some(f.line_col(b.key_loc.start).0),
+                            message_has: None,
+                            message_pkg: None,
+                            original: None,
 
-                                what: format!("`{key}` → `{t}` for {}", inst.display_name()),
-                            }
-                            .with_original(key),
-                            &mut out,
-                        );
-                    }
+                            what: format!("`{key}` → `{t}` for {}", inst.display_name()),
+                        }
+                        .with_original(key),
+                        &mut out,
+                    );
                 }
                 // P003 (harder): the key written with common abbreviations (max_vel for
                 // max_velocity) — not recoverable by edit distance alone.
-                if let Some(ab) = abbreviate(key) {
-                    if !exact.contains(ab.as_str()) {
-                        push(
-                            Mutation {
-                                op: "param-key-abbrev",
-                                expect_rule: "P003",
-                                file: f.abs_path.clone(),
-                                rel: f.rel_path.clone(),
-                                new_text: replace_at(&f.text, b.key_loc.start, b.key_loc.end, &ab),
-                                line: Some(f.line_col(b.key_loc.start).0),
-                                message_has: None,
-                                message_pkg: None,
-                                original: Some(key.to_string()),
-                                what: format!("`{key}` → `{ab}` for {}", inst.display_name()),
-                            },
-                            &mut out,
-                        );
-                    }
+                if let Some(ab) = abbreviate(key)
+                    && !exact.contains(ab.as_str())
+                {
+                    push(
+                        Mutation {
+                            op: "param-key-abbrev",
+                            expect_rule: "P003",
+                            file: f.abs_path.clone(),
+                            rel: f.rel_path.clone(),
+                            new_text: replace_at(&f.text, b.key_loc.start, b.key_loc.end, &ab),
+                            line: Some(f.line_col(b.key_loc.start).0),
+                            message_has: None,
+                            message_pkg: None,
+                            original: Some(key.to_string()),
+                            what: format!("`{key}` → `{ab}` for {}", inst.display_name()),
+                        },
+                        &mut out,
+                    );
                 }
             }
             // P004: write a declared double as an integer.
-            if decl.ty == ParamType::Double {
-                if let (Some(ParamValue::Double(v)), Some(raw)) = (&b.value, &b.raw) {
-                    if v.fract() == 0.0 && raw.ends_with(".0") {
-                        let int = raw.trim_end_matches(".0");
-                        push(
-                            Mutation {
-                                op: "double-as-int",
-                                expect_rule: "P004",
-                                file: f.abs_path.clone(),
-                                rel: f.rel_path.clone(),
-                                new_text: replace_at(
-                                    &f.text,
-                                    b.value_loc.start,
-                                    b.value_loc.end,
-                                    int,
-                                ),
-                                line: Some(f.line_col(b.value_loc.start).0),
-                                message_has: None,
-                                message_pkg: None,
-                                original: None,
+            if decl.ty == ParamType::Double
+                && let (Some(ParamValue::Double(v)), Some(raw)) = (&b.value, &b.raw)
+                && v.fract() == 0.0
+                && raw.ends_with(".0")
+            {
+                let int = raw.trim_end_matches(".0");
+                push(
+                    Mutation {
+                        op: "double-as-int",
+                        expect_rule: "P004",
+                        file: f.abs_path.clone(),
+                        rel: f.rel_path.clone(),
+                        new_text: replace_at(&f.text, b.value_loc.start, b.value_loc.end, int),
+                        line: Some(f.line_col(b.value_loc.start).0),
+                        message_has: None,
+                        message_pkg: None,
+                        original: None,
 
-                                what: format!(
-                                    "`{}: {raw}` → `{int}` for {}",
-                                    b.name,
-                                    inst.display_name()
-                                ),
-                            },
-                            &mut out,
-                        );
-                    }
-                }
+                        what: format!("`{}: {raw}` → `{int}` for {}", b.name, inst.display_name()),
+                    },
+                    &mut out,
+                );
             }
         }
     }

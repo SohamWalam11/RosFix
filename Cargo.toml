@@ -1,5 +1,5 @@
 [workspace]
-resolver = "2"
+resolver = "3"
 members = [
     "crates/ros2-safety-lint",
     "crates/ros2-safety-mutate",

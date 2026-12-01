@@ -7,7 +7,7 @@ today; PyPI, the release archives and the Docker images are published from v0.2.
 
     cargo install rosfix
 
-Rust 1.88 or newer is required (see "From source" below).
+Rust 1.95 or newer is required (see "From source" below).
 
 ## From PyPI (from v0.2.3)
 
@@ -44,7 +44,7 @@ or, in a clone of the repository,
 
     cargo build --release -p rosfix
 
-Rust 1.88 or newer is required. Optional cargo features:
+Rust 1.95 or newer is required. Optional cargo features:
 
     parallel   index files on several threads (--jobs N)
     online     allow --online reference lookups

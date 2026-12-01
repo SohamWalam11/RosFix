@@ -527,43 +527,43 @@ fn footprint(s: &ParamSection, out: &mut Vec<Diagnostic>) {
     for pre in prefixes {
         let get = |n: &str| s.params.iter().find(|e| e.name == format!("{pre}{n}"));
         let mut radius = None;
-        if let Some(r) = get("robot_radius") {
-            if let Some(v) = r.value.as_f64() {
-                if v <= 0.0 {
-                    out.push(Diagnostic::new(
-                        "N004",
-                        r.value_loc,
-                        format!("`robot_radius` is {v}; it must be positive"),
-                    ));
-                }
-                radius = Some(v);
+        if let Some(r) = get("robot_radius")
+            && let Some(v) = r.value.as_f64()
+        {
+            if v <= 0.0 {
+                out.push(Diagnostic::new(
+                    "N004",
+                    r.value_loc,
+                    format!("`robot_radius` is {v}; it must be positive"),
+                ));
             }
+            radius = Some(v);
         }
-        if let Some(fp) = get("footprint") {
-            if let ParamValue::Str(text) = &fp.value {
-                match parse_polygon(text) {
-                    None => out.push(Diagnostic::new(
-                        "N004",
-                        fp.value_loc,
-                        format!("footprint `{text}` is not a list of [x, y] points"),
-                    )),
-                    Some(pts) if !pts.is_empty() && pts.len() < 3 => out.push(Diagnostic::new(
-                        "N004",
-                        fp.value_loc,
-                        format!(
-                            "footprint has {} point(s); a polygon needs at least 3",
-                            pts.len()
-                        ),
-                    )),
-                    Some(pts) if !pts.is_empty() => {
-                        radius = Some(
-                            pts.iter()
-                                .map(|(x, y)| (x * x + y * y).sqrt())
-                                .fold(0.0, f64::max),
-                        );
-                    }
-                    _ => {}
+        if let Some(fp) = get("footprint")
+            && let ParamValue::Str(text) = &fp.value
+        {
+            match parse_polygon(text) {
+                None => out.push(Diagnostic::new(
+                    "N004",
+                    fp.value_loc,
+                    format!("footprint `{text}` is not a list of [x, y] points"),
+                )),
+                Some(pts) if !pts.is_empty() && pts.len() < 3 => out.push(Diagnostic::new(
+                    "N004",
+                    fp.value_loc,
+                    format!(
+                        "footprint has {} point(s); a polygon needs at least 3",
+                        pts.len()
+                    ),
+                )),
+                Some(pts) if !pts.is_empty() => {
+                    radius = Some(
+                        pts.iter()
+                            .map(|(x, y)| (x * x + y * y).sqrt())
+                            .fold(0.0, f64::max),
+                    );
                 }
+                _ => {}
             }
         }
         // Inflation layers in the same costmap.
@@ -578,14 +578,14 @@ fn footprint(s: &ParamSection, out: &mut Vec<Diagnostic>) {
                 x.name == format!("{layer}.plugin")
                     && matches!(&x.value, ParamValue::Str(v) if v.contains("InflationLayer"))
             });
-            if let (true, Some(ir)) = (is_inflation, e.value.as_f64()) {
-                if ir < r {
-                    out.push(Diagnostic::new(
+            if let (true, Some(ir)) = (is_inflation, e.value.as_f64())
+                && ir < r
+            {
+                out.push(Diagnostic::new(
                         "N005",
                         e.value_loc,
                         format!("inflation_radius {ir} is smaller than the robot's radius {r:.3}; paths can pass closer to obstacles than the robot is wide"),
                     ));
-                }
             }
         }
     }

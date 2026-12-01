@@ -129,14 +129,13 @@ impl Agent for SimTimeAgent {
             if !root.partial
                 && !has_clock_source(root)
                 && nodes.iter().all(|(_, v)| *v != Sim::Unknown)
+                && let Some((n, _)) = nodes.iter().find(|(_, v)| *v == Sim::True)
             {
-                if let Some((n, _)) = nodes.iter().find(|(_, v)| *v == Sim::True) {
-                    out.push(Diagnostic::new(
+                out.push(Diagnostic::new(
                         "S003",
                         n.decl.loc,
                         format!("{} use simulated time, but nothing in this launch graph publishes `/clock`", list(&true_nodes)),
                     ));
-                }
             }
         }
     }

@@ -359,10 +359,10 @@ fn graph_update_rates(
     let cm = inline.or(from_file).unwrap_or(100.0);
     let mut files = m_files;
     for sp in spawners {
-        if let Some(Some(p)) = parse_spawner(sp).map(|s| s.param_file) {
-            if let crate::resolve::PathRes::Found(f) = crate::resolve::resolve_path(cx.ix, &p) {
-                files.push(f);
-            }
+        if let Some(Some(p)) = parse_spawner(sp).map(|s| s.param_file)
+            && let crate::resolve::PathRes::Found(f) = crate::resolve::resolve_path(cx.ix, &p)
+        {
+            files.push(f);
         }
     }
     for pf in files.iter().filter_map(|f| cx.ix.param_files.get(f)) {
@@ -765,20 +765,19 @@ fn check_controller(
     let _ = cx;
     // ------------------------------------------------------------- C003 type typo
     let known = |t: &str| CONTROLLERS.iter().any(|(k, _)| *k == t) || ws_types.contains(t);
-    if let Some((t, loc, raw)) = &c.ty {
-        if !known(t) {
-            if let Some(s) = closest(t, CONTROLLERS.iter().map(|(k, _)| *k)) {
-                let replacement = if raw.is_some() {
-                    s.to_string()
-                } else {
-                    format!("\"{s}\"")
-                };
-                out.push(
+    if let Some((t, loc, raw)) = &c.ty
+        && !known(t)
+        && let Some(s) = closest(t, CONTROLLERS.iter().map(|(k, _)| *k))
+    {
+        let replacement = if raw.is_some() {
+            s.to_string()
+        } else {
+            format!("\"{s}\"")
+        };
+        out.push(
                     Diagnostic::new("C003", *loc, format!("controller `{}` has type `{t}`, which is not a known controller plugin; did you mean `{s}`?", c.name))
                         .safe_fix(format!("Use `{s}`"), loc.file, loc.start, loc.end, replacement),
                 );
-            }
-        }
     }
     // ------------------------------------------------------------- C004 consistency
     let ty_name = c.ty.as_ref().map(|t| t.0.as_str()).unwrap_or("");

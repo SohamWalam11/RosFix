@@ -3,7 +3,7 @@
 #   docker run --rm -v "$PWD:/ws" rosfix:jazzy /ws --format sarif -o /ws/rosfix.sarif
 ARG ROS_DISTRO=jazzy
 
-FROM rust:1.88-bookworm AS build
+FROM rust:1.100-bookworm AS build
 WORKDIR /src
 COPY Cargo.toml ./
 COPY crates ./crates

@@ -165,23 +165,23 @@ fn check_file(cx: &Context, fid: FileId, own: &BTreeSet<&str>, out: &mut Vec<Dia
         )),
         _ => None,
     };
-    if let Some((n, why)) = want {
-        if seps.len() != n {
-            let loc = near
-                .first()
-                .or(seps.get(n))
-                .map_or(at(0, 0), |s| at(*s, *s + 3));
-            let extra = if near.is_empty() {
-                String::new()
-            } else {
-                " (a separator line must be exactly `---`, without spaces or extra dashes)".into()
-            };
-            out.push(Diagnostic::new(
+    if let Some((n, why)) = want
+        && seps.len() != n
+    {
+        let loc = near
+            .first()
+            .or(seps.get(n))
+            .map_or(at(0, 0), |s| at(*s, *s + 3));
+        let extra = if near.is_empty() {
+            String::new()
+        } else {
+            " (a separator line must be exactly `---`, without spaces or extra dashes)".into()
+        };
+        out.push(Diagnostic::new(
                 "I002",
                 loc,
                 format!("`{name}` has {} `---` line(s): {why}{extra}; rosidl stops the build with \"Could not find separator\"", seps.len()),
             ));
-        }
     }
     // Fields and constants, per section.
     let mut names: BTreeSet<String> = BTreeSet::new();

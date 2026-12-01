@@ -1115,27 +1115,26 @@ enum ShellInput {
 impl ShellInput {
     fn open() -> ShellInput {
         use std::io::BufRead;
-        if std::io::stdin().is_terminal() {
-            if let Ok(mut ed) =
+        if std::io::stdin().is_terminal()
+            && let Ok(mut ed) =
                 rustyline::Editor::<ShellHelper, rustyline::history::DefaultHistory>::new()
-            {
-                let commands = <Cli as clap::CommandFactory>::command()
-                    .get_subcommands()
-                    .map(|c| c.get_name().to_string())
-                    .chain(["cd", "pwd", "history", "help", "exit", "quit"].map(String::from))
-                    .collect();
-                ed.set_helper(Some(ShellHelper {
-                    commands,
-                    files: rustyline::completion::FilenameCompleter::new(),
-                }));
-                let file = std::env::var_os("HOME")
-                    .or_else(|| std::env::var_os("USERPROFILE"))
-                    .map(|h| PathBuf::from(h).join(".rosfix_history"));
-                if let Some(f) = &file {
-                    let _ = ed.load_history(f);
-                }
-                return ShellInput::Editor(Box::new(ed), file);
+        {
+            let commands = <Cli as clap::CommandFactory>::command()
+                .get_subcommands()
+                .map(|c| c.get_name().to_string())
+                .chain(["cd", "pwd", "history", "help", "exit", "quit"].map(String::from))
+                .collect();
+            ed.set_helper(Some(ShellHelper {
+                commands,
+                files: rustyline::completion::FilenameCompleter::new(),
+            }));
+            let file = std::env::var_os("HOME")
+                .or_else(|| std::env::var_os("USERPROFILE"))
+                .map(|h| PathBuf::from(h).join(".rosfix_history"));
+            if let Some(f) = &file {
+                let _ = ed.load_history(f);
             }
+            return ShellInput::Editor(Box::new(ed), file);
         }
         ShellInput::Plain(std::io::stdin().lock().lines())
     }

@@ -74,12 +74,10 @@ fn camera_info_urls(cx: &Context, out: &mut Vec<Diagnostic>) {
                         if let LaunchParamSource::Inline {
                             name, value, loc, ..
                         } = p
-                        {
-                            if let (true, Some(v)) =
+                            && let (true, Some(v)) =
                                 (name.ends_with("camera_info_url"), value.as_lit())
-                            {
-                                urls.push((v.to_string(), *loc));
-                            }
+                        {
+                            urls.push((v.to_string(), *loc));
                         }
                     }
                 }
@@ -941,23 +939,20 @@ fn uninstalled_dirs(cx: &Context, out: &mut Vec<Diagnostic>) {
     for root in cx.graph.roots.iter().filter(|r| runtime(r.root)) {
         for n in &root.nodes {
             for s in &n.decl.params {
-                if let LaunchParamSource::File { path, loc, .. } = s {
-                    if let Some(r) = resolve_lval(path, &Default::default()) {
-                        if let Some(rest) = r.strip_prefix("@share:") {
-                            if let Some((pkg, sub)) = rest.split_once('/') {
-                                if let (Some(pi), Some((top, _))) = (
-                                    cx.ix.packages.iter().position(|p| p.name == pkg),
-                                    sub.split_once('/'),
-                                ) {
-                                    wanted
-                                        .entry(pi)
-                                        .or_default()
-                                        .entry(top.to_string())
-                                        .or_insert(*loc);
-                                }
-                            }
-                        }
-                    }
+                if let LaunchParamSource::File { path, loc, .. } = s
+                    && let Some(r) = resolve_lval(path, &Default::default())
+                    && let Some(rest) = r.strip_prefix("@share:")
+                    && let Some((pkg, sub)) = rest.split_once('/')
+                    && let (Some(pi), Some((top, _))) = (
+                        cx.ix.packages.iter().position(|p| p.name == pkg),
+                        sub.split_once('/'),
+                    )
+                {
+                    wanted
+                        .entry(pi)
+                        .or_default()
+                        .entry(top.to_string())
+                        .or_insert(*loc);
                 }
             }
         }
@@ -999,18 +994,15 @@ fn uninstalled_dirs(cx: &Context, out: &mut Vec<Diagnostic>) {
                     .text
                     .find("ament_package(")
                     .or_else(|| f.text.find("ament_auto_package("))
+                    && !f.text[pos..].starts_with("ament_auto")
                 {
-                    if !f.text[pos..].starts_with("ament_auto") {
-                        d = d.safe_fix(
-                            format!("Install `{dir}/` before ament_package()"),
-                            bf,
-                            pos,
-                            pos,
-                            format!(
-                                "install(DIRECTORY {dir} DESTINATION share/${{PROJECT_NAME}})\n\n"
-                            ),
-                        );
-                    }
+                    d = d.safe_fix(
+                        format!("Install `{dir}/` before ament_package()"),
+                        bf,
+                        pos,
+                        pos,
+                        format!("install(DIRECTORY {dir} DESTINATION share/${{PROJECT_NAME}})\n\n"),
+                    );
                 }
             } else {
                 d = d.help(format!("Add `(os.path.join('share', package_name, '{dir}'), glob('{dir}/*'))` to data_files in setup.py."));

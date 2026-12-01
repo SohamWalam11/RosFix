@@ -393,15 +393,15 @@ fn unused_remaps(cx: &Context, root: &RootGraph, out: &mut Vec<Diagnostic>) {
                 .iter()
                 .find(|(_, _, l)| l == loc)
                 .and_then(|(f, _, _)| f.as_lit().map(|s| s.to_string()));
-            if let Some(wf) = written_from {
-                if let Some(span) = super::value_span(cx.ix, *loc, &wf) {
-                    let cands: Vec<String> = eps
-                        .iter()
-                        .filter(|e| !e.written.starts_with('~'))
-                        .map(|e| e.written.clone())
-                        .collect();
-                    d = d.repair(span, wf, cands);
-                }
+            if let Some(wf) = written_from
+                && let Some(span) = super::value_span(cx.ix, *loc, &wf)
+            {
+                let cands: Vec<String> = eps
+                    .iter()
+                    .filter(|e| !e.written.starts_with('~'))
+                    .map(|e| e.written.clone())
+                    .collect();
+                d = d.repair(span, wf, cands);
             }
             out.push(d);
         }

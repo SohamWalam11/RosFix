@@ -5,6 +5,9 @@
 //! launch graph, and the [`agents`] (one per problem domain) read facts + graph to
 //! produce [`diag::Diagnostic`]s. [`fix`] verifies and applies safe fixes.
 
+/// The version of this rosfix library.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
 pub mod agents;
 pub mod assist;
 pub mod catalog;

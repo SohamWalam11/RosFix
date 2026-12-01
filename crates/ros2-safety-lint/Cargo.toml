@@ -7,6 +7,7 @@ readme = "../../README.md"
 description = "Static checker for silent ROS 2 misconfigurations: parameters, topic wiring, QoS, executors, ros2_control, Nav2, launch/packaging and SROS2"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/SohamWalam11/RosFix"
+homepage = "https://sohamwalam11.github.io/ros2-safety-lint/"
 documentation = "https://docs.rs/rosfix"
 keywords = ["ros2", "robotics", "linter", "static-analysis", "launch"]
 categories = ["development-tools", "command-line-utilities"]
@@ -14,9 +15,18 @@ categories = ["development-tools", "command-line-utilities"]
 [[bin]]
 name = "rosfix"
 path = "src/main.rs"
+required-features = ["cli"]
 
 [features]
-default = []
+default = ["cli", "shell", "cpp"]
+# The command-line program.
+cli = ["dep:clap"]
+# Line editing, history and completion in `rosfix shell` (without it the shell reads
+# plain lines). Not available on WASI.
+shell = ["cli", "dep:rustyline"]
+# C++ extraction through tree-sitter (C code). Off in the browser build, where
+# C++ files are skipped.
+cpp = ["dep:tree-sitter", "dep:tree-sitter-cpp"]
 # Opt-in data parallelism for the indexing stage (`--jobs N`). Off by default:
 # the tool is designed to run single-threaded with a small memory footprint.
 parallel = ["dep:rayon"]
@@ -30,7 +40,7 @@ plugins = ["dep:hostbound", "dep:sha2", "dep:toml_edit", "online"]
 
 [dependencies]
 ureq = { version = "3", optional = true, default-features = false, features = ["rustls", "gzip"] }
-clap = { version = "4.5", features = ["derive"] }
+clap = { version = "4.5", features = ["derive"], optional = true }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 # Runtime for the downloadable assist tiers (--model); no dependencies of its own.
@@ -39,8 +49,8 @@ toml = "0.8"
 roxmltree = "0.20"
 yaml-rust2 = "0.9"
 rustpython-parser = "0.4.0"
-tree-sitter = "0.20"
-tree-sitter-cpp = "0.20"
+tree-sitter = { version = "0.20", optional = true }
+tree-sitter-cpp = { version = "0.20", optional = true }
 regex = "1.10"
 walkdir = "2.5"
 globset = "0.4"
@@ -54,7 +64,7 @@ sha2 = { version = "0.11", optional = true }
 # Editing rosfix.toml in place (`rosfix plugin add` / `pin`), keeping comments.
 toml_edit = { version = "0.22", optional = true }
 # Line editing, history and completion in `rosfix shell`.
-rustyline = { version = "15.0", default-features = false, features = ["with-file-history"] }
+rustyline = { version = "15.0", default-features = false, features = ["with-file-history"], optional = true }
 
 [dev-dependencies]
 tempfile = "3.10"

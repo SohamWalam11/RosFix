@@ -2,7 +2,7 @@
 
 Two questions reviewers ask of any ROS misconfiguration checker: which kinds of mistakes from
 the published taxonomy does it cover, and how does it compare with the closest specification-
-based approach. This page answers both for rosfix as of November 2026 (128 rules, 21 agents).
+based approach. This page answers both for rosfix as of December 2026 (132 rules, 21 agents).
 
 Reproduce: `python -I research/s5_coverage/rospec_map.py <rospec>/examples/expected` with a
 clone of https://github.com/pcanelas/rospec (Apache-2.0; commit e47d6eb used here). Study 1

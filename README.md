@@ -61,7 +61,7 @@ error.
 
 ## What it checks
 
-128 rules in 21 agents (20 domain agents, plus `core`, which reports files it could not parse):
+132 rules in 21 agents (20 domain agents, plus `core`, which reports files it could not parse):
 
 | Agent | Rules | Example |
 |---|---|---|
@@ -69,7 +69,7 @@ error.
 | **topics** | T001–T006 | Subscriber on `/scan` while the publisher is on `/robot1/scan`; remap of a name the node never uses; one topic with two message types; a name rcl rejects at startup (`2d_scan`, `cmd-vel`). |
 | **executor** | E001–E004 | Synchronous service call / future wait / spin inside a callback that shares the callback group (or a single-threaded executor) with the response, which deadlocks; sleep in a callback; subscription, timer or parameter callback whose returned handle is discarded, so its callback never runs; two launched nodes whose callbacks call each other's services synchronously, so both wait forever. |
 | **control** | C001–C013 | Controller joint not in any `<ros2_control>` block; velocity controller on a position-only joint; controller type typo; `<ros2_control>` joint missing from the URDF; spawned controller never defined; `update_rate` the controller manager cannot run; spawner `-c` naming no manager; `robot_description` parameter the Jazzy manager ignores; old `mimic` parameter. |
-| **packaging** | L001–L013 | Launch file starts an executable the package does not build/install; dependency used but not in `package.xml`; `setup.cfg` without `install_scripts`; `launch/` never installed; dependency `rosdep` cannot resolve; `install()` of a path that does not exist; Python subpackage missing from `setup.py`; `camera_info_url` without a scheme or with a missing file. |
+| **packaging** | L001–L017 | Launch file starts an executable the package does not build/install; dependency used but not in `package.xml`; `setup.cfg` without `install_scripts`; `launch/` never installed; dependency `rosdep` cannot resolve; `install()` of a path that does not exist; Python subpackage missing from `setup.py`; `camera_info_url` without a scheme or with a missing file; no `ament_package()`, or an ament_python `setup.py` without the ament index marker, so ROS 2 tools cannot find the package; a test-only dependency required outside `if(BUILD_TESTING)`, or no build tool declared (both info). |
 | **launch** | A001–A007 | `$(var x)` never declared; declared argument never used; two nodes with the same fully qualified name; xacro `robot_description` without `ParameterValue(..., value_type=str)`, parsed as YAML; `LoadComposableNodes` into a container that does not exist; `ExecuteProcess(cmd=['ros2 run a b'])`; `Command(['xacro', path])` without a space. |
 | **simtime** | S001–S005 | Some nodes on simulated time, others on wall time; simulator launched but a node not using `/clock`; a sim-time node stamping messages with `rclcpp::Clock().now()` or `time.time()`, or storing `now()` (still 0) in its constructor. |
 | **qos** | Q001–Q006 | RELIABLE subscription on a BEST_EFFORT publisher (incl. RViz displays); TRANSIENT_LOCAL subscription on a VOLATILE publisher; `qos_overrides` in YAML for an endpoint that does not accept overrides (silently ignored); KEEP_ALL or depth-0 QoS in a node with intra-process communication. |
@@ -376,6 +376,18 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 ([comparison](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/research/data/s2_rerun_2026-11-25_fix.md)).
 
 ## Milestones
+
+**2 December 2026**
+- **132 rules: package registration and build declarations** (L014-L017, catkin_lint-style
+  checks for ROS 2): an ament_cmake package without `ament_package()` or an ament_python
+  `setup.py` without the ament index marker, so `ros2 run` and `ros2 launch` cannot find the
+  installed package; a test-only dependency required outside `if(BUILD_TESTING)` and a
+  package with no build tool declared (both info). On the 830 field-study repositories they
+  report 19 findings, all reviewed by hand and all real. The review first removed 182 false
+  positives, among them a CMake reader bug: an escaped quote in an unquoted argument
+  (`-DROOT_DIR=\"${X}/\"`) made it lose the rest of the file, which also hid executables and
+  install rules from the other packaging checks.
+  [Review](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/research/data/s9_build_rules/REVIEW.md).
 
 **1 December 2026**
 - **Taxonomy coverage.** Every sub-category of the ISSTA 2024 misconfiguration taxonomy

@@ -1,6 +1,6 @@
 # rosfix agents
 
-rosfix has **21 agents** (128 rules): 20, one per problem area, plus `core`, which reports files
+rosfix has **21 agents** (132 rules): 20, one per problem area, plus `core`, which reports files
 it could not parse (`rosfix rules` lists them). Not every agent is described in detail below. This page explains how they are triggered, what each one reads and reports, and how
 they are tested.
 
@@ -212,6 +212,10 @@ Order is the execution order. "Trigger" is the agent's `relevant()` condition.
 - `lifecycle` `M003`: an rclcpp_lifecycle `on_activate` override that neither calls the base nor activates publishers (verified in rclcpp Humble and Jazzy: only the base activates managed entities).
 - `simtime` `S005`: a sim-time node stores `now()` in its constructor.
 - `packaging` `L013`: `camera_info_url` without a scheme, or a `package://` file that does not exist.
+- `packaging` `L014`: an ament_cmake package that never calls `ament_package()` (or a wrapper such as `ament_auto_package()`), so the installed package is not in the ament index.
+- `packaging` `L015` (info): `find_package(x REQUIRED)` outside `if(BUILD_TESTING)` for a package declared only as `<test_depend>`.
+- `packaging` `L016` (info): a declared ament_cmake package with no `<buildtool_depend>` and no dependency on `ament_cmake*`.
+- `packaging` `L017`: an ament_python `setup.py` that never installs the ament index marker.
 - `launch` `A005`–`A007`: `LoadComposableNodes` into a container the file does not start; `ExecuteProcess(cmd=['ros2 run a b'])`; `Command(['xacro', path])` without a space.
 - `urdf` `U005` (`<gazebo reference>` to no link or joint), `U006` (Jazzy+: Gazebo Classic plugins in a workspace that only launches the new Gazebo, or `ign_ros2_control`).
 - `moveit` `V006` (Jazzy+: scalar `planning_plugin`; safe fix to `planning_plugins: [...]`), `nav2` `N011` (map YAML whose `image:` is missing).

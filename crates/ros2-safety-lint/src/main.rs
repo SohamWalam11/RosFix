@@ -92,8 +92,12 @@ enum Cmd {
     Baseline(BaselineArgs),
     /// Write rosfix.toml, a GitHub workflow and, on request, a pre-commit entry
     Init(InitArgs),
-    /// Check the ROS 2 environment of this shell: middleware, domain, DDS files
+    /// Check this machine: rosfix version, packs and model, Docker/colcon/rosdep, and the
+    /// ROS 2 environment of the shell (middleware, domain, DDS files)
     Doctor {
+        /// Also check for a newer rosfix release (one request to api.github.com)
+        #[arg(long)]
+        online: bool,
         /// Output format
         #[arg(long, value_enum, default_value_t = TriageFormat::Text)]
         format: TriageFormat,
@@ -710,7 +714,7 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
             run(r)
         }
         Cmd::Init(a) => init(a),
-        Cmd::Doctor { format } => doctor(format),
+        Cmd::Doctor { online, format } => doctor(online, format),
         Cmd::Migrate(a) => migrate(a),
         Cmd::Triage(a) => triage(a),
         Cmd::Nodl(NodlCmd::Export(a)) => nodl_export(a),
@@ -1664,9 +1668,11 @@ fn migrate(a: MigrateArgs) -> Result<ExitCode, String> {
     Ok(exit_code(&m.after, threshold(a.fail_on, &config), &fixed))
 }
 
-fn doctor(format: TriageFormat) -> Result<ExitCode, String> {
+fn doctor(online: bool, format: TriageFormat) -> Result<ExitCode, String> {
     let env: std::collections::BTreeMap<String, String> = std::env::vars().collect();
-    let checks = rosfix::doctor::run(&env);
+    let latest = online.then(rosfix::doctor::latest_release);
+    let mut checks = rosfix::doctor::tools(&rosfix::doctor::probe, latest);
+    checks.extend(rosfix::doctor::run(&env));
     match format {
         TriageFormat::Text => print!("{}", rosfix::doctor::text(&checks)),
         TriageFormat::Json => println!(

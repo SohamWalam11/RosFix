@@ -189,11 +189,19 @@ comes from `--distro`, else ROS_DISTRO, else it is left commented out.
 
 ## doctor
 
-    rosfix doctor [--format text|json]
+    rosfix doctor [--online] [--format text|json]
 
-Checks the ROS 2 environment of the current shell: distribution, install prefixes,
-middleware, domain ID, discovery settings and DDS configuration files. Exits 1 if it finds
-an error. With the PyPI package installed, the same checks also run inside `ros2 doctor`.
+Checks this machine, one line per item marked ✓ (ok), • (note), ! (warning) or ✗ (error):
+
+- rosfix: its version, the knowledge packs and the fix model. With `--online` it also asks
+  api.github.com for the newest release (one fixed request, nothing about the machine or
+  workspace is sent).
+- Tools: Docker (needed by `confirm` and `fix --verify-build`), colcon and rosdep, each
+  with an install hint for this operating system when it is missing.
+- The ROS 2 environment of the current shell: distribution, install prefixes, middleware,
+  domain ID, discovery settings and DDS configuration files.
+
+Exits 1 if it finds an error. With the PyPI package installed, the same checks also run inside `ros2 doctor`.
 See `rosfix docs doctor`.
 
 ## migrate

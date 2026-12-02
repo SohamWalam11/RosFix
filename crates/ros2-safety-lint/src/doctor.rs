@@ -35,8 +35,10 @@ impl Level {
 
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Check {
+    /// The part of the report: `rosfix`, `tools` or `environment`.
+    pub group: &'static str,
     pub level: Level,
-    /// The variable (or topic) the check is about.
+    /// The variable, tool or topic the check is about.
     pub subject: String,
     pub message: String,
     pub help: Option<String>,
@@ -44,6 +46,7 @@ pub struct Check {
 
 fn check(level: Level, subject: &str, message: impl Into<String>) -> Check {
     Check {
+        group: "environment",
         level,
         subject: subject.to_string(),
         message: message.into(),
@@ -56,6 +59,282 @@ impl Check {
         self.help = Some(h.into());
         self
     }
+
+    fn in_group(mut self, g: &'static str) -> Self {
+        self.group = g;
+        self
+    }
+}
+
+// ---------------------------------------------------------------------------- rosfix and tools
+
+/// What running a program said: not installed, ran but failed, or its trimmed stdout.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Probe {
+    Missing,
+    Failed(String),
+    Ran(String),
+}
+
+/// Runs `program args` with a deadline. A program that cannot be started counts as missing.
+pub fn probe(program: &str, args: &[&str]) -> Probe {
+    use std::process::{Command, Stdio};
+    use std::time::{Duration, Instant};
+    let child = Command::new(program)
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn();
+    let Ok(mut child) = child else {
+        return Probe::Missing;
+    };
+    // `docker version` waits for the daemon; a stopped Docker Desktop can take a while.
+    let deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => break,
+            Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(50)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Probe::Failed("did not answer within 10 s".into());
+            }
+        }
+    }
+    match child.wait_with_output() {
+        Ok(o) if o.status.success() => {
+            Probe::Ran(String::from_utf8_lossy(&o.stdout).trim().to_string())
+        }
+        Ok(o) => {
+            let err = String::from_utf8_lossy(&o.stderr);
+            let line = err
+                .lines()
+                .map(str::trim)
+                .find(|l| !l.is_empty())
+                .unwrap_or("exited with an error");
+            Probe::Failed(line.to_string())
+        }
+        Err(e) => Probe::Failed(e.to_string()),
+    }
+}
+
+/// How to install a tool on this operating system.
+fn install_hint(tool: &str) -> &'static str {
+    let os = std::env::consts::OS;
+    match (tool, os) {
+        ("docker", "windows") => {
+            "Install Docker Desktop (https://docs.docker.com/desktop/), or Docker Engine inside WSL2 (`sudo apt install docker.io`)."
+        }
+        ("docker", "macos") => "Install Docker Desktop (https://docs.docker.com/desktop/).",
+        ("docker", _) => {
+            "Install Docker Engine: `sudo apt install docker.io`, then `sudo usermod -aG docker $USER` and log in again."
+        }
+        ("colcon", _) => "Install colcon: `sudo apt install python3-colcon-common-extensions`.",
+        ("rosdep", _) => {
+            "Install rosdep: `sudo apt install python3-rosdep`, then `sudo rosdep init && rosdep update`."
+        }
+        _ => "",
+    }
+}
+
+/// The newest release if it is newer than `current` (both `X.Y.Z`, a leading `v` allowed).
+pub fn newer_release(current: &str, latest: &str) -> Option<String> {
+    let parse = |s: &str| -> Option<Vec<u64>> {
+        s.trim()
+            .trim_start_matches('v')
+            .split('.')
+            .map(|p| p.parse().ok())
+            .collect()
+    };
+    let (c, l) = (parse(current)?, parse(latest)?);
+    (l > c).then(|| latest.trim().trim_start_matches('v').to_string())
+}
+
+/// Where the newest release is looked up (`api.github.com` is on the helper's allowlist).
+const LATEST_RELEASE: &str =
+    "https://api.github.com/repos/SohamWalam11/ros2-safety-lint/releases/latest";
+
+/// The tag of the newest published release, through the sandboxed `rosfix __fetch` helper.
+/// Only this fixed URL is requested; nothing about the machine or workspace is sent.
+pub fn latest_release() -> Result<String, String> {
+    use crate::assist::online::{run_helper, FetchRequest};
+    let resp = run_helper(
+        &FetchRequest {
+            texts: vec![LATEST_RELEASE.to_string()],
+            ..Default::default()
+        },
+        std::time::Duration::from_secs(15),
+    )?;
+    let Some(body) = resp.texts.get(LATEST_RELEASE) else {
+        return Err(resp
+            .errors
+            .first()
+            .cloned()
+            .unwrap_or_else(|| "no answer".into()));
+    };
+    let v: serde_json::Value = serde_json::from_str(body).map_err(|e| e.to_string())?;
+    v["tag_name"]
+        .as_str()
+        .map(str::to_string)
+        .ok_or_else(|| "the answer has no release tag".into())
+}
+
+/// Checks rosfix itself and the programs some of its commands need. `probe` runs a program
+/// (replaced in tests); `latest` is the newest published release, if it was looked up.
+pub fn tools(
+    probe: &dyn Fn(&str, &[&str]) -> Probe,
+    latest: Option<Result<String, String>>,
+) -> Vec<Check> {
+    let mut out = Vec::new();
+    let version = env!("CARGO_PKG_VERSION");
+
+    // ---- rosfix
+    let v = match &latest {
+        None => check(Level::Ok, "rosfix", version)
+            .help("`rosfix doctor --online` also checks for a newer release."),
+        Some(Ok(l)) => match newer_release(version, l) {
+            Some(n) => check(
+                Level::Warning,
+                "rosfix",
+                format!("{version}: version {n} is available"),
+            )
+            .help("Update: `cargo install rosfix` or `pip install -U rosfix`."),
+            None if newer_release(l, version).is_some() => check(
+                Level::Ok,
+                "rosfix",
+                format!("{version} (newer than the latest release, {l})"),
+            ),
+            None => check(
+                Level::Ok,
+                "rosfix",
+                format!("{version} (the latest release)"),
+            ),
+        },
+        Some(Err(e)) => check(Level::Ok, "rosfix", version)
+            .help(format!("Could not check for a newer release: {e}")),
+    };
+    out.push(v.in_group("rosfix"));
+
+    let embedded: Vec<&str> = ["humble", "jazzy", "kilted"]
+        .into_iter()
+        .filter(|d| crate::pack::embedded(d).is_some())
+        .collect();
+    let local: usize = ["humble", "jazzy", "kilted", "rolling"]
+        .into_iter()
+        .filter_map(crate::pack::local_dir)
+        .filter_map(|d| std::fs::read_dir(d).ok())
+        .map(|rd| rd.flatten().count())
+        .sum();
+    let packs = format!(
+        "{} built in{}",
+        embedded.join(", "),
+        match local {
+            0 => String::new(),
+            n => format!("; {n} local pack file(s) from --online"),
+        }
+    );
+    out.push(
+        check(
+            if embedded.len() == 3 {
+                Level::Ok
+            } else {
+                Level::Error
+            },
+            "knowledge packs",
+            packs,
+        )
+        .in_group("rosfix"),
+    );
+
+    use crate::assist::registry::{installed_in, model_dir, Installed};
+    let mut tiers = Vec::new();
+    let mut model = check(Level::Ok, "fix model", "");
+    if let Some(dir) = model_dir() {
+        for t in rosfix_model::Tier::ALL {
+            match installed_in(&dir, t) {
+                Installed::Missing => {}
+                Installed::Released { .. } => tiers.push(t.name().to_string()),
+                Installed::Other { .. } => tiers.push(format!("{} (not the release)", t.name())),
+                Installed::Damaged(e) => {
+                    model = model.help(format!(
+                        "{}.rfm is damaged ({e}); reinstall it with `rosfix model pull {}`.",
+                        t.name(),
+                        t.name()
+                    ));
+                    model.level = Level::Warning;
+                }
+            }
+        }
+    }
+    model.message = if tiers.is_empty() {
+        "built-in ranker (321 numbers)".into()
+    } else {
+        format!("built-in ranker; installed: {}", tiers.join(", "))
+    };
+    out.push(model.in_group("rosfix"));
+
+    // ---- tools
+    let docker = probe("docker", &["version", "--format", "{{.Server.Version}}"]);
+    let docker_ok = matches!(docker, Probe::Ran(_));
+    out.push(
+        match docker {
+            Probe::Ran(v) => check(Level::Ok, "docker", format!("Docker {v}")),
+            Probe::Failed(e) => check(
+                Level::Warning,
+                "docker",
+                format!("installed, but the Docker daemon does not answer: {e}"),
+            )
+            .help("Start Docker Desktop, or `sudo service docker start`; `rosfix confirm` and `fix --verify-build` need it."),
+            Probe::Missing => check(
+                Level::Warning,
+                "docker",
+                "not found: `rosfix confirm` and `fix --verify-build` need it",
+            )
+            .help(install_hint("docker")),
+        }
+        .in_group("tools"),
+    );
+
+    out.push(
+        match probe("colcon", &["--help"]) {
+            Probe::Ran(_) => check(Level::Ok, "colcon", "found"),
+            Probe::Failed(e) => check(
+                Level::Warning,
+                "colcon",
+                format!("found, but it fails: {e}"),
+            ),
+            Probe::Missing if docker_ok => check(
+                Level::Note,
+                "colcon",
+                "not found: `fix --verify-build` builds in Docker instead",
+            ),
+            Probe::Missing => check(
+                Level::Warning,
+                "colcon",
+                "not found: `fix --verify-build` needs colcon or Docker",
+            )
+            .help(install_hint("colcon")),
+        }
+        .in_group("tools"),
+    );
+
+    out.push(
+        match probe("rosdep", &["--version"]) {
+            Probe::Ran(v) => check(Level::Ok, "rosdep", v),
+            Probe::Failed(e) => {
+                check(Level::Warning, "rosdep", format!("found, but it fails: {e}"))
+            }
+            Probe::Missing => check(
+                Level::Note,
+                "rosdep",
+                "not found: needed to install a workspace's dependencies (`confirm --deps` uses the container's)",
+            )
+            .help(install_hint("rosdep")),
+        }
+        .in_group("tools"),
+    );
+    out
 }
 
 const PACK_DISTROS: &[&str] = &["humble", "jazzy", "kilted", "rolling"];
@@ -390,20 +669,34 @@ fn fastdds_shm_only(doc: &roxmltree::Document) -> bool {
     !types.is_empty() && types.iter().all(|t| t.eq_ignore_ascii_case("SHM"))
 }
 
-/// Plain-text report, one line per check.
+/// Plain-text report: one line per check, marked ✓ (ok), • (note), ! (warning) or
+/// ✗ (error), under a heading per group.
 pub fn text(checks: &[Check]) -> String {
     use std::fmt::Write;
     let mut out = String::new();
+    let mut group = "";
     for c in checks {
-        let _ = writeln!(
-            out,
-            "{:<8} {:<31} {}",
-            c.level.as_str(),
-            c.subject,
-            c.message
-        );
+        if c.group != group {
+            group = c.group;
+            let title = match group {
+                "rosfix" => "rosfix",
+                "tools" => "Tools for `confirm` and `fix --verify-build`",
+                _ => "ROS 2 environment of this shell",
+            };
+            if !out.is_empty() {
+                out.push('\n');
+            }
+            let _ = writeln!(out, "{title}");
+        }
+        let mark = match c.level {
+            Level::Ok => "✓",
+            Level::Note => "•",
+            Level::Warning => "!",
+            Level::Error => "✗",
+        };
+        let _ = writeln!(out, "  [{mark}] {:<29} {}", c.subject, c.message);
         if let Some(h) = &c.help {
-            let _ = writeln!(out, "{:<8} {:<31} {}", "", "", h);
+            let _ = writeln!(out, "      {:<29} {}", "", h);
         }
     }
     let n = |l: Level| checks.iter().filter(|c| c.level == l).count();
@@ -433,6 +726,79 @@ mod tests {
             .filter(|x| x.subject == subject)
             .map(|x| x.level)
             .collect()
+    }
+
+    #[test]
+    fn newer_release_compares_numerically() {
+        assert_eq!(
+            newer_release("0.2.10", "v0.2.11").as_deref(),
+            Some("0.2.11")
+        );
+        assert_eq!(newer_release("0.2.10", "v0.3.0").as_deref(), Some("0.3.0"));
+        assert_eq!(newer_release("0.2.10", "v0.2.9"), None);
+        assert_eq!(newer_release("0.2.10", "0.2.10"), None);
+        assert_eq!(newer_release("0.2.10", "nightly"), None);
+    }
+
+    fn tool_checks(
+        docker: Probe,
+        colcon: Probe,
+        latest: Option<Result<String, String>>,
+    ) -> Vec<Check> {
+        let fake = move |p: &str, _: &[&str]| match p {
+            "docker" => docker.clone(),
+            "colcon" => colcon.clone(),
+            _ => Probe::Missing,
+        };
+        tools(&fake, latest)
+    }
+
+    #[test]
+    fn tools_report_version_packs_and_programs() {
+        let c = tool_checks(Probe::Ran("27.3.1".into()), Probe::Missing, None);
+        assert!(c.iter().all(|x| x.level != Level::Error), "{c:#?}");
+        assert_eq!(levels(&c, "rosfix"), [Level::Ok]);
+        assert_eq!(levels(&c, "knowledge packs"), [Level::Ok]);
+        assert_eq!(levels(&c, "docker"), [Level::Ok]);
+        // With Docker, colcon is optional.
+        assert_eq!(levels(&c, "colcon"), [Level::Note]);
+        assert_eq!(levels(&c, "rosdep"), [Level::Note]);
+        let t = text(&c);
+        assert!(
+            t.contains("[✓] docker") && t.contains("Docker 27.3.1"),
+            "{t}"
+        );
+    }
+
+    #[test]
+    fn missing_docker_and_colcon_get_install_hints() {
+        let c = tool_checks(Probe::Missing, Probe::Missing, None);
+        assert_eq!(levels(&c, "docker"), [Level::Warning]);
+        assert_eq!(levels(&c, "colcon"), [Level::Warning]);
+        assert!(c
+            .iter()
+            .filter(|x| x.group == "tools")
+            .all(|x| x.help.is_some()));
+        let c = tool_checks(
+            Probe::Failed("daemon not running".into()),
+            Probe::Missing,
+            None,
+        );
+        assert!(c[3].message.contains("daemon does not answer"), "{c:#?}");
+    }
+
+    #[test]
+    fn newer_release_is_a_warning() {
+        let c = tool_checks(Probe::Missing, Probe::Missing, Some(Ok("v99.0.0".into())));
+        assert_eq!(levels(&c, "rosfix"), [Level::Warning]);
+        assert!(c[0].message.contains("99.0.0 is available"));
+        let c = tool_checks(Probe::Missing, Probe::Missing, Some(Ok("v0.0.1".into())));
+        assert_eq!(levels(&c, "rosfix"), [Level::Ok]);
+        assert!(c[0]
+            .message
+            .contains("newer than the latest release, v0.0.1"));
+        let c = tool_checks(Probe::Missing, Probe::Missing, Some(Err("offline".into())));
+        assert_eq!(levels(&c, "rosfix"), [Level::Ok]);
     }
 
     #[test]

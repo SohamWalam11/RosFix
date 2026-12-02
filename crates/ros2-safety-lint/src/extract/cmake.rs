@@ -15,6 +15,8 @@ pub struct Command {
     pub end: usize,
     /// Nesting depth inside foreach/function/macro/while blocks.
     pub loop_depth: usize,
+    /// Nesting depth inside `if()` blocks (the `if` itself is at the outer depth).
+    pub cond_depth: usize,
 }
 
 /// Splits CMake source into commands with raw (unexpanded) arguments.
@@ -23,6 +25,7 @@ pub fn commands(src: &str) -> Vec<Command> {
     let mut out = Vec::new();
     let mut i = 0;
     let mut loop_depth = 0usize;
+    let mut cond_depth = 0usize;
     while i < b.len() {
         let c = b[i];
         if c == b'#' {
@@ -56,12 +59,21 @@ pub fn commands(src: &str) -> Vec<Command> {
                     }
                     _ => {}
                 }
+                // `if` opens a block after itself; `endif` closes it before itself.
+                if name == "endif" {
+                    cond_depth = cond_depth.saturating_sub(1);
+                }
+                let depth = cond_depth;
+                if name == "if" {
+                    cond_depth += 1;
+                }
                 out.push(Command {
                     name,
                     args,
                     start,
                     end,
                     loop_depth,
+                    cond_depth: depth,
                 });
                 i = end;
                 continue;
@@ -108,15 +120,25 @@ fn parse_args(src: &str, mut i: usize) -> (Vec<(String, usize, usize)>, usize) {
             }
             c if c.is_ascii_whitespace() => i += 1,
             _ => {
+                // An unquoted argument: `\` escapes the next character, and a `"` inside it
+                // (CMake's legacy form, as in `-DDIR=\"${X}\"` or `-DA="b c"`) is part of it.
                 let s = i;
-                while i < b.len()
-                    && !b[i].is_ascii_whitespace()
-                    && b[i] != b'('
-                    && b[i] != b')'
-                    && b[i] != b'"'
-                {
-                    i += 1;
+                let mut quoted = false;
+                while i < b.len() {
+                    match b[i] {
+                        b'\\' => i += 2,
+                        b'"' => {
+                            quoted = !quoted;
+                            i += 1;
+                        }
+                        c if !quoted && (c.is_ascii_whitespace() || c == b'(' || c == b')') => {
+                            break
+                        }
+                        _ => i += 1,
+                    }
                 }
+                let i2 = i.min(b.len());
+                i = i2;
                 args.push((src[s..i].to_string(), s, i));
             }
         }
@@ -142,6 +164,15 @@ pub struct CmakeFacts {
     /// Literal source paths of `install(FILES|PROGRAMS|DIRECTORY …)` (workspace-relative),
     /// recorded only when every argument was understood and the install is not OPTIONAL.
     pub install_sources: Vec<(String, Loc)>,
+    /// `ament_package()` or `ament_auto_package()` (or a wrapper of them) is called.
+    pub ament_package: bool,
+    /// A catkin (ROS 1) build: `find_package(catkin)` or `catkin_package()`.
+    pub catkin: bool,
+    /// The file includes other CMake files or subdirectories, which may call what this
+    /// file does not.
+    pub delegates: bool,
+    /// `find_package(x … REQUIRED)` outside any `if()` and loop: configuration always needs `x`.
+    pub required_finds: Vec<(String, Loc)>,
 }
 
 const KEYWORDS: &[&str] = &[
@@ -294,6 +325,13 @@ pub fn interpret(file: FileId, src: &str, pkg_name: &str, pkg_dir: &str) -> Cmak
                     }
                 }
             }
+            "ament_package" => f.ament_package = true,
+            // Wrappers such as `autoware_ament_auto_package()` or `jig_auto_package()` make
+            // the same call.
+            n if n.ends_with("_ament_package") || n.ends_with("_auto_package") => {
+                f.ament_package = true
+            }
+            "catkin_package" => f.catkin = true,
             "find_package" => {
                 if let Some(Some(n)) = ex.first() {
                     if let Some(n) = n.first() {
@@ -302,6 +340,13 @@ pub fn interpret(file: FileId, src: &str, pkg_name: &str, pkg_dir: &str) -> Cmak
                             kind: UseKind::CmakeFindPackage,
                             loc,
                         });
+                        if n == "catkin" {
+                            f.catkin = true;
+                        }
+                        let required = c.args.iter().any(|(a, _, _)| a == "REQUIRED");
+                        if required && c.cond_depth == 0 && c.loop_depth == 0 {
+                            f.required_finds.push((n.clone(), loc));
+                        }
                     }
                 }
             }
@@ -438,6 +483,7 @@ pub fn interpret(file: FileId, src: &str, pkg_name: &str, pkg_dir: &str) -> Cmak
             }
             "ament_auto_package" => {
                 ament_auto = true;
+                f.ament_package = true;
                 let (args, _) = flat(0);
                 let mut in_share = false;
                 for a in args {
@@ -463,6 +509,7 @@ pub fn interpret(file: FileId, src: &str, pkg_name: &str, pkg_dir: &str) -> Cmak
                 => {
                     f.complete = false;
                     f.install_complete = false;
+                    f.delegates = true;
                 }
             _ => {}
         }
@@ -688,6 +735,24 @@ ament_package()
         assert_eq!(f.share_dirs, vec!["launch", "config"]);
         assert!(f.uses.iter().any(|u| u.name == "std_msgs"));
         assert!(f.complete);
+    }
+
+    #[test]
+    fn escaped_quotes_in_unquoted_arguments() {
+        let src = "add_definitions(-DROOT_DIR=\\\"${CMAKE_CURRENT_SOURCE_DIR}/\\\")\nadd_definitions(-DA=\"b c\")\nfind_package(rclcpp REQUIRED)\nament_package()\n";
+        let names: Vec<String> = commands(src).into_iter().map(|c| c.name).collect();
+        assert_eq!(
+            names,
+            [
+                "add_definitions",
+                "add_definitions",
+                "find_package",
+                "ament_package"
+            ]
+        );
+        let f = interpret(0, src, "p", "p");
+        assert!(f.ament_package);
+        assert_eq!(f.required_finds.len(), 1);
     }
 
     #[test]

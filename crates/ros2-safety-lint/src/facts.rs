@@ -125,6 +125,19 @@ pub enum DepKind {
     BuildTool,
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CmakeBuild {
+    /// `ament_package()` or `ament_auto_package()` is called.
+    pub ament_package: bool,
+    /// CMakeLists.txt includes other CMake files or subdirectories.
+    pub delegates: bool,
+    /// A catkin (ROS 1) build, which O003 reports; the ament checks do not apply.
+    #[serde(default)]
+    pub catkin: bool,
+    /// `find_package(x … REQUIRED)` outside any `if()` and loop.
+    pub required_finds: Vec<(String, Loc)>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Dependency {
     pub name: String,
@@ -165,6 +178,12 @@ pub enum UseKind {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Package {
     pub name: String,
+    /// `<export><build_type>` is written in package.xml (otherwise ament_cmake is assumed).
+    #[serde(default)]
+    pub build_type_declared: bool,
+    /// What CMakeLists.txt says about the build itself (for the L014/L015 checks).
+    #[serde(default)]
+    pub cmake_build: CmakeBuild,
     /// Workspace-relative directory containing package.xml ("" for the root).
     pub dir: String,
     pub manifest: FileId,

@@ -401,6 +401,8 @@ pub fn index(root: &Path, config: &Config, opts: &IndexOptions) -> Index {
                 let build_type = man.build_type.unwrap_or(BuildType::AmentCmake);
                 manifest_to_pkg.insert(m, ix.packages.len());
                 ix.packages.push(Package {
+                    build_type_declared: man.build_type.is_some(),
+                    cmake_build: Default::default(),
                     name: man.name,
                     dir,
                     manifest: m,
@@ -467,6 +469,12 @@ pub fn index(root: &Path, config: &Config, opts: &IndexOptions) -> Index {
                 pk.uninstalled_component_libs
                     .extend(cf.uninstalled_component_libs);
                 pk.install_sources.extend(cf.install_sources);
+                pk.cmake_build = crate::facts::CmakeBuild {
+                    ament_package: cf.ament_package,
+                    delegates: cf.delegates,
+                    catkin: cf.catkin,
+                    required_finds: cf.required_finds,
+                };
                 for x in cf.plugin_xmls {
                     if !pk.plugin_xmls.contains(&x) {
                         pk.plugin_xmls.push(x);

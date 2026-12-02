@@ -44,6 +44,121 @@ impl Agent for PackagingAgent {
         missing_files(cx, out);
         missing_install_sources(cx, out);
         python_subpackages(cx, out);
+        build_registration(cx, out);
+    }
+}
+
+/// A package whose directory another package's CMakeLists.txt builds with
+/// `add_subdirectory` (slam_toolbox's `lib/karto_sdk`): its own package.xml is incidental.
+fn built_by_parent(cx: &Context, p: &Package) -> bool {
+    cx.ix.packages.iter().any(|q| {
+        if q.dir == p.dir {
+            return false;
+        }
+        let prefix = if q.dir.is_empty() {
+            String::new()
+        } else {
+            format!("{}/", q.dir)
+        };
+        let Some(sub) = p.dir.strip_prefix(&prefix) else {
+            return false;
+        };
+        q.cmake_file.is_some_and(|f| {
+            cx.ix
+                .file(f)
+                .text
+                .contains(&format!("add_subdirectory({sub}"))
+        })
+    })
+}
+
+/// L014-L017: what makes an installed package findable and buildable on a clean machine.
+/// - L014: an ament_cmake package without `ament_package()` (unless CMakeLists.txt includes
+///   other files, which may call it);
+/// - L015: `find_package(x REQUIRED)` outside `if()` for a package declared only as
+///   `<test_depend>`;
+/// - L016: a declared ament_cmake package without an `ament_cmake*` build tool dependency;
+/// - L017: an ament_python package whose setup.py never mentions the ament resource index.
+fn build_registration(cx: &Context, out: &mut Vec<Diagnostic>) {
+    for p in &cx.ix.packages {
+        let cm = &p.cmake_build;
+        if cm.catkin {
+            continue;
+        }
+        if p.build_type == BuildType::AmentCmake {
+            if let Some(f) = p.cmake_file {
+                if !cm.ament_package && !cm.delegates && !built_by_parent(cx, p) {
+                    let text = &cx.ix.file(f).text;
+                    let end = text.len();
+                    let nl = if text.is_empty() || text.ends_with('\n') {
+                        ""
+                    } else {
+                        "\n"
+                    };
+                    out.push(
+                        Diagnostic::new(
+                            "L014",
+                            Loc::new(f, end, end),
+                            format!("CMakeLists.txt of `{}` never calls `ament_package()`; the installed package is not in the ament index, so ROS 2 tools cannot find it", p.name),
+                        )
+                        .safe_fix("Add `ament_package()` at the end of CMakeLists.txt", f, end, end, format!("{nl}ament_package()\n")),
+                    );
+                }
+            }
+            // Any non-test dependency on ament_cmake* makes rosdep install it, and any build
+            // tool may bring it (`autoware_cmake`, `rosidl_default_generators`); ament_cmake's
+            // own packages bootstrap it.
+            let has_tool = p.deps.iter().any(|d| {
+                (d.kind != DepKind::Test && d.name.starts_with("ament_cmake"))
+                    || d.kind == DepKind::BuildTool
+            });
+            if p.build_type_declared
+                && p.cmake_file.is_some()
+                && !has_tool
+                && !p.name.starts_with("ament_cmake")
+            {
+                let mut d = Diagnostic::new(
+                    "L016",
+                    p.manifest_name_loc,
+                    format!("package `{}` is built with ament_cmake but declares no build tool; it relies on another dependency to bring `ament_cmake`", p.name),
+                );
+                // Information only: no automatic edit.
+                d = d.help("Add `<buildtool_depend>ament_cmake</buildtool_depend>` to package.xml.");
+                out.push(d);
+            }
+        }
+        for (name, loc) in &cm.required_finds {
+            let decl: Vec<DepKind> = p
+                .deps
+                .iter()
+                .filter(|d| &d.name == name)
+                .map(|d| d.kind)
+                .collect();
+            if !decl.is_empty() && decl.iter().all(|k| *k == DepKind::Test) {
+                out.push(
+                    Diagnostic::new(
+                        "L015",
+                        *loc,
+                        format!("`{name}` is required by CMakeLists.txt of `{}` outside `if(BUILD_TESTING)`, but package.xml declares it only as `<test_depend>`; builds without test dependencies rely on another package bringing it", p.name),
+                    )
+                    .help("Move the `find_package` into `if(BUILD_TESTING)`, or declare the package with `<build_depend>`."),
+                );
+            }
+        }
+        if p.build_type == BuildType::AmentPython {
+            if let Some(sp) = p.python.as_ref().and_then(|i| i.setup_py) {
+                if !cx.ix.file(sp).text.contains("resource_index") {
+                    out.push(
+                        Diagnostic::new(
+                            "L017",
+                            Loc::new(sp, 0, 0),
+                            format!("setup.py of `{}` does not install the ament index marker (`share/ament_index/resource_index/packages`); `ros2 run` and `ros2 launch` report the package as not found", p.name),
+                        )
+                        .help("Add `('share/ament_index/resource_index/packages', ['resource/' + package_name])` to `data_files` and create the empty file `resource/<package>`."),
+                    );
+                }
+            }
+        }
     }
 }
 
@@ -1045,6 +1160,88 @@ fn missing_files(cx: &Context, out: &mut Vec<Diagnostic>) {
 #[cfg(test)]
 mod tests {
     use crate::testutil::analyze_files;
+
+    fn rules(files: &[(&str, &str)]) -> Vec<&'static str> {
+        let mut v: Vec<&'static str> = analyze_files(files)
+            .iter()
+            .map(|d| d.rule)
+            .filter(|r| matches!(*r, "L014" | "L015" | "L016" | "L017"))
+            .collect();
+        v.sort();
+        v
+    }
+
+    const XML_OK: &str = "<package format=\"3\"><name>p</name><buildtool_depend>ament_cmake</buildtool_depend><depend>rclcpp</depend><test_depend>ament_cmake_gtest</test_depend><export><build_type>ament_cmake</build_type></export></package>";
+
+    #[test]
+    fn cmake_registration_and_test_dependencies() {
+        let good = "project(p)\nfind_package(ament_cmake REQUIRED)\nfind_package(rclcpp REQUIRED)\nif(BUILD_TESTING)\n  find_package(ament_cmake_gtest REQUIRED)\nendif()\nament_package()\n";
+        assert!(rules(&[("p/package.xml", XML_OK), ("p/CMakeLists.txt", good)]).is_empty());
+        // No ament_package(), and the test-only dependency required outside if(BUILD_TESTING).
+        let bad = "project(p)\nfind_package(ament_cmake REQUIRED)\nfind_package(rclcpp REQUIRED)\nfind_package(ament_cmake_gtest REQUIRED)\n";
+        assert_eq!(
+            rules(&[("p/package.xml", XML_OK), ("p/CMakeLists.txt", bad)]),
+            ["L014", "L015"]
+        );
+        // A package built by its parent's add_subdirectory is part of the parent.
+        let parent = "project(top)
+add_subdirectory(lib/inner)
+ament_package()
+";
+        let inner_xml = "<package format=\"3\"><name>inner</name><buildtool_depend>ament_cmake</buildtool_depend></package>";
+        assert!(rules(&[
+            ("p/package.xml", XML_OK),
+            ("p/CMakeLists.txt", parent),
+            ("p/lib/inner/package.xml", inner_xml),
+            (
+                "p/lib/inner/CMakeLists.txt",
+                "project(inner)
+add_library(inner src/a.cpp)
+"
+            )
+        ])
+        .is_empty());
+        // Without REQUIRED configuration does not fail; an include may call ament_package().
+        let soft = "project(p)\nfind_package(ament_cmake_gtest)\ninclude(cmake/common.cmake)\n";
+        assert!(rules(&[("p/package.xml", XML_OK), ("p/CMakeLists.txt", soft)]).is_empty());
+    }
+
+    #[test]
+    fn buildtool_dependency() {
+        let cmake = "project(p)\nament_package()\n";
+        let no_tool = "<package format=\"3\"><name>p</name><export><build_type>ament_cmake</build_type></export></package>";
+        assert_eq!(
+            rules(&[("p/package.xml", no_tool), ("p/CMakeLists.txt", cmake)]),
+            ["L016"]
+        );
+        // ament_cmake_auto, a plain <depend> and a wrapper build tool count; an undeclared
+        // build type is not checked.
+        let dep = "<package format=\"3\"><name>p</name><depend>ament_cmake</depend><export><build_type>ament_cmake</build_type></export></package>";
+        assert!(rules(&[("p/package.xml", dep), ("p/CMakeLists.txt", cmake)]).is_empty());
+        let wrapper = "<package format=\"3\"><name>p</name><buildtool_depend>autoware_cmake</buildtool_depend><export><build_type>ament_cmake</build_type></export></package>";
+        assert!(rules(&[("p/package.xml", wrapper), ("p/CMakeLists.txt", cmake)]).is_empty());
+        let auto = "<package format=\"3\"><name>p</name><buildtool_depend>ament_cmake_auto</buildtool_depend><export><build_type>ament_cmake</build_type></export></package>";
+        assert!(rules(&[("p/package.xml", auto), ("p/CMakeLists.txt", cmake)]).is_empty());
+        let implicit = "<package format=\"3\"><name>p</name></package>";
+        assert!(rules(&[("p/package.xml", implicit), ("p/CMakeLists.txt", cmake)]).is_empty());
+    }
+
+    #[test]
+    fn python_package_index_marker() {
+        let xml = "<package format=\"3\"><name>q</name><export><build_type>ament_python</build_type></export></package>";
+        let indexed = "from setuptools import setup\npackage_name = 'q'\nsetup(name=package_name, packages=[package_name], data_files=[('share/ament_index/resource_index/packages', ['resource/' + package_name]), ('share/' + package_name, ['package.xml'])])\n";
+        assert!(rules(&[
+            ("q/package.xml", xml),
+            ("q/setup.py", indexed),
+            ("q/resource/q", "")
+        ])
+        .is_empty());
+        let missing = "from setuptools import setup\npackage_name = 'q'\nsetup(name=package_name, packages=[package_name], data_files=[('share/' + package_name, ['package.xml'])])\n";
+        assert_eq!(
+            rules(&[("q/package.xml", xml), ("q/setup.py", missing)]),
+            ["L017"]
+        );
+    }
 
     #[test]
     fn packaging_checks() {

@@ -74,7 +74,7 @@ int main(int argc, char** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::ma
 
     // ---- pyfx: ament_python package without install_scripts (L003)
     add("pyfx/package.xml", "<package format=\"3\"><name>pyfx</name><export><build_type>ament_python</build_type></export></package>");
-    add("pyfx/setup.py", "from setuptools import setup\nsetup(name='pyfx', entry_points={'console_scripts': ['n = pyfx.n:main']})\n");
+    add("pyfx/setup.py", "from setuptools import setup\nsetup(name='pyfx', data_files=[('share/ament_index/resource_index/packages', ['resource/pyfx'])], entry_points={'console_scripts': ['n = pyfx.n:main']})\n");
     add("pyfx/setup.cfg", "[metadata]\nname=pyfx\n");
 
     // ---- nav: Nav2 configuration (N002 N003 N006)

@@ -598,7 +598,7 @@ fn agent_selection_runs_only_the_chosen_agent() {
 fn clean_workspace_has_no_findings() {
     let t = tempfile::tempdir().unwrap();
     let clean: Vec<(&str, String)> = vec![
-        ("ok/package.xml", "<package format=\"3\"><name>ok</name><depend>rclcpp</depend><depend>std_msgs</depend><export><build_type>ament_cmake</build_type></export></package>".into()),
+        ("ok/package.xml", "<package format=\"3\"><name>ok</name><buildtool_depend>ament_cmake</buildtool_depend><depend>rclcpp</depend><depend>std_msgs</depend><export><build_type>ament_cmake</build_type></export></package>".into()),
         ("ok/CMakeLists.txt", "project(ok)\nfind_package(rclcpp REQUIRED)\nfind_package(std_msgs REQUIRED)\nadd_executable(talker src/t.cpp)\nadd_executable(listener src/l.cpp)\ninstall(TARGETS talker listener DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\nament_package()\n".into()),
         ("ok/src/t.cpp", "class T : public rclcpp::Node { public: T() : Node(\"talker\") { declare_parameter<double>(\"rate\", 1.0); pub_ = create_publisher<std_msgs::msg::String>(\"chatter\", 10); } };\n".into()),
         ("ok/src/l.cpp", "class L : public rclcpp::Node { public: L() : Node(\"listener\") { sub_ = create_subscription<std_msgs::msg::String>(\"chatter\", 10, [](std_msgs::msg::String::SharedPtr) {}); } };\n".into()),

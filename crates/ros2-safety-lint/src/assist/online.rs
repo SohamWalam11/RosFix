@@ -422,6 +422,8 @@ pub fn allowed(url: &str, searxng: Option<&str>) -> bool {
     if url.starts_with("https://")
         && ((host == "raw.githubusercontent.com"
             && (path.starts_with("/ros/rosdistro/")
+                || path.starts_with("/SohamWalam11/RosFix/main/plugins/")
+                // The repository's name before it was renamed.
                 || path.starts_with("/SohamWalam11/ros2-safety-lint/main/plugins/")))
             || (host == "codeload.github.com" && path.contains("/tar.gz/")))
     {
@@ -441,6 +443,8 @@ pub fn allowed(url: &str, searxng: Option<&str>) -> bool {
 /// Face or the rosfix GitHub releases.
 const MODEL_SOURCES: &[&str] = &[
     "https://huggingface.co/SohamW11/rosfix-assist/resolve/",
+    "https://github.com/SohamWalam11/RosFix/releases/download/",
+    // The repository's name before it was renamed (GitHub redirects it).
     "https://github.com/SohamWalam11/ros2-safety-lint/releases/download/",
 ];
 /// Hosts those sources redirect downloads to (signed, short-lived URLs).

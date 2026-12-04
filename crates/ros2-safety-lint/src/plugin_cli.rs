@@ -19,6 +19,10 @@ pub enum PluginCmd {
         /// Name shown in findings [default: the file name]
         #[arg(long)]
         name: Option<String>,
+        /// Require a valid GitHub build attestation (checked with `gh attestation verify`);
+        /// always on for catalog entries marked `attested`
+        #[arg(long)]
+        verify: bool,
         /// Workspace
         #[arg(long, short = 'C', default_value = ".")]
         workspace: PathBuf,
@@ -47,6 +51,9 @@ pub enum PluginCmd {
         /// Only report what would change
         #[arg(long)]
         check: bool,
+        /// Require a valid GitHub build attestation for every download
+        #[arg(long)]
+        verify: bool,
         /// Workspace
         #[arg(long, short = 'C', default_value = ".")]
         workspace: PathBuf,
@@ -185,9 +192,10 @@ fn with_plugins(cmd: PluginCmd) -> Result<ExitCode, String> {
         PluginCmd::Add {
             source,
             name,
+            verify,
             workspace,
         } => {
-            let a = rosfix::plugin_manage::add(&workspace, &source, name.as_deref())?;
+            let a = rosfix::plugin_manage::add(&workspace, &source, name.as_deref(), verify)?;
             println!(
                 "Added plugin `{}`: {} (sha256 {}…) to {}",
                 a.name,
@@ -209,11 +217,12 @@ fn with_plugins(cmd: PluginCmd) -> Result<ExitCode, String> {
         PluginCmd::Update {
             names,
             check,
+            verify,
             workspace,
         } => {
             use rosfix::plugin_manage::Update;
             let mut changed = 0;
-            for (name, u) in rosfix::plugin_manage::update(&workspace, &names, check)? {
+            for (name, u) in rosfix::plugin_manage::update(&workspace, &names, check, verify)? {
                 match u {
                     Update::Current => println!("{name}: up to date"),
                     Update::NoSource => {

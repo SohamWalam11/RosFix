@@ -20,7 +20,7 @@ pub fn pinned_sha256() -> Option<&'static str> {
 /// Where this rosfix's release publishes the runtime.
 pub fn release_url() -> String {
     format!(
-        "https://github.com/SohamWalam11/ros2-safety-lint/releases/download/v{}/{ASSET}",
+        "https://github.com/SohamWalam11/RosFix/releases/download/v{}/{ASSET}",
         env!("CARGO_PKG_VERSION")
     )
 }

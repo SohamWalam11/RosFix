@@ -9,23 +9,28 @@
 #   kinds        optional: file kinds the plugin needs (sets `kinds` in rosfix.toml)
 #   include      optional: "params" and/or "manifests", if the plugin reads them
 #   homepage     optional: documentation or source repository
+#   attested     optional: true if the release asset has a GitHub build attestation
+#                (actions/attest-build-provenance); `add` then requires it to verify
 
 [[plugin]]
 name = "no-hardcoded-ip"
 description = "Hard-coded IPv4 addresses in launch and parameter files (allow prefixes with options.allow)"
-source = "github:SohamWalam11/ros2-safety-lint@latest/no-hardcoded-ip.wasm"
+source = "github:SohamWalam11/RosFix@latest/no-hardcoded-ip.wasm"
+attested = true
 kinds = ["launch_py", "launch_xml", "launch_yaml", "param_yaml"]
-homepage = "https://github.com/SohamWalam11/ros2-safety-lint/tree/main/examples/plugins/no-hardcoded-ip"
+homepage = "https://github.com/SohamWalam11/RosFix/tree/main/examples/plugins/no-hardcoded-ip"
 
 [[plugin]]
 name = "require-use-sim-time"
 description = "Every launched node sets use_sim_time explicitly (simulation stacks)"
-source = "github:SohamWalam11/ros2-safety-lint@latest/require-use-sim-time.wasm"
+source = "github:SohamWalam11/RosFix@latest/require-use-sim-time.wasm"
+attested = true
 kinds = ["manifest"]
-homepage = "https://github.com/SohamWalam11/ros2-safety-lint/tree/main/examples/plugins/require-use-sim-time"
+homepage = "https://github.com/SohamWalam11/RosFix/tree/main/examples/plugins/require-use-sim-time"
 
 [[plugin]]
 name = "topic-naming"
 description = "Topic names are lowercase snake_case, with a rename fix for string literals"
-source = "github:SohamWalam11/ros2-safety-lint@latest/topic-naming.wasm"
-homepage = "https://github.com/SohamWalam11/ros2-safety-lint/tree/main/examples/plugins/topic-naming"
+source = "github:SohamWalam11/RosFix@latest/topic-naming.wasm"
+attested = true
+homepage = "https://github.com/SohamWalam11/RosFix/tree/main/examples/plugins/topic-naming"

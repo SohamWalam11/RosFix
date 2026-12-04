@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 /// The catalog rosfix searches; `ROSFIX_PLUGIN_INDEX` overrides it with a file path or URL.
 pub const INDEX_URL: &str =
-    "https://raw.githubusercontent.com/SohamWalam11/ros2-safety-lint/main/plugins/index.toml";
+    "https://raw.githubusercontent.com/SohamWalam11/RosFix/main/plugins/index.toml";
 /// Plugins larger than this are refused (componentize-py components are about 19 MiB).
 #[cfg(feature = "plugins")]
 const MAX_PLUGIN_BYTES: u64 = 64 * 1024 * 1024;
@@ -31,6 +31,10 @@ pub struct IndexEntry {
     pub include: Vec<String>,
     #[serde(default)]
     pub homepage: Option<String>,
+    /// The file is published with a GitHub build attestation (`actions/attest-build-provenance`);
+    /// `add` and `update` then require `gh attestation verify` to pass.
+    #[serde(default)]
+    pub attested: bool,
 }
 
 #[derive(Debug, serde::Deserialize)]
@@ -193,6 +197,64 @@ fn fetch(root_abs: &Path, url: &str, file: &str) -> Result<Vec<u8>, String> {
     bytes
 }
 
+/// `owner/repo` of a GitHub release download URL.
+pub fn github_repo(url: &str) -> Option<String> {
+    let rest = url.strip_prefix("https://github.com/")?;
+    let mut parts = rest.splitn(3, '/');
+    let (owner, repo, tail) = (parts.next()?, parts.next()?, parts.next()?);
+    tail.starts_with("releases/")
+        .then(|| format!("{owner}/{repo}"))
+}
+
+/// Checks the GitHub build attestation of `bytes` (a release asset of `repo`) with the
+/// GitHub CLI, which verifies the Sigstore signature and that `repo`'s workflow built it.
+#[cfg(feature = "plugins")]
+fn verify_attestation(root_abs: &Path, file: &str, bytes: &[u8], repo: &str) -> Result<(), String> {
+    let tmp = root_abs.join(format!(".rosfix-verify-{file}"));
+    std::fs::write(&tmp, bytes).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    let out = std::process::Command::new("gh")
+        .args(["attestation", "verify"])
+        .arg(&tmp)
+        .args(["--repo", repo])
+        .output();
+    let _ = std::fs::remove_file(&tmp);
+    let out = out.map_err(|e| {
+        format!("verifying the attestation needs the GitHub CLI (`gh`, logged in): {e}")
+    })?;
+    if out.status.success() {
+        return Ok(());
+    }
+    let err = String::from_utf8_lossy(&out.stderr);
+    let last = err
+        .lines()
+        .rev()
+        .find(|l| !l.trim().is_empty())
+        .unwrap_or("");
+    Err(format!(
+        "`gh attestation verify` refused {file} as a build of {repo}: {last}"
+    ))
+}
+
+/// Verifies a download when asked to, or when its catalog entry is attested.
+#[cfg(feature = "plugins")]
+fn maybe_verify(
+    root_abs: &Path,
+    url: &str,
+    file: &str,
+    bytes: &[u8],
+    entry: Option<&IndexEntry>,
+    verify: bool,
+) -> Result<bool, String> {
+    if !(verify || entry.is_some_and(|e| e.attested)) {
+        return Ok(false);
+    }
+    let repo = github_repo(url).ok_or_else(|| {
+        format!("{url} is not a GitHub release asset, so it has no attestation to verify")
+    })?;
+    verify_attestation(root_abs, file, bytes, &repo)?;
+    Ok(true)
+}
+
 /// Refuses bytes that disagree with the catalog's hash.
 #[cfg(feature = "plugins")]
 fn check_catalog_hash(entry: Option<&IndexEntry>, sha: &str) -> Result<(), String> {
@@ -205,7 +267,7 @@ fn check_catalog_hash(entry: Option<&IndexEntry>, sha: &str) -> Result<(), Strin
 }
 
 #[cfg(feature = "plugins")]
-pub fn add(root: &Path, source: &str, name: Option<&str>) -> Result<Added, String> {
+pub fn add(root: &Path, source: &str, name: Option<&str>, verify: bool) -> Result<Added, String> {
     let mut notes = Vec::new();
     let (src, entry) = resolve(source)?;
     let file = file_name(&src)?;
@@ -219,8 +281,21 @@ pub fn add(root: &Path, source: &str, name: Option<&str>) -> Result<Added, Strin
                 Err(_) => (format!("tools/{file}"), bytes),
             }
         }
-        Source::Url(u) => (format!("tools/{file}"), fetch(&root_abs, u, &file)?),
+        Source::Url(u) => {
+            let bytes = fetch(&root_abs, u, &file)?;
+            if maybe_verify(&root_abs, u, &file, &bytes, entry.as_ref(), verify)
+                .map_err(|e| format!("{e}; nothing was added"))?
+            {
+                notes.push(format!("verified the build attestation of {file}"));
+            }
+            (format!("tools/{file}"), bytes)
+        }
     };
+    if verify && matches!(src, Source::Path(_)) {
+        return Err(
+            "--verify checks GitHub release downloads; a local file has no attestation".into(),
+        );
+    }
     let sha = crate::plugin_kit::sha256_hex(&bytes);
     check_catalog_hash(entry.as_ref(), &sha).map_err(|e| format!("{e}; nothing was added"))?;
     if entry.as_ref().is_some_and(|e| e.sha256.is_none()) {
@@ -382,6 +457,7 @@ pub fn update(
     root: &Path,
     names: &[String],
     check_only: bool,
+    verify: bool,
 ) -> Result<Vec<(String, Update)>, String> {
     use toml_edit::{value, DocumentMut};
     let toml_path = root.join("rosfix.toml");
@@ -414,6 +490,8 @@ pub fn update(
         let bytes = fetch(&root_abs, url, &file).map_err(|e| format!("{}: {e}", spec.name))?;
         let new = crate::plugin_kit::sha256_hex(&bytes);
         check_catalog_hash(entry.as_ref(), &new).map_err(|e| format!("{}: {e}", spec.name))?;
+        maybe_verify(&root_abs, url, &file, &bytes, entry.as_ref(), verify)
+            .map_err(|e| format!("{}: {e}", spec.name))?;
         let dest = root.join(&spec.path);
         let old = std::fs::read(&dest)
             .map(|b| crate::plugin_kit::sha256_hex(&b))
@@ -571,7 +649,7 @@ source = "github:SohamWalam11/ros2-safety-lint@latest/topic-naming.wasm"
         let module = d.path().join("check-ip.wasm");
         std::fs::write(&module, b"\0asm\x01\0\0\0").unwrap();
 
-        let added = add(&root, module.to_str().unwrap(), None).unwrap();
+        let added = add(&root, module.to_str().unwrap(), None, false).unwrap();
         assert_eq!(added.path, "tools/check-ip.wasm");
         assert_eq!(added.name, "check-ip");
         let text = std::fs::read_to_string(root.join("rosfix.toml")).unwrap();
@@ -582,14 +660,18 @@ source = "github:SohamWalam11/ros2-safety-lint@latest/topic-naming.wasm"
             "{text}"
         );
         assert!(root.join("tools/check-ip.wasm").is_file());
-        assert!(add(&root, module.to_str().unwrap(), None)
+        assert!(add(&root, module.to_str().unwrap(), None, false)
             .unwrap_err()
             .contains("already has a plugin"));
 
         // Not a module: refused before anything is written.
         let junk = d.path().join("junk.wasm");
         std::fs::write(&junk, b"hello").unwrap();
-        assert!(add(&root, junk.to_str().unwrap(), None).is_err());
+        assert!(add(&root, junk.to_str().unwrap(), None, false).is_err());
+        // A local file has no attestation to verify.
+        assert!(add(&root, module.to_str().unwrap(), Some("x"), true)
+            .unwrap_err()
+            .contains("no attestation"));
         assert!(!root.join("tools/junk.wasm").exists());
 
         std::fs::write(root.join("tools/check-ip.wasm"), b"\0asm\x01\0\0\0rebuilt").unwrap();
@@ -631,8 +713,22 @@ source = "github:SohamWalam11/ros2-safety-lint@latest/topic-naming.wasm"
             "[[plugins]]\npath = \"tools/y.wasm\"\n",
         )
         .unwrap();
-        let got = update(d.path(), &[], false).unwrap();
+        let got = update(d.path(), &[], false, false).unwrap();
         assert_eq!(got, [("y".to_string(), Update::NoSource)]);
-        assert!(update(d.path(), &["nope".into()], false).is_err());
+        assert!(update(d.path(), &["nope".into()], false, false).is_err());
+    }
+
+    #[test]
+    fn release_urls_name_their_repository() {
+        assert_eq!(
+            github_repo("https://github.com/o/r/releases/latest/download/x.wasm").as_deref(),
+            Some("o/r")
+        );
+        assert_eq!(
+            github_repo("https://github.com/o/r/releases/download/v1/x.wasm").as_deref(),
+            Some("o/r")
+        );
+        assert_eq!(github_repo("https://example.com/o/r/releases/x.wasm"), None);
+        assert_eq!(github_repo("https://github.com/o/r/raw/main/x.wasm"), None);
     }
 }

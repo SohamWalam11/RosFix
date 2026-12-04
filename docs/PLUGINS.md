@@ -154,6 +154,14 @@ up new releases; a fixed tag only changes if the asset was replaced. `--check` o
 what would change and exits with code 1 if anything would, which suits a scheduled CI job.
 Plugins added from a local file have no `source` and are skipped.
 
+**Provenance.** A hash proves the file did not change; it does not say who built it.
+Release assets published with a GitHub build attestation
+(`actions/attest-build-provenance`, as rosfix's own release workflow does) can also be
+checked for that: `rosfix plugin add --verify` and `rosfix plugin update --verify` run
+`gh attestation verify` on the download and refuse it unless it was built by a workflow in
+the repository it came from. Catalog entries marked `attested = true` are always verified.
+This needs the GitHub CLI, logged in.
+
 `rosfix plugin list` runs every configured plugin on the workspace and shows, per plugin,
 whether it ran, its findings, time and fuel used against its limit, and the rules it
 declares. A broken plugin shows the W002 message with the fix, and `list` exits with code 1.

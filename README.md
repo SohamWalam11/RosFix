@@ -126,7 +126,8 @@ rosfix why amcl -p laser_max_range             # where a node's parameter comes 
 rosfix diff sim.launch.py robot.launch.py      # nodes, parameters and remaps that differ between two setups
 rosfix fix --patch-dir patches/                # one patch + commit message per package, for upstream PRs
 rosfix migrate --to kilted                     # what breaks on another ROS distribution
-rosfix doctor                                  # check this shell's ROS 2 / middleware setup (DDS, Zenoh)
+rosfix doctor                                  # version, packs, Docker/colcon/rosdep, and this shell's ROS 2 setup
+rosfix doctor --online                         # ... and whether a newer rosfix is out
 rosfix triage launch.log                       # explain errors in a failed launch log
 rosfix init                                    # write rosfix.toml and a GitHub workflow
 rosfix status                                  # what each agent checked, found, and what limits it

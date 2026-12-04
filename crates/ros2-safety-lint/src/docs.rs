@@ -51,7 +51,7 @@ const TOPICS: &[(&str, &str, Option<&str>)] = &[
     ),
     (
         "doctor",
-        "checking the shell's ROS 2 environment",
+        "checking rosfix, Docker/colcon/rosdep and the shell's ROS 2 environment",
         Some(include_str!("../docs/doctor.md")),
     ),
     (

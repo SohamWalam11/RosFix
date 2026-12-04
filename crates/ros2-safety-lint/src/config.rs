@@ -21,7 +21,11 @@
 //! [[custom_rules]]                     # a rule without code; findings are W004
 //! id = "sim-time"
 //! node_requires_param = "use_sim_time" # or: pattern (+ kinds, allow), node_forbids_param
-//!                                      # (+ value), topic_name, node_name, package_requires
+//!                                      # (+ value), topic_name, node_name, package_requires,
+//!                                      # package_requires_file, launch_requires_arg,
+//!                                      # topic_qos (+ reliability, durability),
+//!                                      # param_range (+ min, max)
+//! packages = ["nav"]                   # optional: also paths = [globs], executables = [...]
 //! message = "`{node}` must set `{param}`"
 //! ```
 
@@ -77,6 +81,30 @@ pub struct RawCustomRule {
     pub node_name: Option<String>,
     /// Check: every workspace package declares a dependency on this package.
     pub package_requires: Option<String>,
+    /// Check: every launch file run as a root declares this launch argument.
+    pub launch_requires_arg: Option<String>,
+    /// Check: endpoints on topics matching this regular expression use the QoS given by
+    /// `reliability` and/or `durability`.
+    pub topic_qos: Option<String>,
+    pub reliability: Option<String>,
+    pub durability: Option<String>,
+    /// Check: numeric parameters whose name matches this regular expression lie within
+    /// `min` and/or `max`.
+    pub param_range: Option<String>,
+    pub min: Option<f64>,
+    pub max: Option<f64>,
+    /// Check: every workspace package contains this file (relative to the package).
+    pub package_requires_file: Option<String>,
+    /// Only report in files matching one of these globs (relative to the workspace root).
+    pub paths: Vec<String>,
+    /// Only report in these packages.
+    pub packages: Vec<String>,
+    /// Only check nodes started from these executables (node, topic and parameter checks).
+    pub executables: Vec<String>,
+    /// For `pattern`: replace each match with this text (`$1`, `${name}` insert groups).
+    pub replace: Option<String>,
+    /// Let `fix --write` apply `replace` (after the usual verification).
+    pub autofix: bool,
 }
 
 /// A validated `[[custom_rules]]` entry.
@@ -89,6 +117,18 @@ pub struct CustomRule {
     pub help: Option<String>,
     pub severity: Severity,
     pub check: CustomCheck,
+    /// Where findings may be reported (`paths`, `packages`); `None` = everywhere.
+    pub paths: Option<GlobSet>,
+    pub packages: Vec<String>,
+    /// Nodes the node checks apply to, by executable; empty = all.
+    pub executables: Vec<String>,
+}
+
+impl CustomRule {
+    /// Whether the rule applies to nodes started from `exec`.
+    pub fn applies_to_node(&self, exec: Option<&str>) -> bool {
+        self.executables.is_empty() || exec.is_some_and(|e| self.executables.iter().any(|x| x == e))
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -97,6 +137,8 @@ pub enum CustomCheck {
         regex: regex::Regex,
         kinds: Vec<FileKind>,
         allow: Vec<regex::Regex>,
+        /// Replacement template for a fix, and whether `fix --write` may apply it.
+        replace: Option<(String, bool)>,
     },
     NodeRequiresParam(String),
     NodeForbidsParam {
@@ -106,7 +148,38 @@ pub enum CustomCheck {
     TopicName(regex::Regex),
     NodeName(regex::Regex),
     PackageRequires(String),
+    LaunchRequiresArg(String),
+    TopicQos {
+        topic: regex::Regex,
+        reliability: Option<crate::facts::Reliability>,
+        durability: Option<crate::facts::Durability>,
+    },
+    ParamRange {
+        name: regex::Regex,
+        min: Option<f64>,
+        max: Option<f64>,
+    },
+    PackageRequiresFile(String),
 }
+
+impl CustomCheck {
+    /// Checks that look at launched nodes (and so honour `executables`).
+    fn is_node_check(&self) -> bool {
+        matches!(
+            self,
+            CustomCheck::NodeRequiresParam(_)
+                | CustomCheck::NodeForbidsParam { .. }
+                | CustomCheck::TopicName(_)
+                | CustomCheck::NodeName(_)
+                | CustomCheck::TopicQos { .. }
+                | CustomCheck::ParamRange { .. }
+        )
+    }
+}
+
+const CHECKS: &str = "`pattern`, `node_requires_param`, `node_forbids_param`, `topic_name`, \
+     `node_name`, `package_requires`, `launch_requires_arg`, `topic_qos`, `param_range`, \
+     `package_requires_file`";
 
 fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
     let mut out: Vec<CustomRule> = Vec::new();
@@ -137,20 +210,46 @@ fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
             r.topic_name.is_some(),
             r.node_name.is_some(),
             r.package_requires.is_some(),
+            r.launch_requires_arg.is_some(),
+            r.topic_qos.is_some(),
+            r.param_range.is_some(),
+            r.package_requires_file.is_some(),
         ]
         .iter()
         .filter(|b| **b)
         .count();
         if checks != 1 {
             return Err(format!(
-                "custom rule `{id}` must set exactly one of `pattern`, `node_requires_param`, \
-                 `node_forbids_param`, `topic_name`, `node_name`, `package_requires`"
+                "custom rule `{id}` must set exactly one of {CHECKS}"
             ));
         }
-        if r.pattern.is_none() && (!r.kinds.is_empty() || !r.allow.is_empty()) {
-            return Err(format!(
-                "custom rule `{id}`: `kinds` and `allow` only apply to `pattern`"
-            ));
+        let only = |set: bool, keys: &str, check: &str| -> Result<(), String> {
+            if set {
+                Err(format!(
+                    "custom rule `{id}`: {keys} only apply to `{check}`"
+                ))
+            } else {
+                Ok(())
+            }
+        };
+        only(
+            r.pattern.is_none()
+                && (!r.kinds.is_empty() || !r.allow.is_empty() || r.replace.is_some() || r.autofix),
+            "`kinds`, `allow`, `replace` and `autofix`",
+            "pattern",
+        )?;
+        only(
+            r.topic_qos.is_none() && (r.reliability.is_some() || r.durability.is_some()),
+            "`reliability` and `durability`",
+            "topic_qos",
+        )?;
+        only(
+            r.param_range.is_none() && (r.min.is_some() || r.max.is_some()),
+            "`min` and `max`",
+            "param_range",
+        )?;
+        if r.autofix && r.replace.is_none() {
+            return Err(format!("custom rule `{id}`: `autofix` needs `replace`"));
         }
         if r.node_forbids_param.is_none() && r.value.is_some() {
             return Err(format!(
@@ -176,6 +275,7 @@ fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
                     regex: re("pattern", p)?,
                     kinds,
                     allow,
+                    replace: r.replace.clone().map(|t| (t, r.autofix)),
                 },
                 "`{match}` matches a forbidden pattern",
             )
@@ -209,11 +309,99 @@ fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
                 CustomCheck::NodeName(re("node_name", p)?),
                 "node `{node}` does not follow the naming rule",
             )
-        } else {
-            let p = r.package_requires.clone().unwrap_or_default();
+        } else if let Some(p) = &r.package_requires {
             (
-                CustomCheck::PackageRequires(p),
+                CustomCheck::PackageRequires(p.clone()),
                 "package `{package}` does not depend on `{param}`",
+            )
+        } else if let Some(a) = &r.launch_requires_arg {
+            (
+                CustomCheck::LaunchRequiresArg(a.clone()),
+                "launch file does not declare the argument `{param}`",
+            )
+        } else if let Some(t) = &r.topic_qos {
+            let reliability = match r.reliability.as_deref() {
+                None => None,
+                Some("reliable") => Some(crate::facts::Reliability::Reliable),
+                Some("best_effort") => Some(crate::facts::Reliability::BestEffort),
+                Some(x) => {
+                    return Err(format!(
+                        "custom rule `{id}`: reliability `{x}` is not reliable or best_effort"
+                    ))
+                }
+            };
+            let durability = match r.durability.as_deref() {
+                None => None,
+                Some("volatile") => Some(crate::facts::Durability::Volatile),
+                Some("transient_local") => Some(crate::facts::Durability::TransientLocal),
+                Some(x) => {
+                    return Err(format!(
+                        "custom rule `{id}`: durability `{x}` is not volatile or transient_local"
+                    ))
+                }
+            };
+            if reliability.is_none() && durability.is_none() {
+                return Err(format!(
+                    "custom rule `{id}`: `topic_qos` needs `reliability` and/or `durability`"
+                ));
+            }
+            (
+                CustomCheck::TopicQos {
+                    topic: re("topic_qos", t)?,
+                    reliability,
+                    durability,
+                },
+                "`{node}` uses {value} QoS on `{topic}`",
+            )
+        } else if let Some(n) = &r.param_range {
+            if r.min.is_none() && r.max.is_none() {
+                return Err(format!(
+                    "custom rule `{id}`: `param_range` needs `min` and/or `max`"
+                ));
+            }
+            if let (Some(lo), Some(hi)) = (r.min, r.max) {
+                if lo > hi {
+                    return Err(format!("custom rule `{id}`: `min` is larger than `max`"));
+                }
+            }
+            (
+                CustomCheck::ParamRange {
+                    name: re("param_range", n)?,
+                    min: r.min,
+                    max: r.max,
+                },
+                "`{param}` is {value}, outside the allowed range",
+            )
+        } else {
+            let f = r.package_requires_file.clone().unwrap_or_default();
+            let clean = f.trim_matches('/').replace('\\', "/");
+            if clean.is_empty() || clean.split('/').any(|c| c == "..") {
+                return Err(format!(
+                    "custom rule `{id}`: `package_requires_file` must be a path inside the package"
+                ));
+            }
+            (
+                CustomCheck::PackageRequiresFile(clean),
+                "package `{package}` has no `{param}`",
+            )
+        };
+        if !r.executables.is_empty() && !check.is_node_check() {
+            return Err(format!(
+                "custom rule `{id}`: `executables` only applies to checks on launched nodes"
+            ));
+        }
+        let paths = if r.paths.is_empty() {
+            None
+        } else {
+            let mut b = GlobSetBuilder::new();
+            for g in &r.paths {
+                b.add(Glob::new(g).map_err(|e| {
+                    format!("custom rule `{id}`: `paths` entry `{g}` is not a valid glob: {e}")
+                })?);
+            }
+            Some(
+                b.build()
+                    .map_err(|e| format!("custom rule `{id}`: `paths`: {e}"))?,
             )
         };
         let severity = match &r.severity {
@@ -232,6 +420,9 @@ fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
             help: r.help.clone(),
             severity,
             check,
+            paths,
+            packages: r.packages.clone(),
+            executables: r.executables.clone(),
         });
     }
     Ok(out)

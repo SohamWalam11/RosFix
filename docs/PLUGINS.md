@@ -51,6 +51,26 @@ node_name = '^[a-z][a-z0-9_]*$'              # every explicitly named node match
 [[custom_rules]]
 id = "lint"
 package_requires = "ament_lint_auto"         # every workspace package depends on it
+
+[[custom_rules]]
+id = "readme"
+package_requires_file = "README.md"          # every workspace package has this file
+
+[[custom_rules]]
+id = "sim-arg"
+launch_requires_arg = "use_sim_time"         # every launch file run as a root declares it
+
+[[custom_rules]]
+id = "scan-qos"
+topic_qos = '^/scan'                         # endpoints on matching topics ...
+reliability = "best_effort"                  # ... use this (reliable, best_effort)
+# durability = "volatile"                    # and/or this (volatile, transient_local)
+
+[[custom_rules]]
+id = "rates"
+param_range = '_rate$'                       # numeric parameters with matching names ...
+min = 1                                      # ... are at least this
+max = 1000                                   # ... and at most this (either may be left out)
 ```
 
 | Check | Reports at | Placeholders in `message` |
@@ -61,11 +81,41 @@ package_requires = "ament_lint_auto"         # every workspace package depends o
 | `topic_name` | the endpoint in the node's source | `{topic}`, `{node}` |
 | `node_name` | the node in the launch file | `{node}` |
 | `package_requires` | the package's `package.xml` | `{package}`, `{param}` |
+| `package_requires_file` | the package's `package.xml` | `{package}`, `{param}` |
+| `launch_requires_arg` | the top of the launch file | `{param}` |
+| `topic_qos` | the endpoint in the node's source | `{topic}`, `{node}`, `{value}` (the QoS found) |
+| `param_range` | the value, in the launch file or parameter file | `{param}`, `{value}`, `{node}` |
+
+**Where a rule applies.** Three optional keys narrow any rule:
+
+```toml
+paths = ["**/bringup/**"]     # only findings in files matching these globs
+packages = ["nav", "arm"]     # only findings inside these packages
+executables = ["driver"]      # only nodes started from these executables (node, topic,
+                              # QoS and parameter checks)
+```
+
+**Fixes.** A `pattern` rule can replace what it matches. `$1` or `${name}` in `replace`
+insert the regular expression's groups. The fix is shown as a suggestion; with
+`autofix = true`, `rosfix fix --write` applies it after the usual verification (the
+finding must disappear and no new error appear).
+
+```toml
+[[custom_rules]]
+id = "loopback"
+pattern = '\blocalhost\b'
+kinds = ["param_yaml"]
+replace = "127.0.0.1"
+autofix = true
+```
 
 Without `message`, each check has a readable default. Graph checks use the resolved launch
 graph, so namespaces and remaps are applied, and parameters set in parameter files count.
-rosfix.toml is checked when it is loaded: an invalid expression, a missing or second check,
-or `kinds`/`allow` without `pattern` is an error that names the rule. `# rosfix:
+Values rosfix cannot know (a QoS profile it cannot evaluate, a parameter that is not a
+literal, a launch file it could not fully read) are not reported. rosfix.toml is checked
+when it is loaded: an invalid expression or glob, a missing or second check, or a key that
+belongs to another check (such as `min` without `param_range`) is an error that names the
+rule. `# rosfix:
 ignore[W004]` hides one finding. When a rule needs logic that one check cannot express,
 write a plugin.
 
@@ -478,9 +528,8 @@ shows how much fuel each plugin used, so you can see how close to its limit it r
 ## Cookbook
 
 Ten common team rules, the simplest way to write each. Custom rules go in rosfix.toml; the
-plugin recipes are the `rule(input)` of a Python `rule.py` that starts with
-`from rosfix_plugin import EndpointKind, Finding, Reliability` (Rust is the same with the
-Rust SDK).
+plugin recipe is the `rule(input)` of a Python `rule.py` that starts with
+`from rosfix_plugin import Finding` (Rust is the same with the Rust SDK).
 
 **1. No hard-coded IP addresses** (custom rule):
 
@@ -550,17 +599,14 @@ kinds = ["python"]
 message = "use the node's logger instead of print()"
 ```
 
-**8. Rates must be positive** (plugin, `include = ["params"]`; the `params` template):
+**8. Rates must be positive** (custom rule):
 
-```python
-def rule(input):
-    return [
-        Finding.on(p.at, "rate-positive", f"`{p.name}` must be positive")
-        for f in input.params
-        for s in f.sections
-        for p in s.params
-        if p.name.endswith("_rate") and isinstance(p.value, (int, float)) and p.value <= 0
-    ]
+```toml
+[[custom_rules]]
+id = "rate-positive"
+param_range = '_rate$'
+min = 0.001
+message = "`{param}` is {value}; rates must be positive"
 ```
 
 **9. Every subscribed topic has a publisher in the same launch file** (plugin):
@@ -578,17 +624,14 @@ def rule(input):
     return out
 ```
 
-**10. Lidar subscriptions use sensor-data QoS** (plugin):
+**10. Lidar subscriptions use sensor-data QoS** (custom rule):
 
-```python
-def rule(input):
-    return [
-        Finding.on(e.at, "scan-qos", f"`{e.name}` should be best effort (SensorDataQoS)")
-        for node in input.graph.nodes()
-        for e in node.endpoints
-        if e.kind == EndpointKind.SUBSCRIPTION and e.msg_type == "sensor_msgs/msg/LaserScan"
-        and e.qos.reliability == Reliability.RELIABLE
-    ]
+```toml
+[[custom_rules]]
+id = "scan-qos"
+topic_qos = '(^|/)scan$'
+reliability = "best_effort"
+message = "`{topic}` is {value}; use SensorDataQoS"
 ```
 
 Check what each object holds with `rosfix plugin input` on your workspace, and the SDK's

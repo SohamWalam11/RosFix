@@ -203,6 +203,7 @@ pub fn pull(name: &str, show_requests: bool) -> Result<String, String> {
             url: rel.url.to_string(),
             dest: part.clone(),
             max_bytes: rel.bytes,
+            user_url: false,
         }],
         ..Default::default()
     };

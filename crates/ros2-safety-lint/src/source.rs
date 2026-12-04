@@ -79,6 +79,18 @@ impl SourceFile {
         self.text[start..end].trim_end_matches(['\n', '\r'])
     }
 
+    /// Byte offset of a 1-based line and 1-based column (in characters). A column past the
+    /// end of the line is clamped to the line end; `None` when the line does not exist.
+    pub fn offset_of(&self, line: usize, col: usize) -> Option<usize> {
+        let start = *self.line_starts.get(line.checked_sub(1)?)?;
+        let text = self.line_text(line);
+        let within = text
+            .char_indices()
+            .nth(col.saturating_sub(1))
+            .map_or(text.len(), |(i, _)| i);
+        Some(start + within)
+    }
+
     pub fn line_count(&self) -> usize {
         self.line_starts.len()
     }

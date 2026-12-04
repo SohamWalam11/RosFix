@@ -4,8 +4,10 @@
 //! 2. Verify: apply them in memory and re-run the full analysis on the patched
 //!    workspace. A fix is kept only if its diagnostic disappears and no new
 //!    error-level diagnostic, and no new parse failure, appears in the touched files, and
-//!    no new finding of any severity points at the text the fix wrote. Fixes that fail are dropped
-//!    and the remaining set is verified again.
+//!    no new finding of any severity points at the text the fix wrote. WebAssembly
+//!    `[[plugins]]` run in their hostbound sandbox as part of that analysis: a new plugin
+//!    finding in a touched file drops the fix, and a plugin that does not finish drops every
+//!    fix. Fixes that fail are dropped and the remaining set is verified again.
 //! 3. Diff: produce a unified diff for review.
 //! 4. Apply (only with `--write`): write each file atomically (temp file + rename).
 
@@ -214,6 +216,19 @@ pub fn run(
             .map(|d| (after.index.file(d.loc.file).rel_path.clone(), d))
             .filter(|(rel, d)| !old_all.contains(&(rel.clone(), d.rule, d.message.as_str())))
             .collect();
+        // `[[plugins]]` ran in their hostbound sandbox during the re-analysis above, on the
+        // patched text. A plugin that did not finish there (W002) checked nothing, so no fix
+        // is verified and none is kept.
+        if let Some(d) = after.diagnostics.iter().find(|d| d.rule == "W002") {
+            let why = format!(
+                "the sandboxed plugin check did not complete on the patched files: {}",
+                d.message
+            );
+            report
+                .rejected
+                .extend(candidates.into_iter().map(|f| (f, why.clone())));
+            break;
+        }
         let spans = written_spans(&candidates);
         let mut keep = Vec::new();
         let mut dropped = false;
@@ -243,6 +258,18 @@ pub fn run(
                 let why = format!(
                     "the text it writes is reported itself ({}): {}",
                     d.rule, d.message
+                );
+                report.rejected.push((f, why));
+                dropped = true;
+            } else if let Some((_, d)) = new_all
+                .iter()
+                .find(|(rel, d)| d.rule == "W001" && *rel == file_rel)
+            {
+                // A sandboxed plugin is an independent check: any new finding of its, at any
+                // severity, in a file the fix touches means the fix is not clean.
+                let why = format!(
+                    "a sandboxed plugin reports a new finding in the patched file: {}",
+                    d.message
                 );
                 report.rejected.push((f, why));
                 dropped = true;

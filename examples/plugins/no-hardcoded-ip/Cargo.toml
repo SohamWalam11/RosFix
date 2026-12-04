@@ -1,0 +1,20 @@
+[package]
+name = "rosfix-plugin-no-hardcoded-ip"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Example rosfix WebAssembly rule plugin: hard-coded IPv4 addresses in launch and parameter files."
+license = "MIT OR Apache-2.0"
+
+# Built separately from the rosfix workspace, for wasm32-wasip1:
+#   cargo build --release --target wasm32-wasip1
+[workspace]
+
+[dependencies]
+rosfix-plugin = { path = "../../../crates/rosfix-plugin" }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

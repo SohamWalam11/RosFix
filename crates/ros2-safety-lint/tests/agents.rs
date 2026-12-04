@@ -485,10 +485,14 @@ fn every_agent_triggers_and_reports_its_planted_bugs() {
     }
     assert_eq!(
         a.runs.len(),
-        EXPECTED.len(),
+        EXPECTED.len() + CONFIG_ONLY.len(),
         "every agent is listed exactly once"
     );
 }
+
+/// Agents that only have work when rosfix.toml enables them (tested in tests/plugins.rs and
+/// src/agents/custom.rs).
+const CONFIG_ONLY: &[&str] = &["custom", "plugins"];
 
 #[test]
 fn executor_messages_name_inline_callbacks_once() {

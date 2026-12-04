@@ -41,6 +41,10 @@ pub struct FileRequest {
     pub dest: PathBuf,
     /// Larger responses are refused.
     pub max_bytes: u64,
+    /// The user named this URL (a plugin source): any HTTPS host is allowed, instead of
+    /// the model sources only.
+    #[serde(default)]
+    pub user_url: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize, Default, Clone)]
@@ -209,6 +213,7 @@ pub fn research_query_for_rule(rule: &str) -> Option<&'static str> {
         b'G' => "Gazebo ROS 2 bridge simulation",
         b'K' => "ROS client library API misuse bugs",
         b'H' => "robot_localization EKF state estimation ROS",
+        b'W' => "WebAssembly sandbox isolation",
         // A new rule family: the literature on ROS misconfiguration in general.
         _ => "ROS misconfiguration",
     })
@@ -415,7 +420,9 @@ pub fn allowed(url: &str, searxng: Option<&str>) -> bool {
     // Sources for local knowledge packs: the rosdistro index and GitHub source archives.
     let path = &url[url.find(host).map_or(0, |i| i + host.len())..];
     if url.starts_with("https://")
-        && ((host == "raw.githubusercontent.com" && path.starts_with("/ros/rosdistro/"))
+        && ((host == "raw.githubusercontent.com"
+            && (path.starts_with("/ros/rosdistro/")
+                || path.starts_with("/SohamWalam11/ros2-safety-lint/main/plugins/")))
             || (host == "codeload.github.com" && path.contains("/tar.gz/")))
     {
         return true;
@@ -455,6 +462,20 @@ pub fn model_url_allowed(url: &str, first_hop: bool) -> bool {
     url.starts_with("https://") && host_of(url).is_some_and(|h| MODEL_CDN_HOSTS.contains(&h))
 }
 
+/// The allowlist for a download the user named (`rosfix plugin add <url>`): any HTTPS
+/// URL, and redirects only over HTTPS to the same host or a GitHub download host.
+pub fn user_url_allowed(url: &str, first_host: &str, first_hop: bool) -> bool {
+    const GITHUB_CDN: &[&str] = &[
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "codeload.github.com",
+    ];
+    let Some(host) = host_of(url) else {
+        return false;
+    };
+    url.starts_with("https://") && (first_hop || host == first_host || GITHUB_CDN.contains(&host))
+}
+
 /// The URL a `Location` header points to, relative to `current` (absolute or host-relative
 /// only).
 pub fn redirect_target(current: &str, location: &str) -> Option<String> {
@@ -472,8 +493,16 @@ pub fn redirect_target(current: &str, location: &str) -> Option<String> {
 fn get_file(f: &FileRequest) -> FileResult {
     let run = || -> Result<u64, String> {
         let mut url = f.url.clone();
-        if !model_url_allowed(&url, true) {
-            return Err(format!("blocked (not a model source): {url}"));
+        let first_host = host_of(&url).unwrap_or_default().to_string();
+        let allowed = |u: &str, first: bool| {
+            if f.user_url {
+                user_url_allowed(u, &first_host, first)
+            } else {
+                model_url_allowed(u, first)
+            }
+        };
+        if !allowed(&url, true) {
+            return Err(format!("blocked (not an allowed download source): {url}"));
         }
         // Redirects are followed by hand, so that every hop is checked against the allowlist.
         let agent: ureq::Agent = ureq::Agent::config_builder()
@@ -493,7 +522,7 @@ fn get_file(f: &FileRequest) -> FileResult {
                     .and_then(|v| v.to_str().ok())
                     .ok_or("redirect without a Location header")?;
                 let next = redirect_target(&url, loc).ok_or("unusable redirect")?;
-                if !model_url_allowed(&next, false) {
+                if !allowed(&next, false) {
                     return Err(format!(
                         "blocked redirect to {}",
                         host_of(&next).unwrap_or("an unknown host")

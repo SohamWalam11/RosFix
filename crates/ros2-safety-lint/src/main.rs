@@ -9,6 +9,8 @@ use std::io::{IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+mod plugin_cli;
+
 #[derive(Copy, Clone, PartialEq, Eq, ValueEnum)]
 enum Format {
     Text,
@@ -131,6 +133,9 @@ enum Cmd {
     /// Assist models: list the tiers, or download and verify a released one
     #[command(subcommand)]
     Model(ModelCmd),
+    /// Rule plugins: add, list, pin and search them; create, build and test your own
+    #[command(subcommand)]
+    Plugin(plugin_cli::PluginCmd),
 }
 
 #[derive(Subcommand)]
@@ -737,6 +742,7 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
             println!("{}", rosfix::assist::registry::pull(&tier, show_queries)?);
             Ok(ExitCode::SUCCESS)
         }
+        Cmd::Plugin(c) => plugin_cli::run(c),
     }
 }
 

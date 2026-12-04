@@ -717,6 +717,9 @@ pub fn sarif(a: &Analysis) -> String {
                         .collect(),
                 );
             }
+            if let Some((plugin, rule)) = crate::agents::plugins::origin(d) {
+                r["properties"] = json!({"plugin": plugin, "pluginRule": rule});
+            }
             if let Some(f) = &d.fix {
                 r["fixes"] = json!([{
                     "description": {"text": f.description},

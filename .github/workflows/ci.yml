@@ -32,6 +32,86 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: cargo build -p rosfix --features parallel
 
+  plugins:
+    name: WebAssembly plugins (feature `plugins`)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: wasm32-wasip1
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy -p rosfix -p rosfix-plugin --all-targets --features rosfix/plugins -- -D warnings
+      - run: cargo test -p rosfix-plugin
+      # Also builds every SDK example to wasm32-wasip1 and runs it through rosfix.
+      - run: cargo test -p rosfix --features plugins
+      - name: Example plugins' own tests
+        run: |
+          for p in examples/plugins/*/Cargo.toml; do
+            cargo clippy --all-targets --manifest-path "$p" -- -D warnings
+            cargo test --manifest-path "$p"
+          done
+      # A plugin on the SDK is about 190 KB; a much larger one means the SDK pulled in a
+      # heavy dependency, which every plugin author would pay for.
+      - name: Example plugin size budget (300 KiB)
+        run: |
+          for p in examples/plugins/*/Cargo.toml; do
+            cargo build --release --target wasm32-wasip1 --manifest-path "$p" --target-dir target/size
+          done
+          status=0
+          for w in target/size/wasm32-wasip1/release/*.wasm; do
+            size=$(stat -c %s "$w")
+            echo "$w: $size bytes"
+            if [ "$size" -gt 307200 ]; then echo "::error::$w is over 300 KiB"; status=1; fi
+          done
+          exit $status
+      - name: rosfix plugin new / build / test, every template
+        run: |
+          set -euo pipefail
+          cargo build -p rosfix --features plugins
+          rosfix=$PWD/target/debug/rosfix
+          cd "$RUNNER_TEMP"
+          for t in graph text params manifest; do
+            "$rosfix" plugin new "demo-$t" --template "$t" --sdk "$GITHUB_WORKSPACE/crates/rosfix-plugin"
+            (cd "demo-$t" && cargo test && "$rosfix" plugin build && "$rosfix" plugin test . tests/fixture)
+          done
+          # --bless records the output; the recorded file is then compared too.
+          cd demo-graph
+          "$rosfix" plugin test . tests/fixture --bless
+          grep -q "W001 demo-graph/node-unnamed" tests/fixture/expected.txt
+          "$rosfix" plugin test . tests/fixture
+          "$rosfix" plugin input tests/fixture --include params | grep -q '"protocol"'
+
+  python-sdk:
+    name: Python plugin SDK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: pip install pytest componentize-py==0.25.1
+      - run: python -m pytest -q sdk/python/tests
+      # The runtime that runs `.py` plugins; release builds pin its hash.
+      - name: Build the Python runtime
+        working-directory: sdk/python/runtime
+        run: componentize-py -d wit -w plugin componentize -p . -p .. runner -o rosfix-python-runtime.wasm
+      - name: Templates' own tests, and rule.py run by rosfix on the runtime
+        run: |
+          set -euo pipefail
+          cargo build -q -p rosfix --features plugins
+          rosfix=$PWD/target/debug/rosfix
+          runtime=$PWD/sdk/python/runtime/rosfix-python-runtime.wasm
+          for t in graph text params manifest; do
+            d="$RUNNER_TEMP/demo-py-$t"
+            "$rosfix" plugin new "demo-py-$t" --lang python --template "$t" --dir "$d"
+            PYTHONPATH=sdk/python python -m pytest -q "$d/tests"
+            "$rosfix" plugin test "$d/rule.py" "$d/tests/fixture" --runtime "$runtime"
+          done
+
   msrv:
     name: Minimum supported Rust version
     runs-on: ubuntu-latest

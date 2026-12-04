@@ -8,9 +8,25 @@
 //!
 //! [rules]
 //! P003 = "off"        # or "info" | "warning" | "error" | "on"
+//!
+//! [[plugins]]                          # needs the `plugins` feature; see docs/PLUGINS.md
+//! path = "tools/no_hardcoded_ip.wasm"  # relative to the workspace root
+//! kinds = ["launch_py", "param_yaml"]  # files the plugin receives (default: all)
+//! timeout_ms = 10000                   # optional limits
+//! options = { allow = ["10.0.0."] }    # settings passed to the plugin
+//! include = ["params", "manifests"]    # also send parsed parameter files / manifests
+//! rules = { hardcoded-ipv4 = "off" }   # per plugin rule settings
+//! allow_fixes = false                  # true: `fix --write` may apply its verified fixes
+//!
+//! [[custom_rules]]                     # a rule without code; findings are W004
+//! id = "sim-time"
+//! node_requires_param = "use_sim_time" # or: pattern (+ kinds, allow), node_forbids_param
+//!                                      # (+ value), topic_name, node_name, package_requires
+//! message = "`{node}` must set `{param}`"
 //! ```
 
 use crate::rules::{self, Severity};
+use crate::workspace::FileKind;
 use globset::{Glob, GlobSet, GlobSetBuilder};
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -30,6 +46,415 @@ pub struct RawConfig {
     pub online: bool,
     /// Optional self-hosted SearXNG instance used by online lookups.
     pub searxng_url: Option<String>,
+    /// WebAssembly rule plugins.
+    pub plugins: Vec<RawPlugin>,
+    /// Rules written in rosfix.toml itself (no plugin needed).
+    pub custom_rules: Vec<RawCustomRule>,
+}
+
+/// One `[[custom_rules]]` entry as written in rosfix.toml: an id, a message, and exactly
+/// one check.
+#[derive(Debug, Clone, Deserialize, Default)]
+#[serde(default, deny_unknown_fields)]
+pub struct RawCustomRule {
+    pub id: String,
+    pub message: Option<String>,
+    pub help: Option<String>,
+    pub severity: Option<String>,
+    /// Check: a regular expression over the text of `kinds` files.
+    pub pattern: Option<String>,
+    pub kinds: Vec<String>,
+    /// Regular expressions; a `pattern` match that matches one of these is not reported.
+    pub allow: Vec<String>,
+    /// Check: every launched node sets this parameter.
+    pub node_requires_param: Option<String>,
+    /// Check: no launched node sets this parameter (to `value`, when given).
+    pub node_forbids_param: Option<String>,
+    pub value: Option<toml::Value>,
+    /// Check: every topic name matches this regular expression.
+    pub topic_name: Option<String>,
+    /// Check: every node name matches this regular expression.
+    pub node_name: Option<String>,
+    /// Check: every workspace package declares a dependency on this package.
+    pub package_requires: Option<String>,
+}
+
+/// A validated `[[custom_rules]]` entry.
+#[derive(Debug, Clone)]
+pub struct CustomRule {
+    pub id: String,
+    /// Message template; `{match}`, `{node}`, `{param}`, `{value}`, `{topic}` and
+    /// `{package}` are filled in.
+    pub message: String,
+    pub help: Option<String>,
+    pub severity: Severity,
+    pub check: CustomCheck,
+}
+
+#[derive(Debug, Clone)]
+pub enum CustomCheck {
+    Pattern {
+        regex: regex::Regex,
+        kinds: Vec<FileKind>,
+        allow: Vec<regex::Regex>,
+    },
+    NodeRequiresParam(String),
+    NodeForbidsParam {
+        name: String,
+        value: Option<serde_json::Value>,
+    },
+    TopicName(regex::Regex),
+    NodeName(regex::Regex),
+    PackageRequires(String),
+}
+
+fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
+    let mut out: Vec<CustomRule> = Vec::new();
+    for r in raw {
+        let id = r.id.trim();
+        if id.is_empty()
+            || id.len() > 64
+            || !id
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'))
+        {
+            return Err(format!(
+                "custom rule id `{id}` must be 1-64 characters of A-Z, a-z, 0-9, `_`, `-`, `.`"
+            ));
+        }
+        if out.iter().any(|o| o.id == id) {
+            return Err(format!("two [[custom_rules]] have the id `{id}`"));
+        }
+        let re = |what: &str, s: &str| {
+            regex::Regex::new(s).map_err(|e| {
+                format!("custom rule `{id}`: `{what}` is not a valid regular expression: {e}")
+            })
+        };
+        let checks = [
+            r.pattern.is_some(),
+            r.node_requires_param.is_some(),
+            r.node_forbids_param.is_some(),
+            r.topic_name.is_some(),
+            r.node_name.is_some(),
+            r.package_requires.is_some(),
+        ]
+        .iter()
+        .filter(|b| **b)
+        .count();
+        if checks != 1 {
+            return Err(format!(
+                "custom rule `{id}` must set exactly one of `pattern`, `node_requires_param`, \
+                 `node_forbids_param`, `topic_name`, `node_name`, `package_requires`"
+            ));
+        }
+        if r.pattern.is_none() && (!r.kinds.is_empty() || !r.allow.is_empty()) {
+            return Err(format!(
+                "custom rule `{id}`: `kinds` and `allow` only apply to `pattern`"
+            ));
+        }
+        if r.node_forbids_param.is_none() && r.value.is_some() {
+            return Err(format!(
+                "custom rule `{id}`: `value` only applies to `node_forbids_param`"
+            ));
+        }
+        let (check, default_message) = if let Some(p) = &r.pattern {
+            let kinds = r
+                .kinds
+                .iter()
+                .map(|k| {
+                    FileKind::parse(k)
+                        .ok_or_else(|| format!("custom rule `{id}`: unknown file kind `{k}`"))
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            let allow = r
+                .allow
+                .iter()
+                .map(|a| re("allow", a))
+                .collect::<Result<Vec<_>, _>>()?;
+            (
+                CustomCheck::Pattern {
+                    regex: re("pattern", p)?,
+                    kinds,
+                    allow,
+                },
+                "`{match}` matches a forbidden pattern",
+            )
+        } else if let Some(p) = &r.node_requires_param {
+            (
+                CustomCheck::NodeRequiresParam(p.clone()),
+                "node `{node}` does not set `{param}`",
+            )
+        } else if let Some(p) = &r.node_forbids_param {
+            let value =
+                match &r.value {
+                    None => None,
+                    Some(v) => Some(serde_json::to_value(v).map_err(|e| {
+                        format!("custom rule `{id}`: `value` cannot be compared: {e}")
+                    })?),
+                };
+            (
+                CustomCheck::NodeForbidsParam {
+                    name: p.clone(),
+                    value,
+                },
+                "node `{node}` sets `{param}` to {value}",
+            )
+        } else if let Some(p) = &r.topic_name {
+            (
+                CustomCheck::TopicName(re("topic_name", p)?),
+                "topic `{topic}` does not follow the naming rule",
+            )
+        } else if let Some(p) = &r.node_name {
+            (
+                CustomCheck::NodeName(re("node_name", p)?),
+                "node `{node}` does not follow the naming rule",
+            )
+        } else {
+            let p = r.package_requires.clone().unwrap_or_default();
+            (
+                CustomCheck::PackageRequires(p),
+                "package `{package}` does not depend on `{param}`",
+            )
+        };
+        let severity = match &r.severity {
+            None => Severity::Warning,
+            Some(s) => Severity::parse(s).ok_or_else(|| {
+                format!("custom rule `{id}`: severity `{s}` is not info, warning or error")
+            })?,
+        };
+        out.push(CustomRule {
+            id: id.to_string(),
+            message: r
+                .message
+                .clone()
+                .filter(|m| !m.trim().is_empty())
+                .unwrap_or_else(|| default_message.to_string()),
+            help: r.help.clone(),
+            severity,
+            check,
+        });
+    }
+    Ok(out)
+}
+
+/// One `[[plugins]]` entry as written in rosfix.toml.
+#[derive(Debug, Clone, Deserialize, Default)]
+#[serde(default, deny_unknown_fields)]
+pub struct RawPlugin {
+    pub path: String,
+    pub name: Option<String>,
+    pub kinds: Vec<String>,
+    pub fuel: Option<u64>,
+    pub timeout_ms: Option<u64>,
+    pub memory_mb: Option<u64>,
+    pub sha256: Option<String>,
+    /// Plugin-defined settings, passed to the plugin as `options`.
+    pub options: Option<toml::Table>,
+    /// Extra data the plugin receives: `params`, `manifests`.
+    pub include: Vec<String>,
+    /// Per-rule settings for the plugin's own rule ids: `off`, `info`, `warning`, `error`.
+    pub rules: HashMap<String, String>,
+    /// Let `--fix --write` apply the plugin's fixes (after verification).
+    pub allow_fixes: bool,
+    /// For a `.py` plugin: a Python runtime component to use instead of the released one.
+    pub runtime: Option<String>,
+}
+
+/// A validated WebAssembly rule plugin. Limits left unset use the plugin runner's defaults.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PluginSpec {
+    /// Shown in findings as `name/rule`.
+    pub name: String,
+    /// Module path relative to the workspace root (binary `.wasm` or text `.wat`).
+    pub path: String,
+    /// Files the plugin receives; empty means every workspace file.
+    pub kinds: Vec<FileKind>,
+    pub fuel: Option<u64>,
+    pub timeout_ms: Option<u64>,
+    pub memory_mb: Option<u64>,
+    /// Expected SHA-256 of the module file (lowercase hex); a mismatch stops the plugin.
+    pub sha256: Option<String>,
+    /// `options` from rosfix.toml as a JSON object (`{}` when unset).
+    pub options_json: String,
+    /// Send the parsed parameter files (`include = ["params"]`).
+    pub include_params: bool,
+    /// Send the parsed package manifests (`include = ["manifests"]`).
+    pub include_manifests: bool,
+    /// Settings for the plugin's rule ids, sorted by id.
+    pub rule_settings: Vec<(String, RuleSetting)>,
+    /// Fixes from this plugin are safe fixes (applied by `--fix --write` once verified);
+    /// otherwise they are shown as suggestions only.
+    pub allow_fixes: bool,
+    /// For a `.py` plugin, the Python runtime component to run it with (relative to the
+    /// workspace root); `None` uses the runtime released with this rosfix.
+    pub runtime: Option<String>,
+}
+
+impl PluginSpec {
+    /// A Python source file run on the Python runtime, not a WebAssembly module.
+    pub fn is_script(&self) -> bool {
+        self.path.ends_with(".py")
+    }
+}
+
+/// Largest `options` table, encoded as JSON.
+const MAX_PLUGIN_OPTIONS_BYTES: usize = 64 * 1024;
+
+/// Upper bounds for plugin limits set in rosfix.toml.
+const MAX_PLUGIN_TIMEOUT_MS: u64 = 10 * 60 * 1000;
+const MAX_PLUGIN_MEMORY_MB: u64 = 4096;
+
+fn plugin_specs(raw: &[RawPlugin]) -> Result<Vec<PluginSpec>, String> {
+    if !raw.is_empty() && !cfg!(feature = "plugins") {
+        return Err(
+            "rosfix.toml lists [[plugins]], but this rosfix was built without the \
+                    `plugins` feature (install with `cargo install rosfix --features plugins`)"
+                .into(),
+        );
+    }
+    let mut out: Vec<PluginSpec> = Vec::new();
+    for p in raw {
+        let path = p.path.trim();
+        if path.is_empty() {
+            return Err("a [[plugins]] entry has no `path`".into());
+        }
+        let name = match &p.name {
+            Some(n) => n.clone(),
+            None => Path::new(path)
+                .file_stem()
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_default(),
+        };
+        if name.is_empty()
+            || name.len() > 64
+            || !name
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'))
+        {
+            return Err(format!(
+                "plugin name `{name}` must be 1-64 characters of A-Z, a-z, 0-9, `_`, `-`, `.`"
+            ));
+        }
+        if out.iter().any(|o| o.name == name) {
+            return Err(format!(
+                "two [[plugins]] entries are named `{name}`; set `name` on one of them"
+            ));
+        }
+        let kinds = p
+            .kinds
+            .iter()
+            .map(|k| {
+                FileKind::parse(k)
+                    .ok_or_else(|| format!("plugin `{name}`: unknown file kind `{k}`"))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        if p.fuel == Some(0) {
+            return Err(format!("plugin `{name}`: `fuel` must be greater than 0"));
+        }
+        if let Some(t) = p.timeout_ms {
+            if t == 0 || t > MAX_PLUGIN_TIMEOUT_MS {
+                return Err(format!(
+                    "plugin `{name}`: `timeout_ms` must be between 1 and {MAX_PLUGIN_TIMEOUT_MS}"
+                ));
+            }
+        }
+        if let Some(m) = p.memory_mb {
+            if m == 0 || m > MAX_PLUGIN_MEMORY_MB {
+                return Err(format!(
+                    "plugin `{name}`: `memory_mb` must be between 1 and {MAX_PLUGIN_MEMORY_MB}"
+                ));
+            }
+        }
+        let sha256 = match &p.sha256 {
+            None => None,
+            Some(h) => {
+                let h = h.trim().to_ascii_lowercase();
+                if h.len() != 64 || !h.chars().all(|c| c.is_ascii_hexdigit()) {
+                    return Err(format!(
+                        "plugin `{name}`: `sha256` must be 64 hexadecimal characters"
+                    ));
+                }
+                Some(h)
+            }
+        };
+        let options_json = match &p.options {
+            None => "{}".to_string(),
+            Some(table) => {
+                let json = serde_json::to_string(table)
+                    .map_err(|e| format!("plugin `{name}`: `options` cannot be encoded: {e}"))?;
+                if json.len() > MAX_PLUGIN_OPTIONS_BYTES {
+                    return Err(format!(
+                        "plugin `{name}`: `options` is larger than {} KiB",
+                        MAX_PLUGIN_OPTIONS_BYTES / 1024
+                    ));
+                }
+                json
+            }
+        };
+        let mut include_params = false;
+        let mut include_manifests = false;
+        for inc in &p.include {
+            match inc.as_str() {
+                "params" => include_params = true,
+                "manifests" => include_manifests = true,
+                other => {
+                    return Err(format!(
+                        "plugin `{name}`: unknown `include` value `{other}` (expected `params` or `manifests`)"
+                    ))
+                }
+            }
+        }
+        let mut rule_settings = p
+            .rules
+            .iter()
+            .map(|(id, v)| {
+                let valid_id = !id.is_empty()
+                    && id.len() <= 64
+                    && id
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'));
+                if !valid_id {
+                    return Err(format!("plugin `{name}`: rule id `{id}` is not valid"));
+                }
+                let setting = match v.as_str() {
+                    "off" => RuleSetting::Off,
+                    s => RuleSetting::On(Severity::parse(s).ok_or_else(|| {
+                        format!(
+                            "plugin `{name}`: rule `{id}` = `{s}`; expected off, info, warning or error"
+                        )
+                    })?),
+                };
+                Ok((id.clone(), setting))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        rule_settings.sort_by(|a, b| a.0.cmp(&b.0));
+        let runtime = p
+            .runtime
+            .as_deref()
+            .map(str::trim)
+            .filter(|r| !r.is_empty());
+        if runtime.is_some() && !path.ends_with(".py") {
+            return Err(format!(
+                "plugin `{name}`: `runtime` only applies to `.py` plugins"
+            ));
+        }
+        out.push(PluginSpec {
+            name,
+            path: path.to_string(),
+            kinds,
+            fuel: p.fuel,
+            timeout_ms: p.timeout_ms,
+            memory_mb: p.memory_mb,
+            sha256,
+            options_json,
+            include_params,
+            include_manifests,
+            rule_settings,
+            allow_fixes: p.allow_fixes,
+            runtime: runtime.map(str::to_owned),
+        });
+    }
+    Ok(out)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,6 +475,8 @@ pub struct Config {
     pub distro: Option<String>,
     pub online: bool,
     pub searxng_url: Option<String>,
+    pub plugins: Vec<PluginSpec>,
+    pub custom_rules: Vec<CustomRule>,
 }
 
 /// Topics that are commonly provided by infrastructure outside any workspace.
@@ -129,6 +556,8 @@ impl Config {
             distro: raw.distro.clone(),
             online: raw.online,
             searxng_url: raw.searxng_url.clone(),
+            plugins: plugin_specs(&raw.plugins)?,
+            custom_rules: custom_rules(&raw.custom_rules)?,
         })
     }
 
@@ -187,6 +616,53 @@ mod tests {
     #[test]
     fn unknown_top_level_key_is_error() {
         assert!(toml::from_str::<RawConfig>("ignore_pathz = []").is_err());
+    }
+
+    fn plugins(toml_text: &str) -> Result<Config, String> {
+        let raw: RawConfig = toml::from_str(toml_text).map_err(|e| e.to_string())?;
+        Config::from_raw(raw, None)
+    }
+
+    #[cfg(feature = "plugins")]
+    #[test]
+    fn plugin_entries_are_validated() {
+        let c = plugins(
+            "[[plugins]]\npath = \"tools/no_ip.wasm\"\nkinds = [\"launch_py\"]\ntimeout_ms = 500\n",
+        )
+        .unwrap();
+        assert_eq!(c.plugins[0].name, "no_ip");
+        assert_eq!(c.plugins[0].kinds, vec![FileKind::LaunchPy]);
+        assert_eq!(c.plugins[0].timeout_ms, Some(500));
+
+        for bad in [
+            "[[plugins]]\npath = \"\"\n",
+            "[[plugins]]\npath = \"a.wasm\"\nkinds = [\"launch\"]\n",
+            "[[plugins]]\npath = \"a.wasm\"\nfuel = 0\n",
+            "[[plugins]]\npath = \"a.wasm\"\ntimeout_ms = 0\n",
+            "[[plugins]]\npath = \"a.wasm\"\nmemory_mb = 100000\n",
+            "[[plugins]]\npath = \"a.wasm\"\nname = \"bad name\"\n",
+            "[[plugins]]\npath = \"a.wasm\"\n[[plugins]]\npath = \"x/a.wasm\"\n",
+            "[[plugins]]\npath = \"a.wasm\"\nunknown = 1\n",
+            "[[plugins]]\npath = \"a.wasm\"\ninclude = [\"graph\"]\n",
+            "[[plugins]]\npath = \"a.wasm\"\nrules = { a = \"loud\" }\n",
+            "[[plugins]]\npath = \"a.wasm\"\nrules = { \"bad id\" = \"off\" }\n",
+        ] {
+            assert!(plugins(bad).is_err(), "accepted: {bad}");
+        }
+    }
+
+    #[cfg(not(feature = "plugins"))]
+    #[test]
+    fn plugins_need_the_feature() {
+        let err = plugins("[[plugins]]\npath = \"a.wasm\"\n").unwrap_err();
+        assert!(err.contains("--features plugins"), "{err}");
+    }
+
+    #[test]
+    fn file_kind_names_round_trip() {
+        for k in crate::agents::ALL_INPUTS {
+            assert_eq!(FileKind::parse(k.as_str()), Some(*k));
+        }
     }
 
     #[test]

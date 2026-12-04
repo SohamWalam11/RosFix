@@ -1,0 +1,19 @@
+[package]
+name = "rosfix-plugin-require-use-sim-time"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Example rosfix WebAssembly rule plugin: every launched node must set use_sim_time explicitly."
+license = "MIT OR Apache-2.0"
+
+# Built separately from the rosfix workspace, for wasm32-wasip1:
+#   cargo build --release --target wasm32-wasip1
+[workspace]
+
+[dependencies]
+rosfix-plugin = { path = "../../../crates/rosfix-plugin" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

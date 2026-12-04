@@ -44,7 +44,10 @@ its candidates for the fix assistant instead.
 2. Verify. The fixes are applied in memory and the whole workspace is analysed again. A
    fix is kept only if its finding is gone and no new error-level finding appears in a
    file it touched. If any fix fails, it is dropped and the rest are verified again, up
-   to three rounds.
+   to three rounds. WebAssembly `[[plugins]]` (feature `plugins`) run in their hostbound
+   sandbox during this analysis, on the patched text. They act as an independent check:
+   - a new plugin finding (W001) of any severity in a touched file drops that fix
+   - a plugin that does not finish (W002) drops every fix, because nothing was checked
 3. Diff. The kept fixes are shown as a unified diff.
 4. Apply. With `--write`, each changed file is written to a temporary file in the same
    directory and renamed over the original, so a crash never leaves a half-written file.

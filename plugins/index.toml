@@ -1,0 +1,31 @@
+# The rosfix plugin catalog: `rosfix plugin search <words>` lists these, and
+# `rosfix plugin add <name>` installs one (into tools/, pinned by SHA-256).
+#
+# To list your plugin, open a pull request adding an entry:
+#   name         the name users pass to `rosfix plugin add`
+#   description  one line: what the rule reports
+#   source       github:OWNER/REPO@TAG/ASSET (TAG may be `latest`), or an https:// URL
+#   sha256       optional: the expected hash of the file (recommended with a fixed TAG)
+#   kinds        optional: file kinds the plugin needs (sets `kinds` in rosfix.toml)
+#   include      optional: "params" and/or "manifests", if the plugin reads them
+#   homepage     optional: documentation or source repository
+
+[[plugin]]
+name = "no-hardcoded-ip"
+description = "Hard-coded IPv4 addresses in launch and parameter files (allow prefixes with options.allow)"
+source = "github:SohamWalam11/ros2-safety-lint@latest/no-hardcoded-ip.wasm"
+kinds = ["launch_py", "launch_xml", "launch_yaml", "param_yaml"]
+homepage = "https://github.com/SohamWalam11/ros2-safety-lint/tree/main/examples/plugins/no-hardcoded-ip"
+
+[[plugin]]
+name = "require-use-sim-time"
+description = "Every launched node sets use_sim_time explicitly (simulation stacks)"
+source = "github:SohamWalam11/ros2-safety-lint@latest/require-use-sim-time.wasm"
+kinds = ["manifest"]
+homepage = "https://github.com/SohamWalam11/ros2-safety-lint/tree/main/examples/plugins/require-use-sim-time"
+
+[[plugin]]
+name = "topic-naming"
+description = "Topic names are lowercase snake_case, with a rename fix for string literals"
+source = "github:SohamWalam11/ros2-safety-lint@latest/topic-naming.wasm"
+homepage = "https://github.com/SohamWalam11/ros2-safety-lint/tree/main/examples/plugins/topic-naming"

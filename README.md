@@ -183,6 +183,45 @@ the same or previous line: `# rosfix: ignore[P003]` (also `//` and `<!-- -->`). 
 an existing codebase, run `--write-baseline rosfix-baseline.json` once and
 `--baseline rosfix-baseline.json` afterwards: only new findings are reported.
 
+### Your own rules
+
+Simple team rules need no code. Write them in rosfix.toml; findings are W004:
+
+```toml
+[[custom_rules]]
+id = "sim-time"
+node_requires_param = "use_sim_time"     # also: pattern, node_forbids_param, topic_name,
+                                         #       node_name, package_requires
+```
+
+For anything more, use rule plugins: WebAssembly modules, or plain Python rule files.
+Release binaries run them; a `cargo install` build needs `--features plugins` (Rust 1.97+).
+
+```text
+rosfix plugin search naming          # the plugin catalog
+rosfix plugin add topic-naming       # download, pin by SHA-256, add to rosfix.toml
+rosfix plugin list                   # does each plugin run? findings, time, fuel
+rosfix plugin new my-rule --lang python --template params   # write your own
+rosfix plugin test . tests/fixture --watch                  # check it against `# expect:` markers
+```
+
+Each plugin runs in a sandbox ([hostbound](https://crates.io/crates/hostbound)) with no file,
+network or environment access, and with limits on fuel, time and memory. It reads the
+workspace files as JSON on stdin and writes findings to stdout.
+- Findings are reported as W001.
+- A plugin that fails or hits a limit is reported as W002, at its entry in rosfix.toml,
+  with the line that fixes it.
+- Debug lines from a plugin are W003 (off by default).
+
+Plugin fixes are shown as suggestions. They are written only when the plugin's entry sets
+`allow_fixes = true`, and then only after the same verification rosfix's own fixes get.
+Plugins are written with the `rosfix-plugin` SDK, in Rust
+([crates/rosfix-plugin](crates/rosfix-plugin)) or Python ([sdk/python](sdk/python)).
+
+See [docs/PLUGINS.md](docs/PLUGINS.md) for custom rules, the plugin commands, the protocol
+and a cookbook of ten common rules, and [examples/plugins](examples/plugins) for working
+plugins.
+
 ## Fixes
 
 ### Automatic fixes

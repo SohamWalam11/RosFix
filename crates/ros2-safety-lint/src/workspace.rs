@@ -58,6 +58,41 @@ pub enum FileKind {
     Other,
 }
 
+impl FileKind {
+    /// Stable machine name, used in the WebAssembly plugin protocol and `kinds` filters.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            FileKind::Manifest => "manifest",
+            FileKind::CMakeLists => "cmakelists",
+            FileKind::SetupPy => "setup_py",
+            FileKind::SetupCfg => "setup_cfg",
+            FileKind::LaunchPy => "launch_py",
+            FileKind::LaunchXml => "launch_xml",
+            FileKind::LaunchYaml => "launch_yaml",
+            FileKind::ParamYaml => "param_yaml",
+            FileKind::Rviz => "rviz",
+            FileKind::Urdf => "urdf",
+            FileKind::Cpp => "cpp",
+            FileKind::Python => "python",
+            FileKind::Security => "security",
+            FileKind::BtXml => "bt_xml",
+            FileKind::MoveIt => "moveit",
+            FileKind::GzBridge => "gzbridge",
+            FileKind::Ros1 => "ros1",
+            FileKind::Interface => "interface",
+            FileKind::Other => "other",
+        }
+    }
+
+    /// The kind with machine name `name` ([`FileKind::as_str`]).
+    pub fn parse(name: &str) -> Option<FileKind> {
+        crate::agents::ALL_INPUTS
+            .iter()
+            .copied()
+            .find(|k| k.as_str() == name)
+    }
+}
+
 #[derive(Debug, Default, Clone)]
 pub struct IndexStats {
     pub files_seen: usize,
@@ -615,7 +650,45 @@ pub fn index(root: &Path, config: &Config, opts: &IndexOptions) -> Index {
     for (p, u) in uses {
         ix.packages[p].uses.push(u);
     }
+    add_plugin_config(&mut ix, config);
     ix
+}
+
+/// With WebAssembly plugins configured, the configuration file is loaded as a source so
+/// plugin failures (W002) can point at the plugin's entry. Without a file on disk (a
+/// configuration built in code) an empty placeholder named `rosfix.toml` is used.
+fn add_plugin_config(ix: &mut Index, config: &Config) {
+    if config.plugins.is_empty() {
+        return;
+    }
+    let (rel, abs, text) = match &config.source {
+        Some(src) => {
+            let abs = PathBuf::from(src);
+            let text = std::fs::read_to_string(&abs).unwrap_or_default();
+            (rel_of(&ix.root, &abs), abs, text)
+        }
+        None => ("rosfix.toml".to_string(), PathBuf::new(), String::new()),
+    };
+    if ix.sources.find_by_rel(&rel).is_some() {
+        return;
+    }
+    ix.sources.add(SourceFile::new(rel, abs, text));
+    ix.kinds.push(FileKind::Other);
+    ix.file_pkg.push(None);
+}
+
+impl Index {
+    /// The configuration file loaded by [`add_plugin_config`], if any.
+    pub fn plugin_config_file(&self, config: &Config) -> Option<FileId> {
+        if config.plugins.is_empty() {
+            return None;
+        }
+        let rel = match &config.source {
+            Some(src) => rel_of(&self.root, Path::new(src)),
+            None => "rosfix.toml".to_string(),
+        };
+        self.sources.find_by_rel(&rel)
+    }
 }
 
 /// Packages referenced by launch files (node packages and `$(find-pkg-share …)` paths).

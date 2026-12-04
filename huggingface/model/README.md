@@ -21,67 +21,52 @@ model-index:
           name: Repair-value ranking with abstention
         dataset:
           type: SohamW11/rosfix-knowledge-packs
-          name: rosfix synthetic corruptions, held-out packages and names, fold 0 (answer offered, n=1062)
+          name: rosfix synthetic and real-context corruptions, held-out packages and names, fold 0 (answer offered, n=2161)
           split: test
         metrics:
           - type: accuracy
             name: Correct picks (learned)
-            value: 69.49
+            value: 49.65
           - type: accuracy
             name: Correct picks (lexical baseline)
-            value: 54.14
+            value: 51.74
           - type: error_rate
             name: Wrong picks (learned)
-            value: 0.19
+            value: 0.05
       - task:
           type: text-ranking
           name: Abstention when the answer is absent
         dataset:
           type: SohamW11/rosfix-knowledge-packs
-          name: rosfix synthetic corruptions, held-out packages and names, fold 0 (answer absent, n=729)
+          name: rosfix synthetic and real-context corruptions, held-out packages and names, fold 0 (answer absent, n=679)
           split: test
         metrics:
           - type: accuracy
             name: Correct abstentions (learned)
-            value: 99.31
+            value: 99.85
           - type: accuracy
             name: Correct abstentions (lexical baseline)
-            value: 96.57
-      - task:
-          type: text-ranking
-          name: Wrong edits over all cases
-        dataset:
-          type: SohamW11/rosfix-knowledge-packs
-          name: rosfix synthetic corruptions, held-out packages and names, fold 0 (all, n=1791)
-          split: test
-        metrics:
-          - type: error_rate
-            name: Wrong edits (learned)
-            value: 0.39
-          - type: error_rate
-            name: Wrong edits (lexical baseline)
-            value: 1.68
+            value: 98.09
       - task:
           type: text-ranking
           name: 5-fold cross-validation (pooled)
         dataset:
           type: SohamW11/rosfix-knowledge-packs
-          name: rosfix synthetic corruptions, 5 package folds, name-disjoint (n=3005)
+          name: rosfix synthetic and real-context corruptions, 5 package folds, name-disjoint (n=9547)
           split: test
         metrics:
           - type: accuracy
             name: Correct (learned)
-            value: 43.19
+            value: 56.87
           - type: accuracy
             name: Correct (lexical baseline)
-            value: 26.66
+            value: 43.70
           - type: error_rate
             name: Wrong edits (learned)
-            value: 1.60
+            value: 0.54
           - type: error_rate
             name: Wrong edits (lexical baseline)
-            value: 1.96
----
+            value: 0.57---
 
 # rosfix-assist: fix ranker for ROS 2 configuration errors
 
@@ -125,69 +110,62 @@ ratios, and the option's rank and margin under lexical similarity.
   [knowledge packs](https://huggingface.co/datasets/SohamW11/rosfix-knowledge-packs) (Nav2,
   ros2_controllers, ros2_control, slam_toolbox, robot_localization, …; Humble, Jazzy and Kilted
   branches). They're corrupted the way people get them wrong: typos, double typos,
-  abbreviations, abbreviation+typo, dropped or swapped words, camelCase, plurals.
+  abbreviations, abbreviation+typo, dropped or swapped words, camelCase, plurals (16,456 cases).
+- **Real context:** 10,874 names in the launch and parameter files of 1,462 public ROS 2
+  repositories, corrupted the same way and offered the options rosfix gives at that place
+  (P003: 7,572, L001: 3,302). The mistakes are generated, not collected from users.
 - **"Answer absent" cases:** the same corruptions with the intended name removed from the
   options, plus unrelated names. Every pick there is wrong, and they teach the model to abstain.
-- **Split by package and name:** cases are assigned to 5 folds by package; a run tests on one
-  fold, calibrates on the next and trains on the rest. A held-out case is dropped if its name
-  also occurs in training (packages share many names, e.g. Nav2 base-class parameters). The
-  shipped model is fold 0: 5,619 training, 1,370 calibration and 1,791 held-out cases (4,671
-  more held-out cases shared a name with training and were excluded).
+- **Split by package and name:** cases are assigned to 5 folds by package (real-context cases
+  by repository); a run tests on one fold, calibrates on the next and trains on the rest. A
+  held-out case is dropped if its name also occurs in training. The shipped model is fold 0:
+  12,823 training, 2,021 calibration and 2,840 held-out cases (6,331 more held-out cases
+  shared a name with training and were excluded).
 
 Trained in plain Rust (`rosfix-train`, 40 epochs of Adam on a laptop CPU, deterministic for a
-given seed). Calibration then lowers all scores until the model makes no more wrong edits than
-the lexical ranker on the calibration fold. The weights are written only if, summed over all 5
-folds, the model is right more often than the lexical ranker *and* makes no more wrong edits.
-
+given seed). Calibration then lowers all scores until the model makes at most 0.6 times the
+lexical ranker's wrong edits on the calibration fold (`--calib-ratio 0.6 --max-shift 10`): a
+margin for unseen packages, because with the plain rule (1.0) the model made more wrong edits
+than lexical ranking over the five folds (74 vs. 54). The weights are written only if, summed
+over all 5 folds, the model is right more often than the lexical ranker *and* makes no more
+wrong edits.
 ## Results (held-out packages and names)
 
-Packs rebuilt and model retrained on 24 November 2026. Shipped model (fold 0), correct /
+Retrained on 4 December 2026 with the real-context cases. Shipped model (fold 0), correct /
 abstained / wrong:
 
 | | n | lexical ranker | **this model** |
 |---|---:|---|---|
-| answer offered | 1,062 | 575 / 482 / 5 | **738** / 322 / **2** |
-| answer absent | 729 | — / 704 / 25 | — / **724** / **5** |
-| **all** | 1,791 | 575 / 1,186 / 30 | **738** / 1,046 / **7** |
+| answer offered | 2,161 | **1,118** / 1,042 / 1 | 1,073 / 1,087 / **1** |
+| answer absent | 679 | — / 666 / 13 | — / **678** / **1** |
+| **all** | 2,840 | **1,118** / 1,708 / 14 | 1,073 / 1,765 / **2** |
 
-By corruption type (answer offered):
-
-| corruption | n | lexical | this model |
-|---|---:|---|---|
-| typo | 143 | 69 / 74 / 0 | **133** / 10 / 0 |
-| double typo | 139 | 16 / 123 / 0 | **78** / 61 / 0 |
-| abbreviation | 148 | 67 / 80 / 1 | **110** / 38 / 0 |
-| abbreviation + typo | 138 | 16 / 121 / 1 | **34** / 102 / 2 |
-| plural | 162 | 126 / 36 / 0 | **151** / 11 / 0 |
-| swapped words | 127 | 113 / 14 / 0 | **121** / 6 / 0 |
-| camelCase | 106 | **105** / 1 / 0 | 102 / 4 / 0 |
-| dropped word | 99 | **63** / 33 / 3 | 9 / 90 / 0 |
+The model is calibrated for caution: on fold 0 it is right slightly less often than lexical
+ranking but makes 2 wrong edits instead of 14. It is stronger on typos, double typos,
+abbreviations and plurals, and weaker on camelCase, swapped and dropped words, where it
+abstains instead.
 
 5-fold cross-validation (share of all held-out cases):
 
 | fold | n | lexical correct | learned correct | lexical wrong | learned wrong |
 |---|---:|---:|---:|---:|---:|
-| 0 | 1,791 | 32.1% | **41.2%** | 1.68% | **0.39%** |
-| 1 | 730 | 14.7% | **39.0%** | **2.05%** | 2.88% |
-| 2 | 140 | 25.7% | **52.9%** | **2.14%** | 5.71% |
-| 3 | 38 | 31.6% | **57.9%** | 5.26% | 5.26% |
-| 4 | 306 | 23.2% | **58.5%** | **2.94%** | 3.27% |
-| mean ± sd | | 25.5 ± 7.1% | **49.9 ± 9.2%** | **2.8 ± 1.4%** | 3.5 ± 2.1% |
-| pooled | 3,005 | 26.7% | **43.2%** | 1.96% | **1.60%** |
+| 0 | 2,840 | **39.4%** | 37.8% | 0.49% | **0.07%** |
+| 1 | 1,394 | 31.0% | **51.1%** | **1.08%** | 2.44% |
+| 2 | 1,167 | 46.3% | **74.7%** | **0.60%** | 0.69% |
+| 3 | 2,520 | 57.6% | **83.9%** | **0.16%** | 0.24% |
+| 4 | 1,626 | 38.7% | **40.4%** | 0.86% | **0.12%** |
+| pooled | 9,547 | 43.7% | **56.9%** | 0.57% | **0.54%** |
 
-The model is correct more often than lexical ranking in every fold. It makes fewer wrong edits
-overall (48 vs. 59 pooled), but more in folds 1, 2 and 4; folds 2 and 3 are small. It is weaker
-on dropped words, where it abstains instead. Abstaining is always safe, because the finding is
-still reported, and every pick is verified by re-analysis.
+Pooled, the model is right 5,429 times against 4,172 and makes 52 wrong edits against 54. Fold 1
+still makes more wrong edits than lexical ranking. Abstaining is always safe, because the
+finding is still reported, and every pick is verified by re-analysis.
 
-On the rosfix mutation benchmark (faults injected at real sites in 12 ROS 2 repositories) it
-fixed all 28 misspelled executable names (lexical: 12) and all 3 abbreviated parameter keys
-(lexical: 3). Both rankers abstained on all 20 misspelled parameter keys.
-
+The previous model (synthetic cases only) fixed all 28 misspelled executable names of the
+rosfix mutation benchmark (lexical: 12); the benchmark has not been re-run with this model.
 ## Limitations
 
-The corruptions are synthetic. The accuracy above measures these *kinds* of mistakes, not
-recall on bugs in the wild. The model ranks only the options rosfix offers, so it can't fix a
+The corruptions are generated, also in the real-context cases. The accuracy above measures
+these *kinds* of mistakes, not recall on bugs in the wild. The model ranks only the options rosfix offers, so it can't fix a
 value when the intended name isn't among them (it abstains instead).
 
 ## Use
@@ -197,8 +175,9 @@ cargo install rosfix         # Rust 1.88+; PyPI wheels follow with v0.2.3
 rosfix fix --assist          # preview assisted fixes
 ```
 
-Reproduce the weights: `cargo run --release -p ros2-safety-mutate --bin rosfix-train` in the
-source repository.
+Reproduce the weights in the source repository:
+`cargo run --release -p ros2-safety-mutate --bin rosfix-train -- --data real_cases.jsonl --calib-ratio 0.6 --max-shift 10`.
+The real-context cases (`real_cases.jsonl`, 23 MB) are not published yet.
 
 ## Citation
 

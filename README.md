@@ -208,21 +208,27 @@ knows (declared parameters, `<ros2_control>` joints, URDF frames, executables, e
 network. It has 289 weights and 32 normalisation constants (about 1.3 KB), compiled into the
 binary, and needs no model files, ML runtime, GPU or network. It scores a finding in microseconds.
 
-It is evaluated on held-out packages **and** names: a test case is dropped if its name also occurs
-in training, because packages share many names. On the shipped model's held-out cases it picks the
-right value in 69.5% of cases against 54.1% for plain lexical ranking, and makes 7 wrong picks in
-1,791 cases against 30. It also abstains when none of the options is the intended one (for
-example a remap of a name the node never uses).
+It is trained on 16,456 misspellings of names from the knowledge packs and 10,874
+**real-context cases**: names in launch and parameter files of 1,462 public ROS 2 repositories,
+misspelled the same way, with the options rosfix offers at that place. The mistakes are
+generated, not collected from users. It is
+evaluated on held-out packages **and** names: a test case is dropped if its name also occurs in
+training, because packages share many names. It also abstains when none of the options is the
+intended one (for example a remap of a name the node never uses).
 
-| held-out (shipped model) | cases | lexical: correct / abstain / wrong | learned: correct / abstain / wrong |
+Over 5 package folds (9,547 held-out cases, synthetic and real) it picks the right value 5,429
+times against 4,172 for plain lexical ranking, and makes 52 wrong picks against 54. It is
+calibrated for caution: on the shipped model's own held-out cases it is right slightly less often
+than lexical ranking but makes 2 wrong picks instead of 14. Fold 1 remains its weak spot, with
+more wrong picks than lexical ranking (2.4% vs 1.1%).
+
+| held-out (shipped model, fold 0) | cases | lexical: correct / abstain / wrong | learned: correct / abstain / wrong |
 |---|---:|---|---|
-| right answer offered | 1,062 | 575 / 482 / 5 | **738** / 322 / **2** |
-| right answer absent (any pick is wrong) | 729 | 0 / 704 / 25 | 0 / **724** / **5** |
+| right answer offered | 2,161 | 1,118 / 1,042 / 1 | 1,073 / 1,087 / **1** |
+| right answer absent (any pick is wrong) | 679 | 0 / 666 / 13 | 0 / **678** / **1** |
 
-Over 5 package folds (3,005 held-out cases) it is correct 43.2% of the time against 26.7% and
-makes 48 wrong picks against 59. It is correct more often in every fold, but in 3 of the 5 folds
-it makes slightly more wrong picks than lexical ranking. On the mutation benchmark below it fixed
-all 28 misspelled executable names (lexical: 12).
+The previous model (trained on synthetic cases only) fixed all 28 misspelled executable names of
+the mutation benchmark below (lexical: 12); that benchmark has not been re-run with this one.
 
 The assistant only chooses among real options, never invents text, and abstains unless there is a
 clear winner. Every choice is verified by re-analysis. Because verification cannot prove intent,
@@ -358,6 +364,13 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 ([comparison](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/research/data/s2_rerun_2026-11-25_fix.md)).
 
 ## Milestones
+
+**4 December 2026**
+- **Fix ranker retrained with real context**: 10,874 names from 1,462 public ROS 2 repositories
+  join the 16,456 synthetic cases. Calibrated with a safety margin (`--calib-ratio 0.6`), it passes
+  the release gate over 9,547 held-out cases: 5,429 correct picks against 4,172 for lexical
+  ranking, with 52 wrong picks against 54. Without the margin it was right more often (6,923) but
+  made more wrong picks (74), and was not shipped.
 
 **25 November 2026**
 - **Released v0.2.3** on [crates.io](https://crates.io/crates/rosfix),

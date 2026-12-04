@@ -45,17 +45,40 @@ shipped model.
 1. Train listwise (cross-entropy over options + "none") with Adam.
 2. Calibrate on the calibration fold: lower all scores (raise the relative
    attractiveness of "none") until the learned ranker makes no more wrong edits than the
-   lexical ranker.
+   lexical ranker. `--calib-ratio R` asks for at most R times the lexical ranker's wrong
+   edits, a margin for unseen packages; `--max-shift S` raises the limit of the lowering
+   (default 4.0).
 3. Report fold 0's held-out results per corruption type, and all 5 folds (mean ± sd), against
    the lexical ranker with the runtime's abstention rule.
 4. **Write the weights only if**, summed over all folds, the learned ranker is right more often
    than the lexical one **and** makes no more wrong edits (counting picks on "answer absent"
    cases as wrong). `--force` overrides.
 
-Current result (24 Nov 2026, [`paper/data/rosfix_train_2026-11-24.txt`](../paper/data/rosfix_train_2026-11-24.txt)):
-fold 0 is correct on 738 of 1,062 answer-offered cases (lexical 575) with 7 wrong edits in
-1,791 cases (lexical 30). Pooled over the folds it makes 48 wrong edits vs. 59, but more than
-lexical ranking in folds 1, 2 and 4.
+Current model (4 Dec 2026): trained with the real-context cases of
+`research/data/tiers/real_cases.jsonl` (10,874 names in 1,462 repositories, misspelled with the
+same corruptions and offered the options rosfix gives at that place; written by
+`rosfix-bench --tier-cases`; 23 MB, not in the repository yet) besides the synthetic ones:
+
+    rosfix-train --data research/data/tiers/real_cases.jsonl --calib-ratio 0.6 --max-shift 10
+
+| calibration | correct (5 folds) | wrong edits | gate |
+|---|---:|---:|---|
+| lexical ranker | 4,172 | 54 | |
+| ratio 1.0, shift ≤ 4 (old default) | 6,923 | 74 | fails |
+| ratio 0.9 | 6,345 | 67 | fails |
+| ratio 0.7 | 5,854 | 58 | fails |
+| **ratio 0.6 (shipped)** | **5,429** | **52** | passes |
+| ratio 0.4 | 4,773 | 46 | passes |
+
+9,547 name-disjoint held-out cases. Fold 0 (shipped) is correct on 1,073 of 2,161
+answer-offered cases (lexical 1,118) with 2 wrong edits in 2,840 (lexical 14). Fold 1 still
+makes more wrong edits than lexical ranking (2.44% vs 1.08%): a uniform score shift cannot
+remove its confident wrong picks.
+
+Previous model (24 Nov 2026, synthetic cases only,
+[`paper/data/rosfix_train_2026-11-24.txt`](../paper/data/rosfix_train_2026-11-24.txt)): fold 0
+correct on 738 of 1,062 answer-offered cases (lexical 575) with 7 wrong edits in 1,791 cases
+(lexical 30); pooled 48 wrong edits vs. 59.
 
 Wrong picks are the number to drive down: abstaining is always safe, because the finding is still
 reported. Every pick is also verified by re-analysis, and assisted fixes are written only
@@ -63,4 +86,5 @@ with `--fix --write --accept-assist`.
 
 Limitations: the synthetic corruptions are designed by us, so held-out accuracy measures
 how well the ranker handles *these kinds* of mistakes, not a recall estimate for real-world
-bugs. Adding mined real fixes (`--data mined.jsonl`) is the way to close that gap.
+bugs. The real-context cases put those corruptions into real files and option sets, but the
+mistakes are still generated; mined real fixes (`--data mined.jsonl`) close that gap.

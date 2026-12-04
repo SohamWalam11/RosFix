@@ -40,6 +40,17 @@ pub enum PluginCmd {
         #[arg(long, short = 'C', default_value = ".")]
         workspace: PathBuf,
     },
+    /// Fetch plugins again from where `plugin add` got them, and re-pin the ones that changed
+    Update {
+        /// Plugin names [default: all with a recorded source]
+        names: Vec<String>,
+        /// Only report what would change
+        #[arg(long)]
+        check: bool,
+        /// Workspace
+        #[arg(long, short = 'C', default_value = ".")]
+        workspace: PathBuf,
+    },
     /// Search the plugin catalog
     Search {
         /// Words that must all appear in the name or description (none: list all)
@@ -194,6 +205,38 @@ fn with_plugins(cmd: PluginCmd) -> Result<ExitCode, String> {
                 println!("{name}: {path} sha256 = {sha}");
             }
             Ok(ExitCode::SUCCESS)
+        }
+        PluginCmd::Update {
+            names,
+            check,
+            workspace,
+        } => {
+            use rosfix::plugin_manage::Update;
+            let mut changed = 0;
+            for (name, u) in rosfix::plugin_manage::update(&workspace, &names, check)? {
+                match u {
+                    Update::Current => println!("{name}: up to date"),
+                    Update::NoSource => {
+                        println!("{name}: no `source` recorded (added from a local file); skipped")
+                    }
+                    Update::Changed { old, new } => {
+                        changed += 1;
+                        let old = if old.is_empty() {
+                            "missing"
+                        } else {
+                            &old[..12]
+                        };
+                        let verb = if check { "would update" } else { "updated" };
+                        println!("{name}: {verb} ({old}… -> {}…)", &new[..12]);
+                    }
+                }
+            }
+            // `--check` fails when something is out of date, for CI.
+            Ok(if check && changed > 0 {
+                ExitCode::from(1)
+            } else {
+                ExitCode::SUCCESS
+            })
         }
         PluginCmd::Search { words } => {
             let index = rosfix::plugin_manage::load_index()?;

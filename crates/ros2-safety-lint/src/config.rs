@@ -449,6 +449,9 @@ pub struct RawPlugin {
     pub allow_fixes: bool,
     /// For a `.py` plugin: a Python runtime component to use instead of the released one.
     pub runtime: Option<String>,
+    /// Where `rosfix plugin add` got the file (a catalog name, URL or `github:` source);
+    /// `rosfix plugin update` fetches it again from there.
+    pub source: Option<String>,
 }
 
 /// A validated WebAssembly rule plugin. Limits left unset use the plugin runner's defaults.

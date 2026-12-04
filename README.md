@@ -201,6 +201,7 @@ Release binaries run them; a `cargo install` build needs `--features plugins` (R
 rosfix plugin search naming          # the plugin catalog
 rosfix plugin add topic-naming       # download, pin by SHA-256, add to rosfix.toml
 rosfix plugin list                   # does each plugin run? findings, time, fuel
+rosfix plugin update                 # fetch new versions, re-pin them
 rosfix plugin new my-rule --lang python --template params   # write your own
 rosfix plugin test . tests/fixture --watch                  # check it against `# expect:` markers
 ```

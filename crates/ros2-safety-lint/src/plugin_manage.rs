@@ -162,11 +162,12 @@ pub struct Added {
 /// Adds a plugin to the workspace at `root`: puts the file under `tools/` (a path already
 /// inside the workspace is referenced where it is), and appends a `[[plugins]]` entry
 /// pinned to its SHA-256 to rosfix.toml (created if missing), keeping existing comments.
+/// A source as given (a path, URL, `github:` source) or, failing that, a catalog name
+/// resolved to its entry.
 #[cfg(feature = "plugins")]
-pub fn add(root: &Path, source: &str, name: Option<&str>) -> Result<Added, String> {
-    let mut notes = Vec::new();
-    let (src, entry) = match parse_source(source)? {
-        Some(s) => (s, None),
+fn resolve(source: &str) -> Result<(Source, Option<IndexEntry>), String> {
+    match parse_source(source)? {
+        Some(s) => Ok((s, None)),
         None => {
             let index = load_index()?;
             let e = index
@@ -177,9 +178,36 @@ pub fn add(root: &Path, source: &str, name: Option<&str>) -> Result<Added, Strin
                 })?;
             let s = parse_source(&e.source)?
                 .ok_or_else(|| format!("catalog entry `{}` has an unusable source", e.name))?;
-            (s, Some(e))
+            Ok((s, Some(e)))
         }
-    };
+    }
+}
+
+/// The bytes of a URL source, downloaded next to the workspace and then removed.
+#[cfg(feature = "plugins")]
+fn fetch(root_abs: &Path, url: &str, file: &str) -> Result<Vec<u8>, String> {
+    let tmp = root_abs.join(format!(".rosfix-download-{file}.part"));
+    download(url, &tmp, MAX_PLUGIN_BYTES)?;
+    let bytes = std::fs::read(&tmp).map_err(|e| e.to_string());
+    let _ = std::fs::remove_file(&tmp);
+    bytes
+}
+
+/// Refuses bytes that disagree with the catalog's hash.
+#[cfg(feature = "plugins")]
+fn check_catalog_hash(entry: Option<&IndexEntry>, sha: &str) -> Result<(), String> {
+    match entry.and_then(|e| e.sha256.as_deref()) {
+        Some(expected) if !expected.eq_ignore_ascii_case(sha) => Err(format!(
+            "the download has sha256 {sha}, but the catalog lists {expected}"
+        )),
+        _ => Ok(()),
+    }
+}
+
+#[cfg(feature = "plugins")]
+pub fn add(root: &Path, source: &str, name: Option<&str>) -> Result<Added, String> {
+    let mut notes = Vec::new();
+    let (src, entry) = resolve(source)?;
     let file = file_name(&src)?;
     let root_abs = std::path::absolute(root).map_err(|e| e.to_string())?;
     let (rel, bytes) = match &src {
@@ -191,22 +219,11 @@ pub fn add(root: &Path, source: &str, name: Option<&str>) -> Result<Added, Strin
                 Err(_) => (format!("tools/{file}"), bytes),
             }
         }
-        Source::Url(u) => {
-            let tmp = root_abs.join(format!(".rosfix-download-{file}.part"));
-            download(u, &tmp, MAX_PLUGIN_BYTES)?;
-            let bytes = std::fs::read(&tmp).map_err(|e| e.to_string());
-            let _ = std::fs::remove_file(&tmp);
-            (format!("tools/{file}"), bytes?)
-        }
+        Source::Url(u) => (format!("tools/{file}"), fetch(&root_abs, u, &file)?),
     };
     let sha = crate::plugin_kit::sha256_hex(&bytes);
-    if let Some(expected) = entry.as_ref().and_then(|e| e.sha256.as_deref()) {
-        if !expected.eq_ignore_ascii_case(&sha) {
-            return Err(format!(
-                "the download has sha256 {sha}, but the catalog lists {expected}; nothing was added"
-            ));
-        }
-    } else if entry.is_some() {
+    check_catalog_hash(entry.as_ref(), &sha).map_err(|e| format!("{e}; nothing was added"))?;
+    if entry.as_ref().is_some_and(|e| e.sha256.is_none()) {
         notes.push(format!(
             "the catalog lists no hash for `{source}`; pinned what was downloaded ({})",
             &sha[..12]
@@ -229,7 +246,9 @@ pub fn add(root: &Path, source: &str, name: Option<&str>) -> Result<Added, Strin
         kinds.clone_from(&e.kinds);
         include.clone_from(&e.include);
     }
-    let new_text = add_entry(&text, &rel, name, &sha, &kinds, &include)?;
+    // Remote sources are recorded so `rosfix plugin update` can fetch them again.
+    let recorded = matches!(src, Source::Url(_)).then_some(source);
+    let new_text = add_entry(&text, &rel, name, &sha, &kinds, &include, recorded)?;
     // Validate the result as rosfix would load it.
     let raw: crate::config::RawConfig =
         toml::from_str(&new_text).map_err(|e| format!("rosfix.toml: {e}"))?;
@@ -271,6 +290,7 @@ fn add_entry(
     sha: &str,
     kinds: &[String],
     include: &[String],
+    source: Option<&str>,
 ) -> Result<String, String> {
     use toml_edit::{value, Array, ArrayOfTables, DocumentMut, Item, Table};
     let mut doc: DocumentMut = text.parse().map_err(|e| format!("rosfix.toml: {e}"))?;
@@ -291,6 +311,9 @@ fn add_entry(
         t["name"] = value(n);
     }
     t["sha256"] = value(sha);
+    if let Some(s) = source {
+        t["source"] = value(s);
+    }
     let list = |v: &[String]| {
         let mut a = Array::new();
         for k in v {
@@ -339,6 +362,83 @@ pub fn pin(root: &Path, names: &[String]) -> Result<Vec<(String, String, String)
     std::fs::write(&toml_path, doc.to_string())
         .map_err(|e| format!("{}: {e}", toml_path.display()))?;
     Ok(done)
+}
+
+/// What `rosfix plugin update` found for one plugin.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Update {
+    /// The source serves the file the workspace already has.
+    Current,
+    /// A different file: the old and new SHA-256 (written unless only checking).
+    Changed { old: String, new: String },
+    /// No `source` recorded (added from a local file, or by hand).
+    NoSource,
+}
+
+/// Fetches each named plugin (all when `names` is empty) again from its recorded `source`.
+/// A changed file replaces the old one and is pinned to its new hash, unless `check_only`.
+#[cfg(feature = "plugins")]
+pub fn update(
+    root: &Path,
+    names: &[String],
+    check_only: bool,
+) -> Result<Vec<(String, Update)>, String> {
+    use toml_edit::{value, DocumentMut};
+    let toml_path = root.join("rosfix.toml");
+    let text =
+        std::fs::read_to_string(&toml_path).map_err(|e| format!("{}: {e}", toml_path.display()))?;
+    let config = crate::config::Config::load_from_dir(root)?;
+    let mut doc: DocumentMut = text.parse().map_err(|e| format!("rosfix.toml: {e}"))?;
+    let tables = doc
+        .get_mut("plugins")
+        .and_then(|p| p.as_array_of_tables_mut())
+        .ok_or("rosfix.toml lists no [[plugins]]")?;
+    let root_abs = std::path::absolute(root).map_err(|e| e.to_string())?;
+    let mut out = Vec::new();
+    // Fetch everything first, so one failed download changes nothing.
+    let mut writes = Vec::new();
+    for (t, spec) in tables.iter_mut().zip(&config.plugins) {
+        if !names.is_empty() && !names.contains(&spec.name) {
+            continue;
+        }
+        let Some(source) = t.get("source").and_then(|s| s.as_str()).map(str::to_owned) else {
+            out.push((spec.name.clone(), Update::NoSource));
+            continue;
+        };
+        let (src, entry) = resolve(&source)?;
+        let Source::Url(url) = &src else {
+            out.push((spec.name.clone(), Update::NoSource));
+            continue;
+        };
+        let file = file_name(&src)?;
+        let bytes = fetch(&root_abs, url, &file).map_err(|e| format!("{}: {e}", spec.name))?;
+        let new = crate::plugin_kit::sha256_hex(&bytes);
+        check_catalog_hash(entry.as_ref(), &new).map_err(|e| format!("{}: {e}", spec.name))?;
+        let dest = root.join(&spec.path);
+        let old = std::fs::read(&dest)
+            .map(|b| crate::plugin_kit::sha256_hex(&b))
+            .unwrap_or_default();
+        if old == new {
+            out.push((spec.name.clone(), Update::Current));
+            continue;
+        }
+        if !check_only {
+            t["sha256"] = value(new.as_str());
+            writes.push((dest, bytes));
+        }
+        out.push((spec.name.clone(), Update::Changed { old, new }));
+    }
+    if let Some(missing) = names.iter().find(|n| !out.iter().any(|d| &d.0 == *n)) {
+        return Err(format!("no plugin named `{missing}` in rosfix.toml"));
+    }
+    for (dest, bytes) in &writes {
+        std::fs::write(dest, bytes).map_err(|e| format!("{}: {e}", dest.display()))?;
+    }
+    if !writes.is_empty() {
+        std::fs::write(&toml_path, doc.to_string())
+            .map_err(|e| format!("{}: {e}", toml_path.display()))?;
+    }
+    Ok(out)
 }
 
 /// Downloads `url` to `dest` through the download helper.
@@ -498,5 +598,41 @@ source = "github:SohamWalam11/ros2-safety-lint@latest/topic-naming.wasm"
         let text = std::fs::read_to_string(root.join("rosfix.toml")).unwrap();
         assert!(text.contains(&pinned[0].2) && !text.contains(&added.sha256));
         assert!(pin(&root, &["nope".into()]).is_err());
+    }
+
+    #[cfg(feature = "plugins")]
+    #[test]
+    fn remote_sources_are_recorded_and_local_ones_are_not_updated() {
+        let text = add_entry(
+            "",
+            "tools/x.wasm",
+            None,
+            &"a".repeat(64),
+            &[],
+            &[],
+            Some("github:o/r@latest/x.wasm"),
+        )
+        .unwrap();
+        assert!(
+            text.contains("source = \"github:o/r@latest/x.wasm\""),
+            "{text}"
+        );
+        let raw: crate::config::RawConfig = toml::from_str(&text).unwrap();
+        assert_eq!(
+            raw.plugins[0].source.as_deref(),
+            Some("github:o/r@latest/x.wasm")
+        );
+
+        let d = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(d.path().join("tools")).unwrap();
+        std::fs::write(d.path().join("tools/y.wasm"), b"\0asm\x01\0\0\0").unwrap();
+        std::fs::write(
+            d.path().join("rosfix.toml"),
+            "[[plugins]]\npath = \"tools/y.wasm\"\n",
+        )
+        .unwrap();
+        let got = update(d.path(), &[], false).unwrap();
+        assert_eq!(got, [("y".to_string(), Update::NoSource)]);
+        assert!(update(d.path(), &["nope".into()], false).is_err());
     }
 }

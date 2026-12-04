@@ -137,13 +137,22 @@ rosfix plugin add ./build/my_rule.wasm           # a file (or a .py rule file)
 rosfix plugin add https://example.com/rule.wasm  # an https URL
 rosfix plugin add github:owner/repo@v1.2/rule.wasm   # a release asset; @latest for the newest
 rosfix plugin list                               # what is configured, and does it run?
+rosfix plugin update                             # fetch new versions and re-pin them
 ```
 
 `add` copies the file into `tools/` (a file already inside the workspace stays where it
 is), checks that it is WebAssembly, and appends a `[[plugins]]` entry to rosfix.toml pinned
-to the file's SHA-256. Comments and formatting in rosfix.toml are kept. A catalog entry that
-publishes a hash is checked against it. Downloads happen only in `add`; analysis never
-touches the network.
+to the file's SHA-256. For a download it also records `source`, the catalog name, URL or
+`github:` source it came from. Comments and formatting in rosfix.toml are kept. A catalog
+entry that publishes a hash is checked against it. Downloads happen only in `add` and
+`update`; analysis never touches the network.
+
+`rosfix plugin update [NAME...]` fetches each plugin again from its `source`. A changed
+file replaces the one in `tools/` and its `sha256` is updated, so the change shows up in
+review as a diff of rosfix.toml. Sources such as `github:owner/repo@latest/rule.wasm` pick
+up new releases; a fixed tag only changes if the asset was replaced. `--check` only reports
+what would change and exits with code 1 if anything would, which suits a scheduled CI job.
+Plugins added from a local file have no `source` and are skipped.
 
 `rosfix plugin list` runs every configured plugin on the workspace and shows, per plugin,
 whether it ran, its findings, time and fuel used against its limit, and the rules it

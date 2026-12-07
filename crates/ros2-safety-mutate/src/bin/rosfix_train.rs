@@ -8,7 +8,10 @@
 //!   Some cases deliberately leave the right answer out, so the ranker learns to answer
 //!   "none of these" instead of picking the least bad option.
 //! - **JSONL** (optional, `--data f.jsonl`): `{"current", "options", "answer", "repo"}` lines,
-//!   e.g. from `rosfix-bench --emit-dataset` or `training/mine_fixes.py`.
+//!   e.g. from `rosfix-bench --emit-dataset` or `training/mine_fixes.py`. With `"answer": null`
+//!   (the right name is not among the options) the line must name it in `"target"`;
+//!   `rosfix-bench --tier-cases` writes such lines, with `"rule"` and `"context"`.
+//!   `--no-synthetic` trains and evaluates on these lines alone.
 //!
 //! Evaluation is on held-out packages/repositories **and names**: a held-out case whose name
 //! also occurs in training is dropped (packages share names, e.g. Nav2 base-class parameters).
@@ -20,7 +23,12 @@
 //! `--dump-tier cases.jsonl` writes the same cases with their rule, source context and the
 //! exact input texts for the downloadable tiers, and exits without training.
 //!
-//! Usage: rosfix-train [--data f.jsonl]... [--epochs N] [--seed N] [--out learned_weights.rs] [--force] [--dump-tier cases.jsonl] [--decisions held_out.jsonl] [--base-scores scores.jsonl]
+//! Calibration lowers every score until the learned ranker makes no more wrong edits than the
+//! lexical one on a calibration fold. `--calib-ratio R` asks for at most R times as many
+//! (R < 1 leaves a safety margin for unseen packages) and `--max-shift S` raises the limit of
+//! that lowering (default 4.0).
+//!
+//! Usage: rosfix-train [--data f.jsonl]... [--no-synthetic] [--calib-ratio R] [--max-shift S] [--epochs N] [--seed N] [--out learned_weights.rs] [--force] [--dump-tier cases.jsonl] [--decisions held_out.jsonl] [--base-scores scores.jsonl]
 
 use rosfix::assist::learned::{features, Weights, N_FEATURES, N_HIDDEN};
 use rosfix::assist::{decide, decide_lexical, lexical, TOP_K};
@@ -433,18 +441,23 @@ fn jsonl(path: &PathBuf) -> Vec<Case> {
         let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else {
             continue;
         };
-        let (Some(cur), Some(opts), Some(ans)) = (
-            v["current"].as_str(),
-            v["options"].as_array(),
-            v["answer"].as_u64(),
-        ) else {
+        let (Some(cur), Some(opts)) = (v["current"].as_str(), v["options"].as_array()) else {
             continue;
         };
         let options: Vec<String> = opts
             .iter()
             .filter_map(|o| o.as_str().map(str::to_string))
             .collect();
-        let Some(answer) = options.get(ans as usize).cloned() else {
+        // The right name: the answer's option, or `target` when it is not offered.
+        let answer = match v["answer"].as_u64() {
+            Some(a) => match options.get(a as usize) {
+                Some(o) => Some(o.clone()),
+                None => continue,
+            },
+            None if v["answer"].is_null() => None,
+            None => continue,
+        };
+        let Some(target) = answer.clone().or(v["target"].as_str().map(str::to_string)) else {
             continue;
         };
         let repo = v["repo"].as_str().unwrap_or("?");
@@ -452,10 +465,10 @@ fn jsonl(path: &PathBuf) -> Vec<Case> {
         if let Some(mut c) = make_case(
             &format!("data:{op}"),
             fold_of(repo),
-            &answer,
+            &target,
             cur.to_string(),
             &options,
-            Some(&answer),
+            answer.as_deref(),
         ) {
             c.rule = v["rule"].as_str().unwrap_or("P003").to_string();
             c.context = v["context"].as_str().unwrap_or("").to_string();
@@ -636,7 +649,16 @@ struct FoldRun {
 
 /// Trains on all folds except `test` and `test + 1`, calibrates on `test + 1`, evaluates on
 /// `test`. Calibration and test keep only cases whose name never occurs in training.
-fn run_fold(cases: &[Case], test: u8, epochs: usize, rng: &mut Rng) -> FoldRun {
+/// How calibration lowers the scores: until the learned ranker makes at most `ratio` times
+/// the lexical ranker's wrong edits on the calibration fold, in steps of 0.1 up to
+/// `max_shift`. The defaults (1.0, 4.0) reproduce the weights trained before these options.
+#[derive(Clone, Copy)]
+struct Calib {
+    ratio: f32,
+    max_shift: f32,
+}
+
+fn run_fold(cases: &[Case], test: u8, epochs: usize, calib_opts: Calib, rng: &mut Rng) -> FoldRun {
     let calib = (test + 1) % FOLDS;
     let train_set: Vec<&Case> = cases
         .iter()
@@ -657,14 +679,15 @@ fn run_fold(cases: &[Case], test: u8, epochs: usize, rng: &mut Rng) -> FoldRun {
 
     // Calibration on unseen packages and names: lower every score (i.e. make "none of
     // these" more attractive) until the learned ranker makes no more wrong edits than the
-    // lexical ranker.
+    // lexical ranker (times `ratio`, see `Calib`).
     let base_b2 = w.b2;
     let mut shift = 0.0f32;
-    for k in 0..=40 {
+    let steps = (calib_opts.max_shift * 10.0).round() as u32;
+    for k in 0..=steps {
         shift = k as f32 * 0.1;
         w.b2 = base_b2 - shift;
         let t = evaluate(&w, &calib_set)["ALL"];
-        if Tally::wrong(t.learned) <= Tally::wrong(t.lex) {
+        if Tally::wrong(t.learned) as f32 <= calib_opts.ratio * Tally::wrong(t.lex) as f32 {
             break;
         }
     }
@@ -787,6 +810,11 @@ fn main() {
     let mut dump_tier: Option<PathBuf> = None;
     let mut decisions: Option<PathBuf> = None;
     let mut base_scores: Option<PathBuf> = None;
+    let mut no_synthetic = false;
+    let mut calib = Calib {
+        ratio: 1.0,
+        max_shift: 4.0,
+    };
     let mut out = PathBuf::from(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../ros2-safety-lint/src/assist/learned_weights.rs"
@@ -804,14 +832,21 @@ fn main() {
             "--dump-tier" => dump_tier = Some(PathBuf::from(val())),
             "--decisions" => decisions = Some(PathBuf::from(val())),
             "--base-scores" => base_scores = Some(PathBuf::from(val())),
+            "--no-synthetic" => no_synthetic = true,
+            "--calib-ratio" => calib.ratio = val().parse().unwrap_or(calib.ratio),
+            "--max-shift" => calib.max_shift = val().parse().unwrap_or(calib.max_shift),
             _ => {
-                eprintln!("usage: rosfix-train [--data f.jsonl]... [--epochs N] [--seed N] [--per-name N] [--out file.rs] [--force]");
+                eprintln!("usage: rosfix-train [--data f.jsonl]... [--no-synthetic] [--calib-ratio R] [--max-shift S] [--epochs N] [--seed N] [--per-name N] [--out file.rs] [--force] [--dump-tier f.jsonl] [--decisions f.jsonl] [--base-scores f.jsonl]");
                 std::process::exit(2);
             }
         }
     }
     let mut rng = Rng(seed);
-    let mut cases = synthetic(&mut rng, per_name);
+    let mut cases = if no_synthetic {
+        Vec::new()
+    } else {
+        synthetic(&mut rng, per_name)
+    };
     for d in &data {
         cases.extend(jsonl(d));
     }
@@ -829,7 +864,7 @@ fn main() {
             } else {
                 Rng(seed ^ (0x9e37_79b9 * k as u64))
             };
-            run_fold(&cases, k, epochs, &mut fold_rng)
+            run_fold(&cases, k, epochs, calib, &mut fold_rng)
         })
         .collect();
     let shipped = &runs[0];

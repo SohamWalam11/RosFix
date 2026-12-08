@@ -1051,3 +1051,13 @@ fn several_plugins_run_in_parallel_with_stable_results() {
         assert_eq!(messages(&run(t.path())), first);
     }
 }
+
+#[test]
+fn precompile_compiles_a_module_or_says_why_not() {
+    let t = workspace(LAUNCH, TOML, &printer(FINDING));
+    rosfix::agents::plugins::precompile(&t.path().join("tools/demo.wat")).unwrap();
+    let err = rosfix::agents::plugins::precompile(&t.path().join("tools/none.wasm")).unwrap_err();
+    assert!(err.contains("none.wasm"), "{err}");
+    std::fs::write(t.path().join("tools/bad.wat"), "(module (func").unwrap();
+    assert!(rosfix::agents::plugins::precompile(&t.path().join("tools/bad.wat")).is_err());
+}

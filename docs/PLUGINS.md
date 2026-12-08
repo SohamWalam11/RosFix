@@ -312,6 +312,9 @@ rosfix release pins by hash. Install it once:
 rosfix plugin install-runtime
 ```
 
+It also compiles the runtime into the compilation cache, so the first `.py` plugin run
+loads compiled code instead of compiling CPython.
+
 The rule runs in the same sandbox as any plugin. Python plugins get higher default limits
 (see [Limits](#limits-and-what-they-protect)). The template's `tests/` run the rule with
 plain `pytest`, without WebAssembly. To ship a standalone component instead of a `.py`

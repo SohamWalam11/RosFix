@@ -58,7 +58,7 @@ impl Agent for PluginsAgent {
 }
 
 #[cfg(feature = "plugins")]
-pub use runner::{input_json, run_with_stats, DeclaredRule, RunStats};
+pub use runner::{input_json, precompile, run_with_stats, DeclaredRule, RunStats};
 
 #[cfg(feature = "plugins")]
 mod runner {
@@ -259,6 +259,33 @@ mod runner {
         // stdio, clocks and randomness only: no preopened directories, no environment.
         p.enable_wasi().args = vec![spec.name.clone()];
         p
+    }
+
+    /// Compiles the module at `path` with default limits, which fills Wasmtime's on-disk
+    /// compilation cache: the first analysis that runs it then loads compiled code. Used
+    /// for the Python runtime by `rosfix plugin install-runtime`.
+    pub fn precompile(path: &std::path::Path) -> Result<std::time::Duration, String> {
+        let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let spec = PluginSpec {
+            name: "precompile".into(),
+            path: path.display().to_string(),
+            kinds: Vec::new(),
+            fuel: None,
+            timeout_ms: None,
+            memory_mb: None,
+            sha256: None,
+            options_json: "{}".into(),
+            include_params: false,
+            include_manifests: false,
+            rule_settings: Vec::new(),
+            allow_fixes: false,
+            runtime: None,
+            cache: true,
+        };
+        let policy = policy(&spec, is_component(&bytes));
+        let started = std::time::Instant::now();
+        load(path.to_path_buf(), bytes, policy)?;
+        Ok(started.elapsed())
     }
 
     fn load(path: PathBuf, bytes: Vec<u8>, policy: Policy) -> Result<Arc<Loaded>, String> {

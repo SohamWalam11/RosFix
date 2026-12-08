@@ -11,14 +11,16 @@ pub enum Lang {
     Rust,
     /// A rule file run on rosfix's Python runtime (or built into a component).
     Python,
+    /// JavaScript, bundled with esbuild into a component with jco (componentize-js).
+    Js,
 }
 
 /// Where the template gets the SDK from.
 #[derive(Debug, Clone)]
 pub enum Sdk {
-    /// crates.io / PyPI.
+    /// crates.io / PyPI / npm.
     Published,
-    /// A local checkout of `crates/rosfix-plugin` (or `sdk/python`).
+    /// A local checkout of `crates/rosfix-plugin` (or `sdk/python`, `sdk/js`).
     Path(PathBuf),
 }
 
@@ -61,6 +63,9 @@ struct Starter {
     py_import: &'static str,
     py_body: &'static str,
     py_test: &'static str,
+    js_import: &'static str,
+    js_body: &'static str,
+    js_test: &'static str,
     /// Fixture files besides package.xml, with `expect:` markers.
     fixture: &'static [(&'static str, &'static str)],
     /// Whether the fixture's package.xml carries the expected finding.
@@ -114,6 +119,18 @@ fn starter(t: Template) -> Starter {
         .check(rule)
     )
     assert summary(findings) == ["pkg/launch/test.launch.py:1:1 node-unnamed"]"#,
+            js_import: r#"import { Finding, nodes, ruleInfo } from "rosfix-plugin";"#,
+            js_body: r#"  return nodes(input)
+    .filter((n) => n.name == null && n.kind !== "container")
+    .map((n) =>
+      Finding.on(n.declared_at, RULE, `node \`${n.executable}\` is launched without an explicit name`)
+        .help("set name='...' so two launches of the same executable cannot collide"),
+    );"#,
+            js_test: r#"  const findings = new InputBuilder()
+    .node(new NodeSpec("demo", "talker"))
+    .node(new NodeSpec("demo", "listener").name("listener"))
+    .check(rule);
+  assert.deepEqual(summary(findings), ["pkg/launch/test.launch.py:1:1 node-unnamed"]);"#,
             fixture: &[(
                 "pkg/launch/demo.launch.py",
                 "from launch import LaunchDescription
@@ -171,6 +188,20 @@ def generate_launch_description():
         .check(rule)
     )
     assert summary(findings) == ["p/launch/a.launch.py:2:3 todo-left"]"#,
+            js_import: r#"import { Finding, find, ruleInfo } from "rosfix-plugin";"#,
+            js_body: r#"  const kinds = ["launch_py", "launch_xml", "launch_yaml", "param_yaml"];
+  return input.files
+    .filter((f) => kinds.includes(f.kind))
+    .flatMap((f) => find(f, "TODO"))
+    .map((at) =>
+      Finding.on(at, RULE, "unresolved TODO in a launch or parameter file")
+        .help("resolve it, or track it in an issue instead"),
+    );"#,
+            js_test: r#"  const findings = new InputBuilder()
+    .file("p/launch/a.launch.py", "launch_py", "x = 1\n# TODO: real rate\n")
+    .file("p/src/n.cpp", "cpp", "// TODO: not checked\n")
+    .check(rule);
+  assert.deepEqual(summary(findings), ["p/launch/a.launch.py:2:3 todo-left"]);"#,
             fixture: &[(
                 "pkg/launch/demo.launch.py",
                 "from launch import LaunchDescription
@@ -248,6 +279,20 @@ def generate_launch_description():
     ]}]}]
     findings = InputBuilder().extra("params", params).check(rule)
     assert summary(findings) == ["p/config/a.yaml:3:11 rate-positive"]"#,
+            js_import: r#"import { Finding, ruleInfo } from "rosfix-plugin";"#,
+            js_body: r#"  const isRate = (p) => p.name.endsWith("rate") || p.name.endsWith("frequency");
+  return (input.params ?? [])
+    .flatMap((f) => f.sections)
+    .flatMap((s) => s.params)
+    .filter((p) => isRate(p) && typeof p.value === "number" && p.value <= 0)
+    .map((p) => Finding.on(p.at, RULE, `\`${p.name}\` is ${p.value}, but a rate must be positive`));"#,
+            js_test: r#"  const at = (line) => ({ path: "p/config/a.yaml", line, column: 11 });
+  const params = [{ path: "p/config/a.yaml", sections: [{ node: "driver", at: at(1), params: [
+    { name: "publish_rate", value: 0, raw: null, at: at(3) },
+    { name: "max_speed", value: 0, raw: null, at: at(4) },
+  ] }] }];
+  const findings = new InputBuilder().extra("params", params).check(rule);
+  assert.deepEqual(summary(findings), ["p/config/a.yaml:3:11 rate-positive"]);"#,
             fixture: &[(
                 "pkg/config/params.yaml",
                 "driver:
@@ -310,6 +355,21 @@ def generate_launch_description():
         .check(rule)
     )
     assert summary(findings) == ["cam/package.xml:1:1 lint-depend"]"#,
+            js_import: r#"import { Finding, ruleInfo } from "rosfix-plugin";"#,
+            js_body: r#"  return (input.manifests ?? [])
+    .filter((m) => m.build_type === "ament_cmake")
+    .filter((m) => !m.depends.some((d) => d.name === "ament_lint_auto"))
+    .map((m) =>
+      new Finding(m.path, RULE, `package \`${m.name}\` does not run the ament linters`)
+        .at(1, 1)
+        .help("add <test_depend>ament_lint_auto</test_depend> and call ament_lint_auto_find_test_dependencies()"),
+    );"#,
+            js_test: r#"  const manifest = (name, build_type) =>
+    ({ path: `${name}/package.xml`, name, dir: name, build_type, depends: [] });
+  const findings = new InputBuilder()
+    .extra("manifests", [manifest("cam", "ament_cmake"), manifest("tools", "ament_python")])
+    .check(rule);
+  assert.deepEqual(summary(findings), ["cam/package.xml:1:1 lint-depend"]);"#,
             fixture: &[],
             manifest_expects: true,
         },
@@ -499,6 +559,105 @@ To ship a standalone component instead (no runtime download for your users, abou
 `rosfix plugin build` runs componentize-py with `app.py` and `wit/`.
 "#;
 
+const JS_RULE: &str = r#"// __NAME__: a rosfix rule plugin in JavaScript.
+//
+// Replace `rule` with your own check. `npm test` runs it on the host;
+// `rosfix plugin test . tests/fixture` builds the component and runs it in the sandbox.
+
+__IMPORT__
+
+const RULE = "__RULE__";
+
+export const RULES = [ruleInfo(RULE, "__SUMMARY__")];
+
+/** @param {import("rosfix-plugin").Input} input */
+export function rule(input) {
+__BODY__
+}
+"#;
+
+const JS_APP: &str = r#"// The component's entry point: `wasi:cli/run`, reading the input from stdin.
+import { runner } from "rosfix-plugin/wasi";
+import { RULES, rule } from "./rule.js";
+
+export const run = runner(rule, RULES);
+"#;
+
+const JS_TEST: &str = r#"import assert from "node:assert/strict";
+import { test } from "node:test";
+import { InputBuilder, NodeSpec, summary } from "rosfix-plugin/testing";
+import { rule } from "../rule.js";
+
+test("reports what it should", () => {
+__TEST__
+});
+"#;
+
+const JS_PACKAGE: &str = r#"{
+  "name": "__NAME__",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "esbuild app.js --bundle --format=esm --external:wasi:* --outfile=dist/bundle.js && jco componentize dist/bundle.js --wit wit -n plugin -d http -d fetch-event -o __NAME__.wasm"
+  },
+  "dependencies": {
+    "rosfix-plugin": __SDK__
+  },
+  "devDependencies": {
+    "@bytecodealliance/componentize-js": "^0.19.3",
+    "@bytecodealliance/jco": "^1.43.0",
+    "esbuild": "^0.25.0"
+  }
+}
+"#;
+
+const JS_README: &str = r#"# __NAME__
+
+A [rosfix](https://crates.io/crates/rosfix) rule plugin in JavaScript: __SUMMARY_LC__. The
+rule is `rule.js`; `app.js` makes it a WASI component.
+
+```text
+npm install
+npm test                                # unit tests, on the host (node --test)
+rosfix plugin build                     # -> __NAME__.wasm (esbuild, then jco componentize)
+rosfix plugin test . tests/fixture      # build, then run it on the fixture in the sandbox
+```
+
+`tests/fixture` is a small workspace. A comment `# expect: <rule>` (or `// expect:`,
+`<!-- expect: -->`) marks each line where the plugin must report that rule; any other
+finding fails the test. `rosfix plugin input tests/fixture` prints the JSON the plugin
+receives.
+
+The component embeds a JavaScript engine (about 12 MB). Its first run compiles it, which
+takes a while; rosfix caches the compiled code afterwards. For TypeScript, write
+`rule.ts` and import it from `app.js` as `./rule.ts`: esbuild strips the types.
+
+Use it in a workspace:
+
+```text
+rosfix plugin add path/to/__NAME__.wasm
+```
+
+or by hand, in rosfix.toml:
+
+```toml
+[[plugins]]
+path = "tools/__NAME__.wasm"__INCLUDE_TOML__
+```
+"#;
+
+const JS_WORLD: &str = "package rosfix:plugin;
+
+world plugin {
+  import wasi:cli/stdin@0.2.12;
+  import wasi:cli/stdout@0.2.12;
+  import wasi:cli/stderr@0.2.12;
+  export wasi:cli/run@0.2.12;
+}
+";
+
 const PY_WIT: &[(&str, &str)] = &[
     (
         "wit/world.wit",
@@ -624,6 +783,37 @@ pub fn template(
                 files.push(((*path).into(), (*text).into()));
             }
         }
+        Lang::Js => {
+            let dep = match sdk {
+                Sdk::Published => "\"^0.1.0\"".to_string(),
+                Sdk::Path(p) => serde_json::Value::String(format!(
+                    "file:{}",
+                    p.display().to_string().replace('\\', "/")
+                ))
+                .to_string(),
+            };
+            files.push((
+                "rule.js".into(),
+                fill(JS_RULE)
+                    .replace("__IMPORT__", s.js_import)
+                    .replace("__BODY__", s.js_body),
+            ));
+            files.push(("app.js".into(), JS_APP.into()));
+            files.push((
+                "test/rule.test.js".into(),
+                JS_TEST.replace("__TEST__", s.js_test),
+            ));
+            files.push((
+                "package.json".into(),
+                fill(JS_PACKAGE).replace("__SDK__", &dep),
+            ));
+            files.push(("README.md".into(), fill(JS_README)));
+            files.push((".gitignore".into(), "node_modules/\ndist/\n*.wasm\n".into()));
+            files.push(("wit/world.wit".into(), JS_WORLD.into()));
+            for (path, text) in PY_WIT.iter().filter(|(p, _)| p.starts_with("wit/deps/")) {
+                files.push(((*path).into(), (*text).into()));
+            }
+        }
     }
     Ok(files)
 }
@@ -679,6 +869,8 @@ pub enum Project {
     Rust,
     /// A Python plugin from the template (`rule.py`).
     Python,
+    /// A JavaScript plugin from the template (`package.json` and `app.js`).
+    Js,
 }
 
 pub fn project_kind(dir: &Path) -> Result<Project, String> {
@@ -686,9 +878,11 @@ pub fn project_kind(dir: &Path) -> Result<Project, String> {
         Ok(Project::Rust)
     } else if dir.join("rule.py").is_file() {
         Ok(Project::Python)
+    } else if dir.join("package.json").is_file() && dir.join("app.js").is_file() {
+        Ok(Project::Js)
     } else {
         Err(format!(
-            "{} is not a plugin project (no Cargo.toml or rule.py)",
+            "{} is not a plugin project (no Cargo.toml, rule.py, or package.json with app.js)",
             dir.display()
         ))
     }
@@ -700,15 +894,18 @@ pub fn module_for_test(dir: &Path) -> Result<PathBuf, String> {
     match project_kind(dir)? {
         Project::Rust => build_rust(dir),
         Project::Python => Ok(dir.join("rule.py")),
+        Project::Js => build_js(dir),
     }
 }
 
 /// Builds the plugin project in `dir` and returns the module it produced: a Rust crate
-/// for `wasm32-wasip1`, a Python plugin into a standalone component with componentize-py.
+/// for `wasm32-wasip1`, a Python plugin into a standalone component with componentize-py,
+/// a JavaScript plugin into a component with esbuild and jco.
 pub fn build(dir: &Path) -> Result<PathBuf, String> {
     match project_kind(dir)? {
         Project::Rust => build_rust(dir),
         Project::Python => build_python(dir),
+        Project::Js => build_js(dir),
     }
 }
 
@@ -806,6 +1003,75 @@ fn build_python(dir: &Path) -> Result<PathBuf, String> {
     if !status.success() {
         return Err("componentize-py failed (see above)".into());
     }
+    Ok(dir.join(out))
+}
+
+/// `npm`/`npx` (`.cmd` scripts on Windows, which `Command` does not find by bare name).
+fn node_tool(name: &str) -> std::process::Command {
+    if cfg!(windows) {
+        std::process::Command::new(format!("{name}.cmd"))
+    } else {
+        std::process::Command::new(name)
+    }
+}
+
+fn build_js(dir: &Path) -> Result<PathBuf, String> {
+    let run = |tool: &str, args: &[&str]| -> Result<(), String> {
+        let status = node_tool(tool)
+            .args(args)
+            .current_dir(dir)
+            .status()
+            .map_err(|e| format!("{tool}: {e}; install Node.js 18 or later"))?;
+        if status.success() {
+            Ok(())
+        } else {
+            Err(format!("`{tool} {}` failed (see above)", args.join(" ")))
+        }
+    };
+    if !dir.join("node_modules").is_dir() {
+        eprintln!("rosfix: installing the project's packages (npm install)");
+        run("npm", &["install", "--no-fund", "--no-audit"])?;
+    }
+    let name = dir
+        .canonicalize()
+        .ok()
+        .and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()))
+        .unwrap_or_else(|| "plugin".into());
+    let out = format!("{name}.wasm");
+    run(
+        "npx",
+        &[
+            "--no-install",
+            "esbuild",
+            "app.js",
+            "--bundle",
+            "--format=esm",
+            "--external:wasi:*",
+            "--outfile=dist/bundle.js",
+            "--log-level=warning",
+        ],
+    )?;
+    // StarlingMonkey's HTTP support is left out: it imports wasi:http, which the
+    // sandbox does not provide.
+    run(
+        "npx",
+        &[
+            "--no-install",
+            "jco",
+            "componentize",
+            "dist/bundle.js",
+            "--wit",
+            "wit",
+            "-n",
+            "plugin",
+            "-d",
+            "http",
+            "-d",
+            "fetch-event",
+            "-o",
+            &out,
+        ],
+    )?;
     Ok(dir.join(out))
 }
 
@@ -1213,7 +1479,7 @@ pub fn newest_change(paths: &[&Path]) -> Option<std::time::SystemTime> {
     let skip = |e: &walkdir::DirEntry| {
         matches!(
             e.file_name().to_str(),
-            Some("target" | ".git" | "__pycache__" | ".venv")
+            Some("target" | ".git" | "__pycache__" | ".venv" | "node_modules" | "dist")
         )
     };
     paths
@@ -1258,7 +1524,7 @@ mod tests {
         let sdk = Sdk::Path("C:\\sdk".into());
         assert!(template("Bad", Lang::Rust, Template::Graph, &sdk).is_err());
         assert!(template("1x", Lang::Rust, Template::Graph, &sdk).is_err());
-        for lang in [Lang::Rust, Lang::Python] {
+        for lang in [Lang::Rust, Lang::Python, Lang::Js] {
             for name in Template::NAMES {
                 let t = Template::parse(name).unwrap();
                 let files = template("my-rule", lang, t, &sdk).unwrap();

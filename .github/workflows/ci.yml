@@ -112,6 +112,30 @@ jobs:
             "$rosfix" plugin test "$d/rule.py" "$d/tests/fixture" --runtime "$runtime"
           done
 
+  js-sdk:
+    name: JavaScript plugin SDK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: node --test
+        working-directory: sdk/js
+      - name: Templates' own tests, and one built into a component and run by rosfix
+        run: |
+          set -euo pipefail
+          cargo build -q -p rosfix --features plugins
+          rosfix=$PWD/target/debug/rosfix
+          for t in graph text params manifest; do
+            d="$RUNNER_TEMP/demo-js-$t"
+            "$rosfix" plugin new "demo-js-$t" --lang js --template "$t" --dir "$d" --sdk "$GITHUB_WORKSPACE/sdk/js"
+            (cd "$d" && npm install --no-fund --no-audit && npm test)
+          done
+          cd "$RUNNER_TEMP/demo-js-graph" && "$rosfix" plugin test . tests/fixture
+
   msrv:
     name: Minimum supported Rust version
     runs-on: ubuntu-latest

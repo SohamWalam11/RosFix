@@ -233,7 +233,8 @@ workspace files as JSON on stdin and writes findings to stdout.
 Plugin fixes are shown as suggestions. They are written only when the plugin's entry sets
 `allow_fixes = true`, and then only after the same verification rosfix's own fixes get.
 Plugins are written with the `rosfix-plugin` SDK, in Rust
-([crates/rosfix-plugin](crates/rosfix-plugin)) or Python ([sdk/python](sdk/python)).
+([crates/rosfix-plugin](crates/rosfix-plugin)), Python ([sdk/python](sdk/python)) or
+JavaScript/TypeScript ([sdk/js](sdk/js)).
 
 See [docs/PLUGINS.md](docs/PLUGINS.md) for custom rules, the plugin commands, the protocol
 and a cookbook of ten common rules, and [examples/plugins](examples/plugins) for working

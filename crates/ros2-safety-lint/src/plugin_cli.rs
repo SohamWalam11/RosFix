@@ -101,12 +101,13 @@ pub enum PluginCmd {
         /// Directory to create [default: ./NAME]
         #[arg(long)]
         dir: Option<PathBuf>,
-        /// Use a local SDK checkout (crates/rosfix-plugin or sdk/python) instead of the
-        /// published one
+        /// Use a local SDK checkout (crates/rosfix-plugin, sdk/python or sdk/js) instead of
+        /// the published one
         #[arg(long)]
         sdk: Option<PathBuf>,
     },
-    /// Build a plugin project (Rust: wasm32-wasip1; Python: a component via componentize-py)
+    /// Build a plugin project (Rust: wasm32-wasip1; Python: a component via componentize-py;
+    /// JavaScript: a component via esbuild and jco)
     Build {
         /// Project directory
         #[arg(default_value = ".")]
@@ -143,6 +144,8 @@ pub enum PluginCmd {
 pub enum PluginLang {
     Rust,
     Python,
+    /// JavaScript or TypeScript, built into a component with jco
+    Js,
 }
 
 pub fn run(cmd: PluginCmd) -> Result<ExitCode, String> {
@@ -182,6 +185,7 @@ fn new(
     let lang = match lang {
         PluginLang::Rust => Lang::Rust,
         PluginLang::Python => Lang::Python,
+        PluginLang::Js => Lang::Js,
     };
     let tmpl = Template::parse(template).ok_or_else(|| format!("unknown template `{template}`"))?;
     let files = create(&dir, name, lang, tmpl, &sdk)?;

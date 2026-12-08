@@ -316,6 +316,13 @@ The rule runs in the same sandbox as any plugin. Python plugins get higher defau
 plain `pytest`, without WebAssembly. To ship a standalone component instead of a `.py`
 file, `rosfix plugin build` runs componentize-py with the template's `app.py` and `wit/`.
 
+**JavaScript and TypeScript.** `rosfix plugin new my-rule --lang js` creates a project on
+the [`rosfix-plugin` npm package](../sdk/js): `rule.js` holds the rule, `npm test` runs its
+tests with `node --test`, and `rosfix plugin build` bundles it with esbuild and builds a
+WASI 0.2 component with jco (componentize-js). `rosfix plugin test . tests/fixture` builds
+it and runs it in the sandbox. The component embeds a JavaScript engine (about 12 MB); its
+first run compiles it, and later runs load the compiled code from the cache.
+
 **Rust.** A plugin is either a WASI preview 1 command module (`wasm32-wasip1`, what the
 template builds) or a WASI 0.2 command component (`wasm32-wasip2`, or Python through
 componentize-py; see [examples/plugins/python-unnamed-node](../examples/plugins/python-unnamed-node)).

@@ -277,6 +277,7 @@ mod tests {
             "check-bag",
             "policy",
             "status",
+            "dashboard",
             "docs",
             "model list",
             "model pull",

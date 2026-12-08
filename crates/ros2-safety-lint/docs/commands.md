@@ -248,6 +248,45 @@ page follows the system's light or dark setting. Useful as a CI artifact:
 
     rosfix report . -o rosfix-report.html
 
+## dashboard
+
+    rosfix dashboard [PATH] [-o FILE] [--no-open]
+    rosfix dashboard [PATH] --web [--no-open]
+    rosfix dashboard --template -o FILE
+
+Scans the workspace, writes one HTML page and opens it in the default browser. The page
+shows:
+
+- the current scan: counts, findings grouped by file (up to 300, errors first) and the
+  agent table;
+- findings over time in this workspace, as a chart and a table, and how each rule's count
+  changed since the first recorded run;
+- the fixes written by `rosfix fix --write`;
+- which rosfix commands were run, how often and when last.
+
+The page is written to `dashboard.html` in rosfix's cache directory unless `-o` names
+another file. `--no-open` writes it without starting a browser. The page makes no network
+requests. `--template` writes the page without data and without scanning: that copy reads
+its data from the URL fragment instead.
+
+**On the web.** `--web` opens the same page from the project website
+(`https://sohamwalam11.github.io/RosFix/report/`) instead of a local file. The data
+travels in the part of the URL after `#` (`#v1=` followed by the compressed data), which
+browsers never send to a server: the website receives only the request for the empty page and
+the page decodes your data in the browser. The workspace path is shortened to its folder name
+because URLs get copied and shared. The URL does stay in your browser history. With
+`--no-open` the URL is printed instead of opened. If the data is too large for a URL, rosfix
+says so and writes the local page. `ROSFIX_DASHBOARD_URL` points `--web` at another copy of
+the page (for example one you host yourself).
+
+**History.** Every rosfix command appends one line to `history.jsonl` in the cache
+directory (`ROSFIX_CACHE_DIR`, else `$XDG_CACHE_HOME/rosfix`, `%LOCALAPPDATA%\rosfix` or
+`~/.cache/rosfix`). A line holds the time and the command. For commands that analyse a
+workspace it also holds the workspace path, the number of findings per severity and per
+rule, and the number of fixes written. No file contents or finding messages are recorded,
+and nothing is sent anywhere. Set `ROSFIX_NO_HISTORY=1` to stop
+recording; delete the file to clear the history.
+
 ## policy
 
     rosfix policy [PATH] [--launch FILE] [-o policy.xml]

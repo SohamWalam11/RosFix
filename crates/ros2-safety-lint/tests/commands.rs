@@ -8,6 +8,7 @@ use std::process::Command;
 fn run(args: &[&str], env: &[(&str, &str)]) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_rosfix"));
     c.args(args)
+        .env("ROSFIX_NO_HISTORY", "1")
         .env_remove("ROS_DISTRO")
         .env_remove("AMENT_PREFIX_PATH")
         .env_remove("RMW_IMPLEMENTATION")
@@ -636,6 +637,7 @@ fn interactive_shell_runs_commands_until_exit() {
     use std::io::Write;
     let ws = workspace();
     let mut child = Command::new(env!("CARGO_BIN_EXE_rosfix"))
+        .env("ROSFIX_NO_HISTORY", "1")
         .args(["shell", p(ws.path())])
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
@@ -695,4 +697,64 @@ fn docs_topics() {
     let (code, _, err) = run(&["docs", "nope"], &[]);
     assert_eq!(code, 2);
     assert!(err.contains("unknown topic `nope`"), "{err}");
+}
+
+#[test]
+fn dashboard_shows_the_recorded_history_and_the_current_scan() {
+    let ws = workspace();
+    let cache = tempfile::tempdir().unwrap();
+    let env = [
+        ("ROSFIX_CACHE_DIR", p(cache.path())),
+        ("ROSFIX_NO_HISTORY", ""),
+    ];
+    run(&["check", p(ws.path()), "--no-ros", "--no-color"], &env);
+    run(&["rules"], &env);
+    let (code, _, err) = run(&["dashboard", p(ws.path()), "--no-ros", "--no-open"], &env);
+    assert_eq!(code, 0, "{err}");
+
+    // One line per command, the dashboard's own included.
+    let history = std::fs::read_to_string(cache.path().join("history.jsonl")).unwrap();
+    let entries: Vec<serde_json::Value> = history
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let commands: Vec<&str> = entries
+        .iter()
+        .map(|e| e["command"].as_str().unwrap())
+        .collect();
+    assert_eq!(commands, ["check", "rules", "dashboard"]);
+    assert!(entries[0]["scan"]["rules"].as_object().is_some());
+    assert!(entries[1].get("scan").is_none());
+
+    let page = std::fs::read_to_string(cache.path().join("dashboard.html")).unwrap();
+    let start = page.find("id=\"rosfix-data\">").unwrap() + "id=\"rosfix-data\">".len();
+    let end = start + page[start..].find("</script>").unwrap();
+    let data: serde_json::Value = serde_json::from_str(&page[start..end]).unwrap();
+    assert_eq!(data["v"], 1);
+    // The check and this dashboard are the workspace's two runs; `rules` scanned nothing.
+    assert_eq!(data["history"]["runs"].as_array().unwrap().len(), 2);
+    assert_eq!(data["history"]["runs_total"], 3);
+    assert_eq!(
+        data["scan"]["findings_total"].as_u64().unwrap() as usize,
+        data["scan"]["findings"].as_array().unwrap().len()
+    );
+
+    // The template has no data and needs no workspace.
+    let out = cache.path().join("template.html");
+    let (code, _, err) = run(&["dashboard", "--template", "-o", p(&out)], &[]);
+    assert_eq!(code, 0, "{err}");
+    assert!(!std::fs::read_to_string(&out)
+        .unwrap()
+        .contains("id=\"rosfix-data\""));
+}
+
+#[test]
+fn no_history_is_written_when_turned_off() {
+    let ws = workspace();
+    let cache = tempfile::tempdir().unwrap();
+    run(
+        &["check", p(ws.path()), "--no-ros"],
+        &[("ROSFIX_CACHE_DIR", p(cache.path()))],
+    );
+    assert!(!cache.path().join("history.jsonl").exists());
 }

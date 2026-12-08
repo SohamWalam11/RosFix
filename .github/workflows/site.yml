@@ -53,6 +53,20 @@ jobs:
       # Static pages that are not part of the app go into site/dist here (for example the
       # report page of `rosfix dashboard` under site/dist/report/); Pages serves real files
       # before the 404.html fallback, so the app never sees those paths.
+      - name: Report page for `rosfix dashboard --web`
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
+          ROSFIX_NO_HISTORY: "1"
+        # The page without data: it reads the user's data from the URL after `#` in the
+        # browser, so the site never receives it. It makes no requests of its own.
+        run: |
+          cargo build --release --locked -p rosfix --bin rosfix
+          mkdir -p site/dist/report
+          target/release/rosfix dashboard --template -o site/dist/report/index.html
+          if grep -Eq 'https?://[^"'"'"' ]*(cdn|googleapis|unpkg|jsdelivr)' site/dist/report/index.html; then
+            echo "the report page must not load anything from other hosts" >&2
+            exit 1
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist

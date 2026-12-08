@@ -116,6 +116,9 @@ enum Cmd {
     Status(StatusArgs),
     /// One HTML page with the findings, agent status and launch graph
     Report(HtmlArgs),
+    /// Open a dashboard in the browser: findings over time, fixes written, commands used and
+    /// the current scan, from the history rosfix keeps on this machine
+    Dashboard(DashboardArgs),
     /// NoDL node interface documents
     #[command(subcommand)]
     Nodl(NodlCmd),
@@ -348,6 +351,25 @@ struct HtmlArgs {
     /// Write the page to a file instead of stdout
     #[arg(long, short = 'o')]
     output: Option<PathBuf>,
+}
+
+#[derive(Args)]
+struct DashboardArgs {
+    #[command(flatten)]
+    target: TargetArgs,
+    /// Write the page here [default: dashboard.html in rosfix's cache directory]
+    #[arg(long, short = 'o')]
+    output: Option<PathBuf>,
+    /// Write the page but do not open it in a browser
+    #[arg(long)]
+    no_open: bool,
+    /// Write the page without data (the copy served on the web) and exit; needs -o
+    #[arg(long, requires = "output")]
+    template: bool,
+    /// Open the hosted page instead of a local file. Your data goes in the URL after `#`,
+    /// which browsers never send to the server, so nothing is uploaded
+    #[arg(long, conflicts_with_all = ["template", "output"])]
+    web: bool,
 }
 
 #[derive(Args)]
@@ -648,6 +670,28 @@ fn uses_commands(args: &[OsString]) -> bool {
         || matches!(first, "-h" | "--help" | "-V" | "--version")
 }
 
+/// The command of a parsed command line, as recorded in the history: the subcommand, or for
+/// the original flags the command they correspond to.
+fn command_name(args: &[OsString]) -> String {
+    if uses_commands(args) {
+        return args[1].to_string_lossy().into_owned();
+    }
+    let has = |f: &str| args.iter().skip(1).any(|a| a == f);
+    let name = [
+        ("--fix", "fix"),
+        ("--watch", "watch"),
+        ("--lsp", "lsp"),
+        ("--print-graph", "graph"),
+        ("--list-rules", "rules"),
+        ("--explain", "explain"),
+        ("--write-baseline", "baseline"),
+    ]
+    .into_iter()
+    .find(|(f, _)| has(f))
+    .map_or("check", |(_, n)| n);
+    name.to_string()
+}
+
 fn main() -> ExitCode {
     // Internal: the sandboxed network helper used by --online (never invoked by users).
     if std::env::args().nth(1).as_deref() == Some("__fetch") {
@@ -663,6 +707,7 @@ fn main() -> ExitCode {
     } else {
         run(Run::parse_from(&args))
     };
+    rosfix::history::record(&command_name(&args));
     match result {
         Ok(code) => code,
         Err(e) => {
@@ -732,6 +777,7 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
         Cmd::Why(a) => why(a),
         Cmd::Diff(a) => diff(a),
         Cmd::Report(a) => html_report(a),
+        Cmd::Dashboard(a) => dashboard(a),
         Cmd::Shell { path } => shell(&path),
         Cmd::Docs { topic } => {
             print!("{}", rosfix::docs::render(topic.as_deref())?);
@@ -1293,6 +1339,7 @@ fn shell(path: &Path) -> Result<ExitCode, String> {
                 }
             }
         };
+        rosfix::history::record(&command_name(&args));
         match result {
             Ok(code) if code == ExitCode::SUCCESS => {}
             Ok(_) => println!(
@@ -1450,6 +1497,79 @@ fn triage(a: TriageArgs) -> Result<ExitCode, String> {
     };
     emit(&body, a.output.as_ref())?;
     Ok(ExitCode::SUCCESS)
+}
+
+fn dashboard(a: DashboardArgs) -> Result<ExitCode, String> {
+    if a.template {
+        emit(&rosfix::dashboard::page(None), a.output.as_ref())?;
+        return Ok(ExitCode::SUCCESS);
+    }
+    let out = match a.output {
+        Some(p) => p,
+        None => rosfix::pack::cache_root()
+            .ok_or("no cache directory for the page: pass -o FILE or set ROSFIX_CACHE_DIR")?
+            .join("dashboard.html"),
+    };
+    let (root, config, opts) = prepare(&Run::new(&a.target))?;
+    let analysis = engine::analyze(&root, &config, &opts);
+    let st = rosfix::status::status(&analysis);
+    // This scan is recorded when the command ends; show it in the trend already.
+    let scan = rosfix::history::scan_of(&analysis, 0);
+    let mut history = rosfix::history::load();
+    if rosfix::history::path().is_some() {
+        history.push(rosfix::history::Entry {
+            ts: rosfix::history::now(),
+            command: "dashboard".into(),
+            scan: Some(scan.clone()),
+        });
+    }
+    rosfix::history::note_scan(scan);
+    let data = rosfix::dashboard::payload(&analysis, &st, &history).to_string();
+    if a.web {
+        let mut v: serde_json::Value = serde_json::from_str(&data).map_err(|e| e.to_string())?;
+        rosfix::dashboard_web::redact(&mut v);
+        match rosfix::dashboard_web::url(&v.to_string()) {
+            Ok(url) => {
+                if a.no_open {
+                    println!("{url}");
+                } else if let Err(e) = rosfix::dashboard_web::open(&url) {
+                    eprintln!("rosfix: {e}");
+                }
+                return Ok(ExitCode::SUCCESS);
+            }
+            // Too large for a URL: fall back to the local page.
+            Err(e) => eprintln!("rosfix: {e}"),
+        }
+    }
+    if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
+        std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    }
+    emit(&rosfix::dashboard::page(Some(&data)), Some(&out))?;
+    eprintln!("rosfix: wrote {}", out.display());
+    if !a.no_open {
+        if let Err(e) = open_in_browser(&out) {
+            eprintln!("rosfix: could not open a browser ({e}); open the file above");
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+/// Opens a local file with the system's default application (a browser, for .html).
+fn open_in_browser(path: &Path) -> std::io::Result<()> {
+    let program = if cfg!(windows) {
+        "explorer"
+    } else if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    std::process::Command::new(program)
+        .arg(path)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .map(|_| ())
 }
 
 fn run(cli: Run) -> Result<ExitCode, String> {
@@ -1627,6 +1747,7 @@ fn run(cli: Run) -> Result<ExitCode, String> {
         eprint!("{}", report::agents_table(&analysis));
     }
 
+    let history = rosfix::history::load();
     let mut fixed = Vec::new();
     if cli.fix {
         let req = FixRequest {
@@ -1639,11 +1760,21 @@ fn run(cli: Run) -> Result<ExitCode, String> {
         };
         fixed = apply_fixes(&root, &config, &opts, &analysis, &req)?;
     }
-    Ok(exit_code(
-        &analysis,
-        threshold(cli.fail_on, &config),
-        &fixed,
-    ))
+    Ok(finish(&analysis, &cli, &config, &fixed, &history))
+}
+
+/// Records the scan (with the fixes written and any that came back) and picks the exit code.
+fn finish(
+    analysis: &Analysis,
+    cli: &Run,
+    config: &Config,
+    fixed: &[(&'static str, String)],
+    history: &[rosfix::history::Entry],
+) -> ExitCode {
+    let mut scan = rosfix::history::scan_of(analysis, fixed.len());
+    rosfix::history::note_fixes(&mut scan, analysis, fixed, history);
+    rosfix::history::note_scan(scan);
+    exit_code(analysis, threshold(cli.fail_on, config), fixed)
 }
 
 fn migrate(a: MigrateArgs) -> Result<ExitCode, String> {

@@ -38,7 +38,7 @@ links every published version.
 | Prebuilt binaries | [GitHub releases](https://github.com/SohamWalam11/RosFix/releases) (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64; about 15 MB) |
 
 Docker images exist for `humble`, `jazzy` and `kilted` (`ghcr.io/sohamwalam11/rosfix:<distro>-lite`,
-or `:v0.2.6-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
+or `:v0.2.8-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
 ranker and knowledge packs built in. More in the
 [install guide](https://github.com/SohamWalam11/RosFix/blob/main/crates/ros2-safety-lint/docs/install.md).
 
@@ -63,7 +63,7 @@ error.
 
 ## What it checks
 
-99 rules in 19 agents (18 domain agents, plus `core`, which reports files it could not parse):
+104 rules in 21 agents (20 domain agents, plus `core`, which reports files it could not parse):
 
 | Agent | Rules | Example |
 |---|---|---|
@@ -85,6 +85,8 @@ error.
 | `gzbridge` | G001–G005 | ROS/Gazebo type pair `ros_gz_bridge` cannot convert; malformed bridge argument or YAML entry; one-way bridge pointing the wrong way. |
 | `ros1` | O001–O003 | ROS 1 launch file, `ros/ros.h` include or catkin package left in a ROS 2 workspace. |
 | `interfaces` | I001–I002 | `.msg` field `myField` (ROS 2 needs `my_field`); bare `Header` instead of `std_msgs/Header`; `.srv` separator `--- ` with a trailing space. |
+| `plugins` | W001–W003 | A finding from a rule plugin; a plugin that fails or hits a limit; a plugin's debug lines (off by default). |
+| `custom` | W004 | A team rule written in `rosfix.toml`, such as a node that must set `use_sim_time`. |
 
 `rosfix rules` lists all rules; `rosfix explain P001` explains one and lists research papers
 on that class of problem, with DOIs.
@@ -287,8 +289,8 @@ Fold 1 remains its weak spot, with more wrong picks than lexical ranking (1.8% v
 
 | held-out (shipped model, fold 0) | cases | lexical: correct / abstain / wrong | learned: correct / abstain / wrong |
 |---|---:|---|---|
-| right answer offered | 2,161 | 1,118 / 1,042 / 1 | 1,073 / 1,087 / **1** |
-| right answer absent (any pick is wrong) | 679 | 0 / 666 / 13 | 0 / **678** / **1** |
+| right answer offered | 2,161 | 1,118 / 1,042 / 1 | **1,471** / 689 / **1** |
+| right answer absent (any pick is wrong) | 679 | 0 / 666 / 13 | 0 / **676** / **3** |
 
 The previous model (trained on synthetic cases only) fixed all 28 misspelled executable names of
 the mutation benchmark below (lexical: 12); that benchmark has not been re-run with this one.
@@ -336,6 +338,14 @@ files of 830 public ROS 2 repositories (2.71 bytes per token on 74 held-out repo
 built-in ranker's 16,456 cases with rule and source context (65 tokens on average). Details,
 per-fold results and logs:
 [crates/rosfix-model](https://github.com/SohamWalam11/RosFix/tree/main/crates/rosfix-model).
+
+A second nano run (8 December) weighs "answer absent" cases 4 times and keeps the built-in
+ranker's pick whenever it makes one, so the tier only decides where the built-in ranker abstains.
+Over the same 3,005 cases it is correct 1,305 times against 1,298, with 50 wrong edits against 48.
+Four folds tie with the built-in ranker; fold 1 gains 7 correct picks but makes 2 more wrong ones,
+so it still fails the gate. Its extra wrong picks are all cases where only a sibling name is
+offered (`param1` for `param2`). A mini run on the 27,330 synthetic and real-context cases was
+stopped in its first fold; base has not been trained.
 
 ## Online references (`--online`)
 
@@ -437,6 +447,12 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 ## Milestones
 
 ### 8 December 2026
+- 104 rules in 21 agents: rule plugins (W001–W003) and team rules in `rosfix.toml` (W004)
+  count as two agents.
+- Releases 0.2.7 and 0.2.8 are out on crates.io, PyPI, GitHub and as Docker images.
+- Assist tier nano, retrained with "answer absent" cases weighted 4 times and deferring to the
+  built-in ranker: 1,305 correct and 50 wrong edits over 3,005 held-out cases, against 1,298 and
+  48. Fold 1 fails the release gate, so no tier is released.
 - Fix ranker fine-tuned against wrong picks: training now weighs "answer absent" cases 4 times
   (`--absent-weight 4`), so a wrong pick costs more than a missed one. With plain calibration it
   passes the release gate over 9,547 held-out cases: 6,438 correct picks against 4,171 for lexical

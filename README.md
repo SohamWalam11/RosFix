@@ -216,11 +216,10 @@ evaluated on held-out packages **and** names: a test case is dropped if its name
 training, because packages share many names. It also abstains when none of the options is the
 intended one (for example a remap of a name the node never uses).
 
-Over 5 package folds (9,547 held-out cases, synthetic and real) it picks the right value 5,429
-times against 4,172 for plain lexical ranking, and makes 52 wrong picks against 54. It is
-calibrated for caution: on the shipped model's own held-out cases it is right slightly less often
-than lexical ranking but makes 2 wrong picks instead of 14. Fold 1 remains its weak spot, with
-more wrong picks than lexical ranking (2.4% vs 1.1%).
+Over 5 package folds (9,547 held-out cases, synthetic and real) it picks the right value 6,438
+times against 4,171 for plain lexical ranking, and makes 50 wrong picks against 54. On the shipped
+model's own held-out cases it is right 1,471 times against 1,118, with 4 wrong picks instead of 14.
+Fold 1 remains its weak spot, with more wrong picks than lexical ranking (1.8% vs 1.1%).
 
 | held-out (shipped model, fold 0) | cases | lexical: correct / abstain / wrong | learned: correct / abstain / wrong |
 |---|---:|---|---|
@@ -364,6 +363,14 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 ([comparison](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/research/data/s2_rerun_2026-11-25_fix.md)).
 
 ## Milestones
+
+**8 December 2026**
+- **Fix ranker fine-tuned against wrong picks**: training now weighs "answer absent" cases 4 times
+  (`--absent-weight 4`), so a wrong pick costs more than a missed one. With plain calibration it
+  passes the release gate over 9,547 held-out cases: 6,438 correct picks against 4,171 for lexical
+  ranking (5,429 for the 4 December model), with 50 wrong picks against 54 (52). Same size,
+  1.3 KB. Also tried and not shipped: a 3-seed ensemble, a calibration shift per rule, and a
+  32-unit hidden layer (best 6,694 correct but 53 wrong, with 6 times the weights).
 
 **4 December 2026**
 - **Fix ranker retrained with real context**: 10,874 names from 1,462 public ROS 2 repositories

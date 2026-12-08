@@ -89,8 +89,14 @@ fn sarif_names_the_plugin_and_its_rule() {
         .as_array()
         .unwrap()
         .iter()
-        .find(|r| r["ruleId"] == "W001")
-        .expect("W001 in SARIF");
+        .find(|r| r["ruleId"] == "demo/no-ip")
+        .expect("the plugin rule in SARIF");
+    let index = result["ruleIndex"].as_u64().unwrap() as usize;
+    let rule = &sarif["runs"][0]["tool"]["driver"]["rules"][index];
+    assert_eq!(rule["id"], "demo/no-ip");
+    assert_eq!(rule["properties"]["rosfixRule"], "W001");
+    assert!(rule["helpUri"].as_str().unwrap().ends_with("RULES.md#w001"));
+    assert_eq!(result["properties"]["rosfixRule"], "W001");
     assert_eq!(result["properties"]["plugin"], "demo");
     assert_eq!(result["properties"]["pluginRule"], "no-ip");
     assert_eq!(result["level"], "error");
@@ -764,6 +770,16 @@ fn declared_rules_set_defaults_and_links_and_reject_other_ids() {
             "https://example.com/no-ip".to_string()
         )]
     );
+    // In SARIF the plugin rule links where the plugin said.
+    let sarif: serde_json::Value = serde_json::from_str(&rosfix::report::sarif(&a)).unwrap();
+    let rule = sarif["runs"][0]["tool"]["driver"]["rules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["id"] == "demo/no-ip")
+        .unwrap();
+    assert_eq!(rule["helpUri"], "https://example.com/no-ip");
+    assert_eq!(rule["shortDescription"]["text"], "Hard-coded address");
     let f = by_rule(&a, "W002");
     assert_eq!(f.len(), 1);
     assert!(

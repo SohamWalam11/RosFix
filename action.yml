@@ -28,6 +28,9 @@ inputs:
   upload-sarif:
     description: Upload results to GitHub code scanning
     default: "true"
+  plugins:
+    description: Prepare rosfix.toml's plugins and shared configurations before the run (fetch `extends` from the web, install the Python runtime when a .py plugin is listed) and cache plugin results between runs
+    default: "false"
   pr-suggestions:
     description: On pull requests, post findings on changed lines as review comments, with verified fixes as one-click suggested changes (needs pull-requests write permission)
     default: "false"
@@ -62,6 +65,31 @@ runs:
         (cd "$dir" && grep "rosfix-$target\." SHA256SUMS | sha256sum -c -)
         (cd "$dir" && for f in rosfix-$target.*; do case "$f" in *.zip) unzip -q "$f";; *.tar.gz) tar xzf "$f";; esac; done)
         echo "$dir/rosfix-$target/bin" >> "$GITHUB_PATH"
+    - name: Cache plugin results and the Python runtime
+      if: inputs.plugins == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/rosfix-cache
+        key: rosfix-plugins-${{ runner.os }}-${{ hashFiles(format('{0}/rosfix.toml', inputs.path)) }}-${{ github.sha }}
+        restore-keys: |
+          rosfix-plugins-${{ runner.os }}-${{ hashFiles(format('{0}/rosfix.toml', inputs.path)) }}-
+          rosfix-plugins-${{ runner.os }}-
+    - name: Prepare plugins
+      if: inputs.plugins == 'true'
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+      run: |
+        set -euo pipefail
+        echo "ROSFIX_CACHE_DIR=$RUNNER_TEMP/rosfix-cache" >> "$GITHUB_ENV"
+        export ROSFIX_CACHE_DIR="$RUNNER_TEMP/rosfix-cache"
+        if [ -f "$INPUT_PATH/rosfix.toml" ]; then
+          rosfix config fetch "$INPUT_PATH"
+          merged=$(rosfix config show "$INPUT_PATH")
+          if grep -Eq '^[[:space:]]*path[[:space:]]*=[[:space:]]*"[^"]*\.py"' <<<"$merged"; then
+            rosfix plugin install-runtime
+          fi
+        fi
     - name: Run rosfix
       id: run
       shell: bash

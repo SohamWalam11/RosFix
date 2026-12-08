@@ -157,9 +157,12 @@ wraps it.
     distro: jazzy
     fail-on: error
     pr-suggestions: "true"   # verified fixes as one-click suggestions on pull requests
+    plugins: "true"          # fetch `extends`, install the Python runtime, cache plugin results
 ```
 
-The action downloads the checksum-verified release binary and uploads SARIF to code scanning. To
+The action downloads the checksum-verified release binary and uploads SARIF to code scanning.
+Each rule links its section of [docs/RULES.md](docs/RULES.md); each plugin rule is its own
+code scanning rule, linked where the plugin says. To
 install from crates.io instead, copy the
 [workflow template](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/.github/workflows/ros2-safety-lint-template.yml).
 

@@ -343,14 +343,27 @@ mod runner {
         pub url: Option<String>,
     }
 
-    /// What one run of a plugin used and declared (`rosfix plugin list`).
+    /// What one run of a plugin used and declared (`rosfix plugin list`, `profile`).
     #[derive(Debug, Clone, Default)]
     pub struct RunStats {
         pub fuel_used: u64,
         pub fuel_limit: u64,
+        /// Time in the sandbox: instantiation and execution.
         pub elapsed_ms: u128,
         pub findings: usize,
         pub rules: Vec<DeclaredRule>,
+        /// Time to build and encode the input (launch graph, files).
+        pub prepare_ms: u128,
+        /// Time to compile the module, or to find it compiled.
+        pub load_ms: u128,
+        /// Time to check and convert the output into findings.
+        pub report_ms: u128,
+        pub input_bytes: usize,
+        pub output_bytes: usize,
+        /// Highest memory in use (linear memory, tables, host charges), and the limit.
+        pub peak_memory: u64,
+        pub memory_limit: u64,
+        pub timeout_ms: u64,
     }
 
     /// Runs one configured plugin on its own: its diagnostics, and its stats when it
@@ -452,6 +465,7 @@ mod runner {
             |message: String, help: Option<String>| Box::new(failed(loc, name, message, help));
         let ix = cx.ix;
 
+        let started = std::time::Instant::now();
         let (input, given) = prepare(cx, Some(anchor), spec).map_err(|e| fail(e, None))?;
         // The pin covers what the user wrote: the module, or the `.py` file.
         if let Some(expected) = &spec.sha256 {
@@ -472,6 +486,7 @@ mod runner {
         }
         let input = serde_json::to_vec(&input)
             .map_err(|e| fail(format!("could not encode its input: {e}"), None))?;
+        let prepare_ms = started.elapsed().as_millis();
         let path = if spec.is_script() {
             crate::plugin_runtime::for_plugin(&ix.root, spec.runtime.as_deref())
                 .map_err(|e| fail(format!("cannot run `{}`: {e}", spec.path), None))?
@@ -483,11 +498,14 @@ mod runner {
             Err(e) => return Err(fail(format!("cannot read `{}`: {e}", path.display()), None)),
         };
         let policy = policy(spec, is_component(&bytes));
-        let fuel_limit = policy.fuel;
+        let (fuel_limit, memory_limit, timeout_ms) =
+            (policy.fuel, policy.memory_budget_bytes, policy.timeout_ms);
+        let started = std::time::Instant::now();
         let loaded = match load(path, bytes, policy) {
             Ok(l) => l,
             Err(e) => return Err(fail(format!("could not be loaded: {e}"), None)),
         };
+        let load_ms = started.elapsed().as_millis();
         let report = match &loaded.guest {
             Guest::Module(m) => loaded.sandbox.run(m, "_start", &input, ()),
             Guest::Component(c) => loaded.sandbox.run_component(c, &input, ()),
@@ -518,6 +536,7 @@ mod runner {
                 None,
             ));
         }
+        let started = std::time::Instant::now();
         let output: Output = match serde_json::from_slice(&report.stdout) {
             Ok(o) => o,
             Err(e) => {
@@ -588,6 +607,14 @@ mod runner {
             elapsed_ms: report.elapsed.as_millis(),
             findings: reported,
             rules: declared,
+            prepare_ms,
+            load_ms,
+            report_ms: started.elapsed().as_millis(),
+            input_bytes: input.len(),
+            output_bytes: report.stdout.len(),
+            peak_memory: report.peak_budget_bytes,
+            memory_limit,
+            timeout_ms,
         })
     }
 

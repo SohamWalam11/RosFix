@@ -34,6 +34,18 @@ pub enum PluginCmd {
         #[arg(long)]
         explain: Option<String>,
     },
+    /// Run plugins several times and show where their time goes and how close they come
+    /// to their limits
+    Profile {
+        /// Plugin names [default: all]
+        names: Vec<String>,
+        /// Runs per plugin
+        #[arg(long, default_value_t = 5, value_parser = clap::value_parser!(u32).range(1..=100))]
+        runs: u32,
+        /// Workspace
+        #[arg(long, short = 'C', default_value = ".")]
+        workspace: PathBuf,
+    },
     /// Set `sha256` for plugins to the hash of their file as it is now
     Pin {
         /// Plugin names [default: all]
@@ -274,6 +286,11 @@ fn with_plugins(cmd: PluginCmd) -> Result<ExitCode, String> {
             include,
         } => input(&workspace, plugin.as_deref(), &include),
         PluginCmd::List { workspace, explain } => list(&workspace, explain.as_deref()),
+        PluginCmd::Profile {
+            names,
+            runs,
+            workspace,
+        } => profile(&workspace, &names, runs),
         PluginCmd::Test {
             module,
             fixtures,
@@ -360,6 +377,156 @@ fn input(root: &Path, plugin: Option<&str>, include: &[String]) -> Result<ExitCo
         rosfix::agents::plugins::input_json(&cx, &config.plugins[index])?
     );
     Ok(ExitCode::SUCCESS)
+}
+
+#[cfg(feature = "plugins")]
+fn profile(root: &Path, names: &[String], runs: u32) -> Result<ExitCode, String> {
+    use rosfix::agents::plugins::RunStats;
+    let config = Config::load_from_dir(root)?;
+    for n in names {
+        if !config.plugins.iter().any(|p| &p.name == n) {
+            return Err(format!("no plugin named `{n}` in rosfix.toml"));
+        }
+    }
+    let started = std::time::Instant::now();
+    let a = index_only(root, &config);
+    println!(
+        "workspace: {} file(s) indexed in {} ms (once, shared by all plugins)",
+        a.index.sources.files.len(),
+        started.elapsed().as_millis()
+    );
+    let cx = rosfix::agents::Context {
+        ix: &a.index,
+        graph: &a.graph,
+        config: &config,
+    };
+    let mut broken = false;
+    let chosen = config
+        .plugins
+        .iter()
+        .filter(|p| names.is_empty() || names.contains(&p.name));
+    for spec in chosen {
+        let mut all: Vec<RunStats> = Vec::new();
+        for _ in 0..runs {
+            match rosfix::agents::plugins::run_with_stats(&cx, spec) {
+                (_, Some(s)) => all.push(s),
+                (diags, None) => {
+                    let failure = diags.iter().find(|d| d.rule == "W002");
+                    let why = failure.map_or("it did not run", |d| d.message.as_str());
+                    println!("{}: FAILED: {why}", spec.name);
+                    for l in failure
+                        .and_then(|d| d.help.as_deref())
+                        .unwrap_or("")
+                        .lines()
+                    {
+                        println!("  {l}");
+                    }
+                    broken = true;
+                    break;
+                }
+            }
+        }
+        let Some(first) = all.first() else { continue };
+        let kind = if spec.is_script() {
+            "Python"
+        } else {
+            "WebAssembly"
+        };
+        println!(
+            "\n{}  ({kind}, {} run(s); times are min / median / max)",
+            spec.name,
+            all.len()
+        );
+        let times = |f: fn(&RunStats) -> u128| {
+            let mut v: Vec<u128> = all.iter().map(f).collect();
+            v.sort_unstable();
+            format!("{} / {} / {} ms", v[0], v[v.len() / 2], v[v.len() - 1])
+        };
+        let max = |f: fn(&RunStats) -> u64| all.iter().map(f).max().unwrap_or(0);
+        println!(
+            "  input    {:<22} {} sent",
+            times(|s| s.prepare_ms),
+            bytes(first.input_bytes as u64)
+        );
+        let later = all.iter().skip(1).map(|s| s.load_ms).max();
+        match later {
+            Some(l) => println!(
+                "  load     {} ms first run, at most {l} ms after (compiled once per process)",
+                first.load_ms
+            ),
+            None => println!("  load     {} ms", first.load_ms),
+        }
+        let run_max = max(|s| s.elapsed_ms as u64);
+        println!(
+            "  run      {:<22} {}",
+            times(|s| s.elapsed_ms),
+            share(run_max, first.timeout_ms, "timeout", "ms")
+        );
+        println!(
+            "  output   {:<22} {}, {} finding(s)",
+            times(|s| s.report_ms),
+            bytes(first.output_bytes as u64),
+            first.findings
+        );
+        let fuel = max(|s| s.fuel_used);
+        println!("  fuel     {}", share(fuel, first.fuel_limit, "limit", ""));
+        let memory = max(|s| s.peak_memory);
+        println!(
+            "  memory   {} of {} ({:.1}%)",
+            bytes(memory),
+            bytes(first.memory_limit),
+            percent(memory, first.memory_limit)
+        );
+        // Suggest a limit with 2x headroom for whatever is past half of its limit.
+        let mut tips = Vec::new();
+        if percent(fuel, first.fuel_limit) > 50.0 {
+            tips.push(format!("fuel = {}", fuel.saturating_mul(2)));
+        }
+        if percent(run_max, first.timeout_ms) > 50.0 {
+            tips.push(format!("timeout_ms = {}", (run_max * 2).min(600_000)));
+        }
+        if percent(memory, first.memory_limit) > 50.0 {
+            tips.push(format!("memory_mb = {}", (memory * 2).div_ceil(1 << 20)));
+        }
+        if !tips.is_empty() {
+            println!(
+                "  tip: close to a limit on this workspace; a larger one may need {} on its entry",
+                tips.join(", ")
+            );
+        }
+    }
+    Ok(if broken {
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
+    })
+}
+
+#[cfg(feature = "plugins")]
+fn percent(used: u64, limit: u64) -> f64 {
+    used as f64 * 100.0 / limit.max(1) as f64
+}
+
+#[cfg(feature = "plugins")]
+fn share(used: u64, limit: u64, what: &str, unit: &str) -> String {
+    let unit = if unit.is_empty() {
+        String::new()
+    } else {
+        format!(" {unit}")
+    };
+    format!(
+        "{used}{unit} of {what} {limit}{unit} ({:.1}%)",
+        percent(used, limit)
+    )
+}
+
+#[cfg(feature = "plugins")]
+fn bytes(n: u64) -> String {
+    match n {
+        n if n >= 1 << 20 => format!("{:.1} MiB", n as f64 / (1u64 << 20) as f64),
+        n if n >= 1 << 10 => format!("{:.1} KiB", n as f64 / 1024.0),
+        n => format!("{n} B"),
+    }
 }
 
 #[cfg(feature = "plugins")]

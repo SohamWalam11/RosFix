@@ -556,6 +556,27 @@ When a limit stops a plugin, the W002 help names the limit and the line to raise
 four times the current value (twice for memory) within the caps. `rosfix plugin list`
 shows how much fuel each plugin used, so you can see how close to its limit it runs.
 
+`rosfix plugin profile [NAME…] [--runs 5]` runs plugins several times on the workspace and
+shows where the time goes:
+
+```
+rate  (Python, 3 run(s); times are min / median / max)
+  input    0 / 0 / 0 ms           2.1 KiB sent
+  load     2059 ms first run, at most 5 ms after (compiled once per process)
+  run      27 / 32 / 34 ms        34 ms of timeout 60000 ms (0.1%)
+  output   0 / 0 / 0 ms           114 B, 0 finding(s)
+  fuel     16055762 of limit 20000000000 (0.1%)
+  memory   12.7 MiB of 256.0 MiB (5.0%)
+```
+
+- `input` is building and encoding what the plugin is sent.
+- `load` is compiling it, or finding it in the compilation cache.
+- `run` is time in the sandbox.
+- `output` is checking what it printed.
+
+When fuel, time or memory passes half its limit, a tip suggests a value with twice the
+headroom, since a larger workspace may need it.
+
 ## Cookbook
 
 Ten common team rules, the simplest way to write each. Custom rules go in rosfix.toml; the

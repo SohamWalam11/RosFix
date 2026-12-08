@@ -896,6 +896,11 @@ fn run_stats_report_fuel_time_findings_and_declared_rules() {
     assert_eq!(s.rules.len(), 1);
     assert_eq!(s.rules[0].id, "no-ip");
     assert_eq!(s.rules[0].severity, Some(Severity::Error));
+    // What `rosfix plugin profile` shows.
+    assert_eq!(s.output_bytes, out.len());
+    assert!(s.input_bytes > LAUNCH.len(), "{}", s.input_bytes);
+    assert_eq!((s.memory_limit, s.timeout_ms), (256 << 20, 10_000));
+    assert!(s.peak_memory > 0 && s.peak_memory < s.memory_limit);
     // The input a plugin receives, as `rosfix plugin input` prints it.
     let input = rosfix::agents::plugins::input_json(&cx, &config.plugins[0]).unwrap();
     let v: serde_json::Value = serde_json::from_str(&input).unwrap();

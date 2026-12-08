@@ -846,6 +846,113 @@ pub fn run_fixture(
     fixture: &Path,
     runtime: Option<&Path>,
 ) -> Result<Vec<Reported>, String> {
+    let (a, _) = analyze_fixture(module, fixture, runtime)?;
+    Ok(reported(&a))
+}
+
+/// The plugin's findings, failures and log lines in an analysis, sorted.
+#[cfg(feature = "plugins")]
+fn reported(a: &crate::engine::Analysis) -> Vec<Reported> {
+    let mut out: Vec<Reported> = a
+        .diagnostics
+        .iter()
+        .filter(|d| matches!(d.rule, "W001" | "W002" | "W003"))
+        .map(|d| {
+            let f = a.index.file(d.loc.file);
+            let (line, column) = f.line_col(d.loc.start);
+            Reported {
+                path: f.rel_path.clone(),
+                line,
+                column,
+                rule: d.rule,
+                plugin_rule: crate::agents::plugins::origin(d).map(|(_, r)| r.to_string()),
+                message: d.message.clone(),
+            }
+        })
+        .collect();
+    out.sort_by_key(Reported::line);
+    out
+}
+
+/// What a fixture exercises, for `rosfix plugin test --coverage`. A plugin runs sealed in
+/// the sandbox, so this is measured from outside: the rules it declares, the files it was
+/// sent, and the launched nodes its findings point at.
+#[derive(Debug, Default)]
+pub struct Coverage {
+    /// Rule ids the plugin declares (empty if it declares none).
+    pub declared: Vec<String>,
+    /// Fixture files rosfix indexed but did not send, because of the entry's `kinds`.
+    pub not_sent: Vec<String>,
+    /// Launched nodes no finding points into: `name (path:line)`.
+    pub untouched_nodes: Vec<String>,
+}
+
+#[cfg(feature = "plugins")]
+pub fn fixture_coverage(
+    module: &Path,
+    fixture: &Path,
+    runtime: Option<&Path>,
+) -> Result<Coverage, String> {
+    let (a, config) = analyze_fixture(module, fixture, runtime)?;
+    let spec = &config.plugins[0];
+    let cx = crate::agents::Context {
+        ix: &a.index,
+        graph: &a.graph,
+        config: &config,
+    };
+    let (_, stats) = crate::agents::plugins::run_with_stats(&cx, spec);
+    let declared = stats
+        .map(|s| s.rules.into_iter().map(|r| r.id).collect())
+        .unwrap_or_default();
+    let config_file = a.index.plugin_config_file(&config);
+    let not_sent = a
+        .index
+        .sources
+        .files
+        .iter()
+        .enumerate()
+        .filter(|(id, _)| {
+            !a.index.external_files.contains(id)
+                && Some(*id) != config_file
+                && !spec.kinds.is_empty()
+                && !spec.kinds.contains(&a.index.kinds[*id])
+        })
+        .map(|(_, f)| f.rel_path.clone())
+        .collect();
+    let findings: Vec<_> = a.diagnostics.iter().filter(|d| d.rule == "W001").collect();
+    let mut untouched_nodes = Vec::new();
+    for n in a.graph.roots.iter().flat_map(|r| &r.nodes) {
+        let span = n.decl.loc;
+        let hit = findings.iter().any(|d| {
+            d.loc.file == span.file && d.loc.start >= span.start && d.loc.start <= span.end
+        });
+        if !hit {
+            let f = a.index.file(span.file);
+            let label = n
+                .fq_name
+                .clone()
+                .or_else(|| n.exec.clone())
+                .unwrap_or_else(|| "?".into());
+            let entry = format!("{label} ({}:{})", f.rel_path, f.line_col(span.start).0);
+            if !untouched_nodes.contains(&entry) {
+                untouched_nodes.push(entry);
+            }
+        }
+    }
+    Ok(Coverage {
+        declared,
+        not_sent,
+        untouched_nodes,
+    })
+}
+
+/// Analyses `fixture` with the plugin `module` as its one plugin (W003 on).
+#[cfg(feature = "plugins")]
+fn analyze_fixture(
+    module: &Path,
+    fixture: &Path,
+    runtime: Option<&Path>,
+) -> Result<(crate::engine::Analysis, crate::config::Config), String> {
     use crate::config::{Config, RawConfig};
     use crate::engine::{analyze, Options};
 
@@ -902,25 +1009,7 @@ pub fn run_fixture(
         .map_err(|e| format!("fixture rosfix.toml: {e}"))?;
     let config = Config::from_raw(raw, None)?;
     let a = analyze(fixture, &config, &Options::default());
-    let mut out: Vec<Reported> = a
-        .diagnostics
-        .iter()
-        .filter(|d| matches!(d.rule, "W001" | "W002" | "W003"))
-        .map(|d| {
-            let f = a.index.file(d.loc.file);
-            let (line, column) = f.line_col(d.loc.start);
-            Reported {
-                path: f.rel_path.clone(),
-                line,
-                column,
-                rule: d.rule,
-                plugin_rule: crate::agents::plugins::origin(d).map(|(_, r)| r.to_string()),
-                message: d.message.clone(),
-            }
-        })
-        .collect();
-    out.sort_by_key(Reported::line);
-    Ok(out)
+    Ok((a, config))
 }
 
 /// A finding a fixture expects: a `expect: rule[, rule]` comment on its line.

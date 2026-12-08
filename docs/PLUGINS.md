@@ -274,6 +274,14 @@ later runs compare against it. A `rosfix.toml` in the fixture supplies `options`
 and limits; its one `[[plugins]]` entry is pointed at the module under test. Several
 fixtures can be given at once; the command exits with code 1 if any fails.
 
+`--coverage` adds what the fixtures leave untested. The plugin runs sealed in the sandbox,
+so this is measured from the outside:
+
+- declared rules with no `expect:` case in any fixture
+- fixture files the plugin is never sent, because of the entry's `kinds`, so markers there
+  can never pass
+- launched nodes that no finding points at (fine when they are meant as negative cases)
+
 **Python.** A Python plugin is a plain `rule.py`:
 
 ```python

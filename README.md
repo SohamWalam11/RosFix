@@ -183,6 +183,22 @@ the same or previous line: `# rosfix: ignore[P003]` (also `//` and `<!-- -->`). 
 an existing codebase, run `--write-baseline rosfix-baseline.json` once and
 `--baseline rosfix-baseline.json` afterwards: only new findings are reported.
 
+**One configuration for many repositories.** `extends` builds on shared files, applied in
+order before the workspace's own settings:
+
+```toml
+extends = [
+  "../shared/rosfix.toml",                           # a path: a monorepo or git submodule
+  "github:my-org/rosfix-config@v3/rosfix.toml",      # or a file in a repository (or https://)
+]
+```
+
+Tables merge key by key and the workspace wins; `ignore`, `external_topics`,
+`custom_rules` and `plugins` add up. Remote files are downloaded only by
+`rosfix config fetch` (run it again to pick up changes; a fixed tag such as `@v3` keeps
+everyone on the same version), so analysis stays offline. A remote file cannot list
+plugins. `rosfix config show` prints the configuration in effect.
+
 ### Your own rules
 
 Simple team rules need no code. Write them in rosfix.toml; findings are W004:

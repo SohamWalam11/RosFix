@@ -1,9 +1,7 @@
 //! `rosfix plugin …`: the command-line side of rule plugins.
 
 use clap::{Subcommand, ValueEnum};
-#[cfg(feature = "plugins")]
 use rosfix::config::Config;
-#[cfg(feature = "plugins")]
 use std::path::Path;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -122,6 +120,10 @@ pub enum PluginCmd {
         /// Python runtime component for a .py plugin [default: the installed one]
         #[arg(long)]
         runtime: Option<PathBuf>,
+        /// Also report what the fixtures leave untested: declared rules without an
+        /// `expect:` case, files the plugin is not sent, launched nodes no finding touches
+        #[arg(long)]
+        coverage: bool,
     },
 }
 
@@ -279,6 +281,7 @@ fn with_plugins(cmd: PluginCmd) -> Result<ExitCode, String> {
             expect,
             watch,
             runtime,
+            coverage,
         } => {
             if expect.is_some() && fixtures.len() != 1 {
                 return Err("--expect needs exactly one fixture".into());
@@ -287,6 +290,7 @@ fn with_plugins(cmd: PluginCmd) -> Result<ExitCode, String> {
                 bless,
                 expect,
                 runtime,
+                coverage,
             };
             if watch {
                 watch_tests(&module, &fixtures, &opts)
@@ -311,8 +315,14 @@ fn index_only(root: &Path, config: &Config) -> rosfix::engine::Analysis {
 #[cfg(feature = "plugins")]
 fn input(root: &Path, plugin: Option<&str>, include: &[String]) -> Result<ExitCode, String> {
     use rosfix::config::{RawConfig, RawPlugin};
-    let text = std::fs::read_to_string(root.join("rosfix.toml")).unwrap_or_default();
-    let mut raw: RawConfig = toml::from_str(&text).map_err(|e| format!("rosfix.toml: {e}"))?;
+    let toml_path = root.join("rosfix.toml");
+    let mut raw: RawConfig = if toml_path.is_file() {
+        rosfix::config::extends::load(&toml_path)?
+            .try_into()
+            .map_err(|e| format!("rosfix.toml: {e}"))?
+    } else {
+        RawConfig::default()
+    };
     let chosen = match plugin {
         Some(n) => {
             let config = Config::from_raw(raw.clone(), None)?;
@@ -462,6 +472,7 @@ struct TestOpts {
     bless: bool,
     expect: Option<PathBuf>,
     runtime: Option<PathBuf>,
+    coverage: bool,
 }
 
 /// A module file as given, or a project directory built (Rust) or resolved to rule.py.
@@ -480,6 +491,9 @@ fn test_once(module: &Path, fixtures: &[PathBuf], o: &TestOpts) -> Result<ExitCo
     let mut failed = false;
     for f in fixtures {
         failed |= !test_fixture(&module, f, o)?;
+    }
+    if o.coverage {
+        print_coverage(&module, fixtures, o)?;
     }
     Ok(if failed {
         ExitCode::from(1)
@@ -555,6 +569,51 @@ fn test_fixture(module: &Path, fixture: &Path, o: &TestOpts) -> Result<bool, Str
     }
 }
 
+/// `--coverage`: what the fixtures, together, leave untested.
+#[cfg(feature = "plugins")]
+fn print_coverage(module: &Path, fixtures: &[PathBuf], o: &TestOpts) -> Result<(), String> {
+    use rosfix::plugin_kit::{expectations, fixture_coverage};
+    let mut declared: Vec<String> = Vec::new();
+    let mut expected: std::collections::BTreeMap<String, usize> = Default::default();
+    let mut gaps = Vec::new();
+    for f in fixtures {
+        let c = fixture_coverage(module, f, o.runtime.as_deref())?;
+        for r in c.declared {
+            if !declared.contains(&r) {
+                declared.push(r);
+            }
+        }
+        for e in expectations(f) {
+            *expected.entry(e.rule).or_default() += 1;
+        }
+        let label = f.display();
+        for p in c.not_sent {
+            gaps.push(format!(
+                "{label}: {p} is not sent to the plugin (`kinds`), so nothing there can be found"
+            ));
+        }
+        for n in c.untouched_nodes {
+            gaps.push(format!("{label}: no finding on launched node {n}"));
+        }
+    }
+    println!("coverage:");
+    for r in &declared {
+        match expected.get(r) {
+            Some(n) => println!("  rule {r}: {n} expected case(s)"),
+            None => println!("  rule {r}: NOT TESTED; add `# expect: {r}` where it should fire"),
+        }
+    }
+    if declared.is_empty() {
+        for (r, n) in &expected {
+            println!("  rule {r}: {n} expected case(s) (the plugin declares no rules)");
+        }
+    }
+    for g in gaps {
+        println!("  {g}");
+    }
+    Ok(())
+}
+
 #[cfg(feature = "plugins")]
 fn watch_tests(module: &Path, fixtures: &[PathBuf], o: &TestOpts) -> Result<ExitCode, String> {
     let mut watched: Vec<&Path> = vec![module];
@@ -571,5 +630,103 @@ fn watch_tests(module: &Path, fixtures: &[PathBuf], o: &TestOpts) -> Result<Exit
             last = rosfix::plugin_kit::newest_change(&watched);
         }
         std::thread::sleep(std::time::Duration::from_millis(500));
+    }
+}
+
+#[derive(Subcommand)]
+pub enum ConfigCmd {
+    /// Download the shared configurations rosfix.toml extends from the web (`https://` or
+    /// `github:` entries in `extends`) into the cache; run again to pick up changes
+    Fetch {
+        /// Workspace
+        #[arg(default_value = ".")]
+        workspace: PathBuf,
+    },
+    /// Print the configuration in effect: rosfix.toml with every `extends` applied
+    Show {
+        /// Workspace
+        #[arg(default_value = ".")]
+        workspace: PathBuf,
+    },
+}
+
+pub fn run_config(cmd: ConfigCmd) -> Result<ExitCode, String> {
+    use rosfix::config::extends;
+    match cmd {
+        ConfigCmd::Show { workspace } => {
+            let path = workspace.join("rosfix.toml");
+            let merged = extends::load(&path)?;
+            print!(
+                "{}",
+                toml::to_string_pretty(&merged).map_err(|e| e.to_string())?
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+        ConfigCmd::Fetch { workspace } => {
+            let path = workspace.join("rosfix.toml");
+            let mut queue = extends::remote_bases(&path)?;
+            if queue.is_empty() {
+                println!("rosfix.toml extends no shared configuration from the web");
+                return Ok(ExitCode::SUCCESS);
+            }
+            let mut done: Vec<String> = Vec::new();
+            while let Some(url) = queue.pop() {
+                if done.contains(&url) {
+                    continue;
+                }
+                let dest =
+                    extends::cache_path(&url).ok_or("no cache directory (set ROSFIX_CACHE_DIR)")?;
+                fetch_config(&url, &dest)?;
+                println!("fetched {url}");
+                // A shared configuration may build on further ones.
+                let text = std::fs::read_to_string(&dest).map_err(|e| e.to_string())?;
+                let table: toml::Table =
+                    toml::from_str(&text).map_err(|e| format!("{url}: {e}"))?;
+                let more: Vec<String> = match table.get("extends") {
+                    Some(toml::Value::String(s)) => vec![s.clone()],
+                    Some(toml::Value::Array(a)) => a
+                        .iter()
+                        .filter_map(|v| v.as_str().map(str::to_owned))
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                for m in more {
+                    if let Some(u) = extends::remote_url(&m)? {
+                        queue.push(u);
+                    }
+                }
+                done.push(url);
+            }
+            // Load it as analysis will, so a broken shared file is reported now.
+            Config::load_from_dir(&workspace)?;
+            println!(
+                "rosfix.toml and its {} shared configuration(s) load cleanly",
+                done.len()
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+    }
+}
+
+/// Downloads a shared configuration (at most 1 MiB) through the download helper.
+fn fetch_config(url: &str, dest: &Path) -> Result<(), String> {
+    use rosfix::assist::online::{run_helper, FetchRequest, FileRequest};
+    if let Some(parent) = dest.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+    }
+    let req = FetchRequest {
+        files: vec![FileRequest {
+            url: url.to_string(),
+            dest: dest.to_path_buf(),
+            max_bytes: 1024 * 1024,
+            user_url: true,
+        }],
+        ..Default::default()
+    };
+    let resp = run_helper(&req, std::time::Duration::from_secs(120))?;
+    match resp.files.get(url) {
+        Some(r) if r.error.is_none() => Ok(()),
+        Some(r) => Err(format!("{url}: {}", r.error.clone().unwrap_or_default())),
+        None => Err(format!("{url}: {}", resp.errors.join("; "))),
     }
 }

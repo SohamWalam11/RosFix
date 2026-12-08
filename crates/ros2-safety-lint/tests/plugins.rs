@@ -964,3 +964,18 @@ fn a_py_plugin_runs_on_the_python_runtime() {
     );
     assert!(text.contains("ZeroDivisionError"), "{text}");
 }
+
+#[test]
+fn coverage_reports_untested_rules_unsent_files_and_untouched_nodes() {
+    let out = r#"{"rules":[{"id":"a","summary":"A"},{"id":"b","summary":"B"}],"findings":[]}"#;
+    let t = workspace(
+        LAUNCH,
+        "[[plugins]]\npath = \"x\"\nkinds = [\"manifest\"]\n",
+        &printer(out),
+    );
+    let c = rosfix::plugin_kit::fixture_coverage(&t.path().join("tools/demo.wat"), t.path(), None)
+        .unwrap();
+    assert_eq!(c.declared, ["a", "b"]);
+    assert_eq!(c.not_sent, ["pkg/launch/robot.launch.py"]);
+    assert!(c.untouched_nodes.is_empty(), "LAUNCH starts no node");
+}

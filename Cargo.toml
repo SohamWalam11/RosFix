@@ -6,3 +6,5 @@ members = [
     "crates/rosfix-model",
     "crates/rosfix-plugin"
 ]
+# The website (Leptos, built with Trunk) is its own workspace.
+exclude = ["site"]

@@ -1,0 +1,4 @@
+talker:
+  ros__parameters:
+    max_velocty: 2.0
+    rate: 5

@@ -31,6 +31,11 @@ jobs:
       - name: Build with the optional parallel feature
         if: matrix.os == 'ubuntu-latest'
         run: cargo build -p rosfix --features parallel
+      - name: Build the browser playground's rosfix (WASI, no C++)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          rustup target add wasm32-wasip1
+          cargo build -p rosfix --no-default-features --features cli --target wasm32-wasip1
 
   plugins:
     name: WebAssembly plugins (feature `plugins`)

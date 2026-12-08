@@ -1,0 +1,47 @@
+{
+  "_comment": "Measured results shown on the dashboard. Every number is copied from README.md (section given in `source`); update both together.",
+  "performance": {
+    "source": "README.md, Evaluation",
+    "measured": "2026-11-24",
+    "method": "Release build, one thread, median of three runs after one warm-up, peak working set; shallow clones of each default branch.",
+    "repos": [
+      { "name": "ros2/demos", "files": 145, "seconds": 0.15, "ram_mb": 18, "findings": "E002 ×2, L002 ×8" },
+      { "name": "ros2/sros2", "files": 20, "seconds": 0.03, "ram_mb": 11, "findings": "none" },
+      { "name": "ROBOTIS-GIT/turtlebot3", "files": 63, "seconds": 0.07, "ram_mb": 16, "findings": "E002 ×2, L002 ×8" },
+      { "name": "ros-controls/ros2_control", "files": 124, "seconds": 0.60, "ram_mb": 25, "findings": "none" },
+      { "name": "ros-navigation/navigation2", "files": 778, "seconds": 2.08, "ram_mb": 51, "findings": "L002 ×49, S002 ×9, A002 ×2, N009, P005, T003" }
+    ]
+  },
+  "mutation": {
+    "source": "README.md, Evaluation: mutation benchmark",
+    "repos": 12,
+    "note": "Synthetic single-fault mutations designed alongside the tool, not a recall estimate for bugs in the wild.",
+    "rows": [
+      { "mutation": "ros__parameters misspelled", "rule": "P002", "injected": 50, "detected": 50 },
+      { "mutation": "Nav2 plugin type typo", "rule": "N002", "injected": 40, "detected": 40 },
+      { "mutation": "executable name typo in a launch file", "rule": "L001", "injected": 28, "detected": 28 },
+      { "mutation": "parameter key typo", "rule": "P003", "injected": 20, "detected": 20 },
+      { "mutation": "runtime dependency removed from package.xml", "rule": "L002", "injected": 16, "detected": 16 },
+      { "mutation": "double written as integer", "rule": "P004", "injected": 4, "detected": 4 },
+      { "mutation": "parameter key abbreviated", "rule": "P003", "injected": 3, "detected": 3 }
+    ]
+  },
+  "ranker": {
+    "source": "README.md, Fix assistant",
+    "weights": 289,
+    "constants": 32,
+    "size": "about 1.3 KB",
+    "held_out": { "cases": 2840, "learned_correct_pct": 68.1, "lexical_correct_pct": 51.7, "learned_wrong": 4, "lexical_wrong": 14 },
+    "folds": { "folds": 5, "cases": 9547, "learned_correct_pct": 67.4, "lexical_correct_pct": 43.7, "learned_wrong": 50, "lexical_wrong": 54 }
+  },
+  "field": {
+    "source": "README.md, Evaluation: field study",
+    "repos": 826,
+    "distro": "Jazzy",
+    "runs": [
+      { "date": "2026-11-20", "findings": 3307 },
+      { "date": "2026-11-25", "findings": 4295 }
+    ],
+    "note": "Same commits both times; the increase comes mostly from rules added in between."
+  }
+}

@@ -1051,11 +1051,13 @@ line.
 ";
 
 /// Tab completion for the shell: commands, then rule ids / docs topics / formats / paths.
+#[cfg(feature = "shell")]
 struct ShellHelper {
     commands: Vec<String>,
     files: rustyline::completion::FilenameCompleter,
 }
 
+#[cfg(feature = "shell")]
 impl rustyline::completion::Completer for ShellHelper {
     type Candidate = rustyline::completion::Pair;
     fn complete(
@@ -1107,16 +1109,21 @@ impl rustyline::completion::Completer for ShellHelper {
     }
 }
 
+#[cfg(feature = "shell")]
 impl rustyline::hint::Hinter for ShellHelper {
     type Hint = String;
 }
+#[cfg(feature = "shell")]
 impl rustyline::highlight::Highlighter for ShellHelper {}
+#[cfg(feature = "shell")]
 impl rustyline::validate::Validator for ShellHelper {}
+#[cfg(feature = "shell")]
 impl rustyline::Helper for ShellHelper {}
 
 /// Where the shell reads its lines: an editor with history and completion on a terminal,
-/// plain lines otherwise (pipes, scripts, tests).
+/// plain lines otherwise (pipes, scripts, tests, and builds without the `shell` feature).
 enum ShellInput {
+    #[cfg(feature = "shell")]
     Editor(
         Box<rustyline::Editor<ShellHelper, rustyline::history::DefaultHistory>>,
         Option<PathBuf>,
@@ -1127,6 +1134,7 @@ enum ShellInput {
 impl ShellInput {
     fn open() -> ShellInput {
         use std::io::BufRead;
+        #[cfg(feature = "shell")]
         if std::io::stdin().is_terminal() {
             if let Ok(mut ed) =
                 rustyline::Editor::<ShellHelper, rustyline::history::DefaultHistory>::new()
@@ -1155,6 +1163,7 @@ impl ShellInput {
     /// The next line, or None at end of input.
     fn read(&mut self, prompt: &str) -> Option<String> {
         match self {
+            #[cfg(feature = "shell")]
             ShellInput::Editor(ed, _) => loop {
                 match ed.readline(prompt) {
                     Ok(l) => {
@@ -1177,6 +1186,7 @@ impl ShellInput {
     }
 }
 
+#[cfg(feature = "shell")]
 impl Drop for ShellInput {
     fn drop(&mut self) {
         if let ShellInput::Editor(ed, Some(f)) = self {
@@ -1750,6 +1760,7 @@ mod tests {
         assert!(split_words("cd 'open").is_none());
     }
 
+    #[cfg(feature = "shell")]
     #[test]
     fn shell_completion() {
         use rustyline::completion::Completer;

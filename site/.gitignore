@@ -1,0 +1,6 @@
+# Built by scripts/build_site.sh
+/dist/
+/target/
+/public/rosfix.wasm
+/public/data/catalog.json
+/public/data/releases.json

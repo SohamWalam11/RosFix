@@ -113,6 +113,11 @@ pub fn topic_names() -> impl Iterator<Item = &'static str> {
     TOPICS.iter().map(|t| t.0).chain(["all"])
 }
 
+/// Every topic with its one-line description, in manual order (for the website).
+pub fn topics() -> impl Iterator<Item = (&'static str, &'static str)> {
+    TOPICS.iter().map(|t| (t.0, t.1))
+}
+
 fn index() -> String {
     let mut out = String::from(
         "rosfix manual\n\nRead a topic with `rosfix docs TOPIC`, or everything with `rosfix docs all`.\n\n",

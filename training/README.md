@@ -19,6 +19,7 @@ Training and evaluation are plain Rust, with no Python and no GPU. They run in a
 ```bash
 cargo run --release -p ros2-safety-mutate --bin rosfix-train
 # options: --data extra.jsonl (repeatable) --epochs 40 --seed 7 --per-name 3 --force
+#          --absent-weight W --seeds N --calib-ratio R[,R...] --per-rule-calib --compare old.rs
 ```
 
 This regenerates `crates/ros2-safety-lint/src/assist/learned_weights.rs`; rebuild rosfix to ship it.
@@ -42,38 +43,58 @@ also occurs in training**: packages share many names (e.g. Nav2 base-class param
 split by package alone would test mostly on names the ranker has already seen. Fold 0 is the
 shipped model.
 
-1. Train listwise (cross-entropy over options + "none") with Adam.
+1. Train listwise (cross-entropy over options + "none") with Adam. `--absent-weight W` weighs
+   "answer absent" cases W times; `--seeds N` trains N networks and averages their scores.
 2. Calibrate on the calibration fold: lower all scores (raise the relative
    attractiveness of "none") until the learned ranker makes no more wrong edits than the
    lexical ranker. `--calib-ratio R` asks for at most R times the lexical ranker's wrong
    edits, a margin for unseen packages; `--max-shift S` raises the limit of the lowering
-   (default 4.0).
+   (default 4.0). A comma list of ratios evaluates each on the same networks and ships the one
+   that passes the gate with the most correct picks; `--per-rule-calib` gives each rule with at
+   least 200 calibration cases its own shift.
 3. Report fold 0's held-out results per corruption type, and all 5 folds (mean ± sd), against
    the lexical ranker with the runtime's abstention rule.
 4. **Write the weights only if**, summed over all folds, the learned ranker is right more often
    than the lexical one **and** makes no more wrong edits (counting picks on "answer absent"
    cases as wrong). `--force` overrides.
 
-Current model (4 Dec 2026): trained with the real-context cases of
+Current model (8 Dec 2026): trained with the real-context cases of
 `research/data/tiers/real_cases.jsonl` (10,874 names in 1,462 repositories, misspelled with the
 same corruptions and offered the options rosfix gives at that place; written by
-`rosfix-bench --tier-cases`; 23 MB, not in the repository yet) besides the synthetic ones:
+`rosfix-bench --tier-cases`; 23 MB, not in the repository yet) besides the synthetic ones, with
+"answer absent" cases weighted 4 times in the loss:
 
-    rosfix-train --data research/data/tiers/real_cases.jsonl --calib-ratio 0.6 --max-shift 10
+    rosfix-train --data research/data/tiers/real_cases.jsonl --absent-weight 4 --max-shift 10
 
-| calibration | correct (5 folds) | wrong edits | gate |
-|---|---:|---:|---|
-| lexical ranker | 4,172 | 54 | |
-| ratio 1.0, shift ≤ 4 (old default) | 6,923 | 74 | fails |
-| ratio 0.9 | 6,345 | 67 | fails |
-| ratio 0.7 | 5,854 | 58 | fails |
-| **ratio 0.6 (shipped)** | **5,429** | **52** | passes |
-| ratio 0.4 | 4,773 | 46 | passes |
+Pooled over 5 folds (9,547 name-disjoint held-out cases; lexical ranker 4,171 correct, 54 wrong
+edits), best setting that passes the gate per run (`--calib-ratio 0.4,0.5,0.6,0.7,0.8,1.0
+--sweep-per-rule`):
 
-9,547 name-disjoint held-out cases. Fold 0 (shipped) is correct on 1,073 of 2,161
-answer-offered cases (lexical 1,118) with 2 wrong edits in 2,840 (lexical 14). Fold 1 still
-makes more wrong edits than lexical ranking (2.44% vs 1.08%): a uniform score shift cannot
-remove its confident wrong picks.
+| hidden | absent weight | seeds | calibration | correct | wrong edits |
+|---:|---:|---:|---|---:|---:|
+| 16 | 1 | 1 | ratio 0.6 (4 Dec model) | 5,429 | 52 |
+| 16 | 1 | 3 | ratio 0.6, per rule | 6,182 | 53 |
+| 16 | 2 | 1 | ratio 0.4 | 5,754 | 53 |
+| 16 | 2 | 3 | ratio 0.4, per rule | 6,028 | 50 |
+| **16** | **4** | **1** | **ratio 1.0 (shipped)** | **6,438** | **50** |
+| 16 | 4 | 3 | ratio 0.7, per rule | 6,332 | 54 |
+| 32 | 1 | 1 | ratio 0.8, per rule | 6,188 | 48 |
+| 32 | 2 | 1 | ratio 0.8, per rule | 6,191 | 43 |
+| 32 | 2 | 3 | ratio 0.8, per rule | 6,694 | 53 |
+| 32 | 4 | 1 | ratio 0.7 | 6,057 | 53 |
+
+The shipped setting passes with the plain calibration rule (ratio 1.0), keeps the model at
+one 16-unit network (1.3 KB) and needs no per-rule shifts. Ensembles (`--seeds`) and per-rule
+shifts (`--per-rule-calib`) did not help consistently: per-rule shifts fit the calibration fold
+and often made more wrong edits on the test fold. The 32-unit network with 3 seeds was right most
+often but at 53 wrong edits, just inside the gate, with 6 times the weights. Ratio 0.6 with
+absent weight 4 is the cautious alternative: 6,194 correct, 41 wrong edits.
+
+Fold 0 (shipped) is correct on 1,471 of 2,161 answer-offered cases (lexical 1,118) with 4 wrong
+edits in 2,840 (lexical 14). Fold 1 still makes more wrong edits than lexical ranking (1.79% vs
+1.08%). On the same fold-0 cases the synthetic-only model of 24 Nov (which never trained on fold
+0) is right 1,647 times with 7 wrong edits (`--compare old_learned_weights.rs`): it picks more
+often and is wrong more often.
 
 Previous model (24 Nov 2026, synthetic cases only,
 [`paper/data/rosfix_train_2026-11-24.txt`](../paper/data/rosfix_train_2026-11-24.txt)): fold 0

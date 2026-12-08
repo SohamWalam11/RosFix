@@ -26,7 +26,7 @@ model-index:
         metrics:
           - type: accuracy
             name: Correct picks (learned)
-            value: 49.65
+            value: 68.07
           - type: accuracy
             name: Correct picks (lexical baseline)
             value: 51.74
@@ -43,7 +43,7 @@ model-index:
         metrics:
           - type: accuracy
             name: Correct abstentions (learned)
-            value: 99.85
+            value: 99.56
           - type: accuracy
             name: Correct abstentions (lexical baseline)
             value: 98.09
@@ -57,13 +57,13 @@ model-index:
         metrics:
           - type: accuracy
             name: Correct (learned)
-            value: 56.87
+            value: 67.43
           - type: accuracy
             name: Correct (lexical baseline)
-            value: 43.70
+            value: 43.69
           - type: error_rate
             name: Wrong edits (learned)
-            value: 0.54
+            value: 0.52
           - type: error_rate
             name: Wrong edits (lexical baseline)
             value: 0.57---
@@ -123,42 +123,39 @@ ratios, and the option's rank and margin under lexical similarity.
   shared a name with training and were excluded).
 
 Trained in plain Rust (`rosfix-train`, 40 epochs of Adam on a laptop CPU, deterministic for a
-given seed). Calibration then lowers all scores until the model makes at most 0.6 times the
-lexical ranker's wrong edits on the calibration fold (`--calib-ratio 0.6 --max-shift 10`): a
-margin for unseen packages, because with the plain rule (1.0) the model made more wrong edits
-than lexical ranking over the five folds (74 vs. 54). The weights are written only if, summed
-over all 5 folds, the model is right more often than the lexical ranker *and* makes no more
-wrong edits.
+given seed). "Answer absent" cases weigh 4 times in the loss (`--absent-weight 4`), so a wrong
+pick costs more than a missed one. Calibration then lowers all scores until the model makes no
+more wrong edits than the lexical ranker on the calibration fold. The weights are written only
+if, summed over all 5 folds, the model is right more often than the lexical ranker *and* makes no
+more wrong edits.
 ## Results (held-out packages and names)
 
-Retrained on 4 December 2026 with the real-context cases. Shipped model (fold 0), correct /
-abstained / wrong:
+Retrained on 8 December 2026. Shipped model (fold 0), correct / abstained / wrong:
 
 | | n | lexical ranker | **this model** |
 |---|---:|---|---|
-| answer offered | 2,161 | **1,118** / 1,042 / 1 | 1,073 / 1,087 / **1** |
-| answer absent | 679 | — / 666 / 13 | — / **678** / **1** |
-| **all** | 2,840 | **1,118** / 1,708 / 14 | 1,073 / 1,765 / **2** |
+| answer offered | 2,161 | 1,118 / 1,042 / 1 | **1,471** / 689 / **1** |
+| answer absent | 679 | — / 666 / 13 | — / **676** / **3** |
+| **all** | 2,840 | 1,118 / 1,708 / 14 | **1,471** / 1,365 / **4** |
 
-The model is calibrated for caution: on fold 0 it is right slightly less often than lexical
-ranking but makes 2 wrong edits instead of 14. It is stronger on typos, double typos,
-abbreviations and plurals, and weaker on camelCase, swapped and dropped words, where it
-abstains instead.
+It is stronger on typos, double typos, abbreviations and plurals, and weaker on camelCase and
+dropped words, where it abstains instead.
 
 5-fold cross-validation (share of all held-out cases):
 
 | fold | n | lexical correct | learned correct | lexical wrong | learned wrong |
 |---|---:|---:|---:|---:|---:|
-| 0 | 2,840 | **39.4%** | 37.8% | 0.49% | **0.07%** |
-| 1 | 1,394 | 31.0% | **51.1%** | **1.08%** | 2.44% |
-| 2 | 1,167 | 46.3% | **74.7%** | **0.60%** | 0.69% |
-| 3 | 2,520 | 57.6% | **83.9%** | **0.16%** | 0.24% |
-| 4 | 1,626 | 38.7% | **40.4%** | 0.86% | **0.12%** |
-| pooled | 9,547 | 43.7% | **56.9%** | 0.57% | **0.54%** |
+| 0 | 2,840 | 39.4% | **51.8%** | 0.49% | **0.14%** |
+| 1 | 1,394 | 31.0% | **51.4%** | **1.08%** | 1.79% |
+| 2 | 1,167 | 46.3% | **71.3%** | 0.60% | **0.51%** |
+| 3 | 2,520 | 57.6% | **86.6%** | **0.16%** | 0.36% |
+| 4 | 1,626 | 38.7% | **76.0%** | 0.86% | **0.37%** |
+| pooled | 9,547 | 43.7% | **67.4%** | 0.57% | **0.52%** |
 
-Pooled, the model is right 5,429 times against 4,172 and makes 52 wrong edits against 54. Fold 1
-still makes more wrong edits than lexical ranking. Abstaining is always safe, because the
-finding is still reported, and every pick is verified by re-analysis.
+Pooled, the model is right 6,438 times against 4,171 and makes 50 wrong edits against 54 (the
+4 December model: 5,429 and 52). Fold 1 still makes more wrong edits than lexical ranking.
+Abstaining is always safe, because the finding is still reported, and every pick is verified by
+re-analysis.
 
 The previous model (synthetic cases only) fixed all 28 misspelled executable names of the
 rosfix mutation benchmark (lexical: 12); the benchmark has not been re-run with this model.
@@ -176,7 +173,7 @@ rosfix fix --assist          # preview assisted fixes
 ```
 
 Reproduce the weights in the source repository:
-`cargo run --release -p ros2-safety-mutate --bin rosfix-train -- --data real_cases.jsonl --calib-ratio 0.6 --max-shift 10`.
+`cargo run --release -p ros2-safety-mutate --bin rosfix-train -- --data real_cases.jsonl --absent-weight 4 --max-shift 10`.
 The real-context cases (`real_cases.jsonl`, 23 MB) are not published yet.
 
 ## Citation

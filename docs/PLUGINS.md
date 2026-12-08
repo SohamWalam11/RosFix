@@ -274,6 +274,12 @@ later runs compare against it. A `rosfix.toml` in the fixture supplies `options`
 and limits; its one `[[plugins]]` entry is pointed at the module under test. Several
 fixtures can be given at once; the command exits with code 1 if any fails.
 
+**Fix snapshots.** When a plugin attaches fixes, `--bless` also records the files those
+fixes produce in `FIXTURE/expected.fixed/`, mirroring the fixture's layout (only changed
+files are stored). Once that directory exists, every run applies the plugin's fixes in
+memory and fails, naming the file and the first differing line, when the result differs
+from the snapshot. Delete the directory to stop checking fixes; rosfix never analyses it.
+
 `--coverage` adds what the fixtures leave untested. The plugin runs sealed in the sandbox,
 so this is measured from the outside:
 

@@ -506,9 +506,11 @@ fn test_once(module: &Path, fixtures: &[PathBuf], o: &TestOpts) -> Result<ExitCo
 #[cfg(feature = "plugins")]
 fn test_fixture(module: &Path, fixture: &Path, o: &TestOpts) -> Result<bool, String> {
     use rosfix::plugin_kit::{
-        check_expectations, difference, expectations, run_fixture, EXPECTED_FILE,
+        bless_fixed, check_expectations, check_fixed, difference, expectations,
+        run_fixture_with_fixes, EXPECTED_FILE, FIXED_DIR,
     };
-    let reported = run_fixture(module, fixture, o.runtime.as_deref())?;
+    let (reported, fixed) = run_fixture_with_fixes(module, fixture, o.runtime.as_deref())?;
+    let has_snapshot = fixture.join(FIXED_DIR).is_dir();
     let lines: Vec<String> = reported.iter().map(|r| r.line()).collect();
     let expect_file = o
         .expect
@@ -527,11 +529,20 @@ fn test_fixture(module: &Path, fixture: &Path, o: &TestOpts) -> Result<bool, Str
             lines.len(),
             expect_file.display()
         );
+        // Fixes are snapshotted too, once a fixture has proposed any.
+        if !fixed.is_empty() || has_snapshot {
+            bless_fixed(fixture, &fixed)?;
+            println!(
+                "{label}: wrote {} fixed file(s) to {}",
+                fixed.len(),
+                fixture.join(FIXED_DIR).display()
+            );
+        }
         return Ok(true);
     }
     let markers = expectations(fixture);
     let recorded = std::fs::read_to_string(&expect_file).ok();
-    if markers.is_empty() && recorded.is_none() {
+    if markers.is_empty() && recorded.is_none() && !has_snapshot {
         for l in &lines {
             println!("  {l}");
         }
@@ -552,6 +563,9 @@ fn test_fixture(module: &Path, fixture: &Path, o: &TestOpts) -> Result<bool, Str
             .map(str::to_owned)
             .collect();
         problems.extend(difference(&expected, &lines));
+    }
+    if has_snapshot {
+        problems.extend(check_fixed(fixture, &fixed));
     }
     if problems.is_empty() {
         let w001 = reported.iter().filter(|r| r.rule == "W001").count();

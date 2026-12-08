@@ -979,3 +979,32 @@ fn coverage_reports_untested_rules_unsent_files_and_untouched_nodes() {
     assert_eq!(c.not_sent, ["pkg/launch/robot.launch.py"]);
     assert!(c.untouched_nodes.is_empty(), "LAUNCH starts no node");
 }
+
+#[test]
+fn fix_snapshots_record_and_check_what_fixes_produce() {
+    use rosfix::plugin_kit::{bless_fixed, check_fixed, run_fixture_with_fixes};
+    let t = workspace(LAUNCH, "", &printer(IP_FIX));
+    std::fs::remove_file(t.path().join("rosfix.toml")).unwrap();
+    let module = t.path().join("tools/demo.wat");
+    let (_, fixed) = run_fixture_with_fixes(&module, t.path(), None).unwrap();
+    assert_eq!(fixed.len(), 1);
+    assert!(fixed["pkg/launch/robot.launch.py"].contains("ip = '127.0.0.1'"));
+    bless_fixed(t.path(), &fixed).unwrap();
+    assert!(t
+        .path()
+        .join("expected.fixed/pkg/launch/robot.launch.py")
+        .is_file());
+    // The snapshot is not analysed as part of the workspace, and matches.
+    let (reported, again) = run_fixture_with_fixes(&module, t.path(), None).unwrap();
+    assert_eq!(reported.iter().filter(|r| r.rule == "W001").count(), 1);
+    assert!(check_fixed(t.path(), &again).is_empty());
+    // A changed snapshot is reported.
+    std::fs::write(
+        t.path().join("expected.fixed/pkg/launch/robot.launch.py"),
+        "other\n",
+    )
+    .unwrap();
+    let problems = check_fixed(t.path(), &again);
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert!(problems[0].contains("differs"), "{problems:?}");
+}

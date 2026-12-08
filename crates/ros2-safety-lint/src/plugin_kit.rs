@@ -813,6 +813,8 @@ fn build_python(dir: &Path) -> Result<PathBuf, String> {
 
 /// The file in a fixture that holds the recorded output.
 pub const EXPECTED_FILE: &str = "expected.txt";
+/// Directory in a fixture with the files as the plugin's fixes should leave them.
+pub const FIXED_DIR: &str = "expected.fixed";
 
 /// One W001/W002/W003 diagnostic from a fixture run.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -846,8 +848,102 @@ pub fn run_fixture(
     fixture: &Path,
     runtime: Option<&Path>,
 ) -> Result<Vec<Reported>, String> {
+    Ok(run_fixture_with_fixes(module, fixture, runtime)?.0)
+}
+
+/// Like [`run_fixture`], plus every file the plugin's fixes change, as the fixes leave it
+/// (workspace-relative path → new text). All fixes are applied, without verification, so
+/// the snapshot shows exactly what the plugin proposes.
+#[cfg(feature = "plugins")]
+pub fn run_fixture_with_fixes(
+    module: &Path,
+    fixture: &Path,
+    runtime: Option<&Path>,
+) -> Result<(Vec<Reported>, std::collections::BTreeMap<String, String>), String> {
     let (a, _) = analyze_fixture(module, fixture, runtime)?;
-    Ok(reported(&a))
+    let mut edits: std::collections::BTreeMap<usize, Vec<&crate::diag::TextEdit>> =
+        Default::default();
+    for d in a.diagnostics.iter().filter(|d| d.rule == "W001") {
+        for e in d.fix.iter().flat_map(|f| &f.edits) {
+            edits.entry(e.file).or_default().push(e);
+        }
+    }
+    let mut fixed = std::collections::BTreeMap::new();
+    for (file, mut list) in edits {
+        let f = a.index.file(file);
+        // Back to front, so earlier offsets stay valid; overlapping edits were already
+        // rejected when the findings were read.
+        list.sort_by_key(|e| std::cmp::Reverse(e.start));
+        let mut text = f.text.to_string();
+        for e in list {
+            text.replace_range(e.start..e.end, &e.replacement);
+        }
+        fixed.insert(f.rel_path.clone(), text);
+    }
+    Ok((reported(&a), fixed))
+}
+
+/// Differences between the fixed files and `FIXTURE/expected.fixed/`.
+pub fn check_fixed(
+    fixture: &Path,
+    fixed: &std::collections::BTreeMap<String, String>,
+) -> Vec<String> {
+    let dir = fixture.join(FIXED_DIR);
+    let mut problems = Vec::new();
+    let mut snapshot = std::collections::BTreeMap::new();
+    for e in walkdir::WalkDir::new(&dir)
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter(|e| e.file_type().is_file())
+    {
+        let rel = e
+            .path()
+            .strip_prefix(&dir)
+            .unwrap_or(e.path())
+            .to_string_lossy()
+            .replace('\\', "/");
+        snapshot.insert(rel, std::fs::read_to_string(e.path()).unwrap_or_default());
+    }
+    for (rel, want) in &snapshot {
+        match fixed.get(rel) {
+            None => problems.push(format!("fixes no longer change {rel}")),
+            Some(got) if got.replace("\r\n", "\n") != want.replace("\r\n", "\n") => {
+                let first = got
+                    .lines()
+                    .zip(want.lines())
+                    .position(|(a, b)| a != b)
+                    .unwrap_or_else(|| got.lines().count().min(want.lines().count()));
+                problems.push(format!(
+                    "fixed {rel} differs from {FIXED_DIR}/{rel} at line {}",
+                    first + 1
+                ));
+            }
+            _ => {}
+        }
+    }
+    for rel in fixed.keys().filter(|r| !snapshot.contains_key(*r)) {
+        problems.push(format!("fixes change {rel}, which is not in {FIXED_DIR}/"));
+    }
+    problems
+}
+
+/// Records the fixed files as `FIXTURE/expected.fixed/` (replacing what was there).
+pub fn bless_fixed(
+    fixture: &Path,
+    fixed: &std::collections::BTreeMap<String, String>,
+) -> Result<(), String> {
+    let dir = fixture.join(FIXED_DIR);
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    }
+    for (rel, text) in fixed {
+        let p = dir.join(rel);
+        if let Some(parent) = p.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+        }
+        std::fs::write(&p, text).map_err(|e| format!("{}: {e}", p.display()))?;
+    }
+    Ok(())
 }
 
 /// The plugin's findings, failures and log lines in an analysis, sorted.
@@ -997,6 +1093,14 @@ fn analyze_fixture(
             );
         }
     }
+    // The fix snapshot is not part of the workspace.
+    if let Some(list) = table
+        .entry("ignore")
+        .or_insert_with(|| toml::Value::Array(Vec::new()))
+        .as_array_mut()
+    {
+        list.push(toml::Value::String(format!("{FIXED_DIR}/**")));
+    }
     let rules = table
         .entry("rules")
         .or_insert_with(|| toml::Value::Table(toml::Table::new()));
@@ -1039,7 +1143,7 @@ pub fn expectations(fixture: &Path) -> Vec<Expected> {
             .unwrap_or(entry.path())
             .to_string_lossy()
             .replace('\\', "/");
-        if rel == EXPECTED_FILE || rel == "rosfix.toml" {
+        if rel == EXPECTED_FILE || rel == "rosfix.toml" || rel.starts_with("expected.fixed/") {
             continue;
         }
         let Ok(text) = std::fs::read_to_string(entry.path()) else {

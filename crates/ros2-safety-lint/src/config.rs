@@ -1137,8 +1137,13 @@ mod tests {
                 .ends_with("shared/tools/team.wasm"),
             "{plugin}"
         );
-        let c = Config::load_from_dir(&ws).unwrap();
-        assert_eq!(c.custom_rules.len(), 2);
+        // The shared configuration lists a plugin, which only a `plugins` build accepts.
+        #[cfg(feature = "plugins")]
+        assert_eq!(Config::load_from_dir(&ws).unwrap().custom_rules.len(), 2);
+        #[cfg(not(feature = "plugins"))]
+        assert!(Config::load_from_dir(&ws)
+            .unwrap_err()
+            .contains("without the `plugins` feature"));
 
         // Loops and missing remote bases are errors that say what to do.
         std::fs::write(

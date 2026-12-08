@@ -883,7 +883,11 @@ pub mod extends {
                     std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
                 let abs = std::path::absolute(p).map_err(|e| format!("{}: {e}", p.display()))?;
                 let dir = abs.parent().map(Path::to_path_buf);
-                (abs.display().to_string(), text, dir)
+                // The label identifies the file for loop detection: canonical, so `a/../b`
+                // and symlinks name one file on every platform (`path::absolute` keeps
+                // `..` on Unix).
+                let id = p.canonicalize().unwrap_or(abs);
+                (id.display().to_string(), text, dir)
             }
             Layer::Remote(url) => {
                 let cached = cache_path(url)

@@ -58,7 +58,7 @@ impl Agent for PluginsAgent {
 }
 
 #[cfg(feature = "plugins")]
-pub use runner::{input_json, precompile, run_with_stats, DeclaredRule, RunStats};
+pub use runner::{audit, input_json, precompile, run_with_stats, DeclaredRule, RunStats};
 
 #[cfg(feature = "plugins")]
 mod runner {
@@ -266,8 +266,26 @@ mod runner {
     /// for the Python runtime by `rosfix plugin install-runtime`.
     pub fn precompile(path: &std::path::Path) -> Result<std::time::Duration, String> {
         let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let spec = PluginSpec {
-            name: "precompile".into(),
+        let policy = policy(&unconfigured(path), is_component(&bytes));
+        let started = std::time::Instant::now();
+        load(path.to_path_buf(), bytes, policy)?;
+        Ok(started.elapsed())
+    }
+
+    /// Runs the hostile-guest suite (`wasm-hostile`: endless loops, memory and stack
+    /// bombs, denied imports, ...) in the sandbox rosfix gives plugin modules, with the
+    /// limits of `spec` or the defaults: proof that this build contains them.
+    pub fn audit(spec: Option<&PluginSpec>) -> Result<hostbound::hostile::AuditReport, String> {
+        let default = unconfigured(std::path::Path::new("audit"));
+        let policy = policy(spec.unwrap_or(&default), false);
+        let sandbox: Sandbox = Sandbox::new(policy).map_err(|e| e.to_string())?;
+        Ok(hostbound::hostile::audit(&sandbox, || ()))
+    }
+
+    /// A plugin entry with every setting at its default.
+    fn unconfigured(path: &std::path::Path) -> PluginSpec {
+        PluginSpec {
+            name: "rosfix".into(),
             path: path.display().to_string(),
             kinds: Vec::new(),
             fuel: None,
@@ -281,11 +299,7 @@ mod runner {
             allow_fixes: false,
             runtime: None,
             cache: true,
-        };
-        let policy = policy(&spec, is_component(&bytes));
-        let started = std::time::Instant::now();
-        load(path.to_path_buf(), bytes, policy)?;
-        Ok(started.elapsed())
+        }
     }
 
     fn load(path: PathBuf, bytes: Vec<u8>, policy: Policy) -> Result<Arc<Loaded>, String> {

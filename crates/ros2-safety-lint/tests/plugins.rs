@@ -1077,3 +1077,16 @@ fn precompile_compiles_a_module_or_says_why_not() {
     std::fs::write(t.path().join("tools/bad.wat"), "(module (func").unwrap();
     assert!(rosfix::agents::plugins::precompile(&t.path().join("tools/bad.wat")).is_err());
 }
+
+#[test]
+fn the_plugin_sandbox_contains_the_hostile_guest_suite() {
+    // Tight limits keep the endless loops short; the guests are the same.
+    let toml = format!("{TOML}fuel = 50000000\ntimeout_ms = 1000\n");
+    let t = workspace(LAUNCH, &toml, &printer(FINDING));
+    let config = Config::load_from_dir(t.path()).unwrap();
+    let report = rosfix::agents::plugins::audit(Some(&config.plugins[0])).unwrap();
+    assert!(report.findings.len() > 20, "{report}");
+    let failed: Vec<&str> = report.failures().map(|f| f.id).collect();
+    // Modules up to 64 MiB are accepted on purpose (see `plugin audit`).
+    assert_eq!(failed, ["oversized-module"], "{report}");
+}

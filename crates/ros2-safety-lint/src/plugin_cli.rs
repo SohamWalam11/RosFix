@@ -46,6 +46,16 @@ pub enum PluginCmd {
         #[arg(long, short = 'C', default_value = ".")]
         workspace: PathBuf,
     },
+    /// Run hostile WebAssembly guests (endless loops, memory and stack bombs, denied
+    /// imports, ...) in the plugin sandbox and check that each one is stopped
+    Audit {
+        /// Use the limits of this configured plugin instead of the defaults
+        #[arg(long)]
+        plugin: Option<String>,
+        /// Workspace (for --plugin)
+        #[arg(long, short = 'C', default_value = ".")]
+        workspace: PathBuf,
+    },
     /// Set `sha256` for plugins to the hash of their file as it is now
     Pin {
         /// Plugin names [default: all]
@@ -290,6 +300,47 @@ fn with_plugins(cmd: PluginCmd) -> Result<ExitCode, String> {
             include,
         } => input(&workspace, plugin.as_deref(), &include),
         PluginCmd::List { workspace, explain } => list(&workspace, explain.as_deref()),
+        PluginCmd::Audit { plugin, workspace } => {
+            let config;
+            let spec = match &plugin {
+                Some(name) => {
+                    config = Config::load_from_dir(&workspace)?;
+                    Some(
+                        config
+                            .plugins
+                            .iter()
+                            .find(|p| &p.name == name)
+                            .ok_or_else(|| format!("no plugin named `{name}` in rosfix.toml"))?,
+                    )
+                }
+                None => None,
+            };
+            let report = rosfix::agents::plugins::audit(spec)?;
+            println!("{report}");
+            // rosfix accepts modules up to 64 MiB on purpose (a componentize-py plugin is
+            // about 19 MiB), so a large module compiling is a cost, not an escape.
+            const ACCEPTED: &[(&str, &str)] = &[(
+                "oversized-module",
+                concat!(
+                    "rosfix accepts modules up to 64 MiB (componentize-py plugins are about ",
+                    "19 MiB); compiling one takes time but gives it no access (see Limits in ",
+                    "docs/PLUGINS.md)"
+                ),
+            )];
+            let mut failed = 0;
+            for f in report.failures() {
+                match ACCEPTED.iter().find(|(id, _)| *id == f.id) {
+                    Some((id, why)) => println!("accepted: {id}: {why}"),
+                    None => failed += 1,
+                }
+            }
+            Ok(if failed == 0 {
+                ExitCode::SUCCESS
+            } else {
+                println!("{failed} hostile guest(s) were NOT contained by the plugin sandbox");
+                ExitCode::from(1)
+            })
+        }
         PluginCmd::Profile {
             names,
             runs,

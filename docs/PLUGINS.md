@@ -548,6 +548,11 @@ The sandbox also keeps hostbound's tight WASI limits:
 - 1 MiB per host call
 - 64 KiB per random-number request
 
+`rosfix plugin audit` runs the `wasm-hostile` suite (endless loops, memory, table and stack
+bombs, denied imports, output floods, a module that sleeps forever, ...) in this build's
+plugin sandbox and checks that each guest is stopped; `--plugin NAME` uses that entry's
+limits. A 20 MiB module is reported as accepted: modules up to 64 MiB are allowed on purpose.
+
 What the sandbox does not cover is described in hostbound's threat model. The parts that matter
 for plugins:
 - Compiling a very large or unusual module can take a long time; the compile cannot be

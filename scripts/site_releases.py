@@ -19,7 +19,7 @@ import subprocess
 import sys
 import urllib.request
 
-REPO = "SohamWalam11/ros2-safety-lint"
+REPO = "SohamWalam11/RosFix"
 CRATE = "rosfix"
 IMAGE = "ghcr.io/sohamwalam11/rosfix"
 DISTROS = ["humble", "jazzy", "kilted"]

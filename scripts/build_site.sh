@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the website into site/dist.
 #
-#   scripts/build_site.sh            # release build for GitHub Pages (/ros2-safety-lint/)
+#   scripts/build_site.sh            # release build for GitHub Pages (/RosFix/)
 #   SITE_BASE= PUBLIC_URL=/ scripts/build_site.sh   # build for the root of a server
 #   SKIP_RELEASES=1 scripts/build_site.sh           # offline: keep the existing releases.json
 #
@@ -9,8 +9,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SITE_BASE="${SITE_BASE-/ros2-safety-lint}"
-PUBLIC_URL="${PUBLIC_URL-/ros2-safety-lint/}"
+SITE_BASE="${SITE_BASE-/RosFix}"
+PUBLIC_URL="${PUBLIC_URL-/RosFix/}"
 JOBS="${JOBS:-2}"
 TARGET_DIR="${CARGO_TARGET_DIR:-target}"
 
@@ -33,7 +33,7 @@ fi
 test -f site/public/data/releases.json || { echo "site/public/data/releases.json is missing" >&2; exit 1; }
 
 echo "==> site"
-# MSYS_NO_PATHCONV: Git Bash on Windows would otherwise turn /ros2-safety-lint/ into a file path.
+# MSYS_NO_PATHCONV: Git Bash on Windows would otherwise turn /RosFix/ into a file path.
 (cd site && MSYS_NO_PATHCONV=1 SITE_BASE="$SITE_BASE" trunk build --release --public-url "$PUBLIC_URL")
 # GitHub Pages serves 404.html for unknown paths: the app then routes /rules, /docs/… itself.
 cp site/dist/index.html site/dist/404.html

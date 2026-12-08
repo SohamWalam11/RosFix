@@ -1,9 +1,9 @@
 [build]
 target = "index.html"
 dist = "dist"
-# GitHub Pages serves the project site under /ros2-safety-lint/; override with
+# GitHub Pages serves the project site under /RosFix/; override with
 # `trunk serve --public-url /` for local work.
-public_url = "/ros2-safety-lint/"
+public_url = "/RosFix/"
 
 [serve]
 port = 8080

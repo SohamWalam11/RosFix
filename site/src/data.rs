@@ -5,12 +5,12 @@ use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
-/// Path prefix of the site (`/ros2-safety-lint` on GitHub Pages), set at build time.
+/// Path prefix of the site (`/RosFix` on GitHub Pages), set at build time.
 pub const BASE: &str = match option_env!("SITE_BASE") {
     Some(b) => b,
     None => "",
 };
-pub const REPO: &str = "https://github.com/SohamWalam11/ros2-safety-lint";
+pub const REPO: &str = "https://github.com/SohamWalam11/RosFix";
 
 // ------------------------------------------------------------------------- catalog
 

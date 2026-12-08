@@ -297,7 +297,7 @@ mod runner {
             return;
         };
         for spec in &cx.config.plugins {
-            run_one(cx, anchor, spec, out);
+            run_one(cx, anchor, spec, spec.cache, out);
         }
     }
 
@@ -323,9 +323,10 @@ mod runner {
         cx: &Context,
         anchor: FileId,
         spec: &PluginSpec,
+        use_cache: bool,
         out: &mut Vec<Diagnostic>,
     ) -> Option<RunStats> {
-        match run_plugin(cx, anchor, spec, out) {
+        match run_plugin(cx, anchor, spec, use_cache, out) {
             Ok(stats) => Some(stats),
             Err(d) => {
                 out.push(*d);
@@ -364,17 +365,116 @@ mod runner {
         pub peak_memory: u64,
         pub memory_limit: u64,
         pub timeout_ms: u64,
+        /// The output was reused from an earlier run (`load_ms` and `elapsed_ms` are 0;
+        /// fuel and memory are the earlier run's).
+        pub cached: bool,
     }
 
-    /// Runs one configured plugin on its own: its diagnostics, and its stats when it
-    /// finished.
+    /// Runs one configured plugin on its own, never from the result cache: its
+    /// diagnostics, and its stats when it finished.
     pub fn run_with_stats(cx: &Context, spec: &PluginSpec) -> (Vec<Diagnostic>, Option<RunStats>) {
         let mut out = Vec::new();
         let stats = cx
             .ix
             .plugin_config_file(cx.config)
-            .and_then(|anchor| run_one(cx, anchor, spec, &mut out));
+            .and_then(|anchor| run_one(cx, anchor, spec, false, &mut out));
         (out, stats)
+    }
+
+    /// The part of a finished run the rest of the pipeline needs; what the result cache
+    /// keeps.
+    #[derive(Clone, serde::Serialize, serde::Deserialize)]
+    struct Ran {
+        stdout: String,
+        fuel: u64,
+        peak_memory: u64,
+    }
+
+    /// Output of earlier successful runs, by [`result_key`]: in memory for this process
+    /// (`rosfix lsp` re-analyses often), and on disk under the cache directory so a CLI
+    /// run reuses the previous one's.
+    mod results {
+        use super::Ran;
+        use std::collections::HashMap;
+        use std::path::PathBuf;
+        use std::sync::{Mutex, OnceLock};
+
+        /// Entries kept on disk; the oldest are removed past this.
+        const MAX_FILES: usize = 512;
+
+        fn memory() -> &'static Mutex<HashMap<String, Ran>> {
+            static M: OnceLock<Mutex<HashMap<String, Ran>>> = OnceLock::new();
+            M.get_or_init(Default::default)
+        }
+
+        fn dir() -> Option<PathBuf> {
+            crate::pack::cache_root().map(|r| r.join("plugin-results"))
+        }
+
+        pub(super) fn get(key: &str) -> Option<Ran> {
+            if let Some(hit) = memory().lock().ok()?.get(key).cloned() {
+                return Some(hit);
+            }
+            let text = std::fs::read_to_string(dir()?.join(format!("{key}.json"))).ok()?;
+            let ran: Ran = serde_json::from_str(&text).ok()?;
+            memory().lock().ok()?.insert(key.to_string(), ran.clone());
+            Some(ran)
+        }
+
+        pub(super) fn put(key: &str, ran: &Ran) {
+            if let Ok(mut m) = memory().lock() {
+                // Bounded like the disk cache: a long LSP session sees many inputs.
+                if m.len() >= MAX_FILES {
+                    m.clear();
+                }
+                m.insert(key.to_string(), ran.clone());
+            }
+            // The disk cache is best effort: a failure only costs a rerun.
+            let Some(dir) = dir() else { return };
+            if std::fs::create_dir_all(&dir).is_err() {
+                return;
+            }
+            let Ok(text) = serde_json::to_string(ran) else {
+                return;
+            };
+            let part = dir.join(format!(".{key}.part"));
+            if std::fs::write(&part, text).is_ok() {
+                let _ = std::fs::rename(&part, dir.join(format!("{key}.json")));
+            }
+            prune(&dir);
+        }
+
+        fn prune(dir: &std::path::Path) {
+            let Ok(entries) = std::fs::read_dir(dir) else {
+                return;
+            };
+            let mut files: Vec<_> = entries
+                .filter_map(Result::ok)
+                .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
+                .collect();
+            if files.len() <= MAX_FILES {
+                return;
+            }
+            files.sort();
+            for (_, p) in &files[..files.len() - MAX_FILES] {
+                let _ = std::fs::remove_file(p);
+            }
+        }
+    }
+
+    /// Everything a plugin's output depends on: the module (for a `.py`, the runtime;
+    /// the script is part of the input), the input, and the limits.
+    fn result_key(module: &[u8], input: &[u8], policy: &Policy) -> String {
+        let mut bytes = Vec::with_capacity(module.len() + input.len() + 64);
+        for part in [module, input] {
+            bytes.extend_from_slice(&(part.len() as u64).to_le_bytes());
+            bytes.extend_from_slice(part);
+        }
+        for n in [policy.fuel, policy.timeout_ms, policy.memory_budget_bytes] {
+            bytes.extend_from_slice(&n.to_le_bytes());
+        }
+        bytes.extend_from_slice(env!("CARGO_PKG_VERSION").as_bytes());
+        sha256_hex(&bytes)
     }
 
     /// The input JSON rosfix sends `spec` on this workspace, pretty-printed.
@@ -457,6 +557,7 @@ mod runner {
         cx: &Context,
         anchor: FileId,
         spec: &PluginSpec,
+        use_cache: bool,
         out: &mut Vec<Diagnostic>,
     ) -> Result<RunStats, Box<Diagnostic>> {
         let loc = entry_loc(cx, anchor, spec);
@@ -500,44 +601,65 @@ mod runner {
         let policy = policy(spec, is_component(&bytes));
         let (fuel_limit, memory_limit, timeout_ms) =
             (policy.fuel, policy.memory_budget_bytes, policy.timeout_ms);
-        let started = std::time::Instant::now();
-        let loaded = match load(path, bytes, policy) {
-            Ok(l) => l,
-            Err(e) => return Err(fail(format!("could not be loaded: {e}"), None)),
-        };
-        let load_ms = started.elapsed().as_millis();
-        let report = match &loaded.guest {
-            Guest::Module(m) => loaded.sandbox.run(m, "_start", &input, ()),
-            Guest::Component(c) => loaded.sandbox.run_component(c, &input, ()),
-        };
-        let report = match report {
-            Ok(r) => r,
-            Err(e) => return Err(fail(format!("could not be started: {e}"), None)),
-        };
-        let stderr = stderr_tail(&report.stderr);
-        match &report.outcome {
-            Outcome::Exited(0) => {}
-            Outcome::Exited(code) => return Err(fail(format!("exited with code {code}"), stderr)),
-            Outcome::Violation(v) => {
-                let help = Some(match stderr {
-                    Some(s) => format!("{}\n{s}", limit_help(v)),
-                    None => limit_help(v),
-                });
-                return Err(fail(format!("stopped by the sandbox: {v}"), help));
+        let key = use_cache.then(|| result_key(&bytes, &input, &policy));
+        let cached = key.as_deref().and_then(results::get);
+        let (ran, load_ms, elapsed_ms) = match cached.clone() {
+            Some(ran) => (ran, 0, 0),
+            None => {
+                let started = std::time::Instant::now();
+                let loaded = match load(path, bytes, policy) {
+                    Ok(l) => l,
+                    Err(e) => return Err(fail(format!("could not be loaded: {e}"), None)),
+                };
+                let load_ms = started.elapsed().as_millis();
+                let report = match &loaded.guest {
+                    Guest::Module(m) => loaded.sandbox.run(m, "_start", &input, ()),
+                    Guest::Component(c) => loaded.sandbox.run_component(c, &input, ()),
+                };
+                let report = match report {
+                    Ok(r) => r,
+                    Err(e) => return Err(fail(format!("could not be started: {e}"), None)),
+                };
+                let stderr = stderr_tail(&report.stderr);
+                match &report.outcome {
+                    Outcome::Exited(0) => {}
+                    Outcome::Exited(code) => {
+                        return Err(fail(format!("exited with code {code}"), stderr))
+                    }
+                    Outcome::Violation(v) => {
+                        let help = Some(match stderr {
+                            Some(s) => format!("{}\n{s}", limit_help(v)),
+                            None => limit_help(v),
+                        });
+                        return Err(fail(format!("stopped by the sandbox: {v}"), help));
+                    }
+                    Outcome::Trap(m) => {
+                        let first = m.lines().next().unwrap_or("");
+                        return Err(fail(format!("crashed: {first}"), stderr));
+                    }
+                }
+                if report.stdout_truncated {
+                    return Err(fail(
+                        format!("printed more than {STDOUT_LIMIT} bytes of output"),
+                        None,
+                    ));
+                }
+                let stdout = String::from_utf8(report.stdout).map_err(|e| {
+                    fail(
+                        format!("printed output that is not rosfix plugin JSON: {e}"),
+                        None,
+                    )
+                })?;
+                let ran = Ran {
+                    stdout,
+                    fuel: report.fuel_consumed,
+                    peak_memory: report.peak_budget_bytes,
+                };
+                (ran, load_ms, report.elapsed.as_millis())
             }
-            Outcome::Trap(m) => {
-                let first = m.lines().next().unwrap_or("");
-                return Err(fail(format!("crashed: {first}"), stderr));
-            }
-        }
-        if report.stdout_truncated {
-            return Err(fail(
-                format!("printed more than {STDOUT_LIMIT} bytes of output"),
-                None,
-            ));
-        }
+        };
         let started = std::time::Instant::now();
-        let output: Output = match serde_json::from_slice(&report.stdout) {
+        let output: Output = match serde_json::from_str(&ran.stdout) {
             Ok(o) => o,
             Err(e) => {
                 return Err(fail(
@@ -601,20 +723,27 @@ mod runner {
             })
             .collect();
         declared.sort_by(|a, b| a.id.cmp(&b.id));
+        let report_ms = started.elapsed().as_millis();
+        // Only output that passed every check above is kept: a plugin that printed
+        // invalid JSON runs again next time.
+        if let (Some(key), None) = (&key, &cached) {
+            results::put(key, &ran);
+        }
         Ok(RunStats {
-            fuel_used: report.fuel_consumed,
+            fuel_used: ran.fuel,
             fuel_limit,
-            elapsed_ms: report.elapsed.as_millis(),
+            elapsed_ms,
             findings: reported,
             rules: declared,
             prepare_ms,
             load_ms,
-            report_ms: started.elapsed().as_millis(),
+            report_ms,
             input_bytes: input.len(),
-            output_bytes: report.stdout.len(),
-            peak_memory: report.peak_budget_bytes,
+            output_bytes: ran.stdout.len(),
+            peak_memory: ran.peak_memory,
             memory_limit,
             timeout_ms,
+            cached: cached.is_some(),
         })
     }
 

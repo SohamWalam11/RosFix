@@ -186,6 +186,7 @@ kinds = ["launch_py", "param_yaml"]   # optional: files the plugin receives (def
 # include = ["params", "manifests"]   # optional: also send parsed parameter files / manifests
 # rules = { hardcoded-ipv4 = "error" } # optional: per plugin rule: off, info, warning, error
 # allow_fixes = true                  # optional: let `fix --write` apply this plugin's fixes
+# cache = false                      # optional: run it every time, even on unchanged input
 # runtime = "tools/rosfix-python-runtime.wasm"  # .py only: a runtime other than the installed one
 ```
 
@@ -401,7 +402,8 @@ Rules for a plugin:
 - **Input:** read all of stdin, then write one JSON document to stdout and exit with code 0.
 - **Output size:** stdout is limited to 4 MiB and at most 1,000 findings are used.
 - **Determinism:** fuel limits are deterministic, but clocks and random numbers come from
-  the host. Do not use them if you want the same findings on every run.
+  the host. Do not use them if you want the same findings on every run; rosfix reuses
+  a plugin's output for unchanged input unless its entry sets `cache = false`.
 
 ### Input (stdin), protocol 1
 
@@ -556,8 +558,16 @@ runs load it. For a componentize-py plugin, measured in a release build on a bus
 was 18.5 s for the first run and 0.7–2 s afterwards.
 
 Compiled plugins are cached for the life of the process, which keeps `rosfix lsp` fast. A
-cached plugin is recompiled when its bytes or limits change, and it is re-run on every
-analysis.
+cached plugin is recompiled when its bytes or limits change.
+
+**Result cache.** A plugin's output is reused when nothing it depends on changed: the
+same module (for a `.py`, the same runtime), the same input JSON (which holds the script,
+the files it is sent, the graph and `options`), the same limits and the same rosfix
+version. Outputs are kept in memory and in `plugin-results/` under rosfix's cache
+directory (`ROSFIX_CACHE_DIR`, else the platform cache directory), at most 512 entries;
+only runs that exited normally are stored. A plugin that reads clocks or random numbers
+can give different output on the same input: set `cache = false` on its entry to run it
+every time. `rosfix plugin list` and `plugin profile` always run plugins.
 
 When a limit stops a plugin, the W002 help names the limit and the line to raise it, at
 four times the current value (twice for memory) within the caps. `rosfix plugin list`

@@ -17,6 +17,7 @@
 //! include = ["params", "manifests"]    # also send parsed parameter files / manifests
 //! rules = { hardcoded-ipv4 = "off" }   # per plugin rule settings
 //! allow_fixes = false                  # true: `fix --write` may apply its verified fixes
+//! cache = true                         # false: run it every time, even on the same input
 //!
 //! [[custom_rules]]                     # a rule without code; findings are W004
 //! id = "sim-time"
@@ -451,6 +452,8 @@ pub struct RawPlugin {
     pub allow_fixes: bool,
     /// For a `.py` plugin: a Python runtime component to use instead of the released one.
     pub runtime: Option<String>,
+    /// Reuse the plugin's output for the same module and input (default true).
+    pub cache: Option<bool>,
     /// Where `rosfix plugin add` got the file (a catalog name, URL or `github:` source);
     /// `rosfix plugin update` fetches it again from there.
     pub source: Option<String>,
@@ -484,6 +487,8 @@ pub struct PluginSpec {
     /// For a `.py` plugin, the Python runtime component to run it with (relative to the
     /// workspace root); `None` uses the runtime released with this rosfix.
     pub runtime: Option<String>,
+    /// Reuse the output of an earlier run with the same module, input and limits.
+    pub cache: bool,
 }
 
 impl PluginSpec {
@@ -648,6 +653,7 @@ fn plugin_specs(raw: &[RawPlugin]) -> Result<Vec<PluginSpec>, String> {
             rule_settings,
             allow_fixes: p.allow_fixes,
             runtime: runtime.map(str::to_owned),
+            cache: p.cache.unwrap_or(true),
         });
     }
     Ok(out)

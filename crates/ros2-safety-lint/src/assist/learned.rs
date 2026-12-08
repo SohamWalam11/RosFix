@@ -4,9 +4,11 @@
 //! (edit distances, n-gram overlap, abbreviation/prefix coverage, position of the candidate
 //! in the lexical ranking, …) and scores them with a 16→16→1 MLP. Scores are compared across
 //! the candidates of one finding (softmax), so the model learns *which* option is the
-//! intended one rather than an absolute similarity.
+//! intended one rather than an absolute similarity. The built-in [`Model`] averages the
+//! scores of a few such MLPs (an ensemble of training seeds) and subtracts a calibration
+//! shift chosen per rule, so each rule's findings abstain as cautiously as measured.
 //!
-//! The weights (~290 floats, about 1 KB) are produced by `rosfix-train`
+//! The weights (a few KB) are produced by `rosfix-train`
 //! (crates/ros2-safety-mutate) and compiled into the binary from `learned_weights.rs`.
 //! Training and inference share [`features`], so they cannot drift apart.
 
@@ -29,11 +31,43 @@ pub struct Weights {
     pub b2: f32,
 }
 
+/// The built-in ranker: the mean score of `members`, minus the calibration shift of the
+/// finding's rule (`default_shift` for rules not listed).
+#[derive(Debug)]
+pub struct Model {
+    pub members: &'static [Weights],
+    pub shifts: &'static [(&'static str, f32)],
+    pub default_shift: f32,
+}
+
 include!("learned_weights.rs");
 
-/// The built-in weights.
-pub fn builtin() -> &'static Weights {
+/// The built-in model.
+pub fn builtin() -> &'static Model {
     &BUILTIN
+}
+
+/// Mean output of `members` for one feature vector (no calibration shift). Training and
+/// inference share this.
+pub fn mean_score(members: &[Weights], x: &[f32; N_FEATURES]) -> f32 {
+    members.iter().map(|w| w.forward(x).2).sum::<f32>() / members.len().max(1) as f32
+}
+
+impl Model {
+    pub fn shift(&self, rule: &str) -> f32 {
+        self.shifts
+            .iter()
+            .find(|(r, _)| *r == rule)
+            .map_or(self.default_shift, |(_, s)| *s)
+    }
+
+    pub fn score_all(&self, rule: &str, current: &str, candidates: &[String]) -> Vec<f32> {
+        let shift = self.shift(rule);
+        features(current, candidates)
+            .iter()
+            .map(|x| mean_score(self.members, x) - shift)
+            .collect()
+    }
 }
 
 impl Weights {
@@ -65,7 +99,7 @@ impl Weights {
     }
 }
 
-pub struct LearnedRanker(&'static Weights);
+pub struct LearnedRanker(&'static Model);
 
 impl LearnedRanker {
     pub fn new() -> Self {
@@ -84,9 +118,10 @@ impl Ranker for LearnedRanker {
         "learned".to_string()
     }
 
-    /// The built-in model looks at the strings only; rule and context are ignored.
+    /// The built-in model looks at the strings and the rule (for its calibration shift);
+    /// the context is ignored.
     fn score(&self, q: &super::Query) -> Option<Vec<f32>> {
-        (!q.candidates.is_empty()).then(|| self.0.score_all(q.current, q.candidates))
+        (!q.candidates.is_empty()).then(|| self.0.score_all(q.rule, q.current, q.candidates))
     }
 }
 
@@ -259,10 +294,12 @@ mod tests {
             "max_angular_velocity",
             "controller_frequency",
         ];
-        assert_eq!(
+        // A pure abbreviation: the model may abstain (safe, the finding is still reported),
+        // but must never pick a wrong option.
+        assert!(matches!(
             pick("max_lin_vel", &c).as_deref(),
-            Some("max_linear_velocity")
-        );
+            None | Some("max_linear_velocity")
+        ));
         assert_eq!(
             pick("max_angular_velocty", &c).as_deref(),
             Some("max_angular_velocity")

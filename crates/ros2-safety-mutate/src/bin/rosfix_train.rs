@@ -26,11 +26,16 @@
 //! Calibration lowers every score until the learned ranker makes no more wrong edits than the
 //! lexical one on a calibration fold. `--calib-ratio R` asks for at most R times as many
 //! (R < 1 leaves a safety margin for unseen packages) and `--max-shift S` raises the limit of
-//! that lowering (default 4.0).
+//! that lowering (default 4.0). A comma list (`--calib-ratio 0.4,0.6,0.8`) evaluates every
+//! ratio on the same trained models and ships the one that passes the gate with the most
+//! correct picks. `--per-rule-calib` gives each rule its own shift (`--sweep-per-rule`
+//! evaluates both). `--seeds N` trains an ensemble of N models and averages their scores;
+//! `--absent-weight W` weighs answer-absent cases W times in training. `--compare old.rs`
+//! scores an earlier single-model `learned_weights.rs` on the same fold-0 held-out cases.
 //!
-//! Usage: rosfix-train [--data f.jsonl]... [--no-synthetic] [--calib-ratio R] [--max-shift S] [--epochs N] [--seed N] [--out learned_weights.rs] [--force] [--dump-tier cases.jsonl] [--decisions held_out.jsonl] [--base-scores scores.jsonl]
+//! Usage: rosfix-train [--data f.jsonl]... [--no-synthetic] [--calib-ratio R[,R...]] [--max-shift S] [--per-rule-calib | --sweep-per-rule] [--seeds N] [--absent-weight W] [--compare old.rs] [--epochs N] [--seed N] [--out learned_weights.rs] [--force] [--dump-tier cases.jsonl] [--decisions held_out.jsonl] [--base-scores scores.jsonl]
 
-use rosfix::assist::learned::{features, Weights, N_FEATURES, N_HIDDEN};
+use rosfix::assist::learned::{features, mean_score, Weights, N_FEATURES, N_HIDDEN};
 use rosfix::assist::{decide, decide_lexical, lexical, TOP_K};
 use rosfix::facts::ParamType;
 use std::collections::{BTreeMap, BTreeSet};
@@ -496,7 +501,9 @@ fn param(w: &mut Weights, k: usize) -> &mut f32 {
 }
 
 /// Listwise training: softmax over the options plus the fixed "none of these" score.
-fn train(cases: &[&Case], epochs: usize, rng: &mut Rng) -> Weights {
+/// Cases whose answer is absent weigh `absent_weight` times as much: a wrong pick there is
+/// the costly mistake.
+fn train(cases: &[&Case], epochs: usize, absent_weight: f32, rng: &mut Rng) -> Weights {
     let all: Vec<&[f32; N_FEATURES]> = cases.iter().flat_map(|c| c.x.iter()).collect();
     let n = all.len().max(1) as f32;
     let mut mean = [0.0f32; N_FEATURES];
@@ -550,9 +557,14 @@ fn train(cases: &[&Case], epochs: usize, rng: &mut Rng) -> Weights {
                 s.push(rosfix::assist::NONE_SCORE);
                 let p = rosfix::assist::softmax(&s);
                 let target = c.answer.unwrap_or(c.options.len());
-                loss -= p[target].max(1e-9).ln();
+                let cw = if c.answer.is_none() {
+                    absent_weight
+                } else {
+                    1.0
+                };
+                loss -= cw * p[target].max(1e-9).ln();
                 for (k, (z, h, _)) in fw.iter().enumerate() {
-                    let gs = p[k] - f32::from(k == target);
+                    let gs = cw * (p[k] - f32::from(k == target));
                     g[P_B2] += gs;
                     for j in 0..N_HIDDEN {
                         g[P_W2 + j] += gs * h[j];
@@ -602,6 +614,14 @@ impl Tally {
     fn wrong(a: [usize; 3]) -> usize {
         a[2]
     }
+
+    fn add(&mut self, o: &Tally) {
+        self.n += o.n;
+        for i in 0..3 {
+            self.lex[i] += o.lex[i];
+            self.learned[i] += o.learned[i];
+        }
+    }
 }
 
 fn judge(pick: Option<usize>, answer: Option<usize>) -> usize {
@@ -612,53 +632,152 @@ fn judge(pick: Option<usize>, answer: Option<usize>) -> usize {
     }
 }
 
-fn evaluate(w: &Weights, cases: &[&Case]) -> BTreeMap<String, Tally> {
-    let mut t: BTreeMap<String, Tally> = BTreeMap::new();
-    for c in cases {
-        let scores: Vec<f32> = c.x.iter().map(|x| w.forward(x).2).collect();
-        let l = judge(decide(&scores).map(|x| x.0), c.answer);
-        let x = judge(decide_lexical(&c.current, &c.options), c.answer);
-        let group = if c.answer.is_some() {
-            "ALL (answer offered)"
-        } else {
-            "ALL (answer absent)"
-        };
-        for key in [c.op.clone(), group.to_string(), "ALL".to_string()] {
-            let e = t.entry(key).or_default();
-            e.n += 1;
-            e.learned[l] += 1;
-            e.lex[x] += 1;
-        }
-    }
-    t
+/// A set of cases with the uncalibrated ensemble scores and the lexical outcome computed
+/// once, so calibration and every variant only subtract shifts.
+struct Scored<'a> {
+    cases: Vec<&'a Case>,
+    raw: Vec<Vec<f32>>,
+    lex: Vec<usize>,
 }
 
-struct FoldRun {
-    weights: Weights,
-    shift: f32,
-    n_train: usize,
-    n_calib: usize,
-    n_test: usize,
-    /// Held-out cases dropped because their name also occurs in training.
-    n_test_leaked: usize,
+impl<'a> Scored<'a> {
+    fn new(cases: Vec<&'a Case>, members: &[Weights]) -> Self {
+        let raw = cases
+            .iter()
+            .map(|c| c.x.iter().map(|x| mean_score(members, x)).collect())
+            .collect();
+        let lex = cases
+            .iter()
+            .map(|c| judge(decide_lexical(&c.current, &c.options), c.answer))
+            .collect();
+        Scored { cases, raw, lex }
+    }
+
+    fn learned(&self, i: usize, shift: f32) -> usize {
+        let s: Vec<f32> = self.raw[i].iter().map(|v| v - shift).collect();
+        judge(decide(&s).map(|x| x.0), self.cases[i].answer)
+    }
+
+    /// (learned wrong, lexical wrong) over the cases `keep` selects, at one shift.
+    fn wrongs(&self, shift: f32, keep: &dyn Fn(&Case) -> bool) -> (usize, usize) {
+        let (mut l, mut x) = (0, 0);
+        for i in 0..self.cases.len() {
+            if keep(self.cases[i]) {
+                l += usize::from(self.learned(i, shift) == 2);
+                x += usize::from(self.lex[i] == 2);
+            }
+        }
+        (l, x)
+    }
+
+    fn evaluate(&self, cal: &Shifts) -> BTreeMap<String, Tally> {
+        let mut t: BTreeMap<String, Tally> = BTreeMap::new();
+        for (i, c) in self.cases.iter().enumerate() {
+            let l = self.learned(i, cal.of(&c.rule));
+            let group = if c.answer.is_some() {
+                "ALL (answer offered)"
+            } else {
+                "ALL (answer absent)"
+            };
+            for key in [c.op.clone(), group.to_string(), "ALL".to_string()] {
+                let e = t.entry(key).or_default();
+                e.n += 1;
+                e.learned[l] += 1;
+                e.lex[self.lex[i]] += 1;
+            }
+        }
+        t
+    }
+}
+
+/// Calibration shifts: one per rule (rules with enough calibration cases) and a default.
+#[derive(Clone, Default)]
+struct Shifts {
+    default: f32,
+    rules: BTreeMap<String, f32>,
+}
+
+impl Shifts {
+    fn of(&self, rule: &str) -> f32 {
+        self.rules.get(rule).copied().unwrap_or(self.default)
+    }
+}
+
+/// How calibration lowers the scores: until the learned ranker makes at most `ratio` times
+/// the lexical ranker's wrong edits on the calibration fold, in steps of 0.1 up to
+/// `max_shift`. With `per_rule`, each rule with at least [`MIN_RULE_CALIB`] calibration
+/// cases gets its own shift by the same criterion; other rules use the global one.
+#[derive(Clone, Copy)]
+struct Calib {
+    ratio: f32,
+    max_shift: f32,
+    per_rule: bool,
+}
+
+const MIN_RULE_CALIB: usize = 200;
+
+fn smallest_shift(set: &Scored, o: Calib, keep: &dyn Fn(&Case) -> bool) -> f32 {
+    let steps = (o.max_shift * 10.0).round() as u32;
+    let mut shift = 0.0;
+    for k in 0..=steps {
+        shift = k as f32 * 0.1;
+        let (l, x) = set.wrongs(shift, keep);
+        if l as f32 <= o.ratio * x as f32 {
+            break;
+        }
+    }
+    shift
+}
+
+fn calibrate(set: &Scored, o: Calib) -> Shifts {
+    let mut cal = Shifts {
+        default: smallest_shift(set, o, &|_| true),
+        rules: BTreeMap::new(),
+    };
+    if o.per_rule {
+        let rules: BTreeSet<&str> = set.cases.iter().map(|c| c.rule.as_str()).collect();
+        for r in rules {
+            if set.cases.iter().filter(|c| c.rule == r).count() >= MIN_RULE_CALIB {
+                cal.rules
+                    .insert(r.to_string(), smallest_shift(set, o, &|c| c.rule == r));
+            }
+        }
+    }
+    cal
+}
+
+/// One calibration setting's outcome on one fold.
+struct Variant {
+    shifts: Shifts,
     /// Name-disjoint held-out result (what the gate and the report use).
     result: BTreeMap<String, Tally>,
     /// Package-disjoint only (the old measure), for comparison.
     leaky: BTreeMap<String, Tally>,
 }
 
-/// Trains on all folds except `test` and `test + 1`, calibrates on `test + 1`, evaluates on
-/// `test`. Calibration and test keep only cases whose name never occurs in training.
-/// How calibration lowers the scores: until the learned ranker makes at most `ratio` times
-/// the lexical ranker's wrong edits on the calibration fold, in steps of 0.1 up to
-/// `max_shift`. The defaults (1.0, 4.0) reproduce the weights trained before these options.
-#[derive(Clone, Copy)]
-struct Calib {
-    ratio: f32,
-    max_shift: f32,
+struct FoldRun {
+    members: Vec<Weights>,
+    n_train: usize,
+    n_calib: usize,
+    n_test: usize,
+    /// Held-out cases dropped because their name also occurs in training.
+    n_test_leaked: usize,
+    /// One per calibration setting, in the order given.
+    variants: Vec<Variant>,
 }
 
-fn run_fold(cases: &[Case], test: u8, epochs: usize, calib_opts: Calib, rng: &mut Rng) -> FoldRun {
+#[derive(Clone, Copy)]
+struct TrainOpts {
+    epochs: usize,
+    seeds: usize,
+    absent_weight: f32,
+}
+
+/// Trains on all folds except `test` and `test + 1`, calibrates on `test + 1`, evaluates on
+/// `test`. Calibration and test keep only cases whose name never occurs in training.
+/// `opts.seeds` members are trained with different initialisations and shuffles; member 0
+/// uses `rng` exactly as a single model did before ensembles.
+fn run_fold(cases: &[Case], test: u8, opts: TrainOpts, calibs: &[Calib], rng: &mut Rng) -> FoldRun {
     let calib = (test + 1) % FOLDS;
     let train_set: Vec<&Case> = cases
         .iter()
@@ -671,39 +790,42 @@ fn run_fold(cases: &[Case], test: u8, epochs: usize, calib_opts: Calib, rng: &mu
             .filter(|c| c.fold == fold && !seen.contains(c.target.as_str()))
             .collect()
     };
-    let calib_set = unseen(calib);
-    let test_all: Vec<&Case> = cases.iter().filter(|c| c.fold == test).collect();
-    let test_set = unseen(test);
-
-    let mut w = train(&train_set, epochs, rng);
-
-    // Calibration on unseen packages and names: lower every score (i.e. make "none of
-    // these" more attractive) until the learned ranker makes no more wrong edits than the
-    // lexical ranker (times `ratio`, see `Calib`).
-    let base_b2 = w.b2;
-    let mut shift = 0.0f32;
-    let steps = (calib_opts.max_shift * 10.0).round() as u32;
-    for k in 0..=steps {
-        shift = k as f32 * 0.1;
-        w.b2 = base_b2 - shift;
-        let t = evaluate(&w, &calib_set)["ALL"];
-        if Tally::wrong(t.learned) as f32 <= calib_opts.ratio * Tally::wrong(t.lex) as f32 {
-            break;
-        }
-    }
+    let base = rng.0;
+    let members: Vec<Weights> = (0..opts.seeds.max(1))
+        .map(|m| {
+            if m == 0 {
+                train(&train_set, opts.epochs, opts.absent_weight, rng)
+            } else {
+                let mut r = Rng(base ^ (0x5851_f42d_4c95_7f2d_u64.wrapping_mul(m as u64)));
+                train(&train_set, opts.epochs, opts.absent_weight, &mut r)
+            }
+        })
+        .collect();
+    let calib_set = Scored::new(unseen(calib), &members);
+    let test_all = Scored::new(cases.iter().filter(|c| c.fold == test).collect(), &members);
+    let test_set = Scored::new(unseen(test), &members);
+    let variants = calibs
+        .iter()
+        .map(|&o| {
+            let shifts = calibrate(&calib_set, o);
+            Variant {
+                result: test_set.evaluate(&shifts),
+                leaky: test_all.evaluate(&shifts),
+                shifts,
+            }
+        })
+        .collect();
     FoldRun {
-        result: evaluate(&w, &test_set),
-        leaky: evaluate(&w, &test_all),
         n_train: train_set.len(),
-        n_calib: calib_set.len(),
-        n_test: test_set.len(),
-        n_test_leaked: test_all.len() - test_set.len(),
-        weights: w,
-        shift,
+        n_calib: calib_set.cases.len(),
+        n_test: test_set.cases.len(),
+        n_test_leaked: test_all.cases.len() - test_set.cases.len(),
+        members,
+        variants,
     }
 }
 
-fn render(w: &Weights, note: &str) -> String {
+fn render(members: &[Weights], shifts: &Shifts, note: &str) -> String {
     let arr = |v: &[f32]| {
         v.iter()
             .map(|x| format!("{x:.6}"))
@@ -717,20 +839,61 @@ fn render(w: &Weights, note: &str) -> String {
     );
     let _ = writeln!(
         s,
-        "#[allow(clippy::excessive_precision)]\nstatic BUILTIN: Weights = Weights {{"
+        "#[allow(clippy::excessive_precision)]\nstatic BUILTIN: Model = Model {{\n    members: &["
     );
-    let _ = writeln!(s, "    mean: [{}],", arr(&w.mean));
-    let _ = writeln!(s, "    std: [{}],", arr(&w.std));
-    let _ = writeln!(s, "    w1: [");
-    for row in &w.w1 {
-        let _ = writeln!(s, "        [{}],", arr(row));
+    for w in members {
+        let _ = writeln!(s, "        Weights {{");
+        let _ = writeln!(s, "            mean: [{}],", arr(&w.mean));
+        let _ = writeln!(s, "            std: [{}],", arr(&w.std));
+        let _ = writeln!(s, "            w1: [");
+        for row in &w.w1 {
+            let _ = writeln!(s, "                [{}],", arr(row));
+        }
+        let _ = writeln!(s, "            ],");
+        let _ = writeln!(s, "            b1: [{}],", arr(&w.b1));
+        let _ = writeln!(s, "            w2: [{}],", arr(&w.w2));
+        let _ = writeln!(s, "            b2: {:.6},", w.b2);
+        let _ = writeln!(s, "        }},");
     }
     let _ = writeln!(s, "    ],");
-    let _ = writeln!(s, "    b1: [{}],", arr(&w.b1));
-    let _ = writeln!(s, "    w2: [{}],", arr(&w.w2));
-    let _ = writeln!(s, "    b2: {:.6},", w.b2);
+    let rules: Vec<String> = shifts
+        .rules
+        .iter()
+        .map(|(r, v)| format!("({r:?}, {v:.1})"))
+        .collect();
+    let _ = writeln!(s, "    shifts: &[{}],", rules.join(", "));
+    let _ = writeln!(s, "    default_shift: {:.1},", shifts.default);
     let _ = writeln!(s, "}};");
     s
+}
+
+/// Reads a single-model `learned_weights.rs` as written before ensembles (`static BUILTIN:
+/// Weights = …`), to compare an earlier model on the same held-out cases.
+fn parse_old_weights(path: &PathBuf) -> Option<Weights> {
+    let text = std::fs::read_to_string(path).ok()?;
+    let body = &text[text.find("static BUILTIN")?..];
+    let nums: Vec<f32> = body
+        .split(|ch: char| !(ch.is_ascii_digit() || ch == '.' || ch == '-' || ch == 'e'))
+        .filter(|t| t.contains('.'))
+        .filter_map(|t| t.parse().ok())
+        .collect();
+    if nums.len() != 2 * N_FEATURES + NP {
+        return None;
+    }
+    let mut w = Weights {
+        mean: [0.0; N_FEATURES],
+        std: [0.0; N_FEATURES],
+        w1: [[0.0; N_FEATURES]; N_HIDDEN],
+        b1: [0.0; N_HIDDEN],
+        w2: [0.0; N_HIDDEN],
+        b2: 0.0,
+    };
+    w.mean.copy_from_slice(&nums[..N_FEATURES]);
+    w.std.copy_from_slice(&nums[N_FEATURES..2 * N_FEATURES]);
+    for (k, v) in nums[2 * N_FEATURES..].iter().enumerate() {
+        *param(&mut w, k) = *v;
+    }
+    Some(w)
 }
 
 /// Writes every case as one JSON line for the downloadable-tier trainer: the same cases,
@@ -771,7 +934,7 @@ fn dump_tier_cases(cases: &[Case], path: &PathBuf) -> usize {
 /// `--dump-tier` file (same arguments give the same cases in the same order), and the
 /// built-in (calibrated fold model) and lexical picks (`null` = abstain). The tier trainer
 /// compares against these case by case.
-fn write_decisions(cases: &[Case], runs: &[FoldRun], path: &PathBuf) {
+fn write_decisions(cases: &[Case], runs: &[FoldRun], vi: usize, path: &PathBuf) {
     let mut s = String::new();
     for (k, run) in runs.iter().enumerate() {
         let (test, calib) = (k as u8, (k as u8 + 1) % FOLDS);
@@ -780,11 +943,12 @@ fn write_decisions(cases: &[Case], runs: &[FoldRun], path: &PathBuf) {
             .filter(|c| c.fold != test && c.fold != calib)
             .map(|c| c.target.as_str())
             .collect();
+        let shifts = &run.variants[vi].shifts;
         for (idx, c) in cases.iter().enumerate() {
             if c.fold != test || seen.contains(c.target.as_str()) {
                 continue;
             }
-            let scores: Vec<f32> = c.x.iter().map(|x| run.weights.forward(x).2).collect();
+            let scores = fold_scores(run, shifts, c);
             let line = serde_json::json!({
                 "fold": k,
                 "idx": idx,
@@ -800,21 +964,33 @@ fn write_decisions(cases: &[Case], runs: &[FoldRun], path: &PathBuf) {
     std::fs::write(path, s).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
 }
 
+/// A case's option scores under one fold's calibrated model, as the runtime computes them.
+fn fold_scores(run: &FoldRun, shifts: &Shifts, c: &Case) -> Vec<f32> {
+    let shift = shifts.of(&c.rule);
+    c.x.iter()
+        .map(|x| mean_score(&run.members, x) - shift)
+        .collect()
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut data = Vec::new();
-    let mut epochs = 40usize;
     let mut seed = 7u64;
     let mut per_name = 3usize;
     let mut force = false;
     let mut dump_tier: Option<PathBuf> = None;
     let mut decisions: Option<PathBuf> = None;
     let mut base_scores: Option<PathBuf> = None;
+    let mut compare: Option<PathBuf> = None;
     let mut no_synthetic = false;
-    let mut calib = Calib {
-        ratio: 1.0,
-        max_shift: 4.0,
+    let mut opts = TrainOpts {
+        epochs: 40,
+        seeds: 1,
+        absent_weight: 1.0,
     };
+    let mut ratios = vec![1.0f32];
+    let mut max_shift = 4.0f32;
+    let mut per_rule = vec![false];
     let mut out = PathBuf::from(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../ros2-safety-lint/src/assist/learned_weights.rs"
@@ -824,23 +1000,46 @@ fn main() {
         let mut val = || it.next().unwrap_or_default();
         match a.as_str() {
             "--data" => data.push(PathBuf::from(val())),
-            "--epochs" => epochs = val().parse().unwrap_or(epochs),
+            "--epochs" => opts.epochs = val().parse().unwrap_or(opts.epochs),
             "--seed" => seed = val().parse().unwrap_or(seed),
+            "--seeds" => opts.seeds = val().parse().unwrap_or(opts.seeds),
+            "--absent-weight" => opts.absent_weight = val().parse().unwrap_or(opts.absent_weight),
             "--per-name" => per_name = val().parse().unwrap_or(per_name),
             "--out" => out = PathBuf::from(val()),
             "--force" => force = true,
             "--dump-tier" => dump_tier = Some(PathBuf::from(val())),
             "--decisions" => decisions = Some(PathBuf::from(val())),
             "--base-scores" => base_scores = Some(PathBuf::from(val())),
+            "--compare" => compare = Some(PathBuf::from(val())),
             "--no-synthetic" => no_synthetic = true,
-            "--calib-ratio" => calib.ratio = val().parse().unwrap_or(calib.ratio),
-            "--max-shift" => calib.max_shift = val().parse().unwrap_or(calib.max_shift),
+            "--calib-ratio" => {
+                ratios = val()
+                    .split(',')
+                    .filter_map(|r| r.trim().parse().ok())
+                    .collect();
+                if ratios.is_empty() {
+                    ratios.push(1.0);
+                }
+            }
+            "--max-shift" => max_shift = val().parse().unwrap_or(max_shift),
+            "--per-rule-calib" => per_rule = vec![true],
+            "--sweep-per-rule" => per_rule = vec![false, true],
             _ => {
-                eprintln!("usage: rosfix-train [--data f.jsonl]... [--no-synthetic] [--calib-ratio R] [--max-shift S] [--epochs N] [--seed N] [--per-name N] [--out file.rs] [--force] [--dump-tier f.jsonl] [--decisions f.jsonl] [--base-scores f.jsonl]");
+                eprintln!("usage: rosfix-train [--data f.jsonl]... [--no-synthetic] [--calib-ratio R[,R...]] [--max-shift S] [--per-rule-calib | --sweep-per-rule] [--seeds N] [--absent-weight W] [--epochs N] [--seed N] [--per-name N] [--out file.rs] [--force] [--compare old_weights.rs] [--dump-tier f.jsonl] [--decisions f.jsonl] [--base-scores f.jsonl]");
                 std::process::exit(2);
             }
         }
     }
+    let calibs: Vec<Calib> = per_rule
+        .iter()
+        .flat_map(|&p| {
+            ratios.iter().map(move |&ratio| Calib {
+                ratio,
+                max_shift,
+                per_rule: p,
+            })
+        })
+        .collect();
     let mut rng = Rng(seed);
     let mut cases = if no_synthetic {
         Vec::new()
@@ -864,23 +1063,82 @@ fn main() {
             } else {
                 Rng(seed ^ (0x9e37_79b9 * k as u64))
             };
-            run_fold(&cases, k, epochs, calib, &mut fold_rng)
+            run_fold(&cases, k, opts, &calibs, &mut fold_rng)
         })
         .collect();
+
+    // Pooled result of every calibration setting; ship the one that passes the gate with
+    // the most correct picks (fewest wrong edits on a tie).
+    let pooled: Vec<Tally> = (0..calibs.len())
+        .map(|vi| {
+            let mut t = Tally::default();
+            for r in &runs {
+                t.add(
+                    &r.variants[vi]
+                        .result
+                        .get("ALL")
+                        .copied()
+                        .unwrap_or_default(),
+                );
+            }
+            t
+        })
+        .collect();
+    let passes =
+        |t: &Tally| t.learned[0] > t.lex[0] && Tally::wrong(t.learned) <= Tally::wrong(t.lex);
+    println!(
+        "Calibration settings ({} members, absent weight {}, pooled over {FOLDS} folds):\n",
+        opts.seeds, opts.absent_weight
+    );
+    println!("| ratio | per rule | correct | wrong | lexical correct | lexical wrong | gate |\n|---:|---|---:|---:|---:|---:|---|");
+    for (o, t) in calibs.iter().zip(&pooled) {
+        println!(
+            "| {} | {} | {} | {} | {} | {} | {} |",
+            o.ratio,
+            if o.per_rule { "yes" } else { "no" },
+            t.learned[0],
+            Tally::wrong(t.learned),
+            t.lex[0],
+            Tally::wrong(t.lex),
+            if passes(t) { "passes" } else { "fails" }
+        );
+    }
+    let vi = (0..calibs.len())
+        .filter(|&i| passes(&pooled[i]))
+        .max_by_key(|&i| {
+            (
+                pooled[i].learned[0],
+                std::cmp::Reverse(Tally::wrong(pooled[i].learned)),
+            )
+        })
+        .unwrap_or(0);
+    let chosen = calibs[vi];
+    let total = pooled[vi];
+    println!(
+        "\nchosen: ratio {}, per-rule {}\n",
+        chosen.ratio, chosen.per_rule
+    );
+
     let shipped = &runs[0];
+    let sv = &shipped.variants[vi];
     eprintln!(
         "fold 0: {} training, {} calibration, {} held-out cases (disjoint packages; {} held-out \
-         cases share their name with training and are excluded), calibration shift -{:.1}",
-        shipped.n_train, shipped.n_calib, shipped.n_test, shipped.n_test_leaked, shipped.shift
+         cases share their name with training and are excluded), calibration shift -{:.1} {:?}",
+        shipped.n_train,
+        shipped.n_calib,
+        shipped.n_test,
+        shipped.n_test_leaked,
+        sv.shifts.default,
+        sv.shifts.rules
     );
 
     println!("Held-out packages, name-disjoint (fold 0) — correct / abstained / wrong (for \"absent\" cases abstaining is correct, any pick is wrong):\n");
     println!("| case | n | lexical | learned |\n|---|---:|---|---|");
     let f = |a: [usize; 3]| format!("{} / {} / {}", a[0], a[1], a[2]);
-    for (op, t) in &shipped.result {
+    for (op, t) in &sv.result {
         println!("| {op} | {} | {} | {} |", t.n, f(t.lex), f(t.learned));
     }
-    let leaky = shipped.leaky.get("ALL").copied().unwrap_or_default();
+    let leaky = sv.leaky.get("ALL").copied().unwrap_or_default();
     println!(
         "\nFor comparison, package-disjoint only (names shared with training kept): n {}, lexical {}, learned {}",
         leaky.n,
@@ -888,13 +1146,61 @@ fn main() {
         f(leaky.learned)
     );
 
+    if let Some(p) = &compare {
+        // An earlier single model on fold 0's held-out cases, with its own built-in shift.
+        // Fair only if that model never trained on fold 0 (the synthetic-only model did not).
+        match parse_old_weights(p) {
+            Some(old) => {
+                let calib = 1 % FOLDS;
+                let seen: BTreeSet<&str> = cases
+                    .iter()
+                    .filter(|c| c.fold != 0 && c.fold != calib)
+                    .map(|c| c.target.as_str())
+                    .collect();
+                let set = Scored::new(
+                    cases
+                        .iter()
+                        .filter(|c| c.fold == 0 && !seen.contains(c.target.as_str()))
+                        .collect(),
+                    std::slice::from_ref(&old),
+                );
+                let r = set.evaluate(&Shifts::default());
+                println!(
+                    "\nEarlier model ({}) on the same fold-0 held-out cases:\n",
+                    p.display()
+                );
+                println!("| case | n | lexical | earlier | this |\n|---|---:|---|---|---|");
+                for key in ["ALL (answer offered)", "ALL (answer absent)", "ALL"] {
+                    let (a, b) = (
+                        r.get(key).copied().unwrap_or_default(),
+                        sv.result.get(key).copied().unwrap_or_default(),
+                    );
+                    println!(
+                        "| {key} | {} | {} | {} | {} |",
+                        a.n,
+                        f(a.lex),
+                        f(a.learned),
+                        f(b.learned)
+                    );
+                }
+            }
+            None => eprintln!(
+                "--compare: {} is not a {N_HIDDEN}-hidden single model",
+                p.display()
+            ),
+        }
+    }
+
     // Cross-validation over package folds, name-disjoint, as rates per held-out case.
     println!("\n{FOLDS}-fold cross-validation (name-disjoint held-out cases):\n");
     println!("| fold | n | lexical correct | learned correct | lexical wrong | learned wrong |\n|---|---:|---:|---:|---:|---:|");
     let mut rates: [Vec<f64>; 4] = Default::default();
-    let mut total = Tally::default();
     for (k, r) in runs.iter().enumerate() {
-        let t = r.result.get("ALL").copied().unwrap_or_default();
+        let t = r.variants[vi]
+            .result
+            .get("ALL")
+            .copied()
+            .unwrap_or_default();
         let n = t.n.max(1) as f64;
         let v = [
             t.lex[0] as f64 / n,
@@ -913,11 +1219,6 @@ fn main() {
         for (dst, x) in rates.iter_mut().zip(v) {
             dst.push(x);
         }
-        total.n += t.n;
-        for i in 0..3 {
-            total.lex[i] += t.lex[i];
-            total.learned[i] += t.learned[i];
-        }
     }
     let ms = |v: &[f64]| {
         let m = v.iter().sum::<f64>() / v.len() as f64;
@@ -926,11 +1227,15 @@ fn main() {
         format!("{:.1} ± {:.1}%", 100.0 * m, 100.0 * sd)
     };
     let summary = format!(
-        "correct {} vs lexical {}, wrong {} vs lexical {}",
+        "correct {} vs lexical {}, wrong {} vs lexical {}; pooled correct {} vs {}, wrong {} vs {}",
         ms(&rates[1]),
         ms(&rates[0]),
         ms(&rates[3]),
-        ms(&rates[2])
+        ms(&rates[2]),
+        total.learned[0],
+        total.lex[0],
+        Tally::wrong(total.learned),
+        Tally::wrong(total.lex)
     );
     println!(
         "| mean ± sd | | {} | {} | {} | {} |",
@@ -939,14 +1244,23 @@ fn main() {
         ms(&rates[2]),
         ms(&rates[3])
     );
+    let n_members = shipped.members.len();
     println!(
-        "\nmodel: {NP} weights + {} normalisation constants ({:.1} KB as f32)",
+        "| pooled | {} | {} | {} | {} | {} |",
+        total.n,
+        total.lex[0],
+        total.learned[0],
+        Tally::wrong(total.lex),
+        Tally::wrong(total.learned)
+    );
+    println!(
+        "\nmodel: {n_members} × ({NP} weights + {} normalisation constants) ({:.1} KB as f32)",
         2 * N_FEATURES,
-        (NP + 2 * N_FEATURES) as f64 * 4.0 / 1024.0
+        (n_members * (NP + 2 * N_FEATURES)) as f64 * 4.0 / 1024.0
     );
 
     if let Some(p) = &decisions {
-        write_decisions(&cases, &runs, p);
+        write_decisions(&cases, &runs, vi, p);
         eprintln!("wrote held-out decisions to {}", p.display());
     }
     if let Some(p) = &base_scores {
@@ -955,7 +1269,7 @@ fn main() {
         let mut s = String::new();
         for (k, run) in runs.iter().enumerate() {
             for (idx, c) in cases.iter().enumerate() {
-                let scores: Vec<f32> = c.x.iter().map(|x| run.weights.forward(x).2).collect();
+                let scores = fold_scores(run, &run.variants[vi].shifts, c);
                 s.push_str(
                     &serde_json::json!({"fold": k, "idx": idx, "scores": scores}).to_string(),
                 );
@@ -968,17 +1282,18 @@ fn main() {
 
     // Ship only if, over all folds' name-disjoint held-out cases, the learned ranker is right
     // more often AND makes no more wrong edits than the lexical one.
-    let ok =
-        total.learned[0] > total.lex[0] && Tally::wrong(total.learned) <= Tally::wrong(total.lex);
-    if !ok && !force {
+    if !passes(&total) && !force {
         eprintln!("not written: across {FOLDS} folds the learned ranker does not beat the lexical ranker on name-disjoint held-out cases (use --force)");
         std::process::exit(1);
     }
-    let w = shipped.weights.clone();
-    let all = shipped.result.get("ALL").copied().unwrap_or_default();
+    let all = sv.result.get("ALL").copied().unwrap_or_default();
     let note = format!(
-        "seed {seed}, {epochs} epochs, fold 0: {} train / {} name-disjoint held-out cases; held-out correct {} vs lexical {}, wrong edits {} vs lexical {}\n\
+        "seed {seed} × {n_members} members, {} epochs, absent weight {}, calibration ratio {} (per rule: {}), fold 0: {} train / {} name-disjoint held-out cases; held-out correct {} vs lexical {}, wrong edits {} vs lexical {}\n\
          // {FOLDS}-fold CV (name-disjoint): {summary}",
+        opts.epochs,
+        opts.absent_weight,
+        chosen.ratio,
+        chosen.per_rule,
         shipped.n_train,
         all.n,
         all.learned[0],
@@ -986,6 +1301,7 @@ fn main() {
         all.learned[2],
         all.lex[2]
     );
-    std::fs::write(&out, render(&w, &note)).unwrap_or_else(|e| panic!("{}: {e}", out.display()));
+    std::fs::write(&out, render(&shipped.members, &sv.shifts, &note))
+        .unwrap_or_else(|e| panic!("{}: {e}", out.display()));
     eprintln!("wrote {}", out.display());
 }

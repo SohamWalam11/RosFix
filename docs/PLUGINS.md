@@ -195,7 +195,9 @@ silently skipping them.
 
 In `rosfix lsp`, findings update when a plugin file (`.wasm`, `.py`) or rosfix.toml changes
 on disk, for editors that support watched files (VS Code and most others). Plugin fixes
-appear as quick fixes like rosfix's own.
+appear as quick fixes like rosfix's own. Hovering a plugin finding shows its plugin and
+rule, and the link the plugin declared. In rosfix.toml, a code lens on each `[[plugins]]`
+entry shows how many findings it reported in the last analysis, or why it failed.
 
 ## What you see
 

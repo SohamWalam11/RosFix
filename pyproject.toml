@@ -22,7 +22,7 @@ classifiers = [
 dynamic = ["version"]
 
 [project.urls]
-Homepage = "https://sohamwalam11.github.io/ros2-safety-lint/"
+Homepage = "https://sohamwalam11.github.io/RosFix/"
 Repository = "https://github.com/SohamWalam11/RosFix"
 
 # `ros2 rosfix …` when ros2cli is available.

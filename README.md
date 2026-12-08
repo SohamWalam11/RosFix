@@ -26,7 +26,7 @@ source code, and reports what will not work, before you run anything.
 - **Verified fixes.** Every automatic fix is re-checked against the whole workspace before a
   file is written.
 
-**Website:** [sohamwalam11.github.io/ros2-safety-lint](https://sohamwalam11.github.io/ros2-safety-lint/).
+**Website:** [sohamwalam11.github.io/RosFix](https://sohamwalam11.github.io/RosFix/).
 Try rosfix in the browser (your files stay in the tab), browse every rule and the manual, and
 download any published version.
 

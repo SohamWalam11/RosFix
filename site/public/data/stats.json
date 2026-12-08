@@ -31,8 +31,8 @@
     "weights": 289,
     "constants": 32,
     "size": "about 1.3 KB",
-    "held_out": { "cases": 1791, "learned_correct_pct": 69.5, "lexical_correct_pct": 54.1, "learned_wrong": 7, "lexical_wrong": 30 },
-    "folds": { "folds": 5, "cases": 3005, "learned_correct_pct": 43.2, "lexical_correct_pct": 26.7, "learned_wrong": 48, "lexical_wrong": 59 }
+    "held_out": { "cases": 2840, "learned_correct_pct": 68.1, "lexical_correct_pct": 51.7, "learned_wrong": 4, "lexical_wrong": 14 },
+    "folds": { "folds": 5, "cases": 9547, "learned_correct_pct": 67.4, "lexical_correct_pct": 43.7, "learned_wrong": 50, "lexical_wrong": 54 }
   },
   "field": {
     "source": "README.md, Evaluation: field study",

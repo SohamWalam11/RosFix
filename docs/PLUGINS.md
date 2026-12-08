@@ -228,8 +228,12 @@ file the plugin was given, and edits must not overlap. Without `allow_fixes = tr
 is shown as a suggestion and never written. With it, `rosfix fix --write` applies the fix
 only after the usual verification: re-analysis shows the finding gone and no new error.
 
-In SARIF output (`--format sarif`), each W001 result carries `properties.plugin` and
-`properties.pluginRule`, so code scanning shows which plugin and which of its rules raised it.
+In SARIF output (`--format sarif`), each plugin rule is a rule of its own, `plugin/rule`, so
+code scanning groups its alerts and links the `url` the plugin declared. Results keep
+`properties.plugin`, `properties.pluginRule` and `properties.rosfixRule = "W001"`. The rule's
+`properties.sandbox` records what produced the findings: `path`, `module_sha256` (for a `.py`
+plugin, of the Python runtime, plus `script_sha256`), `pinned`, `component`, the `fuel`,
+`timeout_ms` and `memory_bytes` limits, and `cached` when the output was reused.
 
 **Pinning.** With `sha256` set, rosfix hashes the plugin file (for a `.py` plugin, the rule
 file) before every run and refuses to run it if the hash differs, reporting W002 with the

@@ -709,6 +709,10 @@ pub fn sarif(a: &Analysis) -> String {
             r["shortDescription"] = json!({"text": summary});
             r["helpUri"] = json!(url);
         }
+        // Exactly what produced these findings: module hash, pin and sandbox limits.
+        if let Some(p) = crate::agents::plugins::provenance(&a.index.root, plugin) {
+            r["properties"]["sandbox"] = serde_json::to_value(p).unwrap_or_default();
+        }
         rules.push(r);
         plugin_rules.push(id);
     }

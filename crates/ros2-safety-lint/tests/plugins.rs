@@ -96,6 +96,17 @@ fn sarif_names_the_plugin_and_its_rule() {
     assert_eq!(rule["id"], "demo/no-ip");
     assert_eq!(rule["properties"]["rosfixRule"], "W001");
     assert!(rule["helpUri"].as_str().unwrap().ends_with("RULES.md#w001"));
+    // Provenance: the exact module and sandbox limits that produced the findings.
+    let sandbox = &rule["properties"]["sandbox"];
+    let module = std::fs::read(t.path().join("tools/demo.wat")).unwrap();
+    assert_eq!(
+        sandbox["module_sha256"],
+        rosfix::plugin_kit::sha256_hex(&module)
+    );
+    assert_eq!(sandbox["path"], "tools/demo.wat");
+    assert_eq!(sandbox["pinned"], false);
+    assert_eq!(sandbox["fuel"], 2_000_000_000u64);
+    assert_eq!(sandbox["memory_bytes"], 256u64 << 20);
     assert_eq!(result["properties"]["rosfixRule"], "W001");
     assert_eq!(result["properties"]["plugin"], "demo");
     assert_eq!(result["properties"]["pluginRule"], "no-ip");

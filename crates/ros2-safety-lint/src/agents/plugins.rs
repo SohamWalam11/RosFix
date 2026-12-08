@@ -29,6 +29,45 @@ pub fn origin(d: &Diagnostic) -> Option<(&str, &str)> {
     head.split_once('/')
 }
 
+/// What ran for one plugin in the latest analysis: the exact module and limits, for
+/// reports that must show where a finding came from (SARIF `sandbox` properties).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Provenance {
+    /// The entry's `path`.
+    pub path: String,
+    /// SHA-256 of the WebAssembly that ran: the plugin module, or for a `.py` plugin the
+    /// Python runtime.
+    pub module_sha256: String,
+    /// For a `.py` plugin, SHA-256 of the script.
+    pub script_sha256: Option<String>,
+    /// The entry sets `sha256`, and what it covers matched.
+    pub pinned: bool,
+    /// A WASI 0.2 component (else a WASI preview 1 module).
+    pub component: bool,
+    pub fuel: u64,
+    pub timeout_ms: u64,
+    pub memory_bytes: u64,
+    /// The findings were reused from an earlier identical run.
+    pub cached: bool,
+}
+
+type ProvenanceMap = std::collections::HashMap<(std::path::PathBuf, String), Provenance>;
+
+fn provenances() -> &'static std::sync::Mutex<ProvenanceMap> {
+    static P: std::sync::OnceLock<std::sync::Mutex<ProvenanceMap>> = std::sync::OnceLock::new();
+    P.get_or_init(Default::default)
+}
+
+/// The provenance of the latest successful run of the plugin `name` in the workspace at
+/// `root`.
+pub fn provenance(root: &std::path::Path, name: &str) -> Option<Provenance> {
+    provenances()
+        .lock()
+        .ok()?
+        .get(&(root.to_path_buf(), name.to_string()))
+        .cloned()
+}
+
 pub struct PluginsAgent;
 
 impl Agent for PluginsAgent {
@@ -541,8 +580,8 @@ mod runner {
         }
     }
 
-    /// Everything a plugin's output depends on: the module (for a `.py`, the runtime;
-    /// the script is part of the input), the input, and the limits.
+    /// Everything a plugin's output depends on: the module (its SHA-256; for a `.py`, the
+    /// runtime's, as the script is part of the input), the input, and the limits.
     fn result_key(module: &[u8], input: &[u8], policy: &Policy) -> String {
         let mut bytes = Vec::with_capacity(module.len() + input.len() + 64);
         for part in [module, input] {
@@ -664,6 +703,10 @@ mod runner {
                 ));
             }
         }
+        let script_sha256 = input
+            .script
+            .as_ref()
+            .map(|s| sha256_hex(s.source.as_bytes()));
         let input = serde_json::to_vec(&input)
             .map_err(|e| fail(format!("could not encode its input: {e}"), None))?;
         let prepare_ms = started.elapsed().as_millis();
@@ -680,7 +723,20 @@ mod runner {
         let policy = policy(spec, is_component(&bytes));
         let (fuel_limit, memory_limit, timeout_ms) =
             (policy.fuel, policy.memory_budget_bytes, policy.timeout_ms);
-        let key = use_cache.then(|| result_key(&bytes, &input, &policy));
+        let module_sha256 = sha256_hex(&bytes);
+        let mut provenance = super::Provenance {
+            path: spec.path.clone(),
+            module_sha256,
+            script_sha256,
+            pinned: spec.sha256.is_some(),
+            component: is_component(&bytes),
+            fuel: fuel_limit,
+            timeout_ms,
+            memory_bytes: memory_limit,
+            cached: false,
+        };
+        let key =
+            use_cache.then(|| result_key(provenance.module_sha256.as_bytes(), &input, &policy));
         let cached = key.as_deref().and_then(results::get);
         let (ran, load_ms, elapsed_ms) = match cached.clone() {
             Some(ran) => (ran, 0, 0),
@@ -807,6 +863,10 @@ mod runner {
         // invalid JSON runs again next time.
         if let (Some(key), None) = (&key, &cached) {
             results::put(key, &ran);
+        }
+        provenance.cached = cached.is_some();
+        if let Ok(mut p) = super::provenances().lock() {
+            p.insert((ix.root.clone(), spec.name.clone()), provenance);
         }
         Ok(RunStats {
             fuel_used: ran.fuel,

@@ -35,7 +35,19 @@ test -f site/public/data/releases.json || { echo "site/public/data/releases.json
 echo "==> site"
 # MSYS_NO_PATHCONV: Git Bash on Windows would otherwise turn /RosFix/ into a file path.
 (cd site && MSYS_NO_PATHCONV=1 SITE_BASE="$SITE_BASE" trunk build --release --public-url "$PUBLIC_URL")
-# GitHub Pages serves 404.html for unknown paths: the app then routes /rules, /docs/… itself.
+# Every route gets its own index.html, so direct links (/rules, /docs/install, …) are served
+# with status 200. 404.html stays as the fallback for anything else; the app routes it itself.
 cp site/dist/index.html site/dist/404.html
+python3 - <<'EOF'
+import json, pathlib, shutil
+dist = pathlib.Path("site/dist")
+docs = json.loads(pathlib.Path("site/public/data/catalog.json").read_text(encoding="utf-8"))["docs"]
+routes = ["playground", "rules", "docs", "download", "dashboard"]
+routes += ["docs/" + d["name"] for d in docs]
+for r in routes:
+    (dist / r).mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(dist / "index.html", dist / r / "index.html")
+print(f"{len(routes)} routes")
+EOF
 touch site/dist/.nojekyll
 du -sh site/dist

@@ -66,7 +66,8 @@ model-index:
             value: 0.52
           - type: error_rate
             name: Wrong edits (lexical baseline)
-            value: 0.57---
+            value: 0.57
+---
 
 # rosfix-assist: fix ranker for ROS 2 configuration errors
 
@@ -128,6 +129,7 @@ pick costs more than a missed one. Calibration then lowers all scores until the 
 more wrong edits than the lexical ranker on the calibration fold. The weights are written only
 if, summed over all 5 folds, the model is right more often than the lexical ranker *and* makes no
 more wrong edits.
+
 ## Results (held-out packages and names)
 
 Retrained on 8 December 2026. Shipped model (fold 0), correct / abstained / wrong:
@@ -159,6 +161,7 @@ re-analysis.
 
 The previous model (synthetic cases only) fixed all 28 misspelled executable names of the
 rosfix mutation benchmark (lexical: 12); the benchmark has not been re-run with this model.
+
 ## Limitations
 
 The corruptions are generated, also in the real-context cases. The accuracy above measures
@@ -168,7 +171,7 @@ value when the intended name isn't among them (it abstains instead).
 ## Use
 
 ```bash
-cargo install rosfix         # Rust 1.88+; PyPI wheels follow with v0.2.3
+cargo install rosfix         # Rust 1.88+, or: pip install rosfix
 rosfix fix --assist          # preview assisted fixes
 ```
 

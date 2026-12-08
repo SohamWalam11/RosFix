@@ -20,7 +20,7 @@ pub fn pinned_sha256() -> Option<&'static str> {
 /// Where this rosfix's release publishes the runtime.
 pub fn release_url() -> String {
     format!(
-        "https://github.com/SohamWalam11/ros2-safety-lint/releases/download/v{}/{ASSET}",
+        "https://github.com/SohamWalam11/RosFix/releases/download/v{}/{ASSET}",
         env!("CARGO_PKG_VERSION")
     )
 }
@@ -50,8 +50,9 @@ pub fn installed() -> Result<PathBuf, String> {
 pub fn install() -> Result<String, String> {
     if let Ok(p) = installed() {
         return Ok(format!(
-            "the Python runtime is already installed ({})",
-            p.display()
+            "the Python runtime is already installed ({}){}",
+            p.display(),
+            precompile(&p)
         ));
     }
     let sha = pinned_sha256().ok_or("this rosfix build has no Python runtime pinned")?;
@@ -63,9 +64,28 @@ pub fn install() -> Result<String, String> {
     let path = dir.join(format!("{sha}.wasm"));
     verify_and_move(&part, &path, sha)?;
     Ok(format!(
-        "installed the Python runtime to {}",
-        path.display()
+        "installed the Python runtime to {}{}",
+        path.display(),
+        precompile(&path)
     ))
+}
+
+/// Compiles the runtime now, so the first `.py` plugin run does not; a note for the
+/// install message. A failure here is reported, not fatal: the run would compile again.
+#[cfg(feature = "plugins")]
+fn precompile(path: &Path) -> String {
+    eprintln!("rosfix: compiling the Python runtime (once; later runs load the compiled code)");
+    match crate::agents::plugins::precompile(path) {
+        Ok(t) => format!(
+            "
+compiled it in {:.1} s",
+            t.as_secs_f64()
+        ),
+        Err(e) => format!(
+            "
+warning: compiling it failed ({e}); the first .py run will retry"
+        ),
+    }
 }
 
 /// Checks `part` against `sha` and renames it to `dest`; removes it on a mismatch.

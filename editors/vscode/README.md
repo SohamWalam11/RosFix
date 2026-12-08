@@ -16,6 +16,10 @@ different executable, set `rosfix.path`.
   edit, including unsaved changes. Only the edited file is parsed again.
 - Quick fixes (the light bulb, or Ctrl+.) for findings that have a fix. Fixes that
   `rosfix fix --write` would apply on its own are marked preferred.
+- Hover over a finding for its rule, what it means and its links; for a plugin finding,
+  the plugin's own rule.
+- In rosfix.toml, each `[[plugins]]` entry shows how many findings the plugin reported,
+  or why it failed.
 
 The extension starts when the workspace contains a package.xml.
 

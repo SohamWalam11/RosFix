@@ -51,6 +51,26 @@ node_name = '^[a-z][a-z0-9_]*$'              # every explicitly named node match
 [[custom_rules]]
 id = "lint"
 package_requires = "ament_lint_auto"         # every workspace package depends on it
+
+[[custom_rules]]
+id = "readme"
+package_requires_file = "README.md"          # every workspace package has this file
+
+[[custom_rules]]
+id = "sim-arg"
+launch_requires_arg = "use_sim_time"         # every launch file run as a root declares it
+
+[[custom_rules]]
+id = "scan-qos"
+topic_qos = '^/scan'                         # endpoints on matching topics ...
+reliability = "best_effort"                  # ... use this (reliable, best_effort)
+# durability = "volatile"                    # and/or this (volatile, transient_local)
+
+[[custom_rules]]
+id = "rates"
+param_range = '_rate$'                       # numeric parameters with matching names ...
+min = 1                                      # ... are at least this
+max = 1000                                   # ... and at most this (either may be left out)
 ```
 
 | Check | Reports at | Placeholders in `message` |
@@ -61,11 +81,41 @@ package_requires = "ament_lint_auto"         # every workspace package depends o
 | `topic_name` | the endpoint in the node's source | `{topic}`, `{node}` |
 | `node_name` | the node in the launch file | `{node}` |
 | `package_requires` | the package's `package.xml` | `{package}`, `{param}` |
+| `package_requires_file` | the package's `package.xml` | `{package}`, `{param}` |
+| `launch_requires_arg` | the top of the launch file | `{param}` |
+| `topic_qos` | the endpoint in the node's source | `{topic}`, `{node}`, `{value}` (the QoS found) |
+| `param_range` | the value, in the launch file or parameter file | `{param}`, `{value}`, `{node}` |
+
+**Where a rule applies.** Three optional keys narrow any rule:
+
+```toml
+paths = ["**/bringup/**"]     # only findings in files matching these globs
+packages = ["nav", "arm"]     # only findings inside these packages
+executables = ["driver"]      # only nodes started from these executables (node, topic,
+                              # QoS and parameter checks)
+```
+
+**Fixes.** A `pattern` rule can replace what it matches. `$1` or `${name}` in `replace`
+insert the regular expression's groups. The fix is shown as a suggestion; with
+`autofix = true`, `rosfix fix --write` applies it after the usual verification (the
+finding must disappear and no new error appear).
+
+```toml
+[[custom_rules]]
+id = "loopback"
+pattern = '\blocalhost\b'
+kinds = ["param_yaml"]
+replace = "127.0.0.1"
+autofix = true
+```
 
 Without `message`, each check has a readable default. Graph checks use the resolved launch
 graph, so namespaces and remaps are applied, and parameters set in parameter files count.
-rosfix.toml is checked when it is loaded: an invalid expression, a missing or second check,
-or `kinds`/`allow` without `pattern` is an error that names the rule. `# rosfix:
+Values rosfix cannot know (a QoS profile it cannot evaluate, a parameter that is not a
+literal, a launch file it could not fully read) are not reported. rosfix.toml is checked
+when it is loaded: an invalid expression or glob, a missing or second check, or a key that
+belongs to another check (such as `min` without `param_range`) is an error that names the
+rule. `# rosfix:
 ignore[W004]` hides one finding. When a rule needs logic that one check cannot express,
 write a plugin.
 
@@ -87,13 +137,30 @@ rosfix plugin add ./build/my_rule.wasm           # a file (or a .py rule file)
 rosfix plugin add https://example.com/rule.wasm  # an https URL
 rosfix plugin add github:owner/repo@v1.2/rule.wasm   # a release asset; @latest for the newest
 rosfix plugin list                               # what is configured, and does it run?
+rosfix plugin update                             # fetch new versions and re-pin them
 ```
 
 `add` copies the file into `tools/` (a file already inside the workspace stays where it
 is), checks that it is WebAssembly, and appends a `[[plugins]]` entry to rosfix.toml pinned
-to the file's SHA-256. Comments and formatting in rosfix.toml are kept. A catalog entry that
-publishes a hash is checked against it. Downloads happen only in `add`; analysis never
-touches the network.
+to the file's SHA-256. For a download it also records `source`, the catalog name, URL or
+`github:` source it came from. Comments and formatting in rosfix.toml are kept. A catalog
+entry that publishes a hash is checked against it. Downloads happen only in `add` and
+`update`; analysis never touches the network.
+
+`rosfix plugin update [NAME...]` fetches each plugin again from its `source`. A changed
+file replaces the one in `tools/` and its `sha256` is updated, so the change shows up in
+review as a diff of rosfix.toml. Sources such as `github:owner/repo@latest/rule.wasm` pick
+up new releases; a fixed tag only changes if the asset was replaced. `--check` only reports
+what would change and exits with code 1 if anything would, which suits a scheduled CI job.
+Plugins added from a local file have no `source` and are skipped.
+
+**Provenance.** A hash proves the file did not change; it does not say who built it.
+Release assets published with a GitHub build attestation
+(`actions/attest-build-provenance`, as rosfix's own release workflow does) can also be
+checked for that: `rosfix plugin add --verify` and `rosfix plugin update --verify` run
+`gh attestation verify` on the download and refuse it unless it was built by a workflow in
+the repository it came from. Catalog entries marked `attested = true` are always verified.
+This needs the GitHub CLI, logged in.
 
 `rosfix plugin list` runs every configured plugin on the workspace and shows, per plugin,
 whether it ran, its findings, time and fuel used against its limit, and the rules it
@@ -119,6 +186,7 @@ kinds = ["launch_py", "param_yaml"]   # optional: files the plugin receives (def
 # include = ["params", "manifests"]   # optional: also send parsed parameter files / manifests
 # rules = { hardcoded-ipv4 = "error" } # optional: per plugin rule: off, info, warning, error
 # allow_fixes = true                  # optional: let `fix --write` apply this plugin's fixes
+# cache = false                      # optional: run it every time, even on unchanged input
 # runtime = "tools/rosfix-python-runtime.wasm"  # .py only: a runtime other than the installed one
 ```
 
@@ -127,7 +195,9 @@ silently skipping them.
 
 In `rosfix lsp`, findings update when a plugin file (`.wasm`, `.py`) or rosfix.toml changes
 on disk, for editors that support watched files (VS Code and most others). Plugin fixes
-appear as quick fixes like rosfix's own.
+appear as quick fixes like rosfix's own. Hovering a plugin finding shows its plugin and
+rule, and the link the plugin declared. In rosfix.toml, a code lens on each `[[plugins]]`
+entry shows how many findings it reported in the last analysis, or why it failed.
 
 ## What you see
 
@@ -158,8 +228,12 @@ file the plugin was given, and edits must not overlap. Without `allow_fixes = tr
 is shown as a suggestion and never written. With it, `rosfix fix --write` applies the fix
 only after the usual verification: re-analysis shows the finding gone and no new error.
 
-In SARIF output (`--format sarif`), each W001 result carries `properties.plugin` and
-`properties.pluginRule`, so code scanning shows which plugin and which of its rules raised it.
+In SARIF output (`--format sarif`), each plugin rule is a rule of its own, `plugin/rule`, so
+code scanning groups its alerts and links the `url` the plugin declared. Results keep
+`properties.plugin`, `properties.pluginRule` and `properties.rosfixRule = "W001"`. The rule's
+`properties.sandbox` records what produced the findings: `path`, `module_sha256` (for a `.py`
+plugin, of the Python runtime, plus `script_sha256`), `pinned`, `component`, the `fuel`,
+`timeout_ms` and `memory_bytes` limits, and `cached` when the output was reused.
 
 **Pinning.** With `sha256` set, rosfix hashes the plugin file (for a `.py` plugin, the rule
 file) before every run and refuses to run it if the hash differs, reporting W002 with the
@@ -207,6 +281,20 @@ later runs compare against it. A `rosfix.toml` in the fixture supplies `options`
 and limits; its one `[[plugins]]` entry is pointed at the module under test. Several
 fixtures can be given at once; the command exits with code 1 if any fails.
 
+**Fix snapshots.** When a plugin attaches fixes, `--bless` also records the files those
+fixes produce in `FIXTURE/expected.fixed/`, mirroring the fixture's layout (only changed
+files are stored). Once that directory exists, every run applies the plugin's fixes in
+memory and fails, naming the file and the first differing line, when the result differs
+from the snapshot. Delete the directory to stop checking fixes; rosfix never analyses it.
+
+`--coverage` adds what the fixtures leave untested. The plugin runs sealed in the sandbox,
+so this is measured from the outside:
+
+- declared rules with no `expect:` case in any fixture
+- fixture files the plugin is never sent, because of the entry's `kinds`, so markers there
+  can never pass
+- launched nodes that no finding points at (fine when they are meant as negative cases)
+
 **Python.** A Python plugin is a plain `rule.py`:
 
 ```python
@@ -230,10 +318,20 @@ rosfix release pins by hash. Install it once:
 rosfix plugin install-runtime
 ```
 
+It also compiles the runtime into the compilation cache, so the first `.py` plugin run
+loads compiled code instead of compiling CPython.
+
 The rule runs in the same sandbox as any plugin. Python plugins get higher default limits
 (see [Limits](#limits-and-what-they-protect)). The template's `tests/` run the rule with
 plain `pytest`, without WebAssembly. To ship a standalone component instead of a `.py`
 file, `rosfix plugin build` runs componentize-py with the template's `app.py` and `wit/`.
+
+**JavaScript and TypeScript.** `rosfix plugin new my-rule --lang js` creates a project on
+the [`rosfix-plugin` npm package](../sdk/js): `rule.js` holds the rule, `npm test` runs its
+tests with `node --test`, and `rosfix plugin build` bundles it with esbuild and builds a
+WASI 0.2 component with jco (componentize-js). `rosfix plugin test . tests/fixture` builds
+it and runs it in the sandbox. The component embeds a JavaScript engine (about 12 MB); its
+first run compiles it, and later runs load the compiled code from the cache.
 
 **Rust.** A plugin is either a WASI preview 1 command module (`wasm32-wasip1`, what the
 template builds) or a WASI 0.2 command component (`wasm32-wasip2`, or Python through
@@ -313,7 +411,8 @@ Rules for a plugin:
 - **Input:** read all of stdin, then write one JSON document to stdout and exit with code 0.
 - **Output size:** stdout is limited to 4 MiB and at most 1,000 findings are used.
 - **Determinism:** fuel limits are deterministic, but clocks and random numbers come from
-  the host. Do not use them if you want the same findings on every run.
+  the host. Do not use them if you want the same findings on every run; rosfix reuses
+  a plugin's output for unchanged input unless its entry sets `cache = false`.
 
 ### Input (stdin), protocol 1
 
@@ -453,6 +552,11 @@ The sandbox also keeps hostbound's tight WASI limits:
 - 1 MiB per host call
 - 64 KiB per random-number request
 
+`rosfix plugin audit` runs the `wasm-hostile` suite (endless loops, memory, table and stack
+bombs, denied imports, output floods, a module that sleeps forever, ...) in this build's
+plugin sandbox and checks that each guest is stopped; `--plugin NAME` uses that entry's
+limits. A 20 MiB module is reported as accepted: modules up to 64 MiB are allowed on purpose.
+
 What the sandbox does not cover is described in hostbound's threat model. The parts that matter
 for plugins:
 - Compiling a very large or unusual module can take a long time; the compile cannot be
@@ -468,19 +572,50 @@ runs load it. For a componentize-py plugin, measured in a release build on a bus
 was 18.5 s for the first run and 0.7–2 s afterwards.
 
 Compiled plugins are cached for the life of the process, which keeps `rosfix lsp` fast. A
-cached plugin is recompiled when its bytes or limits change, and it is re-run on every
-analysis.
+cached plugin is recompiled when its bytes or limits change.
+
+Plugins run in parallel, up to four at a time (each may use up to its memory limit);
+findings are reported in the same order however the runs finish.
+
+**Result cache.** A plugin's output is reused when nothing it depends on changed: the
+same module (for a `.py`, the same runtime), the same input JSON (which holds the script,
+the files it is sent, the graph and `options`), the same limits and the same rosfix
+version. Outputs are kept in memory and in `plugin-results/` under rosfix's cache
+directory (`ROSFIX_CACHE_DIR`, else the platform cache directory), at most 512 entries;
+only runs that exited normally are stored. A plugin that reads clocks or random numbers
+can give different output on the same input: set `cache = false` on its entry to run it
+every time. `rosfix plugin list` and `plugin profile` always run plugins.
 
 When a limit stops a plugin, the W002 help names the limit and the line to raise it, at
 four times the current value (twice for memory) within the caps. `rosfix plugin list`
 shows how much fuel each plugin used, so you can see how close to its limit it runs.
 
+`rosfix plugin profile [NAME…] [--runs 5]` runs plugins several times on the workspace and
+shows where the time goes:
+
+```
+rate  (Python, 3 run(s); times are min / median / max)
+  input    0 / 0 / 0 ms           2.1 KiB sent
+  load     2059 ms first run, at most 5 ms after (compiled once per process)
+  run      27 / 32 / 34 ms        34 ms of timeout 60000 ms (0.1%)
+  output   0 / 0 / 0 ms           114 B, 0 finding(s)
+  fuel     16055762 of limit 20000000000 (0.1%)
+  memory   12.7 MiB of 256.0 MiB (5.0%)
+```
+
+- `input` is building and encoding what the plugin is sent.
+- `load` is compiling it, or finding it in the compilation cache.
+- `run` is time in the sandbox.
+- `output` is checking what it printed.
+
+When fuel, time or memory passes half its limit, a tip suggests a value with twice the
+headroom, since a larger workspace may need it.
+
 ## Cookbook
 
 Ten common team rules, the simplest way to write each. Custom rules go in rosfix.toml; the
-plugin recipes are the `rule(input)` of a Python `rule.py` that starts with
-`from rosfix_plugin import EndpointKind, Finding, Reliability` (Rust is the same with the
-Rust SDK).
+plugin recipe is the `rule(input)` of a Python `rule.py` that starts with
+`from rosfix_plugin import Finding` (Rust is the same with the Rust SDK).
 
 **1. No hard-coded IP addresses** (custom rule):
 
@@ -550,17 +685,14 @@ kinds = ["python"]
 message = "use the node's logger instead of print()"
 ```
 
-**8. Rates must be positive** (plugin, `include = ["params"]`; the `params` template):
+**8. Rates must be positive** (custom rule):
 
-```python
-def rule(input):
-    return [
-        Finding.on(p.at, "rate-positive", f"`{p.name}` must be positive")
-        for f in input.params
-        for s in f.sections
-        for p in s.params
-        if p.name.endswith("_rate") and isinstance(p.value, (int, float)) and p.value <= 0
-    ]
+```toml
+[[custom_rules]]
+id = "rate-positive"
+param_range = '_rate$'
+min = 0.001
+message = "`{param}` is {value}; rates must be positive"
 ```
 
 **9. Every subscribed topic has a publisher in the same launch file** (plugin):
@@ -578,17 +710,14 @@ def rule(input):
     return out
 ```
 
-**10. Lidar subscriptions use sensor-data QoS** (plugin):
+**10. Lidar subscriptions use sensor-data QoS** (custom rule):
 
-```python
-def rule(input):
-    return [
-        Finding.on(e.at, "scan-qos", f"`{e.name}` should be best effort (SensorDataQoS)")
-        for node in input.graph.nodes()
-        for e in node.endpoints
-        if e.kind == EndpointKind.SUBSCRIPTION and e.msg_type == "sensor_msgs/msg/LaserScan"
-        and e.qos.reliability == Reliability.RELIABLE
-    ]
+```toml
+[[custom_rules]]
+id = "scan-qos"
+topic_qos = '(^|/)scan$'
+reliability = "best_effort"
+message = "`{topic}` is {value}; use SensorDataQoS"
 ```
 
 Check what each object holds with `rosfix plugin input` on your workspace, and the SDK's

@@ -384,7 +384,7 @@ pub fn patches_by_package(r: &FixReport, a: &Analysis) -> Vec<PackagePatch> {
         let message = format!(
             "{subject}\n\n{body}\nEach change was checked by analysing the workspace again: the \
              problem is gone and no new one appears.\nFound with rosfix \
-             (https://github.com/SohamWalam11/ros2-safety-lint), rules {}.\n",
+             (https://github.com/SohamWalam11/RosFix), rules {}.\n",
             rules.join(", ")
         );
         out.push(PackagePatch {

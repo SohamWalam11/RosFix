@@ -1,5 +1,5 @@
 # pre-commit hooks for rosfix.
-#   - repo: https://github.com/SohamWalam11/ros2-safety-lint
+#   - repo: https://github.com/SohamWalam11/RosFix
 #     rev: v1.0.0
 #     hooks:
 #       - id: rosfix          # uses the PyPI wheel (no Rust toolchain needed)

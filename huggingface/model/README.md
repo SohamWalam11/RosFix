@@ -70,7 +70,7 @@ model-index:
 
 # rosfix-assist: fix ranker for ROS 2 configuration errors
 
-The built-in fix assistant of [rosfix](https://github.com/SohamWalam11/ros2-safety-lint), a
+The built-in fix assistant of [rosfix](https://github.com/SohamWalam11/RosFix), a
 static checker for silent ROS 2 misconfigurations. Licensed under Apache-2.0 or MIT, at your
 option.
 
@@ -93,10 +93,10 @@ re-analysing the workspace, and is written only with `rosfix fix --write --accep
 features are computed and the weights applied. It does not compile on its own: it uses
 `super::lexical` (the ROS abbreviation table and lexical ranker) and
 `crate::util::edit_distance`. The full, buildable module is in the rosfix repository:
-[`src/assist/`](https://github.com/SohamWalam11/ros2-safety-lint/tree/main/crates/ros2-safety-lint/src/assist)
-([`learned.rs`](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/crates/ros2-safety-lint/src/assist/learned.rs),
-[`lexical.rs`](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/crates/ros2-safety-lint/src/assist/lexical.rs),
-[`util.rs`](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/crates/ros2-safety-lint/src/util.rs)).
+[`src/assist/`](https://github.com/SohamWalam11/RosFix/tree/main/crates/ros2-safety-lint/src/assist)
+([`learned.rs`](https://github.com/SohamWalam11/RosFix/blob/main/crates/ros2-safety-lint/src/assist/learned.rs),
+[`lexical.rs`](https://github.com/SohamWalam11/RosFix/blob/main/crates/ros2-safety-lint/src/assist/lexical.rs),
+[`util.rs`](https://github.com/SohamWalam11/RosFix/blob/main/crates/ros2-safety-lint/src/util.rs)).
 
 Features (per option): edit and transposition distance, character 2- and 3-gram overlap, word
 overlap after ROS abbreviation expansion (`vel`→`velocity`, `freq`→`frequency`, …),
@@ -183,6 +183,6 @@ The real-context cases (`real_cases.jsonl`, 23 MB) are not published yet.
   title  = {Cross-Language Static Analysis for {ROS} 2: Detecting Shadow Configuration Drift},
   author = {Walam, Soham Kishor},
   year   = {2026},
-  note   = {rosfix, \url{https://github.com/SohamWalam11/ros2-safety-lint}}
+  note   = {rosfix, \url{https://github.com/SohamWalam11/RosFix}}
 }
 ```

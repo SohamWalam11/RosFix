@@ -18,7 +18,7 @@ pub struct Release {
     pub sha256: &'static str,
     pub bytes: u64,
     /// An `https://huggingface.co/SohamW11/rosfix-assist/resolve/<revision>/…` or
-    /// `https://github.com/SohamWalam11/ros2-safety-lint/releases/download/…` URL.
+    /// `https://github.com/SohamWalam11/RosFix/releases/download/…` URL.
     pub url: &'static str,
 }
 

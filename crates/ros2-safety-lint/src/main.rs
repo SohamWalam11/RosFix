@@ -136,6 +136,9 @@ enum Cmd {
     /// Rule plugins: add, list, pin and search them; create, build and test your own
     #[command(subcommand)]
     Plugin(plugin_cli::PluginCmd),
+    /// Shared configurations (`extends` in rosfix.toml)
+    #[command(subcommand)]
+    Config(plugin_cli::ConfigCmd),
 }
 
 #[derive(Subcommand)]
@@ -743,6 +746,7 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
             Ok(ExitCode::SUCCESS)
         }
         Cmd::Plugin(c) => plugin_cli::run(c),
+        Cmd::Config(c) => plugin_cli::run_config(c),
     }
 }
 

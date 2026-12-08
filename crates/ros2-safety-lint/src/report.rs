@@ -669,7 +669,7 @@ fn sarif_level(s: Severity) -> &'static str {
 }
 
 pub fn sarif(a: &Analysis) -> String {
-    let rules: Vec<Value> = RULES
+    let mut rules: Vec<Value> = RULES
         .iter()
         .map(|r| {
             json!({
@@ -678,16 +678,53 @@ pub fn sarif(a: &Analysis) -> String {
                 "shortDescription": {"text": r.summary},
                 "fullDescription": {"text": r.explanation},
                 "help": {"text": r.explanation},
+                "helpUri": rules::doc_url(r.id),
                 "defaultConfiguration": {"level": sarif_level(r.severity), "enabled": r.enabled_by_default},
                 "properties": {"agent": r.agent},
             })
         })
         .collect();
+    // A plugin's rules are rules of their own (`plugin/rule`), so code scanning groups and
+    // explains their alerts separately, with the link the plugin declared.
+    let mut plugin_rules: Vec<String> = Vec::new();
+    for d in &a.diagnostics {
+        let Some((plugin, rule)) = crate::agents::plugins::origin(d) else {
+            continue;
+        };
+        let id = format!("{plugin}/{rule}");
+        if plugin_rules.contains(&id) {
+            continue;
+        }
+        let w001 = rules::find("W001").map_or("", |r| r.explanation);
+        let mut r = json!({
+            "id": id,
+            "name": rule,
+            "shortDescription": {"text": format!("Rule `{rule}` of plugin `{plugin}`")},
+            "help": {"text": w001},
+            "helpUri": rules::doc_url("W001"),
+            "defaultConfiguration": {"level": "warning"},
+            "properties": {"agent": "plugins", "plugin": plugin, "rosfixRule": "W001"},
+        });
+        if let Some((summary, url)) = d.references.first() {
+            r["shortDescription"] = json!({"text": summary});
+            r["helpUri"] = json!(url);
+        }
+        // Exactly what produced these findings: module hash, pin and sandbox limits.
+        if let Some(p) = crate::agents::plugins::provenance(&a.index.root, plugin) {
+            r["properties"]["sandbox"] = serde_json::to_value(p).unwrap_or_default();
+        }
+        rules.push(r);
+        plugin_rules.push(id);
+    }
     let results: Vec<Value> = a
         .diagnostics
         .iter()
         .map(|d: &Diagnostic| {
-            let idx = RULES.iter().position(|r| r.id == d.rule).unwrap_or(0);
+            let plugin_rule = crate::agents::plugins::origin(d).map(|(p, r)| format!("{p}/{r}"));
+            let idx = match &plugin_rule {
+                Some(id) => RULES.len() + plugin_rules.iter().position(|r| r == id).unwrap_or(0),
+                None => RULES.iter().position(|r| r.id == d.rule).unwrap_or(0),
+            };
             let mut msg = d.message.clone();
             if let Some(h) = &d.help {
                 msg = format!("{msg}\n{h}");
@@ -696,7 +733,7 @@ pub fn sarif(a: &Analysis) -> String {
                 msg = format!("{msg}\nSee also: {t} ({u})");
             }
             let mut r = json!({
-                "ruleId": d.rule,
+                "ruleId": plugin_rule.as_deref().unwrap_or(d.rule),
                 "ruleIndex": idx,
                 "level": sarif_level(d.severity),
                 "message": {"text": msg},
@@ -718,7 +755,7 @@ pub fn sarif(a: &Analysis) -> String {
                 );
             }
             if let Some((plugin, rule)) = crate::agents::plugins::origin(d) {
-                r["properties"] = json!({"plugin": plugin, "pluginRule": rule});
+                r["properties"] = json!({"plugin": plugin, "pluginRule": rule, "rosfixRule": "W001"});
             }
             if let Some(f) = &d.fix {
                 r["fixes"] = json!([{
@@ -743,7 +780,7 @@ pub fn sarif(a: &Analysis) -> String {
             "tool": {"driver": {
                 "name": "rosfix",
                 "version": env!("CARGO_PKG_VERSION"),
-                "informationUri": "https://github.com/SohamWalam11/ros2-safety-lint",
+                "informationUri": "https://github.com/SohamWalam11/RosFix",
                 "rules": rules,
             }},
             "originalUriBaseIds": {"%SRCROOT%": {"uri": "file:///"}},

@@ -13,5 +13,5 @@ rosfix --fix            # preview verified fixes
 rosfix --fix --write    # apply them
 ```
 
-See the [project README](https://github.com/SohamWalam11/ros2-safety-lint#readme) for the
+See the [project README](https://github.com/SohamWalam11/RosFix#readme) for the
 rule list, configuration, CI integration and evaluation.

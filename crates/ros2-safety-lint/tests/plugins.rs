@@ -89,8 +89,25 @@ fn sarif_names_the_plugin_and_its_rule() {
         .as_array()
         .unwrap()
         .iter()
-        .find(|r| r["ruleId"] == "W001")
-        .expect("W001 in SARIF");
+        .find(|r| r["ruleId"] == "demo/no-ip")
+        .expect("the plugin rule in SARIF");
+    let index = result["ruleIndex"].as_u64().unwrap() as usize;
+    let rule = &sarif["runs"][0]["tool"]["driver"]["rules"][index];
+    assert_eq!(rule["id"], "demo/no-ip");
+    assert_eq!(rule["properties"]["rosfixRule"], "W001");
+    assert!(rule["helpUri"].as_str().unwrap().ends_with("RULES.md#w001"));
+    // Provenance: the exact module and sandbox limits that produced the findings.
+    let sandbox = &rule["properties"]["sandbox"];
+    let module = std::fs::read(t.path().join("tools/demo.wat")).unwrap();
+    assert_eq!(
+        sandbox["module_sha256"],
+        rosfix::plugin_kit::sha256_hex(&module)
+    );
+    assert_eq!(sandbox["path"], "tools/demo.wat");
+    assert_eq!(sandbox["pinned"], false);
+    assert_eq!(sandbox["fuel"], 2_000_000_000u64);
+    assert_eq!(sandbox["memory_bytes"], 256u64 << 20);
+    assert_eq!(result["properties"]["rosfixRule"], "W001");
     assert_eq!(result["properties"]["plugin"], "demo");
     assert_eq!(result["properties"]["pluginRule"], "no-ip");
     assert_eq!(result["level"], "error");
@@ -764,6 +781,16 @@ fn declared_rules_set_defaults_and_links_and_reject_other_ids() {
             "https://example.com/no-ip".to_string()
         )]
     );
+    // In SARIF the plugin rule links where the plugin said.
+    let sarif: serde_json::Value = serde_json::from_str(&rosfix::report::sarif(&a)).unwrap();
+    let rule = sarif["runs"][0]["tool"]["driver"]["rules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["id"] == "demo/no-ip")
+        .unwrap();
+    assert_eq!(rule["helpUri"], "https://example.com/no-ip");
+    assert_eq!(rule["shortDescription"]["text"], "Hard-coded address");
     let f = by_rule(&a, "W002");
     assert_eq!(f.len(), 1);
     assert!(
@@ -896,6 +923,11 @@ fn run_stats_report_fuel_time_findings_and_declared_rules() {
     assert_eq!(s.rules.len(), 1);
     assert_eq!(s.rules[0].id, "no-ip");
     assert_eq!(s.rules[0].severity, Some(Severity::Error));
+    // What `rosfix plugin profile` shows.
+    assert_eq!(s.output_bytes, out.len());
+    assert!(s.input_bytes > LAUNCH.len(), "{}", s.input_bytes);
+    assert_eq!((s.memory_limit, s.timeout_ms), (256 << 20, 10_000));
+    assert!(s.peak_memory > 0 && s.peak_memory < s.memory_limit);
     // The input a plugin receives, as `rosfix plugin input` prints it.
     let input = rosfix::agents::plugins::input_json(&cx, &config.plugins[0]).unwrap();
     let v: serde_json::Value = serde_json::from_str(&input).unwrap();
@@ -963,4 +995,109 @@ fn a_py_plugin_runs_on_the_python_runtime() {
         f[0].help.as_deref().unwrap_or_default()
     );
     assert!(text.contains("ZeroDivisionError"), "{text}");
+}
+
+#[test]
+fn coverage_reports_untested_rules_unsent_files_and_untouched_nodes() {
+    let out = r#"{"rules":[{"id":"a","summary":"A"},{"id":"b","summary":"B"}],"findings":[]}"#;
+    let t = workspace(
+        LAUNCH,
+        "[[plugins]]\npath = \"x\"\nkinds = [\"manifest\"]\n",
+        &printer(out),
+    );
+    let c = rosfix::plugin_kit::fixture_coverage(&t.path().join("tools/demo.wat"), t.path(), None)
+        .unwrap();
+    assert_eq!(c.declared, ["a", "b"]);
+    assert_eq!(c.not_sent, ["pkg/launch/robot.launch.py"]);
+    assert!(c.untouched_nodes.is_empty(), "LAUNCH starts no node");
+}
+
+#[test]
+fn fix_snapshots_record_and_check_what_fixes_produce() {
+    use rosfix::plugin_kit::{bless_fixed, check_fixed, run_fixture_with_fixes};
+    let t = workspace(LAUNCH, "", &printer(IP_FIX));
+    std::fs::remove_file(t.path().join("rosfix.toml")).unwrap();
+    let module = t.path().join("tools/demo.wat");
+    let (_, fixed) = run_fixture_with_fixes(&module, t.path(), None).unwrap();
+    assert_eq!(fixed.len(), 1);
+    assert!(fixed["pkg/launch/robot.launch.py"].contains("ip = '127.0.0.1'"));
+    bless_fixed(t.path(), &fixed).unwrap();
+    assert!(t
+        .path()
+        .join("expected.fixed/pkg/launch/robot.launch.py")
+        .is_file());
+    // The snapshot is not analysed as part of the workspace, and matches.
+    let (reported, again) = run_fixture_with_fixes(&module, t.path(), None).unwrap();
+    assert_eq!(reported.iter().filter(|r| r.rule == "W001").count(), 1);
+    assert!(check_fixed(t.path(), &again).is_empty());
+    // A changed snapshot is reported.
+    std::fs::write(
+        t.path().join("expected.fixed/pkg/launch/robot.launch.py"),
+        "other\n",
+    )
+    .unwrap();
+    let problems = check_fixed(t.path(), &again);
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert!(problems[0].contains("differs"), "{problems:?}");
+}
+
+#[test]
+fn several_plugins_run_in_parallel_with_stable_results() {
+    // More plugins than parallel workers, one of them failing.
+    let mut toml = String::new();
+    let t = workspace(LAUNCH, "", "");
+    for i in 0..6 {
+        let module = if i == 3 {
+            "(module (func (export \"_start\") unreachable))".to_string()
+        } else {
+            printer(&format!(
+                r#"{{"findings":[{{"path":"pkg/launch/robot.launch.py","line":2,"rule":"r","message":"from plugin {i}"}}]}}"#
+            ))
+        };
+        std::fs::write(t.path().join(format!("tools/p{i}.wat")), module).unwrap();
+        toml += &format!("[[plugins]]\npath = \"tools/p{i}.wat\"\ncache = false\n");
+    }
+    std::fs::write(t.path().join("rosfix.toml"), toml).unwrap();
+    let messages = |a: &Analysis| -> Vec<String> {
+        a.diagnostics
+            .iter()
+            .filter(|d| d.rule.starts_with('W'))
+            .map(|d| format!("{} {}", d.rule, d.message))
+            .collect()
+    };
+    let first = messages(&run(t.path()));
+    let found: Vec<_> = first.iter().filter(|m| m.starts_with("W001")).collect();
+    assert_eq!(found.len(), 5, "{first:#?}");
+    for i in [0, 1, 2, 4, 5] {
+        assert!(first
+            .iter()
+            .any(|m| m.ends_with(&format!("from plugin {i}"))));
+    }
+    assert_eq!(first.iter().filter(|m| m.starts_with("W002")).count(), 1);
+    for _ in 0..3 {
+        assert_eq!(messages(&run(t.path())), first);
+    }
+}
+
+#[test]
+fn precompile_compiles_a_module_or_says_why_not() {
+    let t = workspace(LAUNCH, TOML, &printer(FINDING));
+    rosfix::agents::plugins::precompile(&t.path().join("tools/demo.wat")).unwrap();
+    let err = rosfix::agents::plugins::precompile(&t.path().join("tools/none.wasm")).unwrap_err();
+    assert!(err.contains("none.wasm"), "{err}");
+    std::fs::write(t.path().join("tools/bad.wat"), "(module (func").unwrap();
+    assert!(rosfix::agents::plugins::precompile(&t.path().join("tools/bad.wat")).is_err());
+}
+
+#[test]
+fn the_plugin_sandbox_contains_the_hostile_guest_suite() {
+    // Tight limits keep the endless loops short; the guests are the same.
+    let toml = format!("{TOML}fuel = 50000000\ntimeout_ms = 1000\n");
+    let t = workspace(LAUNCH, &toml, &printer(FINDING));
+    let config = Config::load_from_dir(t.path()).unwrap();
+    let report = rosfix::agents::plugins::audit(Some(&config.plugins[0])).unwrap();
+    assert!(report.findings.len() > 20, "{report}");
+    let failed: Vec<&str> = report.failures().map(|f| f.id).collect();
+    // Modules up to 64 MiB are accepted on purpose (see `plugin audit`).
+    assert_eq!(failed, ["oversized-module"], "{report}");
 }

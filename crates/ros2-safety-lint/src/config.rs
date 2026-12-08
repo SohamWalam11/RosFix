@@ -17,11 +17,16 @@
 //! include = ["params", "manifests"]    # also send parsed parameter files / manifests
 //! rules = { hardcoded-ipv4 = "off" }   # per plugin rule settings
 //! allow_fixes = false                  # true: `fix --write` may apply its verified fixes
+//! cache = true                         # false: run it every time, even on the same input
 //!
 //! [[custom_rules]]                     # a rule without code; findings are W004
 //! id = "sim-time"
 //! node_requires_param = "use_sim_time" # or: pattern (+ kinds, allow), node_forbids_param
-//!                                      # (+ value), topic_name, node_name, package_requires
+//!                                      # (+ value), topic_name, node_name, package_requires,
+//!                                      # package_requires_file, launch_requires_arg,
+//!                                      # topic_qos (+ reliability, durability),
+//!                                      # param_range (+ min, max)
+//! packages = ["nav"]                   # optional: also paths = [globs], executables = [...]
 //! message = "`{node}` must set `{param}`"
 //! ```
 
@@ -50,6 +55,8 @@ pub struct RawConfig {
     pub plugins: Vec<RawPlugin>,
     /// Rules written in rosfix.toml itself (no plugin needed).
     pub custom_rules: Vec<RawCustomRule>,
+    /// Shared configurations this one builds on (applied first; see `load_layers`).
+    pub extends: Vec<String>,
 }
 
 /// One `[[custom_rules]]` entry as written in rosfix.toml: an id, a message, and exactly
@@ -77,6 +84,30 @@ pub struct RawCustomRule {
     pub node_name: Option<String>,
     /// Check: every workspace package declares a dependency on this package.
     pub package_requires: Option<String>,
+    /// Check: every launch file run as a root declares this launch argument.
+    pub launch_requires_arg: Option<String>,
+    /// Check: endpoints on topics matching this regular expression use the QoS given by
+    /// `reliability` and/or `durability`.
+    pub topic_qos: Option<String>,
+    pub reliability: Option<String>,
+    pub durability: Option<String>,
+    /// Check: numeric parameters whose name matches this regular expression lie within
+    /// `min` and/or `max`.
+    pub param_range: Option<String>,
+    pub min: Option<f64>,
+    pub max: Option<f64>,
+    /// Check: every workspace package contains this file (relative to the package).
+    pub package_requires_file: Option<String>,
+    /// Only report in files matching one of these globs (relative to the workspace root).
+    pub paths: Vec<String>,
+    /// Only report in these packages.
+    pub packages: Vec<String>,
+    /// Only check nodes started from these executables (node, topic and parameter checks).
+    pub executables: Vec<String>,
+    /// For `pattern`: replace each match with this text (`$1`, `${name}` insert groups).
+    pub replace: Option<String>,
+    /// Let `fix --write` apply `replace` (after the usual verification).
+    pub autofix: bool,
 }
 
 /// A validated `[[custom_rules]]` entry.
@@ -89,6 +120,18 @@ pub struct CustomRule {
     pub help: Option<String>,
     pub severity: Severity,
     pub check: CustomCheck,
+    /// Where findings may be reported (`paths`, `packages`); `None` = everywhere.
+    pub paths: Option<GlobSet>,
+    pub packages: Vec<String>,
+    /// Nodes the node checks apply to, by executable; empty = all.
+    pub executables: Vec<String>,
+}
+
+impl CustomRule {
+    /// Whether the rule applies to nodes started from `exec`.
+    pub fn applies_to_node(&self, exec: Option<&str>) -> bool {
+        self.executables.is_empty() || exec.is_some_and(|e| self.executables.iter().any(|x| x == e))
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -97,6 +140,8 @@ pub enum CustomCheck {
         regex: regex::Regex,
         kinds: Vec<FileKind>,
         allow: Vec<regex::Regex>,
+        /// Replacement template for a fix, and whether `fix --write` may apply it.
+        replace: Option<(String, bool)>,
     },
     NodeRequiresParam(String),
     NodeForbidsParam {
@@ -106,7 +151,38 @@ pub enum CustomCheck {
     TopicName(regex::Regex),
     NodeName(regex::Regex),
     PackageRequires(String),
+    LaunchRequiresArg(String),
+    TopicQos {
+        topic: regex::Regex,
+        reliability: Option<crate::facts::Reliability>,
+        durability: Option<crate::facts::Durability>,
+    },
+    ParamRange {
+        name: regex::Regex,
+        min: Option<f64>,
+        max: Option<f64>,
+    },
+    PackageRequiresFile(String),
 }
+
+impl CustomCheck {
+    /// Checks that look at launched nodes (and so honour `executables`).
+    fn is_node_check(&self) -> bool {
+        matches!(
+            self,
+            CustomCheck::NodeRequiresParam(_)
+                | CustomCheck::NodeForbidsParam { .. }
+                | CustomCheck::TopicName(_)
+                | CustomCheck::NodeName(_)
+                | CustomCheck::TopicQos { .. }
+                | CustomCheck::ParamRange { .. }
+        )
+    }
+}
+
+const CHECKS: &str = "`pattern`, `node_requires_param`, `node_forbids_param`, `topic_name`, \
+     `node_name`, `package_requires`, `launch_requires_arg`, `topic_qos`, `param_range`, \
+     `package_requires_file`";
 
 fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
     let mut out: Vec<CustomRule> = Vec::new();
@@ -137,20 +213,46 @@ fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
             r.topic_name.is_some(),
             r.node_name.is_some(),
             r.package_requires.is_some(),
+            r.launch_requires_arg.is_some(),
+            r.topic_qos.is_some(),
+            r.param_range.is_some(),
+            r.package_requires_file.is_some(),
         ]
         .iter()
         .filter(|b| **b)
         .count();
         if checks != 1 {
             return Err(format!(
-                "custom rule `{id}` must set exactly one of `pattern`, `node_requires_param`, \
-                 `node_forbids_param`, `topic_name`, `node_name`, `package_requires`"
+                "custom rule `{id}` must set exactly one of {CHECKS}"
             ));
         }
-        if r.pattern.is_none() && (!r.kinds.is_empty() || !r.allow.is_empty()) {
-            return Err(format!(
-                "custom rule `{id}`: `kinds` and `allow` only apply to `pattern`"
-            ));
+        let only = |set: bool, keys: &str, check: &str| -> Result<(), String> {
+            if set {
+                Err(format!(
+                    "custom rule `{id}`: {keys} only apply to `{check}`"
+                ))
+            } else {
+                Ok(())
+            }
+        };
+        only(
+            r.pattern.is_none()
+                && (!r.kinds.is_empty() || !r.allow.is_empty() || r.replace.is_some() || r.autofix),
+            "`kinds`, `allow`, `replace` and `autofix`",
+            "pattern",
+        )?;
+        only(
+            r.topic_qos.is_none() && (r.reliability.is_some() || r.durability.is_some()),
+            "`reliability` and `durability`",
+            "topic_qos",
+        )?;
+        only(
+            r.param_range.is_none() && (r.min.is_some() || r.max.is_some()),
+            "`min` and `max`",
+            "param_range",
+        )?;
+        if r.autofix && r.replace.is_none() {
+            return Err(format!("custom rule `{id}`: `autofix` needs `replace`"));
         }
         if r.node_forbids_param.is_none() && r.value.is_some() {
             return Err(format!(
@@ -176,6 +278,7 @@ fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
                     regex: re("pattern", p)?,
                     kinds,
                     allow,
+                    replace: r.replace.clone().map(|t| (t, r.autofix)),
                 },
                 "`{match}` matches a forbidden pattern",
             )
@@ -209,11 +312,99 @@ fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
                 CustomCheck::NodeName(re("node_name", p)?),
                 "node `{node}` does not follow the naming rule",
             )
-        } else {
-            let p = r.package_requires.clone().unwrap_or_default();
+        } else if let Some(p) = &r.package_requires {
             (
-                CustomCheck::PackageRequires(p),
+                CustomCheck::PackageRequires(p.clone()),
                 "package `{package}` does not depend on `{param}`",
+            )
+        } else if let Some(a) = &r.launch_requires_arg {
+            (
+                CustomCheck::LaunchRequiresArg(a.clone()),
+                "launch file does not declare the argument `{param}`",
+            )
+        } else if let Some(t) = &r.topic_qos {
+            let reliability = match r.reliability.as_deref() {
+                None => None,
+                Some("reliable") => Some(crate::facts::Reliability::Reliable),
+                Some("best_effort") => Some(crate::facts::Reliability::BestEffort),
+                Some(x) => {
+                    return Err(format!(
+                        "custom rule `{id}`: reliability `{x}` is not reliable or best_effort"
+                    ))
+                }
+            };
+            let durability = match r.durability.as_deref() {
+                None => None,
+                Some("volatile") => Some(crate::facts::Durability::Volatile),
+                Some("transient_local") => Some(crate::facts::Durability::TransientLocal),
+                Some(x) => {
+                    return Err(format!(
+                        "custom rule `{id}`: durability `{x}` is not volatile or transient_local"
+                    ))
+                }
+            };
+            if reliability.is_none() && durability.is_none() {
+                return Err(format!(
+                    "custom rule `{id}`: `topic_qos` needs `reliability` and/or `durability`"
+                ));
+            }
+            (
+                CustomCheck::TopicQos {
+                    topic: re("topic_qos", t)?,
+                    reliability,
+                    durability,
+                },
+                "`{node}` uses {value} QoS on `{topic}`",
+            )
+        } else if let Some(n) = &r.param_range {
+            if r.min.is_none() && r.max.is_none() {
+                return Err(format!(
+                    "custom rule `{id}`: `param_range` needs `min` and/or `max`"
+                ));
+            }
+            if let (Some(lo), Some(hi)) = (r.min, r.max) {
+                if lo > hi {
+                    return Err(format!("custom rule `{id}`: `min` is larger than `max`"));
+                }
+            }
+            (
+                CustomCheck::ParamRange {
+                    name: re("param_range", n)?,
+                    min: r.min,
+                    max: r.max,
+                },
+                "`{param}` is {value}, outside the allowed range",
+            )
+        } else {
+            let f = r.package_requires_file.clone().unwrap_or_default();
+            let clean = f.trim_matches('/').replace('\\', "/");
+            if clean.is_empty() || clean.split('/').any(|c| c == "..") {
+                return Err(format!(
+                    "custom rule `{id}`: `package_requires_file` must be a path inside the package"
+                ));
+            }
+            (
+                CustomCheck::PackageRequiresFile(clean),
+                "package `{package}` has no `{param}`",
+            )
+        };
+        if !r.executables.is_empty() && !check.is_node_check() {
+            return Err(format!(
+                "custom rule `{id}`: `executables` only applies to checks on launched nodes"
+            ));
+        }
+        let paths = if r.paths.is_empty() {
+            None
+        } else {
+            let mut b = GlobSetBuilder::new();
+            for g in &r.paths {
+                b.add(Glob::new(g).map_err(|e| {
+                    format!("custom rule `{id}`: `paths` entry `{g}` is not a valid glob: {e}")
+                })?);
+            }
+            Some(
+                b.build()
+                    .map_err(|e| format!("custom rule `{id}`: `paths`: {e}"))?,
             )
         };
         let severity = match &r.severity {
@@ -232,6 +423,9 @@ fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
             help: r.help.clone(),
             severity,
             check,
+            paths,
+            packages: r.packages.clone(),
+            executables: r.executables.clone(),
         });
     }
     Ok(out)
@@ -258,6 +452,11 @@ pub struct RawPlugin {
     pub allow_fixes: bool,
     /// For a `.py` plugin: a Python runtime component to use instead of the released one.
     pub runtime: Option<String>,
+    /// Reuse the plugin's output for the same module and input (default true).
+    pub cache: Option<bool>,
+    /// Where `rosfix plugin add` got the file (a catalog name, URL or `github:` source);
+    /// `rosfix plugin update` fetches it again from there.
+    pub source: Option<String>,
 }
 
 /// A validated WebAssembly rule plugin. Limits left unset use the plugin runner's defaults.
@@ -288,6 +487,8 @@ pub struct PluginSpec {
     /// For a `.py` plugin, the Python runtime component to run it with (relative to the
     /// workspace root); `None` uses the runtime released with this rosfix.
     pub runtime: Option<String>,
+    /// Reuse the output of an earlier run with the same module, input and limits.
+    pub cache: bool,
 }
 
 impl PluginSpec {
@@ -452,6 +653,7 @@ fn plugin_specs(raw: &[RawPlugin]) -> Result<Vec<PluginSpec>, String> {
             rule_settings,
             allow_fixes: p.allow_fixes,
             runtime: runtime.map(str::to_owned),
+            cache: p.cache.unwrap_or(true),
         });
     }
     Ok(out)
@@ -567,10 +769,10 @@ impl Config {
         for name in ["rosfix.toml", "ros2-safety.toml"] {
             let p = dir.join(name);
             if p.is_file() {
-                let text =
-                    std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
-                let raw: RawConfig =
-                    toml::from_str(&text).map_err(|e| format!("{}: {e}", p.display()))?;
+                let merged = extends::load(&p)?;
+                let raw: RawConfig = merged
+                    .try_into()
+                    .map_err(|e| format!("{}: {e}", p.display()))?;
                 return Config::from_raw(raw, Some(p.display().to_string()));
             }
         }
@@ -596,6 +798,229 @@ impl Config {
 
     pub fn is_external_topic(&self, name: &str) -> bool {
         self.external_topics.iter().any(|t| t == name)
+    }
+}
+
+/// `extends`: a rosfix.toml that builds on shared ones.
+///
+/// `extends = ["../shared/rosfix.toml", "github:org/rosfix-config@v1/rosfix.toml"]` lists
+/// bases, applied in order before the file itself. Local paths are read directly (relative
+/// to the file that names them). Remote bases (`https://` or `github:`) are read from the
+/// cache that `rosfix config fetch` fills: analysis never downloads anything.
+///
+/// Merging: tables merge key by key, later values win; `plugins`, `custom_rules`, `ignore`
+/// and `external_topics` are concatenated instead. Plugin paths in a local base are made
+/// absolute, so they keep pointing at the base's files. A remote base may not list plugins
+/// (there are no files next to it); add those with `rosfix plugin add`.
+pub mod extends {
+    use std::path::{Path, PathBuf};
+
+    /// Arrays that accumulate across layers instead of being replaced.
+    const CONCAT: [&str; 4] = ["plugins", "custom_rules", "ignore", "external_topics"];
+    /// Bases of bases are followed this deep.
+    const MAX_DEPTH: usize = 8;
+
+    /// The configuration at `path` with its bases applied.
+    pub fn load(path: &Path) -> Result<toml::Table, String> {
+        let mut stack = Vec::new();
+        layer(Layer::Local(path.to_path_buf()), &mut stack)
+    }
+
+    enum Layer {
+        Local(PathBuf),
+        Remote(String),
+    }
+
+    /// The download URL of a remote `extends` entry, or `None` for a local path.
+    pub fn remote_url(spec: &str) -> Result<Option<String>, String> {
+        if let Some(rest) = spec.strip_prefix("github:") {
+            let bad = || format!("`{spec}`: expected github:OWNER/REPO@REF/PATH");
+            let (repo, rest) = rest.split_once('@').ok_or_else(bad)?;
+            let (r#ref, file) = rest.split_once('/').ok_or_else(bad)?;
+            let (owner, name) = repo.split_once('/').ok_or_else(bad)?;
+            if [owner, name, r#ref, file]
+                .iter()
+                .any(|p| p.is_empty() || p.contains(".."))
+            {
+                return Err(bad());
+            }
+            return Ok(Some(format!(
+                "https://raw.githubusercontent.com/{owner}/{name}/{}/{file}",
+                r#ref
+            )));
+        }
+        if spec.starts_with("https://") {
+            return Ok(Some(spec.to_string()));
+        }
+        if spec.starts_with("http://") {
+            return Err(format!(
+                "`{spec}`: shared configurations are only fetched over https"
+            ));
+        }
+        Ok(None)
+    }
+
+    /// Where `rosfix config fetch` keeps a remote base.
+    pub fn cache_path(url: &str) -> Option<PathBuf> {
+        let name: String = url
+            .trim_start_matches("https://")
+            .chars()
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || c == '.' || c == '-' {
+                    c
+                } else {
+                    '_'
+                }
+            })
+            .collect();
+        crate::pack::cache_root().map(|r| r.join("config").join(format!("{name}.toml")))
+    }
+
+    fn layer(at: Layer, stack: &mut Vec<String>) -> Result<toml::Table, String> {
+        let (label, text, dir) = match &at {
+            Layer::Local(p) => {
+                let text =
+                    std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
+                let abs = std::path::absolute(p).map_err(|e| format!("{}: {e}", p.display()))?;
+                let dir = abs.parent().map(Path::to_path_buf);
+                // The label identifies the file for loop detection: canonical, so `a/../b`
+                // and symlinks name one file on every platform (`path::absolute` keeps
+                // `..` on Unix).
+                let id = p.canonicalize().unwrap_or(abs);
+                (id.display().to_string(), text, dir)
+            }
+            Layer::Remote(url) => {
+                let cached = cache_path(url)
+                    .filter(|c| c.is_file())
+                    .ok_or_else(|| {
+                        format!("the shared configuration {url} is not downloaded yet; run `rosfix config fetch`")
+                    })?;
+                let text = std::fs::read_to_string(&cached)
+                    .map_err(|e| format!("{}: {e}", cached.display()))?;
+                (url.clone(), text, None)
+            }
+        };
+        if stack.contains(&label) {
+            return Err(format!("`extends` loops back to {label}"));
+        }
+        if stack.len() >= MAX_DEPTH {
+            return Err(format!(
+                "`extends` is nested more than {MAX_DEPTH} deep at {label}"
+            ));
+        }
+        let mut table: toml::Table = toml::from_str(&text).map_err(|e| format!("{label}: {e}"))?;
+        let bases = match table.remove("extends") {
+            None => Vec::new(),
+            Some(toml::Value::String(s)) => vec![s],
+            Some(toml::Value::Array(a)) => a
+                .into_iter()
+                .map(|v| match v {
+                    toml::Value::String(s) => Ok(s),
+                    _ => Err(format!("{label}: `extends` entries must be strings")),
+                })
+                .collect::<Result<_, _>>()?,
+            Some(_) => return Err(format!("{label}: `extends` must be a string or a list")),
+        };
+        match &dir {
+            Some(d) if !stack.is_empty() => absolutize_plugins(&mut table, d),
+            None if table.contains_key("plugins") => {
+                return Err(format!(
+                    "{label}: a shared configuration fetched from the web cannot list [[plugins]]; \
+                     add them with `rosfix plugin add`"
+                ))
+            }
+            _ => {}
+        }
+        stack.push(label.clone());
+        let mut merged = toml::Table::new();
+        for b in bases {
+            let next = match remote_url(&b)? {
+                Some(url) => Layer::Remote(url),
+                None => match &dir {
+                    Some(d) => Layer::Local(d.join(&b)),
+                    None => {
+                        return Err(format!(
+                            "{label}: a shared configuration from the web can only extend other web ones, not `{b}`"
+                        ))
+                    }
+                },
+            };
+            let base = layer(next, stack).map_err(|e| format!("{e}\n  (extended by {label})"))?;
+            merge(&mut merged, base);
+        }
+        stack.pop();
+        merge(&mut merged, table);
+        Ok(merged)
+    }
+
+    /// Makes `path` and `runtime` of a base's plugins absolute (they are relative to it).
+    fn absolutize_plugins(table: &mut toml::Table, dir: &Path) {
+        let Some(toml::Value::Array(plugins)) = table.get_mut("plugins") else {
+            return;
+        };
+        for p in plugins.iter_mut().filter_map(toml::Value::as_table_mut) {
+            for key in ["path", "runtime"] {
+                if let Some(toml::Value::String(rel)) = p.get(key) {
+                    let abs = dir.join(rel).display().to_string();
+                    p.insert(key.into(), toml::Value::String(abs));
+                }
+            }
+        }
+    }
+
+    /// Applies `top` over `base`.
+    pub(crate) fn merge(base: &mut toml::Table, top: toml::Table) {
+        for (k, v) in top {
+            match (base.get_mut(&k), v) {
+                (Some(toml::Value::Table(b)), toml::Value::Table(t)) => merge(b, t),
+                (Some(toml::Value::Array(b)), toml::Value::Array(t))
+                    if CONCAT.contains(&k.as_str()) =>
+                {
+                    b.extend(t)
+                }
+                (_, v) => {
+                    base.insert(k, v);
+                }
+            }
+        }
+    }
+
+    /// Every remote base named by the configuration at `path` (and by its local bases).
+    pub fn remote_bases(path: &Path) -> Result<Vec<String>, String> {
+        let mut out = Vec::new();
+        collect(path, &mut out, 0)?;
+        Ok(out)
+    }
+
+    fn collect(path: &Path, out: &mut Vec<String>, depth: usize) -> Result<(), String> {
+        if depth > MAX_DEPTH {
+            return Ok(());
+        }
+        let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let table: toml::Table =
+            toml::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+        let list: Vec<String> = match table.get("extends") {
+            Some(toml::Value::String(s)) => vec![s.clone()],
+            Some(toml::Value::Array(a)) => a
+                .iter()
+                .filter_map(|v| v.as_str().map(str::to_owned))
+                .collect(),
+            _ => Vec::new(),
+        };
+        for b in list {
+            match remote_url(&b)? {
+                Some(url) => {
+                    if !out.contains(&url) {
+                        out.push(url);
+                    }
+                }
+                None => {
+                    let dir = path.parent().unwrap_or(Path::new("."));
+                    collect(&dir.join(&b), out, depth + 1)?;
+                }
+            }
+        }
+        Ok(())
     }
 }
 
@@ -670,5 +1095,80 @@ mod tests {
         let c = Config::default();
         assert!(c.is_test_path("pkg/test/test_x.cpp"));
         assert!(!c.is_test_path("pkg/src/x.cpp"));
+    }
+
+    #[test]
+    fn extends_merges_shared_configurations() {
+        let d = tempfile::tempdir().unwrap();
+        let shared = d.path().join("shared");
+        let ws = d.path().join("ws");
+        std::fs::create_dir_all(shared.join("tools")).unwrap();
+        std::fs::create_dir_all(&ws).unwrap();
+        std::fs::write(
+            shared.join("rosfix.toml"),
+            "ignore = [\"vendor/**\"]\nfail_on = \"error\"\n[rules]\nP003 = \"off\"\nQ001 = \"info\"\n\
+             [[custom_rules]]\nid = \"team\"\nnode_requires_param = \"use_sim_time\"\n\
+             [[plugins]]\npath = \"tools/team.wasm\"\n",
+        )
+        .unwrap();
+        std::fs::write(
+            ws.join("rosfix.toml"),
+            "extends = \"../shared/rosfix.toml\"\nignore = [\"build/**\"]\n[rules]\nQ001 = \"error\"\n\
+             [[custom_rules]]\nid = \"mine\"\npattern = \"TODO\"\n",
+        )
+        .unwrap();
+        let t = extends::load(&ws.join("rosfix.toml")).unwrap();
+        assert_eq!(t["fail_on"].as_str(), Some("error"));
+        assert_eq!(t["ignore"].as_array().unwrap().len(), 2);
+        assert_eq!(t["rules"]["P003"].as_str(), Some("off"));
+        assert_eq!(
+            t["rules"]["Q001"].as_str(),
+            Some("error"),
+            "the workspace wins"
+        );
+        let ids: Vec<_> = t["custom_rules"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["id"].as_str().unwrap())
+            .collect();
+        assert_eq!(ids, ["team", "mine"]);
+        let plugin = t["plugins"][0]["path"].as_str().unwrap();
+        assert!(Path::new(plugin).is_absolute(), "{plugin}");
+        assert!(
+            plugin
+                .replace('\\', "/")
+                .ends_with("shared/tools/team.wasm"),
+            "{plugin}"
+        );
+        // The shared configuration lists a plugin, which only a `plugins` build accepts.
+        #[cfg(feature = "plugins")]
+        assert_eq!(Config::load_from_dir(&ws).unwrap().custom_rules.len(), 2);
+        #[cfg(not(feature = "plugins"))]
+        assert!(Config::load_from_dir(&ws)
+            .unwrap_err()
+            .contains("without the `plugins` feature"));
+
+        // Loops and missing remote bases are errors that say what to do.
+        std::fs::write(
+            shared.join("rosfix.toml"),
+            "extends = \"../ws/rosfix.toml\"\n",
+        )
+        .unwrap();
+        assert!(extends::load(&ws.join("rosfix.toml"))
+            .unwrap_err()
+            .contains("loops"));
+        std::fs::write(
+            ws.join("rosfix.toml"),
+            "extends = \"github:o/never-fetched@v1/rosfix.toml\"\n",
+        )
+        .unwrap();
+        assert!(extends::load(&ws.join("rosfix.toml"))
+            .unwrap_err()
+            .contains("rosfix config fetch"));
+        assert_eq!(
+            extends::remote_bases(&ws.join("rosfix.toml")).unwrap(),
+            ["https://raw.githubusercontent.com/o/never-fetched/v1/rosfix.toml"]
+        );
     }
 }

@@ -422,6 +422,8 @@ pub fn allowed(url: &str, searxng: Option<&str>) -> bool {
     if url.starts_with("https://")
         && ((host == "raw.githubusercontent.com"
             && (path.starts_with("/ros/rosdistro/")
+                || path.starts_with("/SohamWalam11/RosFix/main/plugins/")
+                // The repository's name before it was renamed.
                 || path.starts_with("/SohamWalam11/ros2-safety-lint/main/plugins/")))
             || (host == "codeload.github.com" && path.contains("/tar.gz/")))
     {
@@ -441,6 +443,8 @@ pub fn allowed(url: &str, searxng: Option<&str>) -> bool {
 /// Face or the rosfix GitHub releases.
 const MODEL_SOURCES: &[&str] = &[
     "https://huggingface.co/SohamW11/rosfix-assist/resolve/",
+    "https://github.com/SohamWalam11/RosFix/releases/download/",
+    // The repository's name before it was renamed (GitHub redirects it).
     "https://github.com/SohamWalam11/ros2-safety-lint/releases/download/",
 ];
 /// Hosts those sources redirect downloads to (signed, short-lived URLs).
@@ -806,9 +810,12 @@ mod tests {
     #[test]
     fn model_download_allowlist() {
         let hf = "https://huggingface.co/SohamW11/rosfix-assist/resolve/abc123/nano.rfm";
-        let gh =
+        let gh = "https://github.com/SohamWalam11/RosFix/releases/download/v0.3.0/nano.rfm";
+        // The old repository name still redirects and is still accepted.
+        let old =
             "https://github.com/SohamWalam11/ros2-safety-lint/releases/download/v0.3.0/nano.rfm";
         assert!(model_url_allowed(hf, true) && model_url_allowed(gh, true));
+        assert!(model_url_allowed(old, true));
         // First request: only the rosfix model sources, never another repository or host.
         for bad in [
             "https://huggingface.co/someone-else/model/resolve/main/nano.rfm",

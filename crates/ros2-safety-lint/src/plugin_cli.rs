@@ -1,9 +1,7 @@
 //! `rosfix plugin …`: the command-line side of rule plugins.
 
 use clap::{Subcommand, ValueEnum};
-#[cfg(feature = "plugins")]
 use rosfix::config::Config;
-#[cfg(feature = "plugins")]
 use std::path::Path;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -19,6 +17,10 @@ pub enum PluginCmd {
         /// Name shown in findings [default: the file name]
         #[arg(long)]
         name: Option<String>,
+        /// Require a valid GitHub build attestation (checked with `gh attestation verify`);
+        /// always on for catalog entries marked `attested`
+        #[arg(long)]
+        verify: bool,
         /// Workspace
         #[arg(long, short = 'C', default_value = ".")]
         workspace: PathBuf,
@@ -32,10 +34,46 @@ pub enum PluginCmd {
         #[arg(long)]
         explain: Option<String>,
     },
+    /// Run plugins several times and show where their time goes and how close they come
+    /// to their limits
+    Profile {
+        /// Plugin names [default: all]
+        names: Vec<String>,
+        /// Runs per plugin
+        #[arg(long, default_value_t = 5, value_parser = clap::value_parser!(u32).range(1..=100))]
+        runs: u32,
+        /// Workspace
+        #[arg(long, short = 'C', default_value = ".")]
+        workspace: PathBuf,
+    },
+    /// Run hostile WebAssembly guests (endless loops, memory and stack bombs, denied
+    /// imports, ...) in the plugin sandbox and check that each one is stopped
+    Audit {
+        /// Use the limits of this configured plugin instead of the defaults
+        #[arg(long)]
+        plugin: Option<String>,
+        /// Workspace (for --plugin)
+        #[arg(long, short = 'C', default_value = ".")]
+        workspace: PathBuf,
+    },
     /// Set `sha256` for plugins to the hash of their file as it is now
     Pin {
         /// Plugin names [default: all]
         names: Vec<String>,
+        /// Workspace
+        #[arg(long, short = 'C', default_value = ".")]
+        workspace: PathBuf,
+    },
+    /// Fetch plugins again from where `plugin add` got them, and re-pin the ones that changed
+    Update {
+        /// Plugin names [default: all with a recorded source]
+        names: Vec<String>,
+        /// Only report what would change
+        #[arg(long)]
+        check: bool,
+        /// Require a valid GitHub build attestation for every download
+        #[arg(long)]
+        verify: bool,
         /// Workspace
         #[arg(long, short = 'C', default_value = ".")]
         workspace: PathBuf,
@@ -73,12 +111,13 @@ pub enum PluginCmd {
         /// Directory to create [default: ./NAME]
         #[arg(long)]
         dir: Option<PathBuf>,
-        /// Use a local SDK checkout (crates/rosfix-plugin or sdk/python) instead of the
-        /// published one
+        /// Use a local SDK checkout (crates/rosfix-plugin, sdk/python or sdk/js) instead of
+        /// the published one
         #[arg(long)]
         sdk: Option<PathBuf>,
     },
-    /// Build a plugin project (Rust: wasm32-wasip1; Python: a component via componentize-py)
+    /// Build a plugin project (Rust: wasm32-wasip1; Python: a component via componentize-py;
+    /// JavaScript: a component via esbuild and jco)
     Build {
         /// Project directory
         #[arg(default_value = ".")]
@@ -104,6 +143,10 @@ pub enum PluginCmd {
         /// Python runtime component for a .py plugin [default: the installed one]
         #[arg(long)]
         runtime: Option<PathBuf>,
+        /// Also report what the fixtures leave untested: declared rules without an
+        /// `expect:` case, files the plugin is not sent, launched nodes no finding touches
+        #[arg(long)]
+        coverage: bool,
     },
 }
 
@@ -111,6 +154,8 @@ pub enum PluginCmd {
 pub enum PluginLang {
     Rust,
     Python,
+    /// JavaScript or TypeScript, built into a component with jco
+    Js,
 }
 
 pub fn run(cmd: PluginCmd) -> Result<ExitCode, String> {
@@ -150,6 +195,7 @@ fn new(
     let lang = match lang {
         PluginLang::Rust => Lang::Rust,
         PluginLang::Python => Lang::Python,
+        PluginLang::Js => Lang::Js,
     };
     let tmpl = Template::parse(template).ok_or_else(|| format!("unknown template `{template}`"))?;
     let files = create(&dir, name, lang, tmpl, &sdk)?;
@@ -174,9 +220,10 @@ fn with_plugins(cmd: PluginCmd) -> Result<ExitCode, String> {
         PluginCmd::Add {
             source,
             name,
+            verify,
             workspace,
         } => {
-            let a = rosfix::plugin_manage::add(&workspace, &source, name.as_deref())?;
+            let a = rosfix::plugin_manage::add(&workspace, &source, name.as_deref(), verify)?;
             println!(
                 "Added plugin `{}`: {} (sha256 {}…) to {}",
                 a.name,
@@ -194,6 +241,39 @@ fn with_plugins(cmd: PluginCmd) -> Result<ExitCode, String> {
                 println!("{name}: {path} sha256 = {sha}");
             }
             Ok(ExitCode::SUCCESS)
+        }
+        PluginCmd::Update {
+            names,
+            check,
+            verify,
+            workspace,
+        } => {
+            use rosfix::plugin_manage::Update;
+            let mut changed = 0;
+            for (name, u) in rosfix::plugin_manage::update(&workspace, &names, check, verify)? {
+                match u {
+                    Update::Current => println!("{name}: up to date"),
+                    Update::NoSource => {
+                        println!("{name}: no `source` recorded (added from a local file); skipped")
+                    }
+                    Update::Changed { old, new } => {
+                        changed += 1;
+                        let old = if old.is_empty() {
+                            "missing"
+                        } else {
+                            &old[..12]
+                        };
+                        let verb = if check { "would update" } else { "updated" };
+                        println!("{name}: {verb} ({old}… -> {}…)", &new[..12]);
+                    }
+                }
+            }
+            // `--check` fails when something is out of date, for CI.
+            Ok(if check && changed > 0 {
+                ExitCode::from(1)
+            } else {
+                ExitCode::SUCCESS
+            })
         }
         PluginCmd::Search { words } => {
             let index = rosfix::plugin_manage::load_index()?;
@@ -220,6 +300,52 @@ fn with_plugins(cmd: PluginCmd) -> Result<ExitCode, String> {
             include,
         } => input(&workspace, plugin.as_deref(), &include),
         PluginCmd::List { workspace, explain } => list(&workspace, explain.as_deref()),
+        PluginCmd::Audit { plugin, workspace } => {
+            let config;
+            let spec = match &plugin {
+                Some(name) => {
+                    config = Config::load_from_dir(&workspace)?;
+                    Some(
+                        config
+                            .plugins
+                            .iter()
+                            .find(|p| &p.name == name)
+                            .ok_or_else(|| format!("no plugin named `{name}` in rosfix.toml"))?,
+                    )
+                }
+                None => None,
+            };
+            let report = rosfix::agents::plugins::audit(spec)?;
+            println!("{report}");
+            // rosfix accepts modules up to 64 MiB on purpose (a componentize-py plugin is
+            // about 19 MiB), so a large module compiling is a cost, not an escape.
+            const ACCEPTED: &[(&str, &str)] = &[(
+                "oversized-module",
+                concat!(
+                    "rosfix accepts modules up to 64 MiB (componentize-py plugins are about ",
+                    "19 MiB); compiling one takes time but gives it no access (see Limits in ",
+                    "docs/PLUGINS.md)"
+                ),
+            )];
+            let mut failed = 0;
+            for f in report.failures() {
+                match ACCEPTED.iter().find(|(id, _)| *id == f.id) {
+                    Some((id, why)) => println!("accepted: {id}: {why}"),
+                    None => failed += 1,
+                }
+            }
+            Ok(if failed == 0 {
+                ExitCode::SUCCESS
+            } else {
+                println!("{failed} hostile guest(s) were NOT contained by the plugin sandbox");
+                ExitCode::from(1)
+            })
+        }
+        PluginCmd::Profile {
+            names,
+            runs,
+            workspace,
+        } => profile(&workspace, &names, runs),
         PluginCmd::Test {
             module,
             fixtures,
@@ -227,6 +353,7 @@ fn with_plugins(cmd: PluginCmd) -> Result<ExitCode, String> {
             expect,
             watch,
             runtime,
+            coverage,
         } => {
             if expect.is_some() && fixtures.len() != 1 {
                 return Err("--expect needs exactly one fixture".into());
@@ -235,6 +362,7 @@ fn with_plugins(cmd: PluginCmd) -> Result<ExitCode, String> {
                 bless,
                 expect,
                 runtime,
+                coverage,
             };
             if watch {
                 watch_tests(&module, &fixtures, &opts)
@@ -259,8 +387,14 @@ fn index_only(root: &Path, config: &Config) -> rosfix::engine::Analysis {
 #[cfg(feature = "plugins")]
 fn input(root: &Path, plugin: Option<&str>, include: &[String]) -> Result<ExitCode, String> {
     use rosfix::config::{RawConfig, RawPlugin};
-    let text = std::fs::read_to_string(root.join("rosfix.toml")).unwrap_or_default();
-    let mut raw: RawConfig = toml::from_str(&text).map_err(|e| format!("rosfix.toml: {e}"))?;
+    let toml_path = root.join("rosfix.toml");
+    let mut raw: RawConfig = if toml_path.is_file() {
+        rosfix::config::extends::load(&toml_path)?
+            .try_into()
+            .map_err(|e| format!("rosfix.toml: {e}"))?
+    } else {
+        RawConfig::default()
+    };
     let chosen = match plugin {
         Some(n) => {
             let config = Config::from_raw(raw.clone(), None)?;
@@ -298,6 +432,156 @@ fn input(root: &Path, plugin: Option<&str>, include: &[String]) -> Result<ExitCo
         rosfix::agents::plugins::input_json(&cx, &config.plugins[index])?
     );
     Ok(ExitCode::SUCCESS)
+}
+
+#[cfg(feature = "plugins")]
+fn profile(root: &Path, names: &[String], runs: u32) -> Result<ExitCode, String> {
+    use rosfix::agents::plugins::RunStats;
+    let config = Config::load_from_dir(root)?;
+    for n in names {
+        if !config.plugins.iter().any(|p| &p.name == n) {
+            return Err(format!("no plugin named `{n}` in rosfix.toml"));
+        }
+    }
+    let started = std::time::Instant::now();
+    let a = index_only(root, &config);
+    println!(
+        "workspace: {} file(s) indexed in {} ms (once, shared by all plugins)",
+        a.index.sources.files.len(),
+        started.elapsed().as_millis()
+    );
+    let cx = rosfix::agents::Context {
+        ix: &a.index,
+        graph: &a.graph,
+        config: &config,
+    };
+    let mut broken = false;
+    let chosen = config
+        .plugins
+        .iter()
+        .filter(|p| names.is_empty() || names.contains(&p.name));
+    for spec in chosen {
+        let mut all: Vec<RunStats> = Vec::new();
+        for _ in 0..runs {
+            match rosfix::agents::plugins::run_with_stats(&cx, spec) {
+                (_, Some(s)) => all.push(s),
+                (diags, None) => {
+                    let failure = diags.iter().find(|d| d.rule == "W002");
+                    let why = failure.map_or("it did not run", |d| d.message.as_str());
+                    println!("{}: FAILED: {why}", spec.name);
+                    for l in failure
+                        .and_then(|d| d.help.as_deref())
+                        .unwrap_or("")
+                        .lines()
+                    {
+                        println!("  {l}");
+                    }
+                    broken = true;
+                    break;
+                }
+            }
+        }
+        let Some(first) = all.first() else { continue };
+        let kind = if spec.is_script() {
+            "Python"
+        } else {
+            "WebAssembly"
+        };
+        println!(
+            "\n{}  ({kind}, {} run(s); times are min / median / max)",
+            spec.name,
+            all.len()
+        );
+        let times = |f: fn(&RunStats) -> u128| {
+            let mut v: Vec<u128> = all.iter().map(f).collect();
+            v.sort_unstable();
+            format!("{} / {} / {} ms", v[0], v[v.len() / 2], v[v.len() - 1])
+        };
+        let max = |f: fn(&RunStats) -> u64| all.iter().map(f).max().unwrap_or(0);
+        println!(
+            "  input    {:<22} {} sent",
+            times(|s| s.prepare_ms),
+            bytes(first.input_bytes as u64)
+        );
+        let later = all.iter().skip(1).map(|s| s.load_ms).max();
+        match later {
+            Some(l) => println!(
+                "  load     {} ms first run, at most {l} ms after (compiled once per process)",
+                first.load_ms
+            ),
+            None => println!("  load     {} ms", first.load_ms),
+        }
+        let run_max = max(|s| s.elapsed_ms as u64);
+        println!(
+            "  run      {:<22} {}",
+            times(|s| s.elapsed_ms),
+            share(run_max, first.timeout_ms, "timeout", "ms")
+        );
+        println!(
+            "  output   {:<22} {}, {} finding(s)",
+            times(|s| s.report_ms),
+            bytes(first.output_bytes as u64),
+            first.findings
+        );
+        let fuel = max(|s| s.fuel_used);
+        println!("  fuel     {}", share(fuel, first.fuel_limit, "limit", ""));
+        let memory = max(|s| s.peak_memory);
+        println!(
+            "  memory   {} of {} ({:.1}%)",
+            bytes(memory),
+            bytes(first.memory_limit),
+            percent(memory, first.memory_limit)
+        );
+        // Suggest a limit with 2x headroom for whatever is past half of its limit.
+        let mut tips = Vec::new();
+        if percent(fuel, first.fuel_limit) > 50.0 {
+            tips.push(format!("fuel = {}", fuel.saturating_mul(2)));
+        }
+        if percent(run_max, first.timeout_ms) > 50.0 {
+            tips.push(format!("timeout_ms = {}", (run_max * 2).min(600_000)));
+        }
+        if percent(memory, first.memory_limit) > 50.0 {
+            tips.push(format!("memory_mb = {}", (memory * 2).div_ceil(1 << 20)));
+        }
+        if !tips.is_empty() {
+            println!(
+                "  tip: close to a limit on this workspace; a larger one may need {} on its entry",
+                tips.join(", ")
+            );
+        }
+    }
+    Ok(if broken {
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
+    })
+}
+
+#[cfg(feature = "plugins")]
+fn percent(used: u64, limit: u64) -> f64 {
+    used as f64 * 100.0 / limit.max(1) as f64
+}
+
+#[cfg(feature = "plugins")]
+fn share(used: u64, limit: u64, what: &str, unit: &str) -> String {
+    let unit = if unit.is_empty() {
+        String::new()
+    } else {
+        format!(" {unit}")
+    };
+    format!(
+        "{used}{unit} of {what} {limit}{unit} ({:.1}%)",
+        percent(used, limit)
+    )
+}
+
+#[cfg(feature = "plugins")]
+fn bytes(n: u64) -> String {
+    match n {
+        n if n >= 1 << 20 => format!("{:.1} MiB", n as f64 / (1u64 << 20) as f64),
+        n if n >= 1 << 10 => format!("{:.1} KiB", n as f64 / 1024.0),
+        n => format!("{n} B"),
+    }
 }
 
 #[cfg(feature = "plugins")]
@@ -410,6 +694,7 @@ struct TestOpts {
     bless: bool,
     expect: Option<PathBuf>,
     runtime: Option<PathBuf>,
+    coverage: bool,
 }
 
 /// A module file as given, or a project directory built (Rust) or resolved to rule.py.
@@ -429,6 +714,9 @@ fn test_once(module: &Path, fixtures: &[PathBuf], o: &TestOpts) -> Result<ExitCo
     for f in fixtures {
         failed |= !test_fixture(&module, f, o)?;
     }
+    if o.coverage {
+        print_coverage(&module, fixtures, o)?;
+    }
     Ok(if failed {
         ExitCode::from(1)
     } else {
@@ -440,9 +728,11 @@ fn test_once(module: &Path, fixtures: &[PathBuf], o: &TestOpts) -> Result<ExitCo
 #[cfg(feature = "plugins")]
 fn test_fixture(module: &Path, fixture: &Path, o: &TestOpts) -> Result<bool, String> {
     use rosfix::plugin_kit::{
-        check_expectations, difference, expectations, run_fixture, EXPECTED_FILE,
+        bless_fixed, check_expectations, check_fixed, difference, expectations,
+        run_fixture_with_fixes, EXPECTED_FILE, FIXED_DIR,
     };
-    let reported = run_fixture(module, fixture, o.runtime.as_deref())?;
+    let (reported, fixed) = run_fixture_with_fixes(module, fixture, o.runtime.as_deref())?;
+    let has_snapshot = fixture.join(FIXED_DIR).is_dir();
     let lines: Vec<String> = reported.iter().map(|r| r.line()).collect();
     let expect_file = o
         .expect
@@ -461,11 +751,20 @@ fn test_fixture(module: &Path, fixture: &Path, o: &TestOpts) -> Result<bool, Str
             lines.len(),
             expect_file.display()
         );
+        // Fixes are snapshotted too, once a fixture has proposed any.
+        if !fixed.is_empty() || has_snapshot {
+            bless_fixed(fixture, &fixed)?;
+            println!(
+                "{label}: wrote {} fixed file(s) to {}",
+                fixed.len(),
+                fixture.join(FIXED_DIR).display()
+            );
+        }
         return Ok(true);
     }
     let markers = expectations(fixture);
     let recorded = std::fs::read_to_string(&expect_file).ok();
-    if markers.is_empty() && recorded.is_none() {
+    if markers.is_empty() && recorded.is_none() && !has_snapshot {
         for l in &lines {
             println!("  {l}");
         }
@@ -487,6 +786,9 @@ fn test_fixture(module: &Path, fixture: &Path, o: &TestOpts) -> Result<bool, Str
             .collect();
         problems.extend(difference(&expected, &lines));
     }
+    if has_snapshot {
+        problems.extend(check_fixed(fixture, &fixed));
+    }
     if problems.is_empty() {
         let w001 = reported.iter().filter(|r| r.rule == "W001").count();
         println!("{label}: ok ({w001} finding(s) as expected)");
@@ -501,6 +803,51 @@ fn test_fixture(module: &Path, fixture: &Path, o: &TestOpts) -> Result<bool, Str
         }
         Ok(false)
     }
+}
+
+/// `--coverage`: what the fixtures, together, leave untested.
+#[cfg(feature = "plugins")]
+fn print_coverage(module: &Path, fixtures: &[PathBuf], o: &TestOpts) -> Result<(), String> {
+    use rosfix::plugin_kit::{expectations, fixture_coverage};
+    let mut declared: Vec<String> = Vec::new();
+    let mut expected: std::collections::BTreeMap<String, usize> = Default::default();
+    let mut gaps = Vec::new();
+    for f in fixtures {
+        let c = fixture_coverage(module, f, o.runtime.as_deref())?;
+        for r in c.declared {
+            if !declared.contains(&r) {
+                declared.push(r);
+            }
+        }
+        for e in expectations(f) {
+            *expected.entry(e.rule).or_default() += 1;
+        }
+        let label = f.display();
+        for p in c.not_sent {
+            gaps.push(format!(
+                "{label}: {p} is not sent to the plugin (`kinds`), so nothing there can be found"
+            ));
+        }
+        for n in c.untouched_nodes {
+            gaps.push(format!("{label}: no finding on launched node {n}"));
+        }
+    }
+    println!("coverage:");
+    for r in &declared {
+        match expected.get(r) {
+            Some(n) => println!("  rule {r}: {n} expected case(s)"),
+            None => println!("  rule {r}: NOT TESTED; add `# expect: {r}` where it should fire"),
+        }
+    }
+    if declared.is_empty() {
+        for (r, n) in &expected {
+            println!("  rule {r}: {n} expected case(s) (the plugin declares no rules)");
+        }
+    }
+    for g in gaps {
+        println!("  {g}");
+    }
+    Ok(())
 }
 
 #[cfg(feature = "plugins")]
@@ -519,5 +866,103 @@ fn watch_tests(module: &Path, fixtures: &[PathBuf], o: &TestOpts) -> Result<Exit
             last = rosfix::plugin_kit::newest_change(&watched);
         }
         std::thread::sleep(std::time::Duration::from_millis(500));
+    }
+}
+
+#[derive(Subcommand)]
+pub enum ConfigCmd {
+    /// Download the shared configurations rosfix.toml extends from the web (`https://` or
+    /// `github:` entries in `extends`) into the cache; run again to pick up changes
+    Fetch {
+        /// Workspace
+        #[arg(default_value = ".")]
+        workspace: PathBuf,
+    },
+    /// Print the configuration in effect: rosfix.toml with every `extends` applied
+    Show {
+        /// Workspace
+        #[arg(default_value = ".")]
+        workspace: PathBuf,
+    },
+}
+
+pub fn run_config(cmd: ConfigCmd) -> Result<ExitCode, String> {
+    use rosfix::config::extends;
+    match cmd {
+        ConfigCmd::Show { workspace } => {
+            let path = workspace.join("rosfix.toml");
+            let merged = extends::load(&path)?;
+            print!(
+                "{}",
+                toml::to_string_pretty(&merged).map_err(|e| e.to_string())?
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+        ConfigCmd::Fetch { workspace } => {
+            let path = workspace.join("rosfix.toml");
+            let mut queue = extends::remote_bases(&path)?;
+            if queue.is_empty() {
+                println!("rosfix.toml extends no shared configuration from the web");
+                return Ok(ExitCode::SUCCESS);
+            }
+            let mut done: Vec<String> = Vec::new();
+            while let Some(url) = queue.pop() {
+                if done.contains(&url) {
+                    continue;
+                }
+                let dest =
+                    extends::cache_path(&url).ok_or("no cache directory (set ROSFIX_CACHE_DIR)")?;
+                fetch_config(&url, &dest)?;
+                println!("fetched {url}");
+                // A shared configuration may build on further ones.
+                let text = std::fs::read_to_string(&dest).map_err(|e| e.to_string())?;
+                let table: toml::Table =
+                    toml::from_str(&text).map_err(|e| format!("{url}: {e}"))?;
+                let more: Vec<String> = match table.get("extends") {
+                    Some(toml::Value::String(s)) => vec![s.clone()],
+                    Some(toml::Value::Array(a)) => a
+                        .iter()
+                        .filter_map(|v| v.as_str().map(str::to_owned))
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                for m in more {
+                    if let Some(u) = extends::remote_url(&m)? {
+                        queue.push(u);
+                    }
+                }
+                done.push(url);
+            }
+            // Load it as analysis will, so a broken shared file is reported now.
+            Config::load_from_dir(&workspace)?;
+            println!(
+                "rosfix.toml and its {} shared configuration(s) load cleanly",
+                done.len()
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+    }
+}
+
+/// Downloads a shared configuration (at most 1 MiB) through the download helper.
+fn fetch_config(url: &str, dest: &Path) -> Result<(), String> {
+    use rosfix::assist::online::{run_helper, FetchRequest, FileRequest};
+    if let Some(parent) = dest.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+    }
+    let req = FetchRequest {
+        files: vec![FileRequest {
+            url: url.to_string(),
+            dest: dest.to_path_buf(),
+            max_bytes: 1024 * 1024,
+            user_url: true,
+        }],
+        ..Default::default()
+    };
+    let resp = run_helper(&req, std::time::Duration::from_secs(120))?;
+    match resp.files.get(url) {
+        Some(r) if r.error.is_none() => Ok(()),
+        Some(r) => Err(format!("{url}: {}", r.error.clone().unwrap_or_default())),
+        None => Err(format!("{url}: {}", resp.errors.join("; "))),
     }
 }

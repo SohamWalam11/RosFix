@@ -296,10 +296,48 @@ mod runner {
         let Some(anchor) = cx.ix.plugin_config_file(cx.config) else {
             return;
         };
-        for spec in &cx.config.plugins {
-            run_one(cx, anchor, spec, spec.cache, out);
+        let specs = &cx.config.plugins;
+        // Plugins are independent and sandboxed, so they run on parallel threads. Each
+        // can use up to its memory limit, so there are at most `MAX_PARALLEL` at once.
+        let workers = std::thread::available_parallelism()
+            .map_or(1, |n| n.get())
+            .min(MAX_PARALLEL)
+            .min(specs.len());
+        if workers <= 1 {
+            for spec in specs {
+                run_one(cx, anchor, spec, spec.cache, out);
+            }
+            return;
         }
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let mut results: Vec<(usize, Vec<Diagnostic>)> = std::thread::scope(|scope| {
+            let handles: Vec<_> = (0..workers)
+                .map(|_| {
+                    scope.spawn(|| {
+                        let mut done = Vec::new();
+                        loop {
+                            let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                            let Some(spec) = specs.get(i) else { break };
+                            let mut diags = Vec::new();
+                            run_one(cx, anchor, spec, spec.cache, &mut diags);
+                            done.push((i, diags));
+                        }
+                        done
+                    })
+                })
+                .collect();
+            handles
+                .into_iter()
+                .flat_map(|h| h.join().unwrap_or_else(|e| std::panic::resume_unwind(e)))
+                .collect()
+        });
+        // Findings in configuration order, whichever plugin finished first.
+        results.sort_by_key(|(i, _)| *i);
+        out.extend(results.into_iter().flat_map(|(_, d)| d));
     }
+
+    /// Most plugins run at once (see `run_all`).
+    const MAX_PARALLEL: usize = 4;
 
     /// The plugin's `path = "…"` value in rosfix.toml, or the file start.
     fn entry_loc(cx: &Context, anchor: FileId, spec: &PluginSpec) -> Loc {

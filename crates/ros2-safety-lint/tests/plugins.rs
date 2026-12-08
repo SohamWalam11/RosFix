@@ -1013,3 +1013,41 @@ fn fix_snapshots_record_and_check_what_fixes_produce() {
     assert_eq!(problems.len(), 1, "{problems:?}");
     assert!(problems[0].contains("differs"), "{problems:?}");
 }
+
+#[test]
+fn several_plugins_run_in_parallel_with_stable_results() {
+    // More plugins than parallel workers, one of them failing.
+    let mut toml = String::new();
+    let t = workspace(LAUNCH, "", "");
+    for i in 0..6 {
+        let module = if i == 3 {
+            "(module (func (export \"_start\") unreachable))".to_string()
+        } else {
+            printer(&format!(
+                r#"{{"findings":[{{"path":"pkg/launch/robot.launch.py","line":2,"rule":"r","message":"from plugin {i}"}}]}}"#
+            ))
+        };
+        std::fs::write(t.path().join(format!("tools/p{i}.wat")), module).unwrap();
+        toml += &format!("[[plugins]]\npath = \"tools/p{i}.wat\"\ncache = false\n");
+    }
+    std::fs::write(t.path().join("rosfix.toml"), toml).unwrap();
+    let messages = |a: &Analysis| -> Vec<String> {
+        a.diagnostics
+            .iter()
+            .filter(|d| d.rule.starts_with('W'))
+            .map(|d| format!("{} {}", d.rule, d.message))
+            .collect()
+    };
+    let first = messages(&run(t.path()));
+    let found: Vec<_> = first.iter().filter(|m| m.starts_with("W001")).collect();
+    assert_eq!(found.len(), 5, "{first:#?}");
+    for i in [0, 1, 2, 4, 5] {
+        assert!(first
+            .iter()
+            .any(|m| m.ends_with(&format!("from plugin {i}"))));
+    }
+    assert_eq!(first.iter().filter(|m| m.starts_with("W002")).count(), 1);
+    for _ in 0..3 {
+        assert_eq!(messages(&run(t.path())), first);
+    }
+}

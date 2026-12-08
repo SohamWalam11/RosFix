@@ -560,6 +560,9 @@ was 18.5 s for the first run and 0.7–2 s afterwards.
 Compiled plugins are cached for the life of the process, which keeps `rosfix lsp` fast. A
 cached plugin is recompiled when its bytes or limits change.
 
+Plugins run in parallel, up to four at a time (each may use up to its memory limit);
+findings are reported in the same order however the runs finish.
+
 **Result cache.** A plugin's output is reused when nothing it depends on changed: the
 same module (for a `.py`, the same runtime), the same input JSON (which holds the script,
 the files it is sent, the graph and `options`), the same limits and the same rosfix

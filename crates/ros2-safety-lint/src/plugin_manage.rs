@@ -606,13 +606,13 @@ mod tests {
 [[plugin]]
 name = "no-hardcoded-ip"
 description = "Hard-coded IPv4 addresses in launch and parameter files"
-source = "github:SohamWalam11/ros2-safety-lint@latest/no-hardcoded-ip.wasm"
+source = "github:SohamWalam11/RosFix@latest/no-hardcoded-ip.wasm"
 kinds = ["launch_py", "param_yaml"]
 
 [[plugin]]
 name = "topic-naming"
 description = "Topic names are lowercase snake_case"
-source = "github:SohamWalam11/ros2-safety-lint@latest/topic-naming.wasm"
+source = "github:SohamWalam11/RosFix@latest/topic-naming.wasm"
 "#;
         let index = parse_index(text).unwrap();
         assert_eq!(index.len(), 2);

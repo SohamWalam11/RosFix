@@ -810,9 +810,12 @@ mod tests {
     #[test]
     fn model_download_allowlist() {
         let hf = "https://huggingface.co/SohamW11/rosfix-assist/resolve/abc123/nano.rfm";
-        let gh =
+        let gh = "https://github.com/SohamWalam11/RosFix/releases/download/v0.3.0/nano.rfm";
+        // The old repository name still redirects and is still accepted.
+        let old =
             "https://github.com/SohamWalam11/ros2-safety-lint/releases/download/v0.3.0/nano.rfm";
         assert!(model_url_allowed(hf, true) && model_url_allowed(gh, true));
+        assert!(model_url_allowed(old, true));
         // First request: only the rosfix model sources, never another repository or host.
         for bad in [
             "https://huggingface.co/someone-else/model/resolve/main/nano.rfm",

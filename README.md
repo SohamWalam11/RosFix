@@ -1,6 +1,6 @@
 # rosfix
 
-[![CI](https://github.com/SohamWalam11/ros2-safety-lint/actions/workflows/ci.yml/badge.svg)](https://github.com/SohamWalam11/ros2-safety-lint/actions/workflows/ci.yml)
+[![CI](https://github.com/SohamWalam11/RosFix/actions/workflows/ci.yml/badge.svg)](https://github.com/SohamWalam11/RosFix/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/rosfix.svg)](https://crates.io/crates/rosfix)
 [![PyPI](https://img.shields.io/pypi/v/rosfix.svg)](https://pypi.org/project/rosfix/)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-rosfix--assist-yellow)](https://huggingface.co/SohamW11/rosfix-assist)
@@ -33,12 +33,12 @@ source code, and reports what will not work, before you run anything.
 | PyPI (adds `ros2 rosfix`) | `pip install rosfix` |
 | crates.io (Rust 1.88+) | `cargo install rosfix` |
 | Docker | `docker run --rm -v "$PWD:/ws" ghcr.io/sohamwalam11/rosfix:jazzy-lite /ws` |
-| Prebuilt binaries | [GitHub releases](https://github.com/SohamWalam11/ros2-safety-lint/releases) (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64; about 15 MB) |
+| Prebuilt binaries | [GitHub releases](https://github.com/SohamWalam11/RosFix/releases) (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64; about 15 MB) |
 
 Docker images exist for `humble`, `jazzy` and `kilted` (`ghcr.io/sohamwalam11/rosfix:<distro>-lite`,
 or `:v0.2.6-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
 ranker and knowledge packs built in. More in the
-[install guide](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/crates/ros2-safety-lint/docs/install.md).
+[install guide](https://github.com/SohamWalam11/RosFix/blob/main/crates/ros2-safety-lint/docs/install.md).
 
 ## Quick start
 
@@ -137,21 +137,21 @@ rosfix docs                                    # the full manual, built into the
 
 The original flags (`rosfix --fix --write`, `--print-graph`, `--list-rules`, …) keep working.
 The full command reference is in the
-[manual](https://github.com/SohamWalam11/ros2-safety-lint/tree/main/crates/ros2-safety-lint/docs)
+[manual](https://github.com/SohamWalam11/RosFix/tree/main/crates/ros2-safety-lint/docs)
 and in `rosfix docs`.
 
 ### Editors
 
 `rosfix lsp` is a language server: findings as you type, fixes as quick fixes, and an
 explanation of the rule on hover. A
-[VS Code extension](https://github.com/SohamWalam11/ros2-safety-lint/tree/main/editors/vscode)
+[VS Code extension](https://github.com/SohamWalam11/RosFix/tree/main/editors/vscode)
 wraps it.
 
 ### GitHub Actions
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: SohamWalam11/ros2-safety-lint@v0.2.6
+- uses: SohamWalam11/RosFix@v0.2.6
   with:
     path: src
     distro: jazzy
@@ -164,7 +164,7 @@ The action downloads the checksum-verified release binary and uploads SARIF to c
 Each rule links its section of [docs/RULES.md](docs/RULES.md); each plugin rule is its own
 code scanning rule, linked where the plugin says. To
 install from crates.io instead, copy the
-[workflow template](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/.github/workflows/ros2-safety-lint-template.yml).
+[workflow template](https://github.com/SohamWalam11/RosFix/blob/main/.github/workflows/ros2-safety-lint-template.yml).
 
 ### Configuration (`rosfix.toml`)
 
@@ -291,7 +291,7 @@ assisted fixes are written only with `--fix --write --accept-assist`.
 
 Weights and model card: [SohamW11/rosfix-assist](https://huggingface.co/SohamW11/rosfix-assist).
 Training and evaluation:
-[training/README.md](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/training/README.md).
+[training/README.md](https://github.com/SohamWalam11/RosFix/blob/main/training/README.md).
 
 #### Larger assist models (in development)
 
@@ -327,7 +327,7 @@ the training names instead of comparing strings (fold 0: 9 correct and 25 wrong 
 files of 830 public ROS 2 repositories (2.71 bytes per token on 74 held-out repositories), and the
 built-in ranker's 16,456 cases with rule and source context (65 tokens on average). Details,
 per-fold results and logs:
-[crates/rosfix-model](https://github.com/SohamWalam11/ros2-safety-lint/tree/main/crates/rosfix-model).
+[crates/rosfix-model](https://github.com/SohamWalam11/RosFix/tree/main/crates/rosfix-model).
 
 ## Online references (`--online`)
 
@@ -416,7 +416,7 @@ U002: MoveIt's PRBT test robot really gives `prbt_flange` (revolute joint) zero 
 **Field study.** rosfix was run on 826 rosdistro Jazzy repositories, twice at the same commits
 (20 and 25 November 2026). Findings went from 3,307 to 4,295, mostly from rules added in between;
 a hand check of about 40 new findings found them correct, and no triaged true positive was lost
-([comparison](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/research/data/s2_rerun_2026-11-25_fix.md)).
+([comparison](https://github.com/SohamWalam11/RosFix/blob/main/research/data/s2_rerun_2026-11-25_fix.md)).
 
 ## Milestones
 
@@ -492,10 +492,10 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 |---|---|
 | Fix ranker (model card, weights) | [huggingface.co/SohamW11/rosfix-assist](https://huggingface.co/SohamW11/rosfix-assist) |
 | Knowledge packs (dataset) | [huggingface.co/datasets/SohamW11/rosfix-knowledge-packs](https://huggingface.co/datasets/SohamW11/rosfix-knowledge-packs) |
-| Manual | [docs](https://github.com/SohamWalam11/ros2-safety-lint/tree/main/crates/ros2-safety-lint/docs), or `rosfix docs` |
+| Manual | [docs](https://github.com/SohamWalam11/RosFix/tree/main/crates/ros2-safety-lint/docs), or `rosfix docs` |
 | Rust API | [docs.rs/rosfix](https://docs.rs/rosfix) |
-| Contributing (architecture, adding a rule) | [CONTRIBUTING.md](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/CONTRIBUTING.md) |
-| Issues | [github.com/SohamWalam11/ros2-safety-lint/issues](https://github.com/SohamWalam11/ros2-safety-lint/issues) |
+| Contributing (architecture, adding a rule) | [CONTRIBUTING.md](https://github.com/SohamWalam11/RosFix/blob/main/CONTRIBUTING.md) |
+| Issues | [github.com/SohamWalam11/RosFix/issues](https://github.com/SohamWalam11/RosFix/issues) |
 
 The repository holds the `rosfix` library and CLI (`crates/ros2-safety-lint`), the benchmark,
 training and pack-building tools (`crates/ros2-safety-mutate`), and the runtime and trainer for
@@ -510,13 +510,13 @@ If you use rosfix in research, please cite:
   title  = {Cross-Language Static Analysis for {ROS} 2: Detecting Shadow Configuration Drift},
   author = {Walam, Soham Kishor},
   year   = {2026},
-  note   = {rosfix, \url{https://github.com/SohamWalam11/ros2-safety-lint}}
+  note   = {rosfix, \url{https://github.com/SohamWalam11/RosFix}}
 }
 ```
 
 ## License
 
 Licensed under either of
-[Apache License, Version 2.0](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/LICENSE-APACHE)
-or [MIT License](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/LICENSE-MIT) at your
+[Apache License, Version 2.0](https://github.com/SohamWalam11/RosFix/blob/main/LICENSE-APACHE)
+or [MIT License](https://github.com/SohamWalam11/RosFix/blob/main/LICENSE-MIT) at your
 option.

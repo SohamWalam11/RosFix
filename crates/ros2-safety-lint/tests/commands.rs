@@ -304,7 +304,7 @@ fn init_writes_valid_files_and_keeps_existing_ones() {
     let toml = std::fs::read_to_string(dir.path().join("rosfix.toml")).unwrap();
     assert!(toml.contains("distro = \"jazzy\""));
     let wf = std::fs::read_to_string(dir.path().join(".github/workflows/rosfix.yml")).unwrap();
-    assert!(wf.contains("uses: SohamWalam11/ros2-safety-lint@v1") && wf.contains("distro: jazzy"));
+    assert!(wf.contains("uses: SohamWalam11/RosFix@v1") && wf.contains("distro: jazzy"));
     assert!(dir.path().join(".pre-commit-config.yaml").exists());
     // The generated configuration is accepted by check.
     let (code, _, err) = run(&["check", p(dir.path()), "--no-ros"], &[]);

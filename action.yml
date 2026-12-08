@@ -1,6 +1,6 @@
 # GitHub Action: run rosfix on a ROS 2 repository and upload SARIF to code scanning.
 #
-#   - uses: SohamWalam11/ros2-safety-lint@v1
+#   - uses: SohamWalam11/RosFix@v1
 #     with:
 #       path: src
 #       fail-on: error
@@ -56,7 +56,7 @@ runs:
           Windows-X64) target=x86_64-pc-windows-msvc ;;
           *) echo "unsupported runner ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
         esac
-        repo="SohamWalam11/ros2-safety-lint"
+        repo="SohamWalam11/RosFix"
         tag="$VERSION"
         if [ "$tag" = "latest" ]; then tag=$(gh release view --repo "$repo" --json tagName -q .tagName); fi
         dir="$RUNNER_TEMP/rosfix"; mkdir -p "$dir"

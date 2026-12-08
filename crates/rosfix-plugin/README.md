@@ -61,6 +61,6 @@ fields, so a plugin keeps working with later rosfix releases.
 
 Release builds of rosfix run plugins; a `cargo install` build needs `--features plugins`.
 Plugins run in a sandbox with no file, network or environment access. See rosfix's
-[docs/PLUGINS.md](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/docs/PLUGINS.md).
+[docs/PLUGINS.md](https://github.com/SohamWalam11/RosFix/blob/main/docs/PLUGINS.md).
 
 License: MIT OR Apache-2.0.

@@ -32,6 +32,7 @@ fn workspace() -> tempfile::TempDir {
 
 fn rosfix(root: &Path, args: &[&str]) -> (i32, String, String) {
     let out = Command::new(env!("CARGO_BIN_EXE_rosfix"))
+        .env("ROSFIX_NO_HISTORY", "1")
         .arg(root)
         .args(args)
         .arg("--no-color")

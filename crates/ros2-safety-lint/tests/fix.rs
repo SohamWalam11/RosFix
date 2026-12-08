@@ -169,6 +169,7 @@ fn rosfix(root: &Path, args: &[&str]) -> (i32, String, String) {
         Some("--no-color")
     };
     let out = Command::new(env!("CARGO_BIN_EXE_rosfix"))
+        .env("ROSFIX_NO_HISTORY", "1")
         .args(args)
         .arg(root)
         .arg("--no-ros")

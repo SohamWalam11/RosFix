@@ -19,13 +19,15 @@ const MAX_FINDINGS: usize = 300;
 /// Runs per workspace in the trend.
 const MAX_RUNS: usize = 100;
 
-/// The page's data: the current scan of `a` and the recorded `history` (oldest first).
-pub fn payload(a: &Analysis, st: &Status, history: &[Entry]) -> Value {
+/// The page's data: the current scan of `a` and the recorded `history` (oldest first), which
+/// the caller has already limited to `period` (`7d`, `30d`, `90d` or `all`).
+pub fn payload(a: &Analysis, st: &Status, history: &[Entry], period: &str) -> Value {
     let scan = crate::history::scan_of(a, 0);
     json!({
         "v": PAYLOAD_VERSION,
         "rosfix": env!("CARGO_PKG_VERSION"),
         "generated": crate::history::now(),
+        "period": period,
         "scan": scan_json(a, st, &scan),
         "history": history_json(history, &scan.workspace),
     })
@@ -104,6 +106,7 @@ fn history_json(history: &[Entry], workspace: &str) -> Value {
     let mut commands: BTreeMap<&str, Cmd> = BTreeMap::new();
     let mut workspaces: BTreeMap<&str, usize> = BTreeMap::new();
     let mut fixes = 0;
+    let mut durations: Vec<u64> = Vec::new();
     for e in history {
         let c = commands.entry(e.command.as_str()).or_default();
         c.count += 1;
@@ -111,8 +114,18 @@ fn history_json(history: &[Entry], workspace: &str) -> Value {
         if let Some(s) = &e.scan {
             *workspaces.entry(s.workspace.as_str()).or_default() += 1;
             fixes += s.fixes_written;
+            durations.extend(s.duration_ms);
         }
     }
+    // Over the runs that measured it; `null` when none did (older runs), never 0.
+    let duration = (!durations.is_empty()).then(|| {
+        json!({
+            "runs": durations.len(),
+            "avg_ms": durations.iter().sum::<u64>() / durations.len() as u64,
+            "min_ms": durations.iter().min(),
+            "max_ms": durations.iter().max(),
+        })
+    });
     let runs: Vec<&Entry> = history
         .iter()
         .filter(|e| e.scan.as_ref().is_some_and(|s| s.workspace == workspace))
@@ -129,6 +142,7 @@ fn history_json(history: &[Entry], workspace: &str) -> Value {
                 "notes": s.notes,
                 "fixes": s.fixes_written,
                 "rules": s.rules,
+                "ms": s.duration_ms,
             })
         })
         .collect();
@@ -141,6 +155,7 @@ fn history_json(history: &[Entry], workspace: &str) -> Value {
         "first": history.first().map(|e| e.ts),
         "workspaces": workspaces.len(),
         "fixes_written": fixes,
+        "duration": duration,
         "commands": commands,
         "runs": runs,
     })
@@ -166,13 +181,13 @@ pub fn page(data: Option<&str>) -> String {
          <title>rosfix dashboard</title>\n<style>{STYLE}</style></head>\n<body>\n\
          <div id=\"app\" class=\"app\"><p class=\"loading\">Reading your rosfix results</p></div>\n\
          <div id=\"tip\" class=\"tip\" role=\"tooltip\" hidden></div>\n\
-         {embedded}<script>{SCRIPT}</script>\n</body></html>\n"
+         {embedded}<script>{HELPERS}{SCRIPT}</script>\n</body></html>\n"
     )
 }
 
 /// Graphite neutrals for every surface, one cobalt accent for the trace and the selection,
 /// semantic red and amber for severity (always with an icon and a word). 4px spacing grid.
-const STYLE: &str = r#"
+pub(crate) const STYLE: &str = r#"
 :root {
   color-scheme: light;
   --page: #fafafa; --card: #ffffff; --raised: #f4f4f5; --ink: #171717; --ink-2: #525252; --ink-3: #737373;
@@ -380,7 +395,9 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--hair);
 }
 "#;
 
-const SCRIPT: &str = r##"
+/// Icons, element builders, number formats, tooltips, the theme switch and the data loader,
+/// shared with the creator console (`crate::dashboard_admin`).
+pub(crate) const HELPERS: &str = r##"
 "use strict";
 const app = document.getElementById("app");
 const tipEl = document.getElementById("tip");
@@ -439,6 +456,8 @@ const ago = ts => {
 const base = p => (p || "").replace(/[\\/]+$/, "").split(/[\\/]/).pop() || "workspace";
 const count = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
+const ms = v => v >= 1000 ? (v / 1000).toFixed(1) + " s" : fmt(v) + " ms";
+const periodText = p => !p || p === "all" ? "all recorded runs" : `last ${parseInt(p, 10)} days`;
 
 function showTip(x, y, title, lines) {
   tipEl.replaceChildren(el("div", { class: "t" }, title), ...lines.map(l => el("div", { class: "r" }, l)));
@@ -475,7 +494,9 @@ async function load() {
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
   return JSON.parse(await new Response(stream).text());
 }
+"##;
 
+const SCRIPT: &str = r##"
 // ---- the trace: findings per run, drawn like an instrument on graph paper
 function traceBox(runs) {
   // Drawn at the box's real pixel width, so the 11px labels stay 11px on every screen.
@@ -529,6 +550,7 @@ function trace(runs, W) {
       count(ys[i], "finding", "findings"),
       `${fmt(r.errors)} errors, ${fmt(r.warnings)} warnings, ${fmt(r.notes)} notes`,
       r.fixes ? `${count(r.fixes, "fix", "fixes")} written` : null,
+      r.ms !== undefined && r.ms !== null ? `analysed in ${ms(r.ms)}` : null,
     ].filter(Boolean));
   });
   s.addEventListener("pointerleave", () => { hideTip(); for (const e of [cross, mark]) e.setAttribute("visibility", "hidden"); });
@@ -605,6 +627,7 @@ function render(d) {
     el("div", { class: "verdict" }, verdict[0], el("div", {}, el("h1", {}, verdict[1]), el("p", { class: "sec" }, verdict[2]))),
     el("div", { class: "meta" },
       el("span", {}, `rosfix ${d.rosfix}`), el("span", {}, `ROS ${s.distro || "distribution unknown"}`),
+      el("span", {}, periodText(d.period)),
       el("span", { title: date(d.generated) }, `scanned ${ago(d.generated)}`),
       el("span", {}, `${fmt(s.packages)} packages, ${fmt(s.files)} files, ${fmt(s.launch_graphs)} launch graphs, ${fmt(s.node_instances)} nodes`)),
     el("div", { class: "stats" },
@@ -720,12 +743,19 @@ function render(d) {
   const cmds = [...(h.commands || [])].sort((a, b) => b.count - a.count).map(c => [c.name, c.count]);
   const withFixes = runs.filter(r => r.fixes > 0).reverse();
   const usage = el("section", { id: "usage" },
-    el("div", { class: "head" }, el("h2", {}, "Your use of rosfix"), el("span", { class: "muted" }, "Recorded on this computer only")),
+    el("div", { class: "head" }, el("h2", {}, "Your use of rosfix"), el("span", { class: "muted" }, `${cap(periodText(d.period))}, recorded on this computer only`)),
     el("div", { class: "stats" },
       el("div", { class: "card stat" }, el("span", { class: "label" }, "Commands run"), el("span", { class: "fig" }, fmt(h.runs_total))),
       el("div", { class: "card stat" }, el("span", { class: "label" }, "Workspaces scanned"), el("span", { class: "fig" }, fmt(h.workspaces))),
       el("div", { class: "card stat" }, el("span", { class: "label" }, "Fixes written"), el("span", { class: "fig" }, fmt(h.fixes_written))),
-      el("div", { class: "card stat" }, el("span", { class: "label" }, "Using rosfix since"), el("span", { class: "fig", style: "font-size:20px;line-height:40px" }, h.first ? day(h.first) : "today"))),
+      el("div", { class: "card stat" }, el("span", { class: "label" }, "First run in this period"), el("span", { class: "fig", style: "font-size:20px;line-height:40px" }, h.first ? day(h.first) : "today"))),
+    h.duration
+      ? el("div", { class: "stats three", style: "margin-top:12px" },
+          el("div", { class: "card stat" }, el("span", { class: "label" }, "Average analysis time"), el("span", { class: "fig" }, ms(h.duration.avg_ms)),
+            el("span", { class: "change" }, `over ${count(h.duration.runs, "measured run", "measured runs")}`)),
+          el("div", { class: "card stat" }, el("span", { class: "label" }, "Fastest"), el("span", { class: "fig" }, ms(h.duration.min_ms))),
+          el("div", { class: "card stat" }, el("span", { class: "label" }, "Slowest"), el("span", { class: "fig" }, ms(h.duration.max_ms))))
+      : el("div", { class: "card empty", style: "margin-top:12px" }, "No analysis times in this period: runs recorded before rosfix measured them have none"),
     el("div", { class: "split" },
       el("div", { class: "card pad" }, el("div", { class: "chart-head" }, el("h3", {}, "Fixes written here")),
         withFixes.length ? el("div", { class: "scroll" }, el("table", {}, el("tr", {}, el("th", {}, "When"), el("th", { class: "r" }, "Fixes")),

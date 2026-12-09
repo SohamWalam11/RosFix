@@ -32,6 +32,32 @@ pub struct FetchRequest {
     /// Files to download as they are (released model tiers, see `assist::registry::pull`).
     #[serde(default)]
     pub files: Vec<FileRequest>,
+    /// The repository owner's GitHub token, for `rosfix dashboard admin`. It travels to the
+    /// helper on stdin and is sent only with requests under [`GITHUB_TRAFFIC`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub github_token: Option<Secret>,
+}
+
+/// A credential: serialized as is (to the helper's stdin), never shown by `Debug`.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Secret(pub String);
+
+impl std::fmt::Debug for Secret {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Secret(..)")
+    }
+}
+
+/// The only URLs a GitHub token is sent to: the traffic statistics of rosfix's repository,
+/// which GitHub shows only to people with push access.
+pub const GITHUB_TRAFFIC: &str = "https://api.github.com/repos/SohamWalam11/RosFix/traffic/";
+
+/// The token to send with a request to `url`, if any.
+pub fn bearer_for<'a>(url: &str, token: Option<&'a Secret>) -> Option<&'a str> {
+    token
+        .filter(|_| url.starts_with(GITHUB_TRAFFIC) && !url.contains(".."))
+        .map(|t| t.0.as_str())
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -429,6 +455,23 @@ pub fn allowed(url: &str, searxng: Option<&str>) -> bool {
     {
         return true;
     }
+    // rosfix's own public download statistics, for `rosfix dashboard admin`.
+    if url.starts_with("https://")
+        && match host {
+            "crates.io" => matches!(
+                path,
+                "/api/v1/crates/rosfix" | "/api/v1/crates/rosfix/downloads"
+            ),
+            "pypistats.org" => path.starts_with("/api/packages/rosfix/"),
+            "huggingface.co" => {
+                path.starts_with("/api/models?author=SohamW11&")
+                    || path.starts_with("/api/datasets?author=SohamW11&")
+            }
+            _ => false,
+        }
+    {
+        return true;
+    }
     // A user-configured SearXNG instance (http allowed only for localhost).
     if let Some(sx) = searxng.and_then(host_of) {
         if host == sx && (url.starts_with("https://") || matches!(host, "localhost" | "127.0.0.1"))
@@ -611,14 +654,17 @@ fn source_agent(timeout: Duration) -> ureq::Agent {
 }
 
 #[cfg(feature = "online")]
-fn get_text(url: &str) -> Result<String, String> {
+fn get_text(url: &str, bearer: Option<&str>) -> Result<String, String> {
     if !allowed(url, None) {
         return Err(format!("blocked (not allowlisted): {url}"));
     }
-    let mut resp = source_agent(Duration::from_secs(60))
-        .get(url)
-        .call()
-        .map_err(|e| e.to_string())?;
+    let mut req = source_agent(Duration::from_secs(60)).get(url);
+    if let Some(token) = bearer {
+        req = req
+            .header("Authorization", &format!("Bearer {token}"))
+            .header("Accept", "application/vnd.github+json");
+    }
+    let mut resp = req.call().map_err(|e| e.to_string())?;
     resp.body_mut()
         .with_config()
         .limit(MAX_TEXT)
@@ -627,7 +673,7 @@ fn get_text(url: &str) -> Result<String, String> {
 }
 
 #[cfg(not(feature = "online"))]
-fn get_text(_url: &str) -> Result<String, String> {
+fn get_text(_url: &str, _bearer: Option<&str>) -> Result<String, String> {
     Err("this rosfix build has no online support (feature `online`)".into())
 }
 
@@ -666,8 +712,9 @@ fn get_tarball(_t: &TarballRequest) -> TarballResult {
 
 fn fetch_all(req: &FetchRequest) -> FetchResponse {
     let mut resp = FetchResponse::default();
-    for url in req.texts.iter().take(4) {
-        match get_text(url) {
+    // At most 12 documents per helper run (`rosfix dashboard admin` asks for 9).
+    for url in req.texts.iter().take(12) {
+        match get_text(url, bearer_for(url, req.github_token.as_ref())) {
             Ok(t) => {
                 resp.texts.insert(url.clone(), t);
             }

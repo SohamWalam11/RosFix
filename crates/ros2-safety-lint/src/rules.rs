@@ -465,7 +465,66 @@ pub static RULES: &[Rule] = &[
     rule!("G005", "gz-bridge-direction", "gzbridge", Warning, true,
         "A one-way parameter_bridge topic points against how the ROS nodes use it.",
         "`]` carries a topic from ROS to Gazebo only and `[` from Gazebo to ROS only. When the ROS nodes of the launch graph only subscribe to a `]` topic, they never get Gazebo's data (a sensor bridged the wrong way); when they only publish a `[` topic, Gazebo never gets their commands. Reported only when the endpoints of every other node in the launch graph are known."),
+    // ---------------------------------------------------------------- WebAssembly plugins
+    rule!("W001", "plugin-finding", "plugins", Warning, true,
+        "A finding reported by a WebAssembly rule plugin listed under [[plugins]] in rosfix.toml.",
+        "Plugins are rules written by you or a third party and compiled to WebAssembly (`wasm32-wasip1`). rosfix runs each one in a sandbox with no file, network or environment access, sends it the workspace files as JSON on stdin and reads its findings from stdout (see docs/PLUGINS.md). The message starts with `plugin/rule`. The plugin chooses the severity (or declares a default per rule); `rules = { id = \"off\" }` in the plugin's entry sets one plugin rule, while `rosfix: ignore[W001]` and `[rules] W001` apply to all plugin findings. A plugin may propose fixes: they are verified like rosfix's own and applied by `--fix --write` only when the entry sets `allow_fixes = true`; otherwise they are shown as suggestions."),
+    rule!("W002", "plugin-failed", "plugins", Error, true,
+        "A WebAssembly rule plugin did not run to completion, so its checks are missing from the report.",
+        "The plugin could not be loaded, was stopped by a sandbox limit (fuel, timeout, memory, imports it is not allowed), crashed, exited with a non-zero code, or printed output that is not valid plugin JSON. The finding points at the plugin's entry in rosfix.toml and names the cause. Raise `fuel`, `timeout_ms` or `memory_mb` there if the plugin needs more, or fix the plugin."),
+    rule!("W003", "plugin-log", "plugins", Info, false,
+        "A log line a WebAssembly rule plugin wrote while it ran (off by default).",
+        "Plugins can write debug lines (the SDK's `debug!` / `log`) to explain what they matched. They are hidden unless you turn this rule on: `[rules] W003 = \"on\"` in rosfix.toml. Each line becomes an info finding on the plugin's entry in rosfix.toml, prefixed with the plugin name."),
+    rule!("W004", "custom-rule", "custom", Warning, true,
+        "A finding from a rule written in rosfix.toml (`[[custom_rules]]`).",
+        "Teams can add simple rules to rosfix.toml without writing a plugin. Each `[[custom_rules]]` entry has an `id`, an optional `message`, `help` and `severity` (default warning), and exactly one check:\n- `pattern`: a regular expression over the text of the files of `kinds` (default: all); matches that also match an `allow` expression are skipped. `{match}` in the message is the matched text. `replace` adds a fix (`$1` inserts a group); `autofix = true` lets `fix --write` apply it after verification.\n- `node_requires_param`: every launched node sets this parameter (`{node}`, `{param}`).\n- `node_forbids_param`: no launched node sets this parameter, or sets it to `value` when given (`{node}`, `{param}`, `{value}`).\n- `topic_name`: every topic a launched node publishes or subscribes to matches this regular expression (`{topic}`, `{node}`).\n- `node_name`: every explicitly named node matches this regular expression (`{node}`).\n- `package_requires`: every workspace package declares a dependency on this package (`{package}`, `{param}`).\n- `package_requires_file`: every workspace package contains this file (`{package}`, `{param}`).\n- `launch_requires_arg`: every launch file run as a root declares this launch argument (`{param}`).\n- `topic_qos`: endpoints on topics matching this regular expression use `reliability` and/or `durability` (`{topic}`, `{node}`, `{value}`).\n- `param_range`: numeric parameters whose name matches this regular expression lie within `min` and/or `max` (`{param}`, `{value}`, `{node}`).\n\n`paths` (globs), `packages` and `executables` narrow where a rule applies. Unknown values are not reported. The message starts with the rule's id. `# rosfix: ignore[W004]` hides one finding; remove the entry to drop the rule."),
 ];
+
+/// Where a rule is documented: its section of docs/RULES.md (linked from SARIF reports).
+pub fn doc_url(id: &str) -> String {
+    format!(
+        "https://github.com/SohamWalam11/RosFix/blob/main/docs/RULES.md#{}",
+        id.to_ascii_lowercase()
+    )
+}
+
+/// docs/RULES.md: every rule, generated from this table (a test keeps the file in sync).
+pub fn markdown() -> String {
+    let mut s = String::from(
+        "# rosfix rules\n\n\
+         Generated from `crates/ros2-safety-lint/src/rules.rs`; do not edit by hand. \
+         `rosfix --explain ID` prints one rule.\n\n\
+         | Rule | Name | Agent | Severity | On by default |\n|---|---|---|---|---|\n",
+    );
+    for r in RULES {
+        s += &format!(
+            "| [{}](#{}) | {} | {} | {} | {} |\n",
+            r.id,
+            r.id.to_ascii_lowercase(),
+            r.name,
+            r.agent,
+            r.severity.as_str(),
+            if r.enabled_by_default { "yes" } else { "no" }
+        );
+    }
+    for r in RULES {
+        s += &format!(
+            "\n## {}\n\n`{}` ({}, {}{})\n\n{}\n\n{}\n",
+            r.id,
+            r.name,
+            r.agent,
+            r.severity.as_str(),
+            if r.enabled_by_default {
+                ""
+            } else {
+                ", off by default"
+            },
+            r.summary,
+            r.explanation
+        );
+    }
+    s
+}
 
 pub fn find(id: &str) -> Option<&'static Rule> {
     RULES
@@ -484,5 +543,22 @@ mod tests {
         let n = ids.len();
         ids.dedup();
         assert_eq!(n, ids.len());
+    }
+
+    /// docs/RULES.md is generated; `ROSFIX_BLESS_DOCS=1 cargo test` rewrites it.
+    #[test]
+    fn rules_doc_is_current() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/RULES.md");
+        let want = markdown();
+        if std::env::var_os("ROSFIX_BLESS_DOCS").is_some() {
+            std::fs::write(&path, &want).unwrap();
+        }
+        let have = std::fs::read_to_string(&path)
+            .unwrap_or_default()
+            .replace("\r\n", "\n");
+        assert!(
+            have == want,
+            "docs/RULES.md is out of date: run `ROSFIX_BLESS_DOCS=1 cargo test -p rosfix rules_doc`"
+        );
     }
 }

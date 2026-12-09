@@ -37,7 +37,7 @@ configs:
 # rosfix knowledge packs
 
 What popular ROS 2 packages declare, per ROS distribution, extracted from their source by
-[rosfix](https://github.com/SohamWalam11/ros2-safety-lint). rosfix embeds these files to check
+[rosfix](https://github.com/SohamWalam11/RosFix). rosfix embeds these files to check
 configurations of packages you install from binaries (no source on your machine). Licensed under
 Apache-2.0 or MIT, at your option. The data describes the listed upstream projects, which keep
 their own licenses.

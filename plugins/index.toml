@@ -1,0 +1,36 @@
+# The rosfix plugin catalog: `rosfix plugin search <words>` lists these, and
+# `rosfix plugin add <name>` installs one (into tools/, pinned by SHA-256).
+#
+# To list your plugin, open a pull request adding an entry:
+#   name         the name users pass to `rosfix plugin add`
+#   description  one line: what the rule reports
+#   source       github:OWNER/REPO@TAG/ASSET (TAG may be `latest`), or an https:// URL
+#   sha256       optional: the expected hash of the file (recommended with a fixed TAG)
+#   kinds        optional: file kinds the plugin needs (sets `kinds` in rosfix.toml)
+#   include      optional: "params" and/or "manifests", if the plugin reads them
+#   homepage     optional: documentation or source repository
+#   attested     optional: true if the release asset has a GitHub build attestation
+#                (actions/attest-build-provenance); `add` then requires it to verify
+
+[[plugin]]
+name = "no-hardcoded-ip"
+description = "Hard-coded IPv4 addresses in launch and parameter files (allow prefixes with options.allow)"
+source = "github:SohamWalam11/RosFix@latest/no-hardcoded-ip.wasm"
+attested = true
+kinds = ["launch_py", "launch_xml", "launch_yaml", "param_yaml"]
+homepage = "https://github.com/SohamWalam11/RosFix/tree/main/examples/plugins/no-hardcoded-ip"
+
+[[plugin]]
+name = "require-use-sim-time"
+description = "Every launched node sets use_sim_time explicitly (simulation stacks)"
+source = "github:SohamWalam11/RosFix@latest/require-use-sim-time.wasm"
+attested = true
+kinds = ["manifest"]
+homepage = "https://github.com/SohamWalam11/RosFix/tree/main/examples/plugins/require-use-sim-time"
+
+[[plugin]]
+name = "topic-naming"
+description = "Topic names are lowercase snake_case, with a rename fix for string literals"
+source = "github:SohamWalam11/RosFix@latest/topic-naming.wasm"
+attested = true
+homepage = "https://github.com/SohamWalam11/RosFix/tree/main/examples/plugins/topic-naming"

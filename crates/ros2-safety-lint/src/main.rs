@@ -9,6 +9,8 @@ use std::io::{IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+mod plugin_cli;
+
 #[derive(Copy, Clone, PartialEq, Eq, ValueEnum)]
 enum Format {
     Text,
@@ -92,8 +94,12 @@ enum Cmd {
     Baseline(BaselineArgs),
     /// Write rosfix.toml, a GitHub workflow and, on request, a pre-commit entry
     Init(InitArgs),
-    /// Check the ROS 2 environment of this shell: middleware, domain, DDS files
+    /// Check this machine: rosfix version, packs and model, Docker/colcon/rosdep, and the
+    /// ROS 2 environment of the shell (middleware, domain, DDS files)
     Doctor {
+        /// Also check for a newer rosfix release (one request to api.github.com)
+        #[arg(long)]
+        online: bool,
         /// Output format
         #[arg(long, value_enum, default_value_t = TriageFormat::Text)]
         format: TriageFormat,
@@ -110,6 +116,9 @@ enum Cmd {
     Status(StatusArgs),
     /// One HTML page with the findings, agent status and launch graph
     Report(HtmlArgs),
+    /// Open a dashboard in the browser: findings over time, fixes written, commands used and
+    /// the current scan, from the history rosfix keeps on this machine
+    Dashboard(DashboardArgs),
     /// NoDL node interface documents
     #[command(subcommand)]
     Nodl(NodlCmd),
@@ -127,6 +136,12 @@ enum Cmd {
     /// Assist models: list the tiers, or download and verify a released one
     #[command(subcommand)]
     Model(ModelCmd),
+    /// Rule plugins: add, list, pin and search them; create, build and test your own
+    #[command(subcommand)]
+    Plugin(plugin_cli::PluginCmd),
+    /// Shared configurations (`extends` in rosfix.toml)
+    #[command(subcommand)]
+    Config(plugin_cli::ConfigCmd),
 }
 
 #[derive(Subcommand)]
@@ -336,6 +351,94 @@ struct HtmlArgs {
     /// Write the page to a file instead of stdout
     #[arg(long, short = 'o')]
     output: Option<PathBuf>,
+}
+
+#[derive(Args)]
+struct DashboardArgs {
+    #[command(flatten)]
+    target: TargetArgs,
+    /// Write the page here [default: dashboard.html in rosfix's cache directory]
+    #[arg(long, short = 'o')]
+    output: Option<PathBuf>,
+    /// Write the page but do not open it in a browser
+    #[arg(long)]
+    no_open: bool,
+    /// Write the page without data (the copy served on the web) and exit; needs -o
+    #[arg(long, requires = "output")]
+    template: bool,
+    /// Open the hosted page instead of a local file. Your data goes in the URL after `#`,
+    /// which browsers never send to the server, so nothing is uploaded
+    #[arg(long, conflicts_with_all = ["template", "output"])]
+    web: bool,
+    /// Only the runs recorded in this period
+    #[arg(long, value_enum, default_value_t = Period::All)]
+    period: Period,
+    /// Write your recorded runs of the period as JSON or CSV (to stdout, or to -o FILE)
+    /// instead of opening the page. No scan is run
+    #[arg(long, value_enum, conflicts_with_all = ["template", "web", "no_open"])]
+    export: Option<ExportFormat>,
+    #[command(subcommand)]
+    cmd: Option<DashboardCmd>,
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, ValueEnum)]
+enum Period {
+    #[value(name = "7d")]
+    D7,
+    #[value(name = "30d")]
+    D30,
+    #[value(name = "90d")]
+    D90,
+    All,
+}
+
+impl Period {
+    fn days(self) -> Option<u64> {
+        match self {
+            Period::D7 => Some(7),
+            Period::D30 => Some(30),
+            Period::D90 => Some(90),
+            Period::All => None,
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Period::D7 => "7d",
+            Period::D30 => "30d",
+            Period::D90 => "90d",
+            Period::All => "all",
+        }
+    }
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, ValueEnum)]
+enum ExportFormat {
+    Json,
+    Csv,
+}
+
+#[derive(Subcommand)]
+enum DashboardCmd {
+    /// The creator console: rosfix's download counts from crates.io, PyPI and Hugging Face.
+    /// They are download events, not users; rosfix sends no telemetry
+    Admin(AdminArgs),
+}
+
+#[derive(Args)]
+struct AdminArgs {
+    /// Count downloads over this period
+    #[arg(long, value_enum, default_value_t = Period::D30)]
+    period: Period,
+    /// Write the statistics as JSON (everything) or CSV (daily counts) instead of the page
+    #[arg(long, value_enum, conflicts_with = "no_open")]
+    export: Option<ExportFormat>,
+    /// Write the page (or the export) here [default: admin.html in rosfix's cache directory]
+    #[arg(long, short = 'o')]
+    output: Option<PathBuf>,
+    /// Write the page but do not open it in a browser
+    #[arg(long)]
+    no_open: bool,
 }
 
 #[derive(Args)]
@@ -636,6 +739,28 @@ fn uses_commands(args: &[OsString]) -> bool {
         || matches!(first, "-h" | "--help" | "-V" | "--version")
 }
 
+/// The command of a parsed command line, as recorded in the history: the subcommand, or for
+/// the original flags the command they correspond to.
+fn command_name(args: &[OsString]) -> String {
+    if uses_commands(args) {
+        return args[1].to_string_lossy().into_owned();
+    }
+    let has = |f: &str| args.iter().skip(1).any(|a| a == f);
+    let name = [
+        ("--fix", "fix"),
+        ("--watch", "watch"),
+        ("--lsp", "lsp"),
+        ("--print-graph", "graph"),
+        ("--list-rules", "rules"),
+        ("--explain", "explain"),
+        ("--write-baseline", "baseline"),
+    ]
+    .into_iter()
+    .find(|(f, _)| has(f))
+    .map_or("check", |(_, n)| n);
+    name.to_string()
+}
+
 fn main() -> ExitCode {
     // Internal: the sandboxed network helper used by --online (never invoked by users).
     if std::env::args().nth(1).as_deref() == Some("__fetch") {
@@ -651,6 +776,7 @@ fn main() -> ExitCode {
     } else {
         run(Run::parse_from(&args))
     };
+    rosfix::history::record(&command_name(&args));
     match result {
         Ok(code) => code,
         Err(e) => {
@@ -710,7 +836,7 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
             run(r)
         }
         Cmd::Init(a) => init(a),
-        Cmd::Doctor { format } => doctor(format),
+        Cmd::Doctor { online, format } => doctor(online, format),
         Cmd::Migrate(a) => migrate(a),
         Cmd::Triage(a) => triage(a),
         Cmd::Nodl(NodlCmd::Export(a)) => nodl_export(a),
@@ -720,6 +846,7 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
         Cmd::Why(a) => why(a),
         Cmd::Diff(a) => diff(a),
         Cmd::Report(a) => html_report(a),
+        Cmd::Dashboard(a) => dashboard(a),
         Cmd::Shell { path } => shell(&path),
         Cmd::Docs { topic } => {
             print!("{}", rosfix::docs::render(topic.as_deref())?);
@@ -733,6 +860,8 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
             println!("{}", rosfix::assist::registry::pull(&tier, show_queries)?);
             Ok(ExitCode::SUCCESS)
         }
+        Cmd::Plugin(c) => plugin_cli::run(c),
+        Cmd::Config(c) => plugin_cli::run_config(c),
     }
 }
 
@@ -1037,11 +1166,13 @@ line.
 ";
 
 /// Tab completion for the shell: commands, then rule ids / docs topics / formats / paths.
+#[cfg(feature = "shell")]
 struct ShellHelper {
     commands: Vec<String>,
     files: rustyline::completion::FilenameCompleter,
 }
 
+#[cfg(feature = "shell")]
 impl rustyline::completion::Completer for ShellHelper {
     type Candidate = rustyline::completion::Pair;
     fn complete(
@@ -1093,16 +1224,21 @@ impl rustyline::completion::Completer for ShellHelper {
     }
 }
 
+#[cfg(feature = "shell")]
 impl rustyline::hint::Hinter for ShellHelper {
     type Hint = String;
 }
+#[cfg(feature = "shell")]
 impl rustyline::highlight::Highlighter for ShellHelper {}
+#[cfg(feature = "shell")]
 impl rustyline::validate::Validator for ShellHelper {}
+#[cfg(feature = "shell")]
 impl rustyline::Helper for ShellHelper {}
 
 /// Where the shell reads its lines: an editor with history and completion on a terminal,
-/// plain lines otherwise (pipes, scripts, tests).
+/// plain lines otherwise (pipes, scripts, tests, and builds without the `shell` feature).
 enum ShellInput {
+    #[cfg(feature = "shell")]
     Editor(
         Box<rustyline::Editor<ShellHelper, rustyline::history::DefaultHistory>>,
         Option<PathBuf>,
@@ -1113,6 +1249,7 @@ enum ShellInput {
 impl ShellInput {
     fn open() -> ShellInput {
         use std::io::BufRead;
+        #[cfg(feature = "shell")]
         if std::io::stdin().is_terminal() {
             if let Ok(mut ed) =
                 rustyline::Editor::<ShellHelper, rustyline::history::DefaultHistory>::new()
@@ -1141,6 +1278,7 @@ impl ShellInput {
     /// The next line, or None at end of input.
     fn read(&mut self, prompt: &str) -> Option<String> {
         match self {
+            #[cfg(feature = "shell")]
             ShellInput::Editor(ed, _) => loop {
                 match ed.readline(prompt) {
                     Ok(l) => {
@@ -1163,6 +1301,7 @@ impl ShellInput {
     }
 }
 
+#[cfg(feature = "shell")]
 impl Drop for ShellInput {
     fn drop(&mut self) {
         if let ShellInput::Editor(ed, Some(f)) = self {
@@ -1269,6 +1408,7 @@ fn shell(path: &Path) -> Result<ExitCode, String> {
                 }
             }
         };
+        rosfix::history::record(&command_name(&args));
         match result {
             Ok(code) if code == ExitCode::SUCCESS => {}
             Ok(_) => println!(
@@ -1426,6 +1566,163 @@ fn triage(a: TriageArgs) -> Result<ExitCode, String> {
     };
     emit(&body, a.output.as_ref())?;
     Ok(ExitCode::SUCCESS)
+}
+
+fn dashboard(a: DashboardArgs) -> Result<ExitCode, String> {
+    if let Some(DashboardCmd::Admin(x)) = a.cmd {
+        return dashboard_admin(x);
+    }
+    let days = a.period.days();
+    if let Some(format) = a.export {
+        let runs = rosfix::history::within(&rosfix::history::load(), days, rosfix::history::now());
+        let body = match format {
+            ExportFormat::Json => rosfix::history::export_json(&runs, a.period.label()),
+            ExportFormat::Csv => rosfix::history::export_csv(&runs),
+        };
+        emit(&body, a.output.as_ref())?;
+        return Ok(ExitCode::SUCCESS);
+    }
+    if a.template {
+        emit(&rosfix::dashboard::page(None), a.output.as_ref())?;
+        return Ok(ExitCode::SUCCESS);
+    }
+    let out = match a.output {
+        Some(p) => p,
+        None => rosfix::pack::cache_root()
+            .ok_or("no cache directory for the page: pass -o FILE or set ROSFIX_CACHE_DIR")?
+            .join("dashboard.html"),
+    };
+    let (root, config, opts) = prepare(&Run::new(&a.target))?;
+    let analysis = engine::analyze(&root, &config, &opts);
+    let st = rosfix::status::status(&analysis);
+    // This scan is recorded when the command ends; show it in the trend already.
+    let scan = rosfix::history::scan_of(&analysis, 0);
+    let mut history = rosfix::history::load();
+    if rosfix::history::path().is_some() {
+        history.push(rosfix::history::Entry {
+            ts: rosfix::history::now(),
+            command: "dashboard".into(),
+            scan: Some(scan.clone()),
+        });
+    }
+    rosfix::history::note_scan(scan);
+    let history = rosfix::history::within(&history, days, rosfix::history::now());
+    let data = rosfix::dashboard::payload(&analysis, &st, &history, a.period.label()).to_string();
+    if a.web {
+        let mut v: serde_json::Value = serde_json::from_str(&data).map_err(|e| e.to_string())?;
+        rosfix::dashboard_web::redact(&mut v);
+        match rosfix::dashboard_web::url(&v.to_string()) {
+            Ok(url) => {
+                if a.no_open {
+                    println!("{url}");
+                } else if let Err(e) = rosfix::dashboard_web::open(&url) {
+                    eprintln!("rosfix: {e}");
+                }
+                return Ok(ExitCode::SUCCESS);
+            }
+            // Too large for a URL: fall back to the local page.
+            Err(e) => eprintln!("rosfix: {e}"),
+        }
+    }
+    if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
+        std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    }
+    emit(&rosfix::dashboard::page(Some(&data)), Some(&out))?;
+    eprintln!("rosfix: wrote {}", out.display());
+    if !a.no_open {
+        if let Err(e) = open_in_browser(&out) {
+            eprintln!("rosfix: could not open a browser ({e}); open the file above");
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+/// The GitHub token for the repository's traffic: `GH_TOKEN`, `GITHUB_TOKEN`, else what the
+/// GitHub CLI is signed in with (`gh auth token`). Never printed or stored.
+fn github_token() -> Option<String> {
+    let env = ["GH_TOKEN", "GITHUB_TOKEN"]
+        .iter()
+        .find_map(|k| std::env::var(k).ok().filter(|v| !v.trim().is_empty()));
+    env.or_else(|| {
+        let out = std::process::Command::new("gh")
+            .args(["auth", "token", "-h", "github.com"])
+            .stdin(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .output()
+            .ok()?;
+        let t = String::from_utf8(out.stdout).ok()?.trim().to_string();
+        (out.status.success() && !t.is_empty()).then_some(t)
+    })
+}
+
+/// `rosfix dashboard admin`: rosfix's public download statistics and, with the owner's GitHub
+/// login, the repository's unique cloners and visitors, as a page, a terminal summary or an
+/// export. Fails only when no source answered.
+fn dashboard_admin(a: AdminArgs) -> Result<ExitCode, String> {
+    use rosfix::dashboard_admin as admin;
+    let token = github_token();
+    let github = token.is_some();
+    let (texts, errors) = admin::fetch(token);
+    let r = admin::report(
+        &texts,
+        &errors,
+        a.period.days(),
+        rosfix::history::now(),
+        github,
+    );
+    let answered = r["sources"]
+        .as_array()
+        .is_some_and(|s| s.iter().any(|s| s["ok"] == true));
+    if !answered {
+        return Err(format!(
+            "no statistics source answered: {}",
+            errors.first().map_or("no network access", String::as_str)
+        ));
+    }
+    if let Some(format) = a.export {
+        let body = match format {
+            ExportFormat::Json => serde_json::to_string_pretty(&r).unwrap_or_default() + "\n",
+            ExportFormat::Csv => admin::csv(&r),
+        };
+        emit(&body, a.output.as_ref())?;
+        return Ok(ExitCode::SUCCESS);
+    }
+    print!("{}", admin::summary(&r));
+    let out = match a.output {
+        Some(p) => p,
+        None => rosfix::pack::cache_root()
+            .ok_or("no cache directory for the page: pass -o FILE or set ROSFIX_CACHE_DIR")?
+            .join("admin.html"),
+    };
+    if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
+        std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    }
+    emit(&admin::page(&r.to_string()), Some(&out))?;
+    eprintln!("rosfix: wrote {}", out.display());
+    if !a.no_open {
+        if let Err(e) = open_in_browser(&out) {
+            eprintln!("rosfix: could not open a browser ({e}); open the file above");
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+/// Opens a local file with the system's default application (a browser, for .html).
+fn open_in_browser(path: &Path) -> std::io::Result<()> {
+    let program = if cfg!(windows) {
+        "explorer"
+    } else if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    std::process::Command::new(program)
+        .arg(path)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .map(|_| ())
 }
 
 fn run(cli: Run) -> Result<ExitCode, String> {
@@ -1603,6 +1900,7 @@ fn run(cli: Run) -> Result<ExitCode, String> {
         eprint!("{}", report::agents_table(&analysis));
     }
 
+    let history = rosfix::history::load();
     let mut fixed = Vec::new();
     if cli.fix {
         let req = FixRequest {
@@ -1615,11 +1913,21 @@ fn run(cli: Run) -> Result<ExitCode, String> {
         };
         fixed = apply_fixes(&root, &config, &opts, &analysis, &req)?;
     }
-    Ok(exit_code(
-        &analysis,
-        threshold(cli.fail_on, &config),
-        &fixed,
-    ))
+    Ok(finish(&analysis, &cli, &config, &fixed, &history))
+}
+
+/// Records the scan (with the fixes written and any that came back) and picks the exit code.
+fn finish(
+    analysis: &Analysis,
+    cli: &Run,
+    config: &Config,
+    fixed: &[(&'static str, String)],
+    history: &[rosfix::history::Entry],
+) -> ExitCode {
+    let mut scan = rosfix::history::scan_of(analysis, fixed.len());
+    rosfix::history::note_fixes(&mut scan, analysis, fixed, history);
+    rosfix::history::note_scan(scan);
+    exit_code(analysis, threshold(cli.fail_on, config), fixed)
 }
 
 fn migrate(a: MigrateArgs) -> Result<ExitCode, String> {
@@ -1664,9 +1972,11 @@ fn migrate(a: MigrateArgs) -> Result<ExitCode, String> {
     Ok(exit_code(&m.after, threshold(a.fail_on, &config), &fixed))
 }
 
-fn doctor(format: TriageFormat) -> Result<ExitCode, String> {
+fn doctor(online: bool, format: TriageFormat) -> Result<ExitCode, String> {
     let env: std::collections::BTreeMap<String, String> = std::env::vars().collect();
-    let checks = rosfix::doctor::run(&env);
+    let latest = online.then(rosfix::doctor::latest_release);
+    let mut checks = rosfix::doctor::tools(&rosfix::doctor::probe, latest);
+    checks.extend(rosfix::doctor::run(&env));
     match format {
         TriageFormat::Text => print!("{}", rosfix::doctor::text(&checks)),
         TriageFormat::Json => println!(
@@ -1734,6 +2044,7 @@ mod tests {
         assert!(split_words("cd 'open").is_none());
     }
 
+    #[cfg(feature = "shell")]
     #[test]
     fn shell_completion() {
         use rustyline::completion::Completer;

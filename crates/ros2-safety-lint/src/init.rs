@@ -72,7 +72,7 @@ pub fn github_workflow(distro: Option<&str>) -> String {
          \x20   runs-on: ubuntu-latest\n\
          \x20   steps:\n\
          \x20     - uses: actions/checkout@v4\n\
-         \x20     - uses: SohamWalam11/ros2-safety-lint@v1\n\
+         \x20     - uses: SohamWalam11/RosFix@v1\n\
          \x20       with:\n\
          \x20         path: .\n\
          \x20         fail-on: error\n\
@@ -80,7 +80,7 @@ pub fn github_workflow(distro: Option<&str>) -> String {
     )
 }
 
-pub const PRE_COMMIT: &str = "repos:\n  - repo: https://github.com/SohamWalam11/ros2-safety-lint\n    rev: v0.2.3\n    hooks:\n      - id: rosfix\n";
+pub const PRE_COMMIT: &str = "repos:\n  - repo: https://github.com/SohamWalam11/RosFix\n    rev: v0.2.3\n    hooks:\n      - id: rosfix\n";
 
 fn write(root: &Path, rel: &str, content: &str, o: &InitOptions) -> std::io::Result<Outcome> {
     let path = root.join(rel);

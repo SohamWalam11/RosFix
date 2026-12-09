@@ -32,6 +32,32 @@ pub struct FetchRequest {
     /// Files to download as they are (released model tiers, see `assist::registry::pull`).
     #[serde(default)]
     pub files: Vec<FileRequest>,
+    /// The repository owner's GitHub token, for `rosfix dashboard admin`. It travels to the
+    /// helper on stdin and is sent only with requests under [`GITHUB_TRAFFIC`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub github_token: Option<Secret>,
+}
+
+/// A credential: serialized as is (to the helper's stdin), never shown by `Debug`.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Secret(pub String);
+
+impl std::fmt::Debug for Secret {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Secret(..)")
+    }
+}
+
+/// The only URLs a GitHub token is sent to: the traffic statistics of rosfix's repository,
+/// which GitHub shows only to people with push access.
+pub const GITHUB_TRAFFIC: &str = "https://api.github.com/repos/SohamWalam11/RosFix/traffic/";
+
+/// The token to send with a request to `url`, if any.
+pub fn bearer_for<'a>(url: &str, token: Option<&'a Secret>) -> Option<&'a str> {
+    token
+        .filter(|_| url.starts_with(GITHUB_TRAFFIC) && !url.contains(".."))
+        .map(|t| t.0.as_str())
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -41,6 +67,10 @@ pub struct FileRequest {
     pub dest: PathBuf,
     /// Larger responses are refused.
     pub max_bytes: u64,
+    /// The user named this URL (a plugin source): any HTTPS host is allowed, instead of
+    /// the model sources only.
+    #[serde(default)]
+    pub user_url: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize, Default, Clone)]
@@ -209,6 +239,7 @@ pub fn research_query_for_rule(rule: &str) -> Option<&'static str> {
         b'G' => "Gazebo ROS 2 bridge simulation",
         b'K' => "ROS client library API misuse bugs",
         b'H' => "robot_localization EKF state estimation ROS",
+        b'W' => "WebAssembly sandbox isolation",
         // A new rule family: the literature on ROS misconfiguration in general.
         _ => "ROS misconfiguration",
     })
@@ -415,8 +446,29 @@ pub fn allowed(url: &str, searxng: Option<&str>) -> bool {
     // Sources for local knowledge packs: the rosdistro index and GitHub source archives.
     let path = &url[url.find(host).map_or(0, |i| i + host.len())..];
     if url.starts_with("https://")
-        && ((host == "raw.githubusercontent.com" && path.starts_with("/ros/rosdistro/"))
+        && ((host == "raw.githubusercontent.com"
+            && (path.starts_with("/ros/rosdistro/")
+                || path.starts_with("/SohamWalam11/RosFix/main/plugins/")
+                // The repository's name before it was renamed.
+                || path.starts_with("/SohamWalam11/ros2-safety-lint/main/plugins/")))
             || (host == "codeload.github.com" && path.contains("/tar.gz/")))
+    {
+        return true;
+    }
+    // rosfix's own public download statistics, for `rosfix dashboard admin`.
+    if url.starts_with("https://")
+        && match host {
+            "crates.io" => matches!(
+                path,
+                "/api/v1/crates/rosfix" | "/api/v1/crates/rosfix/downloads"
+            ),
+            "pypistats.org" => path.starts_with("/api/packages/rosfix/"),
+            "huggingface.co" => {
+                path.starts_with("/api/models?author=SohamW11&")
+                    || path.starts_with("/api/datasets?author=SohamW11&")
+            }
+            _ => false,
+        }
     {
         return true;
     }
@@ -434,6 +486,8 @@ pub fn allowed(url: &str, searxng: Option<&str>) -> bool {
 /// Face or the rosfix GitHub releases.
 const MODEL_SOURCES: &[&str] = &[
     "https://huggingface.co/SohamW11/rosfix-assist/resolve/",
+    "https://github.com/SohamWalam11/RosFix/releases/download/",
+    // The repository's name before it was renamed (GitHub redirects it).
     "https://github.com/SohamWalam11/ros2-safety-lint/releases/download/",
 ];
 /// Hosts those sources redirect downloads to (signed, short-lived URLs).
@@ -455,6 +509,20 @@ pub fn model_url_allowed(url: &str, first_hop: bool) -> bool {
     url.starts_with("https://") && host_of(url).is_some_and(|h| MODEL_CDN_HOSTS.contains(&h))
 }
 
+/// The allowlist for a download the user named (`rosfix plugin add <url>`): any HTTPS
+/// URL, and redirects only over HTTPS to the same host or a GitHub download host.
+pub fn user_url_allowed(url: &str, first_host: &str, first_hop: bool) -> bool {
+    const GITHUB_CDN: &[&str] = &[
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "codeload.github.com",
+    ];
+    let Some(host) = host_of(url) else {
+        return false;
+    };
+    url.starts_with("https://") && (first_hop || host == first_host || GITHUB_CDN.contains(&host))
+}
+
 /// The URL a `Location` header points to, relative to `current` (absolute or host-relative
 /// only).
 pub fn redirect_target(current: &str, location: &str) -> Option<String> {
@@ -472,8 +540,16 @@ pub fn redirect_target(current: &str, location: &str) -> Option<String> {
 fn get_file(f: &FileRequest) -> FileResult {
     let run = || -> Result<u64, String> {
         let mut url = f.url.clone();
-        if !model_url_allowed(&url, true) {
-            return Err(format!("blocked (not a model source): {url}"));
+        let first_host = host_of(&url).unwrap_or_default().to_string();
+        let allowed = |u: &str, first: bool| {
+            if f.user_url {
+                user_url_allowed(u, &first_host, first)
+            } else {
+                model_url_allowed(u, first)
+            }
+        };
+        if !allowed(&url, true) {
+            return Err(format!("blocked (not an allowed download source): {url}"));
         }
         // Redirects are followed by hand, so that every hop is checked against the allowlist.
         let agent: ureq::Agent = ureq::Agent::config_builder()
@@ -493,7 +569,7 @@ fn get_file(f: &FileRequest) -> FileResult {
                     .and_then(|v| v.to_str().ok())
                     .ok_or("redirect without a Location header")?;
                 let next = redirect_target(&url, loc).ok_or("unusable redirect")?;
-                if !model_url_allowed(&next, false) {
+                if !allowed(&next, false) {
                     return Err(format!(
                         "blocked redirect to {}",
                         host_of(&next).unwrap_or("an unknown host")
@@ -578,14 +654,17 @@ fn source_agent(timeout: Duration) -> ureq::Agent {
 }
 
 #[cfg(feature = "online")]
-fn get_text(url: &str) -> Result<String, String> {
+fn get_text(url: &str, bearer: Option<&str>) -> Result<String, String> {
     if !allowed(url, None) {
         return Err(format!("blocked (not allowlisted): {url}"));
     }
-    let mut resp = source_agent(Duration::from_secs(60))
-        .get(url)
-        .call()
-        .map_err(|e| e.to_string())?;
+    let mut req = source_agent(Duration::from_secs(60)).get(url);
+    if let Some(token) = bearer {
+        req = req
+            .header("Authorization", &format!("Bearer {token}"))
+            .header("Accept", "application/vnd.github+json");
+    }
+    let mut resp = req.call().map_err(|e| e.to_string())?;
     resp.body_mut()
         .with_config()
         .limit(MAX_TEXT)
@@ -594,7 +673,7 @@ fn get_text(url: &str) -> Result<String, String> {
 }
 
 #[cfg(not(feature = "online"))]
-fn get_text(_url: &str) -> Result<String, String> {
+fn get_text(_url: &str, _bearer: Option<&str>) -> Result<String, String> {
     Err("this rosfix build has no online support (feature `online`)".into())
 }
 
@@ -633,8 +712,9 @@ fn get_tarball(_t: &TarballRequest) -> TarballResult {
 
 fn fetch_all(req: &FetchRequest) -> FetchResponse {
     let mut resp = FetchResponse::default();
-    for url in req.texts.iter().take(4) {
-        match get_text(url) {
+    // At most 12 documents per helper run (`rosfix dashboard admin` asks for 9).
+    for url in req.texts.iter().take(12) {
+        match get_text(url, bearer_for(url, req.github_token.as_ref())) {
             Ok(t) => {
                 resp.texts.insert(url.clone(), t);
             }
@@ -777,9 +857,12 @@ mod tests {
     #[test]
     fn model_download_allowlist() {
         let hf = "https://huggingface.co/SohamW11/rosfix-assist/resolve/abc123/nano.rfm";
-        let gh =
+        let gh = "https://github.com/SohamWalam11/RosFix/releases/download/v0.3.0/nano.rfm";
+        // The old repository name still redirects and is still accepted.
+        let old =
             "https://github.com/SohamWalam11/ros2-safety-lint/releases/download/v0.3.0/nano.rfm";
         assert!(model_url_allowed(hf, true) && model_url_allowed(gh, true));
+        assert!(model_url_allowed(old, true));
         // First request: only the rosfix model sources, never another repository or host.
         for bad in [
             "https://huggingface.co/someone-else/model/resolve/main/nano.rfm",

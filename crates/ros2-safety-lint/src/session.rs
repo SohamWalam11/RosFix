@@ -109,7 +109,22 @@ impl Session {
         self.last = next;
         delta
     }
+
+    /// Starts over with a new configuration (after `rosfix.toml` changed): a fresh cache and
+    /// a full analysis.
+    pub fn reconfigure(&mut self, config: Config) {
+        let opts = Options {
+            overrides: HashMap::new(),
+            previous: None,
+            ..self.opts.clone()
+        };
+        *self = Session::new(&self.root, config, opts);
+    }
 }
+
+/// Files whose changes the editor reports through `workspace/didChangeWatchedFiles`:
+/// plugins and the configuration, which are rarely open in the editor.
+const WATCHED: [&str; 3] = ["**/*.wasm", "**/*.py", "**/rosfix.toml"];
 
 // ---------------------------------------------------------------------------- --watch
 
@@ -321,6 +336,105 @@ fn code_actions(a: &Analysis, uri: &str, range: &serde_json::Value) -> Vec<serde
     actions
 }
 
+/// The loaded file at `uri`, if the analysis has it.
+fn file_at(a: &Analysis, uri: &str) -> Option<crate::source::FileId> {
+    let want = norm_path(&uri_to_path(uri)?);
+    (0..a.index.sources.files.len()).find(|&id| {
+        let f = a.index.file(id);
+        !f.abs_path.as_os_str().is_empty() && norm_path(&f.abs_path) == want
+    })
+}
+
+/// Markdown for the findings under `position` in `uri`: the rule, what it means, and links.
+/// A plugin finding (W001) shows the plugin's own rule and the link it declared.
+fn hover(a: &Analysis, uri: &str, position: &serde_json::Value) -> Option<serde_json::Value> {
+    let file = file_at(a, uri)?;
+    let line = position["line"].as_u64()? as usize + 1;
+    let col = position["character"].as_u64()? as usize + 1;
+    let f = a.index.file(file);
+    let mut parts = Vec::new();
+    for d in a.diagnostics.iter().filter(|d| d.loc.file == file) {
+        let start = f.line_col(d.loc.start);
+        let end = f.line_col(d.loc.end.max(d.loc.start));
+        // An empty span covers its whole line.
+        let inside = if start == end {
+            line == start.0
+        } else {
+            (line, col) >= start && (line, col) <= end
+        };
+        if !inside {
+            continue;
+        }
+        let mut md = match crate::agents::plugins::origin(d) {
+            Some((plugin, rule)) => format!(
+                "**{plugin}/{rule}** (W001, from plugin `{plugin}`)\n\n{}",
+                d.message
+            ),
+            None => match crate::rules::find(d.rule) {
+                Some(r) => format!(
+                    "**{}** {}: {}\n\n{}\n\n{}",
+                    r.id, r.name, r.summary, d.message, r.explanation
+                ),
+                None => format!("**{}**\n\n{}", d.rule, d.message),
+            },
+        };
+        if let Some(h) = &d.help {
+            md += &format!("\n\n{h}");
+        }
+        for (title, url) in &d.references {
+            md += &format!("\n\n[{title}]({url})");
+        }
+        if let Some((plugin, rule)) = crate::agents::plugins::origin(d) {
+            md += &format!("\n\n`rosfix plugin list --explain {plugin}/{rule}`");
+        }
+        parts.push(md);
+    }
+    if parts.is_empty() {
+        return None;
+    }
+    Some(serde_json::json!({"contents": {"kind": "markdown", "value": parts.join("\n\n---\n\n")}}))
+}
+
+/// One lens per `[[plugins]]` entry in rosfix.toml, on its `path = "…"`: how many findings
+/// it reported in the last analysis, or why it failed.
+fn code_lenses(a: &Analysis, config: &Config, uri: &str) -> Vec<serde_json::Value> {
+    let Some(file) = a.index.plugin_config_file(config) else {
+        return Vec::new();
+    };
+    if file_at(a, uri) != Some(file) {
+        return Vec::new();
+    }
+    let text = &a.index.file(file).text;
+    let mut lenses = Vec::new();
+    for spec in &config.plugins {
+        let Some(at) = text.find(&format!("\"{}\"", spec.path)) else {
+            continue;
+        };
+        let failed = format!("plugin `{}`: ", spec.name);
+        let failure = a
+            .diagnostics
+            .iter()
+            .find(|d| d.rule == "W002" && d.message.starts_with(&failed));
+        let findings = a
+            .diagnostics
+            .iter()
+            .filter(|d| crate::agents::plugins::origin(d).is_some_and(|(p, _)| p == spec.name))
+            .count();
+        let mut title = match failure {
+            Some(d) => format!("{}: {}", spec.name, &d.message[failed.len()..]),
+            None => format!("{}: {findings} finding(s)", spec.name),
+        };
+        if spec.sha256.is_none() {
+            title += " · not pinned";
+        }
+        lenses.push(serde_json::json!({
+            "range": lsp_range(a, file, at, at + spec.path.len() + 2),
+            "command": {"title": title, "command": ""},
+        }));
+    }
+    lenses
+}
+
 fn publish(s: &Session, previously: &mut Vec<String>, out: &mut impl std::io::Write) {
     let a = &s.last;
     let mut by_file: BTreeMap<String, Vec<serde_json::Value>> = BTreeMap::new();
@@ -364,26 +478,86 @@ pub fn lsp(
     let mut open: HashMap<PathBuf, String> = HashMap::new();
     let mut published = Vec::new();
     let (mut config, mut opts) = (Some(config), Some(opts));
+    let mut can_watch = false;
     while let Some(msg) = read_message(input) {
         let method = msg["method"].as_str().unwrap_or_default();
         let id = msg.get("id").cloned();
         match method {
-            "initialize" => write_message(
-                out,
-                &serde_json::json!({"jsonrpc": "2.0", "id": id, "result": {
-                    "capabilities": {
-                        "textDocumentSync": {"openClose": true, "change": 1, "save": {"includeText": false}},
-                        "codeActionProvider": {"codeActionKinds": ["quickfix"]}
-                    },
-                    "serverInfo": {"name": "rosfix", "version": env!("CARGO_PKG_VERSION")}
-                }}),
-            ),
+            "initialize" => {
+                can_watch = msg["params"]["capabilities"]["workspace"]["didChangeWatchedFiles"]
+                    ["dynamicRegistration"]
+                    .as_bool()
+                    .unwrap_or(false);
+                write_message(
+                    out,
+                    &serde_json::json!({"jsonrpc": "2.0", "id": id, "result": {
+                        "capabilities": {
+                            "textDocumentSync": {"openClose": true, "change": 1, "save": {"includeText": false}},
+                            "codeActionProvider": {"codeActionKinds": ["quickfix"]},
+                            "hoverProvider": true,
+                            "codeLensProvider": {"resolveProvider": false}
+                        },
+                        "serverInfo": {"name": "rosfix", "version": env!("CARGO_PKG_VERSION")}
+                    }}),
+                )
+            }
             "initialized" => {
+                if can_watch {
+                    let watchers: Vec<_> = WATCHED
+                        .iter()
+                        .map(|g| serde_json::json!({"globPattern": g}))
+                        .collect();
+                    write_message(
+                        out,
+                        &serde_json::json!({"jsonrpc": "2.0", "id": "rosfix-watch",
+                        "method": "client/registerCapability",
+                        "params": {"registrations": [{
+                            "id": "rosfix-watch",
+                            "method": "workspace/didChangeWatchedFiles",
+                            "registerOptions": {"watchers": watchers}
+                        }]}}),
+                    );
+                }
                 if let (Some(c), Some(o)) = (config.take(), opts.take()) {
                     let s = Session::new(root, c, o);
                     publish(&s, &mut published, out);
                     session = Some(s);
                 }
+            }
+            "workspace/didChangeWatchedFiles" => {
+                let Some(s) = session.as_mut() else { continue };
+                let changes = msg["params"]["changes"]
+                    .as_array()
+                    .cloned()
+                    .unwrap_or_default();
+                let config_changed = changes.iter().any(|c| {
+                    c["uri"]
+                        .as_str()
+                        .and_then(uri_to_path)
+                        .is_some_and(|p| p.file_name().is_some_and(|n| n == "rosfix.toml"))
+                });
+                if config_changed {
+                    match Config::load_from_dir(root) {
+                        Ok(c) => {
+                            s.reconfigure(c);
+                            if !open.is_empty() {
+                                s.reanalyze(open.clone());
+                            }
+                        }
+                        Err(e) => {
+                            // Keep the last good configuration and say why.
+                            write_message(
+                                out,
+                                &serde_json::json!({"jsonrpc": "2.0", "method": "window/showMessage",
+                                    "params": {"type": 1, "message": format!("rosfix: {e}")}}),
+                            );
+                            continue;
+                        }
+                    }
+                } else {
+                    s.reanalyze(open.clone());
+                }
+                publish(s, &mut published, out);
             }
             "textDocument/didOpen"
             | "textDocument/didChange"
@@ -427,6 +601,27 @@ pub fn lsp(
                 write_message(
                     out,
                     &serde_json::json!({"jsonrpc": "2.0", "id": id, "result": actions}),
+                );
+            }
+            "textDocument/hover" => {
+                let p = &msg["params"];
+                let result = match (&session, p["textDocument"]["uri"].as_str()) {
+                    (Some(s), Some(uri)) => hover(&s.last, uri, &p["position"]),
+                    _ => None,
+                };
+                write_message(
+                    out,
+                    &serde_json::json!({"jsonrpc": "2.0", "id": id, "result": result}),
+                );
+            }
+            "textDocument/codeLens" => {
+                let lenses = match (&session, msg["params"]["textDocument"]["uri"].as_str()) {
+                    (Some(s), Some(uri)) => code_lenses(&s.last, &s.config, uri),
+                    _ => Vec::new(),
+                };
+                write_message(
+                    out,
+                    &serde_json::json!({"jsonrpc": "2.0", "id": id, "result": lenses}),
                 );
             }
             "shutdown" => write_message(
@@ -582,5 +777,181 @@ mod tests {
             .next()
             .unwrap();
         assert_eq!(edits[0]["newText"], "ros__parameters");
+    }
+
+    #[test]
+    fn lsp_watches_plugins_and_reloads_the_config() {
+        let d = ws();
+        let yaml = d.path().join("p/config/a.yaml");
+        let uri = path_to_uri(&yaml);
+        // Read only when the editor reports the change: the session starts with defaults.
+        std::fs::write(
+            d.path().join("rosfix.toml"),
+            "[rules]
+P002 = \"off\"
+",
+        )
+        .unwrap();
+        let toml_uri = path_to_uri(&d.path().join("rosfix.toml"));
+        let caps = serde_json::json!({"workspace": {"didChangeWatchedFiles": {"dynamicRegistration": true}}});
+        let msgs = [
+            serde_json::json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"capabilities": caps}}),
+            serde_json::json!({"jsonrpc": "2.0", "method": "initialized", "params": {}}),
+            serde_json::json!({"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": uri, "text": BAD}}}),
+            serde_json::json!({"jsonrpc": "2.0", "method": "workspace/didChangeWatchedFiles", "params": {"changes": [{"uri": toml_uri, "type": 2}]}}),
+            serde_json::json!({"jsonrpc": "2.0", "method": "exit"}),
+        ];
+        let mut input = Vec::new();
+        for m in &msgs {
+            let b = m.to_string();
+            input.extend(format!("Content-Length: {}\r\n\r\n{b}", b.len()).into_bytes());
+        }
+        let mut out = Vec::new();
+        lsp(
+            d.path(),
+            Config::default(),
+            Options::default(),
+            &mut std::io::Cursor::new(input),
+            &mut out,
+        );
+        let mut cursor = std::io::Cursor::new(out);
+        let mut sent = Vec::new();
+        while let Some(m) = read_message(&mut cursor) {
+            sent.push(m);
+        }
+        let register = sent
+            .iter()
+            .find(|m| m["method"] == "client/registerCapability")
+            .expect("watchers registered");
+        let globs =
+            register["params"]["registrations"][0]["registerOptions"]["watchers"].to_string();
+        assert!(
+            globs.contains("**/*.wasm") && globs.contains("**/rosfix.toml"),
+            "{globs}"
+        );
+        let for_yaml: Vec<&serde_json::Value> = sent
+            .iter()
+            .filter(|m| m["method"] == "textDocument/publishDiagnostics")
+            .filter(|m| {
+                m["params"]["uri"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_lowercase()
+                    == uri.to_lowercase()
+            })
+            .collect();
+        let codes = |m: &serde_json::Value| m["params"]["diagnostics"].to_string();
+        assert!(
+            for_yaml.iter().any(|m| codes(m).contains("P002")),
+            "{sent:#?}"
+        );
+        // After the reload P002 is off; the unsaved buffer is still analysed.
+        let last = for_yaml.last().unwrap();
+        assert!(!codes(last).contains("P002"), "{last:#}");
+    }
+
+    /// Runs the server on `msgs` (after initialize/initialized) and returns what it sent.
+    fn exchange(dir: &Path, config: Config, msgs: &[serde_json::Value]) -> Vec<serde_json::Value> {
+        let mut input = Vec::new();
+        let start = [
+            serde_json::json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}),
+            serde_json::json!({"jsonrpc": "2.0", "method": "initialized", "params": {}}),
+        ];
+        for m in start.iter().chain(msgs) {
+            let b = m.to_string();
+            input.extend(format!("Content-Length: {}\r\n\r\n{b}", b.len()).into_bytes());
+        }
+        let mut out = Vec::new();
+        lsp(
+            dir,
+            config,
+            Options::default(),
+            &mut std::io::Cursor::new(input),
+            &mut out,
+        );
+        let mut cursor = std::io::Cursor::new(out);
+        std::iter::from_fn(|| read_message(&mut cursor)).collect()
+    }
+
+    fn reply(sent: &[serde_json::Value], id: u64) -> &serde_json::Value {
+        &sent
+            .iter()
+            .find(|m| m["id"] == id)
+            .unwrap_or_else(|| panic!("no reply {id}: {sent:#?}"))["result"]
+    }
+
+    #[test]
+    fn lsp_hover_explains_the_finding_under_the_cursor() {
+        let d = ws();
+        let uri = path_to_uri(&d.path().join("p/config/a.yaml"));
+        let at = |line, character| serde_json::json!({"textDocument": {"uri": uri}, "position": {"line": line, "character": character}});
+        let sent = exchange(
+            d.path(),
+            Config::default(),
+            &[
+                serde_json::json!({"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": uri, "text": BAD}}}),
+                serde_json::json!({"jsonrpc": "2.0", "id": 5, "method": "textDocument/hover", "params": at(4, 4)}),
+                serde_json::json!({"jsonrpc": "2.0", "id": 6, "method": "textDocument/hover", "params": at(0, 0)}),
+            ],
+        );
+        assert!(sent[0]["result"]["capabilities"]["hoverProvider"] == true);
+        let md = reply(&sent, 5)["contents"]["value"]
+            .as_str()
+            .unwrap_or_default();
+        let rule = crate::rules::find("P002").unwrap();
+        assert!(
+            md.starts_with("**P002**") && md.contains(rule.summary),
+            "{md}"
+        );
+        assert!(reply(&sent, 6).is_null());
+    }
+
+    #[cfg(feature = "plugins")]
+    #[test]
+    fn lsp_code_lenses_show_each_plugins_last_run() {
+        let d = ws();
+        let out = r#"{"findings":[]}"#;
+        let escaped: String = out.bytes().map(|b| format!("\\{b:02x}")).collect();
+        let ok = format!(
+            r#"(module
+  (import "wasi_snapshot_preview1" "fd_write" (func $w (param i32 i32 i32 i32) (result i32)))
+  (memory (export "memory") 1)
+  (data (i32.const 1024) "{escaped}")
+  (func (export "_start")
+    (i32.store (i32.const 0) (i32.const 1024))
+    (i32.store (i32.const 4) (i32.const {}))
+    (drop (call $w (i32.const 1) (i32.const 0) (i32.const 1) (i32.const 8)))))"#,
+            out.len()
+        );
+        std::fs::create_dir_all(d.path().join("tools")).unwrap();
+        std::fs::write(d.path().join("tools/ok.wat"), ok).unwrap();
+        std::fs::write(
+            d.path().join("tools/bad.wat"),
+            "(module (func (export \"_start\") unreachable))",
+        )
+        .unwrap();
+        std::fs::write(
+            d.path().join("rosfix.toml"),
+            "[[plugins]]\npath = \"tools/ok.wat\"\n\n[[plugins]]\npath = \"tools/bad.wat\"\n",
+        )
+        .unwrap();
+        let config = Config::load_from_dir(d.path()).unwrap();
+        let uri = path_to_uri(&d.path().join("rosfix.toml"));
+        let sent = exchange(
+            d.path(),
+            config,
+            &[
+                serde_json::json!({"jsonrpc": "2.0", "id": 5, "method": "textDocument/codeLens", "params": {"textDocument": {"uri": uri}}}),
+            ],
+        );
+        let lenses = reply(&sent, 5).as_array().cloned().unwrap_or_default();
+        let titles: Vec<&str> = lenses
+            .iter()
+            .map(|l| l["command"]["title"].as_str().unwrap())
+            .collect();
+        assert_eq!(titles.len(), 2, "{sent:#?}");
+        assert_eq!(titles[0], "ok: 0 finding(s) · not pinned");
+        assert!(titles[1].starts_with("bad: crashed"), "{titles:?}");
+        assert_eq!(lenses[1]["range"]["start"]["line"], 4);
     }
 }

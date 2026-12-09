@@ -1,7 +1,9 @@
 # rosfix agents
 
-rosfix has **21 agents** (128 rules): 20, one per problem area, plus `core`, which reports files
-it could not parse (`rosfix rules` lists them). Not every agent is described in detail below. This page explains how they are triggered, what each one reads and reports, and how
+rosfix has **23 agents** (132 rules): 20, one per problem area, plus `core`, which reports files
+it could not parse, `custom`, which checks the `[[custom_rules]]` written in rosfix.toml, and
+`plugins`, which runs WebAssembly rule plugins configured in rosfix.toml (both in
+[PLUGINS.md](PLUGINS.md)). `rosfix rules` lists the rules. Not every agent is described in detail below. This page explains how they are triggered, what each one reads and reports, and how
 they are tested.
 
 ## How agents are triggered

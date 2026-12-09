@@ -5,10 +5,16 @@
 //! launch graph, and the [`agents`] (one per problem domain) read facts + graph to
 //! produce [`diag::Diagnostic`]s. [`fix`] verifies and applies safe fixes.
 
+/// The version of this rosfix library.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
 pub mod agents;
 pub mod assist;
 pub mod catalog;
 pub mod config;
+pub mod dashboard;
+pub mod dashboard_admin;
+pub mod dashboard_web;
 pub mod diag;
 pub mod diff;
 pub mod docs;
@@ -18,6 +24,7 @@ pub mod extract;
 pub mod facts;
 pub mod fetch;
 pub mod fix;
+pub mod history;
 pub mod html;
 pub mod init;
 pub mod installed;
@@ -26,6 +33,9 @@ pub mod live;
 pub mod migrate;
 pub mod nodl;
 pub mod pack;
+pub mod plugin_kit;
+pub mod plugin_manage;
+pub mod plugin_runtime;
 pub mod policy;
 pub mod report;
 pub mod resolve;

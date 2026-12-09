@@ -51,7 +51,7 @@ const TOPICS: &[(&str, &str, Option<&str>)] = &[
     ),
     (
         "doctor",
-        "checking the shell's ROS 2 environment",
+        "checking rosfix, Docker/colcon/rosdep and the shell's ROS 2 environment",
         Some(include_str!("../docs/doctor.md")),
     ),
     (
@@ -111,6 +111,11 @@ const TOPICS: &[(&str, &str, Option<&str>)] = &[
 /// The topic names, for completion in `rosfix shell`.
 pub fn topic_names() -> impl Iterator<Item = &'static str> {
     TOPICS.iter().map(|t| t.0).chain(["all"])
+}
+
+/// Every topic with its one-line description, in manual order (for the website).
+pub fn topics() -> impl Iterator<Item = (&'static str, &'static str)> {
+    TOPICS.iter().map(|t| (t.0, t.1))
 }
 
 fn index() -> String {
@@ -272,6 +277,7 @@ mod tests {
             "check-bag",
             "policy",
             "status",
+            "dashboard",
             "docs",
             "model list",
             "model pull",

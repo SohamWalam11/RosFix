@@ -1,0 +1,85 @@
+name: Website
+
+# Builds the website (site/) and publishes it to GitHub Pages: on changes to the site or
+# the tool on main, when a release is published (new downloads), and on demand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "crates/ros2-safety-lint/**"
+      - "crates/rosfix-model/**"
+      - "scripts/build_site.sh"
+      - "scripts/site_releases.py"
+      - ".github/workflows/site.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags: rule counts and changes per version
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1, wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            site -> target
+      - name: Install trunk and wasm-opt
+        run: |
+          curl -sSfL https://github.com/trunk-rs/trunk/releases/download/v0.22.2/trunk-x86_64-unknown-linux-gnu.tar.gz \
+            | tar -xz -C /usr/local/bin trunk
+          sudo apt-get update -qq && sudo apt-get install -y -qq binaryen
+          trunk --version && wasm-opt --version
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JOBS: "4"
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
+        run: bash scripts/build_site.sh
+      # Static pages that are not part of the app go into site/dist here (for example the
+      # report page of `rosfix dashboard` under site/dist/report/); Pages serves real files
+      # before the 404.html fallback, so the app never sees those paths.
+      - name: Report page for `rosfix dashboard --web`
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
+          ROSFIX_NO_HISTORY: "1"
+        # The page without data: it reads the user's data from the URL after `#` in the
+        # browser, so the site never receives it. It makes no requests of its own.
+        run: |
+          cargo build --release --locked -p rosfix --bin rosfix
+          mkdir -p site/dist/report
+          target/release/rosfix dashboard --template -o site/dist/report/index.html
+          if grep -Eq 'https?://[^"'"'"' ]*(cdn|googleapis|unpkg|jsdelivr)' site/dist/report/index.html; then
+            echo "the report page must not load anything from other hosts" >&2
+            exit 1
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

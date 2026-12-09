@@ -1,12 +1,12 @@
 # rosfix
 
-[![CI](https://github.com/SohamWalam11/ros2-safety-lint/actions/workflows/ci.yml/badge.svg)](https://github.com/SohamWalam11/ros2-safety-lint/actions/workflows/ci.yml)
+[![CI](https://github.com/SohamWalam11/RosFix/actions/workflows/ci.yml/badge.svg)](https://github.com/SohamWalam11/RosFix/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/rosfix.svg)](https://crates.io/crates/rosfix)
 [![PyPI](https://img.shields.io/pypi/v/rosfix.svg)](https://pypi.org/project/rosfix/)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-rosfix--assist-yellow)](https://huggingface.co/SohamW11/rosfix-assist)
 [![License: MIT/Apache-2.0](https://img.shields.io/badge/License-MIT%2FApache--2.0-blue.svg)](#license)
 
-**A static checker for the ROS 2 misconfigurations that fail silently.**
+rosfix is a static checker for ROS 2 misconfigurations that fail silently.
 
 ROS 2 configuration is spread over launch files, parameter YAML, C++/Python nodes,
 `package.xml`/CMake/`setup.py`, URDF/xacro, controller, Nav2, MoveIt and ros_gz_bridge configs.
@@ -14,17 +14,19 @@ Many mistakes in that spread are never reported at runtime: a parameter under th
 is simply dropped, a remap that matches nothing does nothing, a RELIABLE subscriber never hears a
 BEST_EFFORT publisher.
 
-rosfix reads the whole workspace, **resolves the launch graph** the way ROS 2 would (namespaces,
+rosfix reads the whole workspace, resolves the launch graph the way ROS 2 would (namespaces,
 remaps, launch arguments, includes, parameter-file matching), links every launched node to its
 source code, and reports what will not work, before you run anything.
 
-- **No ROS installation needed.** Runs on Linux, macOS and Windows; uses your installed ROS 2
+- It runs on Linux, macOS and Windows without a ROS installation, and uses your installed ROS 2
   when a shell is sourced.
-- **Small and frugal.** Single-threaded by default, typically 10–50 MB of RAM, no GPU.
-- **Silent when unsure.** Facts it cannot resolve statically turn dependent checks off instead
-  of producing guesses.
-- **Verified fixes.** Every automatic fix is re-checked against the whole workspace before a
-  file is written.
+- It is single-threaded by default and typically uses 10–50 MB of RAM. It needs no GPU.
+- Facts it cannot resolve statically turn the dependent checks off, so it does not guess.
+- Every automatic fix is re-checked against the whole workspace before a file is written.
+
+The website, [sohamwalam11.github.io/RosFix](https://sohamwalam11.github.io/RosFix/), runs
+rosfix in the browser (your files stay in the tab), lists every rule, holds the manual, and
+links every published version.
 
 ## Install
 
@@ -33,12 +35,12 @@ source code, and reports what will not work, before you run anything.
 | PyPI (adds `ros2 rosfix`) | `pip install rosfix` |
 | crates.io (Rust 1.88+) | `cargo install rosfix` |
 | Docker | `docker run --rm -v "$PWD:/ws" ghcr.io/sohamwalam11/rosfix:jazzy-lite /ws` |
-| Prebuilt binaries | [GitHub releases](https://github.com/SohamWalam11/ros2-safety-lint/releases) (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64; about 15 MB) |
+| Prebuilt binaries | [GitHub releases](https://github.com/SohamWalam11/RosFix/releases) (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64; about 15 MB) |
 
 Docker images exist for `humble`, `jazzy` and `kilted` (`ghcr.io/sohamwalam11/rosfix:<distro>-lite`,
-or `:v0.2.6-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
+or `:v0.2.8-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
 ranker and knowledge packs built in. More in the
-[install guide](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/crates/ros2-safety-lint/docs/install.md).
+[install guide](https://github.com/SohamWalam11/RosFix/blob/main/crates/ros2-safety-lint/docs/install.md).
 
 ## Quick start
 
@@ -61,37 +63,40 @@ error.
 
 ## What it checks
 
-128 rules in 21 agents (20 domain agents, plus `core`, which reports files it could not parse):
+132 rules in 23 agents: 20 domain agents, `plugins` and `custom` (rule plugins and team rules
+in `rosfix.toml`), plus `core`, which reports files it could not parse:
 
 | Agent | Rules | Example |
 |---|---|---|
-| **params** | P001–P010 | YAML key `controller_server` while the node runs as `/robot1/controller_server`; `max_velocty` (typo) not declared by the node; `max_vel: 1` for a `double` (crashes at startup); missing `ros__parameters`; value outside a declared range; parameter renamed between distributions; two parameters that contradict each other; `get_parameter` of a name never declared; `declare_parameter` inside a callback. |
-| **topics** | T001–T006 | Subscriber on `/scan` while the publisher is on `/robot1/scan`; remap of a name the node never uses; one topic with two message types; a name rcl rejects at startup (`2d_scan`, `cmd-vel`). |
-| **executor** | E001–E004 | Synchronous service call / future wait / spin inside a callback that shares the callback group (or a single-threaded executor) with the response, which deadlocks; sleep in a callback; subscription, timer or parameter callback whose returned handle is discarded, so its callback never runs; two launched nodes whose callbacks call each other's services synchronously, so both wait forever. |
-| **control** | C001–C013 | Controller joint not in any `<ros2_control>` block; velocity controller on a position-only joint; controller type typo; `<ros2_control>` joint missing from the URDF; spawned controller never defined; `update_rate` the controller manager cannot run; spawner `-c` naming no manager; `robot_description` parameter the Jazzy manager ignores; old `mimic` parameter. |
-| **packaging** | L001–L013 | Launch file starts an executable the package does not build/install; dependency used but not in `package.xml`; `setup.cfg` without `install_scripts`; `launch/` never installed; dependency `rosdep` cannot resolve; `install()` of a path that does not exist; Python subpackage missing from `setup.py`; `camera_info_url` without a scheme or with a missing file. |
-| **launch** | A001–A007 | `$(var x)` never declared; declared argument never used; two nodes with the same fully qualified name; xacro `robot_description` without `ParameterValue(..., value_type=str)`, parsed as YAML; `LoadComposableNodes` into a container that does not exist; `ExecuteProcess(cmd=['ros2 run a b'])`; `Command(['xacro', path])` without a space. |
-| **simtime** | S001–S005 | Some nodes on simulated time, others on wall time; simulator launched but a node not using `/clock`; a sim-time node stamping messages with `rclcpp::Clock().now()` or `time.time()`, or storing `now()` (still 0) in its constructor. |
-| **qos** | Q001–Q006 | RELIABLE subscription on a BEST_EFFORT publisher (incl. RViz displays); TRANSIENT_LOCAL subscription on a VOLATILE publisher; `qos_overrides` in YAML for an endpoint that does not accept overrides (silently ignored); KEEP_ALL or depth-0 QoS in a node with intra-process communication. |
-| **nav2** | N001–N006, N008–N011 | Plugin listed without a section; plugin type typo; frame not in the URDF; degenerate footprint; inflation radius smaller than the robot; plugin renamed between distributions; unknown behavior-tree node; map YAML whose image is missing. |
-| **lifecycle** | M001–M003 | Lifecycle node no manager activates; manager lists a node that does not exist; `on_activate` override that never activates the publishers. |
-| **tf** | F001–F008 | Frame with two parents; bad `static_transform_publisher` arguments; leading slash in a lookup; cycle in the static tree; `odom` → `base_link` from both robot_localization and diff_drive_controller; TransformListener in a callback or a dying local; `lookupTransform(…, now())` without a timeout. |
-| **network** | D001–D005 | Invalid `ROS_DOMAIN_ID`; unknown `RMW_IMPLEMENTATION`; missing DDS profile file; deprecated `ROS_LOCALHOST_ONLY`; invalid Zenoh setting. |
-| **security** | X001–X006 | Unauthenticated participants allowed; `<default>ALLOW`; wildcard grants; expired permissions; unknown enclave; node publishing a topic its SROS2 policy denies. |
-| **moveit** | V001–V006 | `kinematics.yaml` group not in the SRDF; integer joint limit; SRDF names a joint the URDF lacks; MoveIt controller no ros2_control config defines; Humble-style `planning_plugin` on Jazzy. |
-| **urdf** | U001–U006 | Element urdfdom rejects; impossible inertia; missing `package://` mesh; empty joint-limit range; `<gazebo reference>` to no link; simulator plugin that does not exist on Jazzy. |
-| **gzbridge** | G001–G005 | ROS/Gazebo type pair `ros_gz_bridge` cannot convert; malformed bridge argument or YAML entry; one-way bridge pointing the wrong way. |
-| **ros1** | O001–O003 | ROS 1 launch file, `ros/ros.h` include or catkin package left in a ROS 2 workspace. |
-| **interfaces** | I001–I002 | `.msg` field `myField` (ROS 2 needs `my_field`); bare `Header` instead of `std_msgs/Header`; `.srv` separator `--- ` with a trailing space. |
-| **api** | K001–K006 | `shared_from_this()` in a constructor; rclpy service callback that never returns the response; action goal never finished, or cancel always rejected; rclpy publisher without QoS; zero-period timer. |
-| **localization** | H001–H003 | robot_localization `*_config` list that is not 15 entries; AMCL/slam_toolbox on a default `base_footprint` the URDF lacks; slam_toolbox `map_start_pose` that is not `[x, y, theta]`. |
+| `params` | P001–P010 | YAML key `controller_server` while the node runs as `/robot1/controller_server`; `max_velocty` (typo) not declared by the node; `max_vel: 1` for a `double` (crashes at startup); missing `ros__parameters`; value outside a declared range; parameter renamed between distributions; two parameters that contradict each other; `get_parameter` of a name never declared; `declare_parameter` inside a callback. |
+| `topics` | T001–T006 | Subscriber on `/scan` while the publisher is on `/robot1/scan`; remap of a name the node never uses; one topic with two message types; a name rcl rejects at startup (`2d_scan`, `cmd-vel`). |
+| `executor` | E001–E004 | Synchronous service call / future wait / spin inside a callback that shares the callback group (or a single-threaded executor) with the response, which deadlocks; sleep in a callback; subscription, timer or parameter callback whose returned handle is discarded, so its callback never runs; two launched nodes whose callbacks call each other's services synchronously, so both wait forever. |
+| `control` | C001–C013 | Controller joint not in any `<ros2_control>` block; velocity controller on a position-only joint; controller type typo; `<ros2_control>` joint missing from the URDF; spawned controller never defined; `update_rate` the controller manager cannot run; spawner `-c` naming no manager; `robot_description` parameter the Jazzy manager ignores; old `mimic` parameter. |
+| `packaging` | L001–L013 | Launch file starts an executable the package does not build/install; dependency used but not in `package.xml`; `setup.cfg` without `install_scripts`; `launch/` never installed; dependency `rosdep` cannot resolve; `install()` of a path that does not exist; Python subpackage missing from `setup.py`; `camera_info_url` without a scheme or with a missing file. |
+| `launch` | A001–A007 | `$(var x)` never declared; declared argument never used; two nodes with the same fully qualified name; xacro `robot_description` without `ParameterValue(..., value_type=str)`, parsed as YAML; `LoadComposableNodes` into a container that does not exist; `ExecuteProcess(cmd=['ros2 run a b'])`; `Command(['xacro', path])` without a space. |
+| `simtime` | S001–S005 | Some nodes on simulated time, others on wall time; simulator launched but a node not using `/clock`; a sim-time node stamping messages with `rclcpp::Clock().now()` or `time.time()`, or storing `now()` (still 0) in its constructor. |
+| `qos` | Q001–Q006 | RELIABLE subscription on a BEST_EFFORT publisher (incl. RViz displays); TRANSIENT_LOCAL subscription on a VOLATILE publisher; `qos_overrides` in YAML for an endpoint that does not accept overrides (silently ignored); KEEP_ALL or depth-0 QoS in a node with intra-process communication. |
+| `nav2` | N001–N006, N008–N011 | Plugin listed without a section; plugin type typo; frame not in the URDF; degenerate footprint; inflation radius smaller than the robot; plugin renamed between distributions; unknown behavior-tree node; map YAML whose image is missing. |
+| `lifecycle` | M001–M003 | Lifecycle node no manager activates; manager lists a node that does not exist; `on_activate` override that never activates the publishers. |
+| `tf` | F001–F008 | Frame with two parents; bad `static_transform_publisher` arguments; leading slash in a lookup; cycle in the static tree; `odom` → `base_link` from both robot_localization and diff_drive_controller; TransformListener in a callback or a dying local; `lookupTransform(…, now())` without a timeout. |
+| `network` | D001–D005 | Invalid `ROS_DOMAIN_ID`; unknown `RMW_IMPLEMENTATION`; missing DDS profile file; deprecated `ROS_LOCALHOST_ONLY`; invalid Zenoh setting. |
+| `security` | X001–X006 | Unauthenticated participants allowed; `<default>ALLOW`; wildcard grants; expired permissions; unknown enclave; node publishing a topic its SROS2 policy denies. |
+| `moveit` | V001–V006 | `kinematics.yaml` group not in the SRDF; integer joint limit; SRDF names a joint the URDF lacks; MoveIt controller no ros2_control config defines; Humble-style `planning_plugin` on Jazzy. |
+| `urdf` | U001–U006 | Element urdfdom rejects; impossible inertia; missing `package://` mesh; empty joint-limit range; `<gazebo reference>` to no link; simulator plugin that does not exist on Jazzy. |
+| `gzbridge` | G001–G005 | ROS/Gazebo type pair `ros_gz_bridge` cannot convert; malformed bridge argument or YAML entry; one-way bridge pointing the wrong way. |
+| `ros1` | O001–O003 | ROS 1 launch file, `ros/ros.h` include or catkin package left in a ROS 2 workspace. |
+| `interfaces` | I001–I002 | `.msg` field `myField` (ROS 2 needs `my_field`); bare `Header` instead of `std_msgs/Header`; `.srv` separator `--- ` with a trailing space. |
+| `api` | K001–K006 | `shared_from_this()` in a constructor; rclpy service callback that never returns the response; action goal never finished, or cancel always rejected; rclpy publisher without QoS; zero-period timer. |
+| `localization` | H001–H003 | robot_localization `*_config` list that is not 15 entries; AMCL/slam_toolbox on a default `base_footprint` the URDF lacks; slam_toolbox `map_start_pose` that is not `[x, y, theta]`. |
+| `plugins` | W001–W003 | A finding from a rule plugin; a plugin that fails or hits a limit; a plugin's debug lines (off by default). |
+| `custom` | W004 | A team rule written in `rosfix.toml`, such as a node that must set `use_sim_time`. |
 
 `rosfix rules` lists all rules; `rosfix explain P001` explains one and lists research papers
 on that class of problem, with DOIs.
 
-**When rosfix cannot know, it stays silent.** Facts that cannot be resolved statically (dynamic
-launch code, parameters declared by plugins, external packages) are tracked explicitly and turn
-the dependent checks off instead of guessing. `rosfix graph` shows exactly what was understood.
+Facts that cannot be resolved statically (dynamic launch code, parameters declared by plugins,
+external packages) are tracked, and the checks that depend on them stay silent.
+`rosfix graph` shows what rosfix understood.
 
 ## Works with your installed ROS
 
@@ -100,7 +105,7 @@ packages, their executables, pluginlib plugins and rclcpp components, and the la
 files of packages your launch files include.
 
 For nodes from installed packages (Nav2, ros2_controllers, robot_state_publisher, slam_toolbox,
-robot_localization, …) it uses a built-in **knowledge pack** per distribution (Humble, Jazzy,
+robot_localization, …) it uses a built-in knowledge pack per distribution (Humble, Jazzy,
 Kilted; Rolling uses the newest), extracted from their source. So `controller_frequency: 20` for
 Nav2's controller server is reported as a startup crash without Nav2's source on your machine.
 
@@ -128,7 +133,8 @@ rosfix why amcl -p laser_max_range             # where a node's parameter comes 
 rosfix diff sim.launch.py robot.launch.py      # nodes, parameters and remaps that differ between two setups
 rosfix fix --patch-dir patches/                # one patch + commit message per package, for upstream PRs
 rosfix migrate --to kilted                     # what breaks on another ROS distribution
-rosfix doctor                                  # check this shell's ROS 2 / middleware setup (DDS, Zenoh)
+rosfix doctor                                  # version, packs, Docker/colcon/rosdep, and this shell's ROS 2 setup
+rosfix doctor --online                         # ... and whether a newer rosfix is out
 rosfix triage launch.log                       # explain errors in a failed launch log
 rosfix init                                    # write rosfix.toml and a GitHub workflow
 rosfix status                                  # what each agent checked, found, and what limits it
@@ -139,30 +145,34 @@ rosfix docs                                    # the full manual, built into the
 
 The original flags (`rosfix --fix --write`, `--print-graph`, `--list-rules`, …) keep working.
 The full command reference is in the
-[manual](https://github.com/SohamWalam11/ros2-safety-lint/tree/main/crates/ros2-safety-lint/docs)
+[manual](https://github.com/SohamWalam11/RosFix/tree/main/crates/ros2-safety-lint/docs)
 and in `rosfix docs`.
 
 ### Editors
 
-`rosfix lsp` is a language server: findings as you type, fixes as quick fixes. A
-[VS Code extension](https://github.com/SohamWalam11/ros2-safety-lint/tree/main/editors/vscode)
+`rosfix lsp` is a language server: findings as you type, fixes as quick fixes, and an
+explanation of the rule on hover. A
+[VS Code extension](https://github.com/SohamWalam11/RosFix/tree/main/editors/vscode)
 wraps it.
 
 ### GitHub Actions
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: SohamWalam11/ros2-safety-lint@v0.2.6
+- uses: SohamWalam11/RosFix@v0.2.6
   with:
     path: src
     distro: jazzy
     fail-on: error
     pr-suggestions: "true"   # verified fixes as one-click suggestions on pull requests
+    plugins: "true"          # fetch `extends`, install the Python runtime, cache plugin results
 ```
 
-The action downloads the checksum-verified release binary and uploads SARIF to code scanning. To
+The action downloads the checksum-verified release binary and uploads SARIF to code scanning.
+Each rule links its section of [docs/RULES.md](docs/RULES.md); each plugin rule is its own
+code scanning rule, linked where the plugin says. To
 install from crates.io instead, copy the
-[workflow template](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/.github/workflows/ros2-safety-lint-template.yml).
+[workflow template](https://github.com/SohamWalam11/RosFix/blob/main/.github/workflows/ros2-safety-lint-template.yml).
 
 ### Configuration (`rosfix.toml`)
 
@@ -185,12 +195,69 @@ the same or previous line: `# rosfix: ignore[P003]` (also `//` and `<!-- -->`). 
 an existing codebase, run `--write-baseline rosfix-baseline.json` once and
 `--baseline rosfix-baseline.json` afterwards: only new findings are reported.
 
+To share one configuration across repositories, list the shared files in `extends`. They are
+applied in order, before the workspace's own settings:
+
+```toml
+extends = [
+  "../shared/rosfix.toml",                           # a path: a monorepo or git submodule
+  "github:my-org/rosfix-config@v3/rosfix.toml",      # or a file in a repository (or https://)
+]
+```
+
+Tables merge key by key and the workspace wins; `ignore`, `external_topics`,
+`custom_rules` and `plugins` add up. Remote files are downloaded only by
+`rosfix config fetch` (run it again to pick up changes; a fixed tag such as `@v3` keeps
+everyone on the same version), so analysis stays offline. A remote file cannot list
+plugins. `rosfix config show` prints the configuration in effect.
+
+### Your own rules
+
+Simple team rules need no code. Write them in rosfix.toml; findings are W004:
+
+```toml
+[[custom_rules]]
+id = "sim-time"
+node_requires_param = "use_sim_time"     # also: pattern, node_forbids_param, topic_name,
+                                         #       node_name, package_requires
+```
+
+For anything more, use rule plugins: WebAssembly modules, or plain Python rule files.
+Release binaries run them; a `cargo install` build needs `--features plugins` (Rust 1.97+).
+
+```text
+rosfix plugin search naming          # the plugin catalog
+rosfix plugin add topic-naming       # download, pin by SHA-256, add to rosfix.toml
+rosfix plugin list                   # does each plugin run? findings, time, fuel
+rosfix plugin update                 # fetch new versions, re-pin them
+rosfix plugin new my-rule --lang python --template params   # write your own
+rosfix plugin test . tests/fixture --watch                  # check it against `# expect:` markers
+```
+
+Each plugin runs in a sandbox ([hostbound](https://crates.io/crates/hostbound)) with no file,
+network or environment access, and with limits on fuel, time and memory. It reads the
+workspace files as JSON on stdin and writes findings to stdout.
+- Findings are reported as W001.
+- A plugin that fails or hits a limit is reported as W002, at its entry in rosfix.toml,
+  with the line that fixes it.
+- Debug lines from a plugin are W003 (off by default).
+
+Plugin fixes are shown as suggestions. They are written only when the plugin's entry sets
+`allow_fixes = true`, and then only after the same verification rosfix's own fixes get.
+Plugins are written with the `rosfix-plugin` SDK, in Rust
+([crates/rosfix-plugin](crates/rosfix-plugin)), Python ([sdk/python](sdk/python)) or
+JavaScript/TypeScript ([sdk/js](sdk/js)).
+
+See [docs/PLUGINS.md](docs/PLUGINS.md) for custom rules, the plugin commands, the protocol
+and a cookbook of ten common rules, and [examples/plugins](examples/plugins) for working
+plugins.
+
 ## Fixes
 
 ### Automatic fixes
 
 Only local, mechanical fixes are automatic (e.g. `1` → `1.0`, renaming a misspelled key, adding a
-`<depend>`, installing `launch/`). Every candidate fix is applied **in memory**, the whole
+`<depend>`, installing `launch/`). Every candidate fix is applied in memory, the whole
 workspace is re-analysed, and the fix is kept only if its finding disappears and no new error
 appears. Files are then written atomically. Everything else is shown as a suggestion.
 
@@ -205,26 +272,31 @@ with your local `colcon`. Fixes that break a build that worked are not written.
 Some findings have no mechanical fix, e.g. a parameter written as `max_lin_vel` when the node
 declares `max_linear_velocity`. Each such finding carries the closed set of valid values rosfix
 knows (declared parameters, `<ros2_control>` joints, URDF frames, executables, enclaves).
-`--assist` picks one of them with a **built-in learned ranker**: 16 string features per option
+`--assist` picks one of them with a built-in learned ranker: 16 string features per option
 (edit distances, n-gram overlap, abbreviation and word-prefix coverage, …) scored by a tiny neural
 network. It has 289 weights and 32 normalisation constants (about 1.3 KB), compiled into the
 binary, and needs no model files, ML runtime, GPU or network. It scores a finding in microseconds.
 
-It is evaluated on held-out packages **and** names: a test case is dropped if its name also occurs
-in training, because packages share many names. On the shipped model's held-out cases it picks the
-right value in 69.5% of cases against 54.1% for plain lexical ranking, and makes 7 wrong picks in
-1,791 cases against 30. It also abstains when none of the options is the intended one (for
-example a remap of a name the node never uses).
+It is trained on 16,456 misspellings of names from the knowledge packs and 10,874
+real-context cases: names in launch and parameter files of 1,462 public ROS 2 repositories,
+misspelled the same way, with the options rosfix offers at that place. The mistakes are
+generated, not collected from users. It is
+evaluated on held-out packages and names: a test case is dropped if its name also occurs in
+training, because packages share many names. It also abstains when none of the options is the
+intended one (for example a remap of a name the node never uses).
 
-| held-out (shipped model) | cases | lexical: correct / abstain / wrong | learned: correct / abstain / wrong |
+Over 5 package folds (9,547 held-out cases, synthetic and real) it picks the right value 6,438
+times against 4,171 for plain lexical ranking, and makes 50 wrong picks against 54. On the shipped
+model's own held-out cases it is right 1,471 times against 1,118, with 4 wrong picks instead of 14.
+Fold 1 remains its weak spot, with more wrong picks than lexical ranking (1.8% vs 1.1%).
+
+| held-out (shipped model, fold 0) | cases | lexical: correct / abstain / wrong | learned: correct / abstain / wrong |
 |---|---:|---|---|
-| right answer offered | 1,062 | 575 / 482 / 5 | **738** / 322 / **2** |
-| right answer absent (any pick is wrong) | 729 | 0 / 704 / 25 | 0 / **724** / **5** |
+| right answer offered | 2,161 | 1,118 / 1,042 / 1 | **1,471** / 689 / **1** |
+| right answer absent (any pick is wrong) | 679 | 0 / 666 / 13 | 0 / **676** / **3** |
 
-Over 5 package folds (3,005 held-out cases) it is correct 43.2% of the time against 26.7% and
-makes 48 wrong picks against 59. It is correct more often in every fold, but in 3 of the 5 folds
-it makes slightly more wrong picks than lexical ranking. On the mutation benchmark below it fixed
-all 28 misspelled executable names (lexical: 12).
+The previous model (trained on synthetic cases only) fixed all 28 misspelled executable names of
+the mutation benchmark below (lexical: 12); that benchmark has not been re-run with this one.
 
 The assistant only chooses among real options, never invents text, and abstains unless there is a
 clear winner. Every choice is verified by re-analysis. Because verification cannot prove intent,
@@ -232,7 +304,7 @@ assisted fixes are written only with `--fix --write --accept-assist`.
 
 Weights and model card: [SohamW11/rosfix-assist](https://huggingface.co/SohamW11/rosfix-assist).
 Training and evaluation:
-[training/README.md](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/training/README.md).
+[training/README.md](https://github.com/SohamWalam11/RosFix/blob/main/training/README.md).
 
 #### Larger assist models (in development)
 
@@ -250,7 +322,7 @@ give bit-identical results on every machine.
 
 \* Median of 5 trials, one thread, on a 15 W laptop CPU (Intel Core 5 120U).
 
-**No tier has been released yet.** A tier name only loads a checksum-verified released file. Until
+No tier has been released yet. A tier name only loads a checksum-verified released file. Until
 a tier beats the built-in ranker with no more wrong picks in every evaluation fold, rosfix uses
 the built-in ranker.
 
@@ -268,7 +340,15 @@ the training names instead of comparing strings (fold 0: 9 correct and 25 wrong 
 files of 830 public ROS 2 repositories (2.71 bytes per token on 74 held-out repositories), and the
 built-in ranker's 16,456 cases with rule and source context (65 tokens on average). Details,
 per-fold results and logs:
-[crates/rosfix-model](https://github.com/SohamWalam11/ros2-safety-lint/tree/main/crates/rosfix-model).
+[crates/rosfix-model](https://github.com/SohamWalam11/RosFix/tree/main/crates/rosfix-model).
+
+A second nano run (8 December) weighs "answer absent" cases 4 times and keeps the built-in
+ranker's pick whenever it makes one, so the tier only decides where the built-in ranker abstains.
+Over the same 3,005 cases it is correct 1,305 times against 1,298, with 50 wrong edits against 48.
+Four folds tie with the built-in ranker; fold 1 gains 7 correct picks but makes 2 more wrong ones,
+so it still fails the gate. Its extra wrong picks are all cases where only a sibling name is
+offered (`param1` for `param2`). A mini run on the 27,330 synthetic and real-context cases was
+stopped in its first fold; base has not been trained.
 
 ## Online references (`--online`)
 
@@ -278,13 +358,13 @@ your own SearXNG instance, if `searxng_url` is set). It also attaches up to two 
 the finding's class of problem, from journals, conference proceedings and arXiv through OpenAlex,
 each with its venue, year and DOI. Every rule has both kinds of query.
 
-Queries are built **only from the rule that fired**: no file content, path, node or package name
+Queries are built only from the rule that fired: no file content, path, node or package name
 leaves your machine (`--show-queries` prints them). The lookup runs in a separate helper process
 restricted to an allowlist of HTTPS hosts, with no redirects, short timeouts and size limits.
 Results are cached locally.
 
-**Beyond the embedded packs.** With `--online` and a known distribution, rosfix also covers
-launched packages outside the embedded packs. It looks each one up in the public rosdistro index
+With `--online` and a known distribution, rosfix also covers launched packages outside the
+embedded packs. It looks each one up in the public rosdistro index
 of the distribution and downloads exactly the released source of that package (its tag in the
 release repository, the source the binary packages are built from). If no release tag is known,
 it downloads the repository at the distribution's branch. It runs its own extractors over that
@@ -312,6 +392,8 @@ the local packs.
 
 ## Evaluation
 
+### Speed and findings on five repositories
+
 Measured on 24 November 2026 on shallow clones of each repository's default branch (release
 build, one thread, median of three runs after one warm-up, peak working set).
 
@@ -328,7 +410,9 @@ The L002 findings are missing `package.xml` dependencies (e.g. `turtlebot3_bring
 executor callbacks; S002 flags nodes in Nav2 example launch files that run beside a simulator
 without `use_sim_time` (low impact, but accurate).
 
-**Mutation benchmark.** Realistic misconfigurations are injected one at a time, in memory, at real
+### Mutation benchmark
+
+Realistic misconfigurations are injected one at a time, in memory, at real
 sites in 12 repositories (PX4-Autopilot, autoware, moveit2, navigation2, rmf_ros2, ros2_control,
 rmw_fastrtps, demos, system_tests, turtlebot3, sros2, rmw_cyclonedds; at most 20 sites per
 operator and repository). A mutation counts as detected only if the expected rule fires at the
@@ -343,26 +427,44 @@ mutated line.
 | runtime dependency removed from package.xml (L002) | 16 | 16 |
 | double written as integer (P004) | 4 | 4 |
 | parameter key abbreviated (P003) | 3 | 3 |
-| **total** | **161** | **161** |
+| total | **161** | **161** |
 
 These are synthetic, single-fault mutations designed alongside the tool, not a recall estimate for
 bugs in the wild. The executor, QoS, ros2_control and topic agents are covered by unit tests but
 had no mutation sites in this corpus.
 
-**Hand review of the other findings on the 12 repositories.** P003: the 3 in rmf_ros2 are real
+### Hand review of the other findings
+
+On the same 12 repositories, P003: the 3 in rmf_ros2 are real
 (undeclared `subns`, `verbose`, `run_composition_command`). O001/O002: all 31 ROS 1 leftovers are
 accurate; the 20 moveit2 sources with `ros/ros.h`/`rospy` are in no CMake target (dead code).
 U002: MoveIt's PRBT test robot really gives `prbt_flange` (revolute joint) zero inertia.
 
-**Field study.** rosfix was run on 826 rosdistro Jazzy repositories, twice at the same commits
+### Field study
+
+rosfix was run on 826 rosdistro Jazzy repositories, twice at the same commits
 (20 and 25 November 2026). Findings went from 3,307 to 4,295, mostly from rules added in between;
 a hand check of about 40 new findings found them correct, and no triaged true positive was lost
-([comparison](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/research/data/s2_rerun_2026-11-25_fix.md)).
+([comparison](https://github.com/SohamWalam11/RosFix/blob/main/research/data/s2_rerun_2026-11-25_fix.md)).
 
 ## Milestones
 
-**9 December 2026**
-- **Repair-case dataset on Hugging Face**: the cases behind the fix assistant are in
+### 9 December 2026
+- `rosfix dashboard --period 7d|30d|90d|all` limits the history to a period, and
+  `--export json|csv` writes your recorded runs without scanning. Each run now records its
+  analysis time, and the page shows the average, fastest and slowest.
+- `rosfix dashboard admin` is the creator console. It shows rosfix's download counts from
+  the public statistics of crates.io, PyPI (pypistats.org) and Hugging Face, as a terminal
+  summary, a page or a JSON/CSV export. The counts are download events, not users. The
+  channels are never added together, and a value a source does not give is "not
+  available", not 0. Checked on 9 December against pypistats' own figures for the last
+  week (958) and last month (1,413) without mirrors; crates.io gave 153 downloads in all.
+- With the repository owner's GitHub login, the console also shows GitHub's unique cloners
+  and visitors per day, per week and over 14 days. On 9 December: 193 unique cloners (861
+  clones) and 9 unique visitors in 14 days, and 80 unique cloners in the week from 30
+  November. These count people and CI jobs fetching the source, not rosfix users. There is
+  no monthly figure, because GitHub keeps 14 days.
+- Repair-case dataset on Hugging Face: the cases behind the fix assistant are in
   [rosfix-knowledge-packs](https://huggingface.co/datasets/SohamW11/rosfix-knowledge-packs)
   under `research/`, tagged `v0.2.9` (load with `revision="v0.2.9"`):
   - 16,456 synthetic cases.
@@ -373,8 +475,44 @@ a hand check of about 40 new findings found them correct, and no triaged true po
   - The merged training set with the permissive cases (24,605), the built-in ranker's scores,
     the BPE tokenizer merges, and the repository lists of the corpus.
 
-**30 November 2026**
-- **128 rules in 21 agents**: 28 new rules in two new agents (`api` for rclcpp/rclpy misuse,
+### 8 December 2026
+- Rule plugins (W001–W003) and team rules in `rosfix.toml` (W004) count as two agents.
+- Releases 0.2.7 and 0.2.8 are out on crates.io, PyPI, GitHub and as Docker images.
+- Assist tier nano, retrained with "answer absent" cases weighted 4 times and deferring to the
+  built-in ranker: 1,305 correct and 50 wrong edits over 3,005 held-out cases, against 1,298 and
+  48. Fold 1 fails the release gate, so no tier is released.
+- Fix ranker fine-tuned against wrong picks: training now weighs "answer absent" cases 4 times
+  (`--absent-weight 4`), so a wrong pick costs more than a missed one. With plain calibration it
+  passes the release gate over 9,547 held-out cases: 6,438 correct picks against 4,171 for lexical
+  ranking (5,429 for the 4 December model), with 50 wrong picks against 54 (52). Same size,
+  1.3 KB. Also tried and not shipped: a 3-seed ensemble, a calibration shift per rule, and a
+  32-unit hidden layer (best 6,694 correct but 53 wrong, with 6 times the weights).
+
+### 4 December 2026
+- Fix ranker retrained with real context: 10,874 names from 1,462 public ROS 2 repositories
+  join the 16,456 synthetic cases. Calibrated with a safety margin (`--calib-ratio 0.6`), it passes
+  the release gate over 9,547 held-out cases: 5,429 correct picks against 4,172 for lexical
+  ranking, with 52 wrong picks against 54. Without the margin it was right more often (6,923) but
+  made more wrong picks (74), and was not shipped.
+
+### 1 December 2026
+- Website with an in-browser playground (`site/`, Leptos, published to GitHub Pages by
+  `.github/workflows/site.yml`). The playground runs the real rosfix CLI, built for
+  `wasm32-wasip1`, in a Web Worker over an in-memory file system: no server, and the files never
+  leave the browser. On the parameter-typo example it reports the same P003, L002 and L003 findings
+  as the native build, in 522 ms in headless Edge, and applies the verified fixes with one click.
+  The checker download is 8.6 MB (2.5 MB gzip); the site itself is 0.8 MB of WebAssembly.
+  C++ sources are not analysed in the browser build (tree-sitter's C code needs a WASI C
+  toolchain); checks that need C++ facts stay silent there, as they do for any unresolved fact.
+- The site also lists every published version (crates.io, PyPI, GitHub releases with SHA-256
+  digests, Docker tags, rule counts and changes, generated by `scripts/site_releases.py`), all
+  rules and the manual (exported from the registries by `site/catalog`, so they cannot drift),
+  and the measured results of this README.
+- New cargo features: `cli`, `shell` (the line editor) and `cpp`, all on by default.
+  `--no-default-features --features cli` builds rosfix for WASI.
+
+### 30 November 2026
+- 128 rules in 21 agents: 28 new rules in two new agents (`api` for rclcpp/rclpy misuse,
   `localization` for robot_localization and slam_toolbox) and nine existing ones. Each one is
   backed by source code of the library it checks (rcl name validation, rclcpp_lifecycle, rclpy
   actions, robot_localization, controller_manager, MoveIt planning pipelines, slam_toolbox).
@@ -393,23 +531,23 @@ a hand check of about 40 new findings found them correct, and no triaged true po
     class name, so a templated node's constructor counted as a callback. Callback names now
     drop template arguments first.
 
-**25 November 2026**
-- **Released v0.2.3** on [crates.io](https://crates.io/crates/rosfix),
+### 25 November 2026
+- Released v0.2.3 on [crates.io](https://crates.io/crates/rosfix),
   [PyPI](https://pypi.org/project/rosfix/) (wheels for Linux x86_64/aarch64, macOS x86_64/arm64
   and Windows), GitHub Container Registry (Humble, Jazzy, Kilted images) and as prebuilt
   binaries, all from one tagged workflow with build provenance attestations.
-- **Assist tiers: runtime and trainer.** An int8 transformer that scores the same closed
+- Assist tiers, runtime and trainer: an int8 transformer that scores the same closed
   candidate set as the built-in ranker, with the rule and the surrounding source as extra input,
   and gives bit-identical scores on every machine. `--model` selects it; only checksum-verified
   released files load. The first trained tier (nano) does not beat the built-in ranker, so none
   is released.
-- **Training is bit-identical across operating systems.** Weight initialisation used the
+- Training is bit-identical across operating systems. Weight initialisation used the
   platform's `ln`/`cos`, so one seed trained different models on Linux, Windows and macOS (CI
   caught int8 export changing 34 of 300 decisions on Linux). It now uses exact operations only;
   300/300 decisions survive int8 export on all three.
-- **CI green on Linux, Windows and macOS**, with `cargo fmt` and `clippy -D warnings` enforced and
+- CI is green on Linux, Windows and macOS, with `cargo fmt` and `clippy -D warnings` enforced and
   the minimum Rust version raised to 1.88 (what the dependencies require).
-- **Field study re-run on 826 rosdistro Jazzy repositories** at the same commits as on 20
+- Field study re-run on 826 rosdistro Jazzy repositories at the same commits as on 20
   November. Findings went from 3,307 to 4,295, mostly from rules added since (L009 292, O002 96,
   N008 82, O001 55, U002 53) and 373 more L002 for launch files that import `launch_ros` without
   declaring it. A hand check of about 40 new findings found them correct, except U004 firing on
@@ -417,21 +555,21 @@ a hand check of about 40 new findings found them correct, and no triaged true po
   `if=`/`unless=` were not evaluated, so a confirmed S001 in rmf_demos was lost. rosfix now
   evaluates conditions with the arguments the launch graph passes, and no confirmed true positive
   is lost.
-- **99 rules in 19 agents**: six new rules for problems reported again and again on ROS
+- 99 rules in 19 agents: six new rules for problems reported again and again on ROS
   Answers and in issue trackers. Measured on 830 cached Jazzy repositories:
-  - **E003**: an rclcpp subscription, timer, service or parameter callback whose returned
+  - E003: an rclcpp subscription, timer, service or parameter callback whose returned
     handle is dropped, so the callback never runs and nothing is logged. 22 first hits; 20
     were wrappers with the same name, deliberate wake-up timers, other libraries' functions or
     locals that live long enough, and are now excluded. The 2 left are real. sick_scan_xd
     (built with dynamic reconfigure) drops its LD-MRS parameter callback handle at the end of
     a function, so parameter updates never reach the driver. laser_filters creates a `scan`
     subscription that is destroyed at once (harmless: its callback is empty).
-  - **A004**: `robot_description` from `Command([... xacro ...])` without
+  - A004: `robot_description` from `Command([... xacro ...])` without
     `ParameterValue(..., value_type=str)`. launch parses it as YAML and fails once the URDF
     gains a `: `. 65 findings in 20 repositories, none of which wraps the value anywhere. A
     verified auto-fix wraps the command and adds the import.
-  - **S004** (wall-clock stamps in a sim-time node), **Q006** (KEEP_ALL or depth-0 QoS with
-    intra-process communication, TRANSIENT_LOCAL up to Humble) and **I001/I002** (`.msg`,
+  - S004 (wall-clock stamps in a sim-time node), Q006 (KEEP_ALL or depth-0 QoS with
+    intra-process communication, TRANSIENT_LOCAL up to Humble) and I001/I002 (`.msg`,
     `.srv` and `.action` names and structure rosidl rejects): 0 findings on the corpus,
     which is expected for published code that builds and starts. First runs flagged ROS 1
     message sets in dual ROS 1/2 packages (fkie, foxglove); rosfix now checks only the files
@@ -441,23 +579,23 @@ a hand check of about 40 new findings found them correct, and no triaged true po
     also exposed an L002 for a `find_package` in the ROS 1 branch of a CMake file, which is
     now excluded.
 
-**24 November 2026**
-- **93 rules in 18 agents**, including the new A003 (duplicate node name), F005 (tf cycle), L011
+### 24 November 2026
+- 93 rules in 18 agents, including the new A003 (duplicate node name), F005 (tf cycle), L011
   (`install()` of a missing path) and L012 (Python subpackage not installed).
-- **Knowledge packs rebuilt** from the Humble, Jazzy and Kilted branches. Two defects fixed:
+- Knowledge packs rebuilt from the Humble, Jazzy and Kilted branches. Two defects fixed:
   system-default QoS endpoints are now *unknown* (4, 6 and 8 endpoints were treated as the ROS
   default), and Nav2 AMCL's `add_parameter` declarations are now extracted (0/7/8 parameters
   became 45/53/54). Before, every AMCL parameter was reported as undeclared when Nav2 was
   installed from binaries.
-- **Fewer false positives for undeclared parameters (P003): 46 → 3** on the 12 benchmark
+- Fewer false positives for undeclared parameters (P003), 46 → 3 on the 12 benchmark
   repositories. Parameter libraries generated in CMake subdirectories and in workspace
   dependencies (MoveIt's smoothing filters) now count as declarations. The 3 that remain are real.
-- **Fix ranker retrained and evaluated honestly**: held-out cases must come from unseen packages
-  *and* unseen names, over 5 folds. Shipped model: 69.5% correct vs. 54.1% lexical, 7 wrong picks
+- Fix ranker retrained and evaluated on held-out cases that come from unseen packages
+  and unseen names, over 5 folds. Shipped model: 69.5% correct vs. 54.1% lexical, 7 wrong picks
   vs. 30.
-- **Mutation benchmark 161/161** on 12 repositories at current revisions, and a hand review of
+- Mutation benchmark 161/161 on 12 repositories at current revisions, and a hand review of
   every finding of the new rules on them (all accurate).
-- **Published on Hugging Face**: the fix ranker and the knowledge packs.
+- Published on Hugging Face: the fix ranker and the knowledge packs.
 
 ## Resources
 
@@ -465,10 +603,10 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 |---|---|
 | Fix ranker (model card, weights) | [huggingface.co/SohamW11/rosfix-assist](https://huggingface.co/SohamW11/rosfix-assist) |
 | Knowledge packs and repair cases (dataset) | [huggingface.co/datasets/SohamW11/rosfix-knowledge-packs](https://huggingface.co/datasets/SohamW11/rosfix-knowledge-packs) |
-| Manual | [docs](https://github.com/SohamWalam11/ros2-safety-lint/tree/main/crates/ros2-safety-lint/docs), or `rosfix docs` |
+| Manual | [docs](https://github.com/SohamWalam11/RosFix/tree/main/crates/ros2-safety-lint/docs), or `rosfix docs` |
 | Rust API | [docs.rs/rosfix](https://docs.rs/rosfix) |
-| Contributing (architecture, adding a rule) | [CONTRIBUTING.md](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/CONTRIBUTING.md) |
-| Issues | [github.com/SohamWalam11/ros2-safety-lint/issues](https://github.com/SohamWalam11/ros2-safety-lint/issues) |
+| Contributing (architecture, adding a rule) | [CONTRIBUTING.md](https://github.com/SohamWalam11/RosFix/blob/main/CONTRIBUTING.md) |
+| Issues | [github.com/SohamWalam11/RosFix/issues](https://github.com/SohamWalam11/RosFix/issues) |
 
 The repository holds the `rosfix` library and CLI (`crates/ros2-safety-lint`), the benchmark,
 training and pack-building tools (`crates/ros2-safety-mutate`), and the runtime and trainer for
@@ -483,13 +621,13 @@ If you use rosfix in research, please cite:
   title  = {Cross-Language Static Analysis for {ROS} 2: Detecting Shadow Configuration Drift},
   author = {Walam, Soham Kishor},
   year   = {2026},
-  note   = {rosfix, \url{https://github.com/SohamWalam11/ros2-safety-lint}}
+  note   = {rosfix, \url{https://github.com/SohamWalam11/RosFix}}
 }
 ```
 
 ## License
 
 Licensed under either of
-[Apache License, Version 2.0](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/LICENSE-APACHE)
-or [MIT License](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/LICENSE-MIT) at your
+[Apache License, Version 2.0](https://github.com/SohamWalam11/RosFix/blob/main/LICENSE-APACHE)
+or [MIT License](https://github.com/SohamWalam11/RosFix/blob/main/LICENSE-MIT) at your
 option.

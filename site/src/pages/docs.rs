@@ -1,4 +1,4 @@
-use crate::data::{loaded, use_data, Catalog};
+use crate::data::{loaded, use_data, Catalog, BASE};
 use leptos::prelude::*;
 use leptos_router::components::A;
 use leptos_router::hooks::use_params_map;
@@ -49,7 +49,7 @@ fn Manual(catalog: Catalog) -> impl IntoView {
                 <p class="eyebrow">"Manual"</p>
                 <ul>
                     {topics.with_value(|ts| ts.iter().map(|t| {
-                        let href = format!("/docs/{}", t.name);
+                        let href = format!("{BASE}/docs/{}", t.name);
                         let name = t.name.clone();
                         view! {
                             <li>

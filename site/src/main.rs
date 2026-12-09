@@ -23,16 +23,16 @@ fn App() -> impl IntoView {
             <a class="skip" href="#main">"Skip to content"</a>
             <header class="top">
                 <div class="wrap top-row">
-                    <A href="/" attr:class="brand">
+                    <A href=format!("{BASE}/") attr:class="brand">
                         <span class="brand-mark" aria-hidden="true">"rf"</span>
                         "rosfix"
                     </A>
                     <nav aria-label="Main">
-                        <A href="/playground">"Playground"</A>
-                        <A href="/rules">"Rules"</A>
-                        <A href="/docs">"Docs"</A>
-                        <A href="/download">"Download"</A>
-                        <A href="/dashboard">"Results"</A>
+                        <A href=format!("{BASE}/playground")>"Playground"</A>
+                        <A href=format!("{BASE}/rules")>"Rules"</A>
+                        <A href=format!("{BASE}/docs")>"Docs"</A>
+                        <A href=format!("{BASE}/download")>"Download"</A>
+                        <A href=format!("{BASE}/dashboard")>"Results"</A>
                         <a class="gh" href=REPO>"GitHub"</a>
                     </nav>
                 </div>

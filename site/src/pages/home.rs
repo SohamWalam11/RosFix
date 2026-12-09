@@ -1,4 +1,4 @@
-use crate::data::{loaded, use_data, CopyLine};
+use crate::data::{loaded, use_data, CopyLine, BASE};
 use leptos::prelude::*;
 use leptos_router::components::A;
 
@@ -26,8 +26,8 @@ pub fn Home() -> impl IntoView {
                         "you before you launch."
                     </p>
                     <div class="cta">
-                        <A href="/playground" attr:class="btn primary">"Try it in the browser"</A>
-                        <A href="/download" attr:class="btn">"Install"</A>
+                        <A href=format!("{BASE}/playground") attr:class="btn primary">"Try it in the browser"</A>
+                        <A href=format!("{BASE}/download") attr:class="btn">"Install"</A>
                     </div>
                     {loaded(d.catalog, |c| view! {
                         <p class="muted small">
@@ -59,7 +59,7 @@ pub fn Home() -> impl IntoView {
                     <p class="muted small">"Images for humble, jazzy and kilted."</p>
                 </div>
             </div>
-            <p><A href="/download">"Binaries for Linux, macOS and Windows, and every earlier version →"</A></p>
+            <p><A href=format!("{BASE}/download")>"Binaries for Linux, macOS and Windows, and every earlier version →"</A></p>
         </section>
 
         <section class="wrap band">
@@ -68,7 +68,7 @@ pub fn Home() -> impl IntoView {
             {loaded(d.catalog, |c| view! {
                 <div class="agent-grid">
                     {c.agents.into_iter().filter(|a| a.rules > 0).map(|a| {
-                        let href = format!("/rules?agent={}", a.id);
+                        let href = format!("{BASE}/rules?agent={}", a.id);
                         view! {
                             <A href=href attr:class="agent-card">
                                 <span class="agent-id">{a.id.clone()}</span>
@@ -89,7 +89,7 @@ pub fn Home() -> impl IntoView {
                     "When a name is wrong and there is no mechanical fix, a 1.3 KB learned ranker picks among "
                     "the names that really exist, and abstains when no option is clearly right."
                 </p>
-                <A href="/dashboard">"See the measured results →"</A>
+                <A href=format!("{BASE}/dashboard")>"See the measured results →"</A>
             </div>
             <div>
                 <h2>"Runs where you work"</h2>
@@ -98,7 +98,7 @@ pub fn Home() -> impl IntoView {
                     "language server, and in this browser. It is single-threaded by default and typically "
                     "uses 10–50 MB of memory."
                 </p>
-                <A href="/docs/ci">"Set it up in CI →"</A>
+                <A href=format!("{BASE}/docs/ci")>"Set it up in CI →"</A>
             </div>
         </section>
     }

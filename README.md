@@ -361,6 +361,18 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 
 ## Milestones
 
+**9 December 2026**
+- **Repair-case dataset on Hugging Face**: the cases behind the fix assistant are in
+  [rosfix-knowledge-packs](https://huggingface.co/datasets/SohamW11/rosfix-knowledge-packs)
+  under `research/`, tagged `v0.2.9` (load with `revision="v0.2.9"`):
+  - 16,456 synthetic cases.
+  - Real-context cases: 8,149 under permissive licences (`real_cases.jsonl`) and 2,174 under
+    copyleft licences (`real_cases_copyleft.jsonl`). Each row records its licence and source
+    repository. 551 of the 10,874 come from code with no licence or a custom one and are not
+    published.
+  - The merged training set with the permissive cases (24,605), the built-in ranker's scores,
+    the BPE tokenizer merges, and the repository lists of the corpus.
+
 **30 November 2026**
 - **128 rules in 21 agents**: 28 new rules in two new agents (`api` for rclcpp/rclpy misuse,
   `localization` for robot_localization and slam_toolbox) and nine existing ones. Each one is
@@ -452,7 +464,7 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 | | |
 |---|---|
 | Fix ranker (model card, weights) | [huggingface.co/SohamW11/rosfix-assist](https://huggingface.co/SohamW11/rosfix-assist) |
-| Knowledge packs (dataset) | [huggingface.co/datasets/SohamW11/rosfix-knowledge-packs](https://huggingface.co/datasets/SohamW11/rosfix-knowledge-packs) |
+| Knowledge packs and repair cases (dataset) | [huggingface.co/datasets/SohamW11/rosfix-knowledge-packs](https://huggingface.co/datasets/SohamW11/rosfix-knowledge-packs) |
 | Manual | [docs](https://github.com/SohamWalam11/ros2-safety-lint/tree/main/crates/ros2-safety-lint/docs), or `rosfix docs` |
 | Rust API | [docs.rs/rosfix](https://docs.rs/rosfix) |
 | Contributing (architecture, adding a rule) | [CONTRIBUTING.md](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/CONTRIBUTING.md) |

@@ -1,5 +1,15 @@
 ---
-license: apache-2.0
+license:
+  - apache-2.0
+  - mit
+  - bsd-3-clause
+  - bsd-2-clause
+  - lgpl-2.1
+  - lgpl-3.0
+  - gpl-2.0
+  - gpl-3.0
+  - agpl-3.0
+  - mpl-2.0
 language:
   - en
 pretty_name: rosfix knowledge packs
@@ -10,8 +20,18 @@ tags:
   - configuration
   - nav2
   - ros2-control
+  - program-repair
 size_categories:
-  - n<1K
+  - 10K<n<100K
+configs:
+  - config_name: real_cases
+    data_files: research/cases/real_cases.jsonl
+  - config_name: real_cases_copyleft
+    data_files: research/cases/real_cases_copyleft.jsonl
+  - config_name: synthetic_cases
+    data_files: research/cases/synthetic_cases.jsonl
+  - config_name: merged_cases
+    data_files: research/cases/merged_cases.jsonl
 ---
 
 # rosfix knowledge packs
@@ -22,6 +42,10 @@ configurations of packages you install from binaries (no source on your machine)
 Apache-2.0 or MIT, at your option. The data describes the listed upstream projects, which keep
 their own licenses.
 
+Since version `v0.2.9` this repository also holds the research data behind rosfix's repair
+assistant (see [Research data](#research-data)). Each release is a git tag: load a fixed
+snapshot with `revision="v0.2.9"`.
+
 ## Files
 
 | File | Content |
@@ -29,6 +53,7 @@ their own licenses.
 | `packs/{humble,jazzy,kilted}.json.gz` | Per package: executables and rclcpp components, each node's declared parameters (name, type, default present), topics/services/actions with QoS; plus all pluginlib plugin class names and BehaviorTree.CPP node IDs registered by the packages |
 | `keys/{humble,jazzy,kilted}.txt.gz` | Names `rosdep install` can resolve: packages released in the distribution (rosdistro) and rosdep system keys |
 | `scripts/` | The scripts that rebuild both (`build_packs.sh`, `build_rosdep_keys.py`) |
+| `research/` | Repair cases, ranker baselines, tokenizer and corpus lists (below) |
 
 Sources (each built from the distribution's own branch): ros-navigation/navigation2,
 ros-controls/ros2_controllers, ros-controls/ros2_control, ros/robot_state_publisher,
@@ -37,6 +62,8 @@ cra-ros-pkg/robot_localization. Each pack records the exact commit of every sour
 `sources` field. Test sources are excluded.
 
 ## Contents (rebuilt 24 November 2026)
+
+The packs are unchanged from `v0.2.3` to `v0.2.9`.
 
 | Distribution | Packages | Executables | Components | Parameter declarations | Topic endpoints | System-default QoS | pluginlib classes | BT node IDs | rosdep keys |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -76,3 +103,59 @@ keys = gzip.open("keys/jazzy.txt.gz").read().decode().split()
 ```
 
 The format is versioned (`"format": 1`); fields added later are optional.
+
+## Research data
+
+Cases for ranking the repair of a misspelled name: a parameter key that a node does not declare
+(rule P003) or a launched executable that does not exist (rule L001). Each case gives the wrong
+name, the candidate names valid at that site, and the index of the correct one.
+
+| File | Rows | Content |
+|---|---:|---|
+| `research/cases/real_cases.jsonl` | 8,149 | Cases from the real files of 119 ROS 2 repositories, permissive licences |
+| `research/cases/real_cases_copyleft.jsonl` | 2,174 | Cases from the real files of 8 repositories under copyleft licences (LGPL, GPL, AGPL, MPL) |
+| `research/cases/synthetic_cases.jsonl` | 16,456 | Cases built from declared parameter names alone |
+| `research/cases/merged_cases.jsonl` | 24,605 | The synthetic cases followed by the real ones, in the same order |
+| `research/baselines/builtin_scores.jsonl` | 123,025 | Built-in ranker scores, one row per fold and merged case |
+| `research/baselines/decisions.jsonl` | 8,878 | Choices of the built-in ranker and of lexical ranking |
+| `research/tokenizer/merges_8192.txt` | 7,935 merges | Byte-level BPE merges (token-id pairs) of the rosfix encoders' 8,192-token vocabulary |
+| `research/corpus/corpus_*.json` | 7 lists | The repositories studied |
+| `research/SOURCES.tsv` | 135 | Each source repository, its licence, and its cases in each file or held back |
+
+**How the real cases were made.** In the real files of 1,052 rosdistro repositories (Jazzy,
+Humble, Iron, Kilted and Rolling), each parameter key that a launch graph binds to a node with
+closed declarations (P003), and each launched executable (L001), was corrupted with one of eight
+operators (`op`: typo, double typo, abbreviation, abbreviation plus typo, dropped word, swapped
+words, camelCase, plural). rosfix re-analysed the workspace, and the finding at the corrupted
+span gives the case: the rule, the three surrounding lines (`context`) and the candidates
+(`options`). Cases whose context contains the answer are dropped. Each site also adds one case
+whose answer is removed from the candidates (`op`: `absent: siblings only`, `answer`: null), for
+which the right decision is to abstain.
+
+**Fields.** `rule`, `current` (the wrong name), `target` (the right name), `options` (candidates),
+`answer` (index of `target` in `options`, or null when it is absent), `op`, `fold` (0--4; folds
+are drawn by repository, and held-out names are disjoint from training), `inputs` (one model
+input string per candidate: `[RULE] … [CUR] … [CAND] … [CTX] …`). Real cases add `repo`, `file`,
+`context`, `licence` and `source_url`. In `merged_cases.jsonl` the real cases have `op` prefixed
+with `data:`. In the baselines, `idx` is the row number in `merged_cases.jsonl`; `builtin` and
+`lexical` are an index into `options`, or null when the ranker abstains.
+
+**Licences.** The real cases quote three lines of upstream source, and each row keeps the
+licence of that source. A case's licence is the `<license>` of the `package.xml` that contains
+its file, or the repository's licence where there is none; every row records it in `licence`
+and its repository in `source_url`. Cases under BSD, Apache, MIT or public domain are in
+`real_cases.jsonl` (8,149). Cases under LGPL, GPL, AGPL or MPL are in `real_cases_copyleft.jsonl`
+(2,174); those rows are distributed under their own copyleft licence, not under this dataset's
+Apache-2.0/MIT. 551 cases are not published: 543 come from repositories with no licence, and 8
+from a package with a custom licence. `merged_cases.jsonl` and the baselines include only the
+permissive real cases. The numbers in the rosfix paper were measured on all 10,874 real cases
+(27,330 merged), so results on the published files differ slightly.
+
+**Corpus lists.** `corpus_{jazzy,humble,kilted,rolling,iron,extra}.json` list the repositories of
+each rosdistro snapshot (with the rosdistro commit); `corpus_github.json` lists 600 ROS 2
+repositories found by GitHub topic search that are not in rosdistro.
+
+```python
+from datasets import load_dataset
+real = load_dataset("SohamW11/rosfix-knowledge-packs", "real_cases", revision="v0.2.9")
+```

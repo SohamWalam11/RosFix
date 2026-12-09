@@ -772,6 +772,10 @@ function render(d) {
 }
 function go(id) { document.getElementById(id).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
 
+// The hosted copy reads its data from the URL after `#`. Opening another `--web` link in the
+// same tab changes only that part, which does not reload the page: reload it here.
+if (!document.getElementById("rosfix-data")) addEventListener("hashchange", () => location.reload());
+
 load().then(d => {
   if (!d || !d.scan) {
     app.replaceChildren(el("div", { class: "error-box" }, el("h1", {}, "rosfix dashboard"),

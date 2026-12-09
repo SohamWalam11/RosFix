@@ -48,8 +48,14 @@ def tag_facts(tag, prev_tag):
     if readme is None:
         return {}
     facts = {}
+    # Count the rule registry itself: READMEs at some tags carry an older count.
+    registry = git("show", f"{tag}:crates/ros2-safety-lint/src/rules.rs") or ""
+    rules = re.findall(r'rule!\(\s*"([A-Z]\d{3})",\s*"[^"]*",\s*"(\w+)"', registry)
     m = re.search(r"(\d+) rules in (\d+) agents", readme)
-    if m:
+    if rules:
+        facts["rules"] = len({r for r, _ in rules})
+        facts["agents"] = len({a for _, a in rules})
+    elif m:
         facts["rules"], facts["agents"] = int(m.group(1)), int(m.group(2))
     cargo = git("show", f"{tag}:crates/ros2-safety-lint/Cargo.toml") or ""
     m = re.search(r'rust-version\s*=\s*"([^"]+)"', cargo)

@@ -3,7 +3,8 @@
 #   docker run --rm -v "$PWD:/ws" rosfix:jazzy /ws --format sarif -o /ws/rosfix.sarif
 ARG ROS_DISTRO=jazzy
 
-FROM rust:1.88-bookworm AS build
+# The `plugins` feature needs wasmtime, which needs Rust 1.97 or later.
+FROM rust:1.100-bookworm AS build
 WORKDIR /src
 COPY Cargo.toml ./
 COPY crates ./crates

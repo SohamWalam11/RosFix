@@ -250,9 +250,11 @@ page follows the system's light or dark setting. Useful as a CI artifact:
 
 ## dashboard
 
-    rosfix dashboard [PATH] [-o FILE] [--no-open]
-    rosfix dashboard [PATH] --web [--no-open]
+    rosfix dashboard [PATH] [-o FILE] [--no-open] [--period 7d|30d|90d|all]
+    rosfix dashboard [PATH] --web [--no-open] [--period ...]
+    rosfix dashboard --export json|csv [--period ...] [-o FILE]
     rosfix dashboard --template -o FILE
+    rosfix dashboard admin [--period 7d|30d|90d|all] [--export json|csv] [-o FILE] [--no-open]
 
 Scans the workspace, writes one HTML page and opens it in the default browser. The page
 shows:
@@ -262,7 +264,18 @@ shows:
 - findings over time in this workspace, as a chart and a table, and how each rule's count
   changed since the first recorded run;
 - the fixes written by `rosfix fix --write`;
-- which rosfix commands were run, how often and when last.
+- which rosfix commands were run, how often and when last;
+- the average, fastest and slowest analysis time of the recorded runs. Runs recorded before
+  rosfix measured the time have none, and the page says so rather than showing 0.
+
+`--period` limits the history to the runs of the last 7, 30 or 90 days (default: all). The
+current scan is always shown.
+
+**Export.** `--export json` writes your recorded runs of the period as one JSON document,
+and `--export csv` writes one row per run (time in UTC, command, workspace, findings per
+severity, fixes written, analysis time). Columns a run has no value for stay empty. The
+export goes to stdout, or to the file `-o` names. It runs no scan and contains only what is
+in your local history.
 
 The page is written to `dashboard.html` in rosfix's cache directory unless `-o` names
 another file. `--no-open` writes it without starting a browser. The page makes no network
@@ -286,6 +299,50 @@ workspace it also holds the workspace path, the number of findings per severity 
 rule, and the number of fixes written. No file contents or finding messages are recorded,
 and nothing is sent anywhere. Set `ROSFIX_NO_HISTORY=1` to stop
 recording; delete the file to clear the history.
+
+**Creator console.** `rosfix dashboard admin` shows how often rosfix itself is downloaded,
+from the public statistics of each package index:
+
+| channel | source | what it counts |
+|---|---|---|
+| crates.io | `crates.io/api/v1/crates/rosfix` and `.../downloads` | all-time total, total per version, daily downloads for the last 90 days |
+| PyPI | `pypistats.org/api/packages/rosfix/overall` | daily downloads with and without mirrors, for the days pypistats keeps (about 180) |
+| Hugging Face | `huggingface.co/api/models` and `/api/datasets` (author SohamW11) | downloads per repository in the last 30 days and all time |
+| GitHub (owner only) | `api.github.com/repos/SohamWalam11/RosFix/traffic/clones` and `/views`, per day and per week | clones and views with GitHub's unique cloners and visitors, per day, per week and over the 14 days GitHub keeps |
+
+**Unique people.** The GitHub rows are the console's only unique counts: distinct accounts
+or machines that cloned or viewed the repository. GitHub shows them only to people with push
+access, so rosfix uses your GitHub login: `GH_TOKEN`, else `GITHUB_TOKEN`, else what `gh auth
+login` signed in. The token goes to the sandboxed helper on stdin and is sent only to these
+traffic URLs. It is never printed, written to the page or export, or stored. Without a token
+the GitHub part is skipped. The console shows unique cloners for the latest day, the latest
+complete week (GitHub's weeks start on Monday) and the 14 days, and unique visitors for the
+14 days. A monthly figure is not available because GitHub keeps 14 days, and unique counts
+cannot be added across days. These are people (and CI jobs) fetching the source, not people
+running rosfix: anyone who installs from crates.io or PyPI never appears here.
+
+It prints a summary, writes `admin.html` in the cache directory and opens it (default period:
+30 days). `--export json` writes everything it fetched and computed, and `--export csv` writes
+the daily counts, one row per day, with GitHub's clones, unique cloners, views and unique
+visitors in the last four columns.
+
+What the numbers mean:
+
+- Every figure is a download event. It is not an installation or a person: CI jobs, mirrors
+  and upgrades download again, and one download can be installed on many machines. The
+  channels overlap, so they are never added up.
+- rosfix sends no telemetry, so installations, active use and retention are not measured
+  and not shown.
+- A value a source does not provide is "not available", never 0. That covers PyPI per
+  version, Hugging Face for 7 or 90 days, a period that starts before a source's history,
+  and days a source has no record for. The change against the previous period is shown
+  only when the source covers both periods.
+
+The statistics are public, so no login is needed. The requests go through the same
+sandboxed helper as `--online`, whose allowlist accepts exactly these URLs, and they carry
+nothing about your machine or workspace. A source that fails is listed with its error; the
+command fails only if none answers. It needs a build with network support (the released
+binaries have it).
 
 ## policy
 

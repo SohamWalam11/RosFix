@@ -370,6 +370,75 @@ struct DashboardArgs {
     /// which browsers never send to the server, so nothing is uploaded
     #[arg(long, conflicts_with_all = ["template", "output"])]
     web: bool,
+    /// Only the runs recorded in this period
+    #[arg(long, value_enum, default_value_t = Period::All)]
+    period: Period,
+    /// Write your recorded runs of the period as JSON or CSV (to stdout, or to -o FILE)
+    /// instead of opening the page. No scan is run
+    #[arg(long, value_enum, conflicts_with_all = ["template", "web", "no_open"])]
+    export: Option<ExportFormat>,
+    #[command(subcommand)]
+    cmd: Option<DashboardCmd>,
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, ValueEnum)]
+enum Period {
+    #[value(name = "7d")]
+    D7,
+    #[value(name = "30d")]
+    D30,
+    #[value(name = "90d")]
+    D90,
+    All,
+}
+
+impl Period {
+    fn days(self) -> Option<u64> {
+        match self {
+            Period::D7 => Some(7),
+            Period::D30 => Some(30),
+            Period::D90 => Some(90),
+            Period::All => None,
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Period::D7 => "7d",
+            Period::D30 => "30d",
+            Period::D90 => "90d",
+            Period::All => "all",
+        }
+    }
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, ValueEnum)]
+enum ExportFormat {
+    Json,
+    Csv,
+}
+
+#[derive(Subcommand)]
+enum DashboardCmd {
+    /// The creator console: rosfix's download counts from crates.io, PyPI and Hugging Face.
+    /// They are download events, not users; rosfix sends no telemetry
+    Admin(AdminArgs),
+}
+
+#[derive(Args)]
+struct AdminArgs {
+    /// Count downloads over this period
+    #[arg(long, value_enum, default_value_t = Period::D30)]
+    period: Period,
+    /// Write the statistics as JSON (everything) or CSV (daily counts) instead of the page
+    #[arg(long, value_enum, conflicts_with = "no_open")]
+    export: Option<ExportFormat>,
+    /// Write the page (or the export) here [default: admin.html in rosfix's cache directory]
+    #[arg(long, short = 'o')]
+    output: Option<PathBuf>,
+    /// Write the page but do not open it in a browser
+    #[arg(long)]
+    no_open: bool,
 }
 
 #[derive(Args)]
@@ -1500,6 +1569,19 @@ fn triage(a: TriageArgs) -> Result<ExitCode, String> {
 }
 
 fn dashboard(a: DashboardArgs) -> Result<ExitCode, String> {
+    if let Some(DashboardCmd::Admin(x)) = a.cmd {
+        return dashboard_admin(x);
+    }
+    let days = a.period.days();
+    if let Some(format) = a.export {
+        let runs = rosfix::history::within(&rosfix::history::load(), days, rosfix::history::now());
+        let body = match format {
+            ExportFormat::Json => rosfix::history::export_json(&runs, a.period.label()),
+            ExportFormat::Csv => rosfix::history::export_csv(&runs),
+        };
+        emit(&body, a.output.as_ref())?;
+        return Ok(ExitCode::SUCCESS);
+    }
     if a.template {
         emit(&rosfix::dashboard::page(None), a.output.as_ref())?;
         return Ok(ExitCode::SUCCESS);
@@ -1524,7 +1606,8 @@ fn dashboard(a: DashboardArgs) -> Result<ExitCode, String> {
         });
     }
     rosfix::history::note_scan(scan);
-    let data = rosfix::dashboard::payload(&analysis, &st, &history).to_string();
+    let history = rosfix::history::within(&history, days, rosfix::history::now());
+    let data = rosfix::dashboard::payload(&analysis, &st, &history, a.period.label()).to_string();
     if a.web {
         let mut v: serde_json::Value = serde_json::from_str(&data).map_err(|e| e.to_string())?;
         rosfix::dashboard_web::redact(&mut v);
@@ -1545,6 +1628,76 @@ fn dashboard(a: DashboardArgs) -> Result<ExitCode, String> {
         std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     }
     emit(&rosfix::dashboard::page(Some(&data)), Some(&out))?;
+    eprintln!("rosfix: wrote {}", out.display());
+    if !a.no_open {
+        if let Err(e) = open_in_browser(&out) {
+            eprintln!("rosfix: could not open a browser ({e}); open the file above");
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+/// The GitHub token for the repository's traffic: `GH_TOKEN`, `GITHUB_TOKEN`, else what the
+/// GitHub CLI is signed in with (`gh auth token`). Never printed or stored.
+fn github_token() -> Option<String> {
+    let env = ["GH_TOKEN", "GITHUB_TOKEN"]
+        .iter()
+        .find_map(|k| std::env::var(k).ok().filter(|v| !v.trim().is_empty()));
+    env.or_else(|| {
+        let out = std::process::Command::new("gh")
+            .args(["auth", "token", "-h", "github.com"])
+            .stdin(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .output()
+            .ok()?;
+        let t = String::from_utf8(out.stdout).ok()?.trim().to_string();
+        (out.status.success() && !t.is_empty()).then_some(t)
+    })
+}
+
+/// `rosfix dashboard admin`: rosfix's public download statistics and, with the owner's GitHub
+/// login, the repository's unique cloners and visitors, as a page, a terminal summary or an
+/// export. Fails only when no source answered.
+fn dashboard_admin(a: AdminArgs) -> Result<ExitCode, String> {
+    use rosfix::dashboard_admin as admin;
+    let token = github_token();
+    let github = token.is_some();
+    let (texts, errors) = admin::fetch(token);
+    let r = admin::report(
+        &texts,
+        &errors,
+        a.period.days(),
+        rosfix::history::now(),
+        github,
+    );
+    let answered = r["sources"]
+        .as_array()
+        .is_some_and(|s| s.iter().any(|s| s["ok"] == true));
+    if !answered {
+        return Err(format!(
+            "no statistics source answered: {}",
+            errors.first().map_or("no network access", String::as_str)
+        ));
+    }
+    if let Some(format) = a.export {
+        let body = match format {
+            ExportFormat::Json => serde_json::to_string_pretty(&r).unwrap_or_default() + "\n",
+            ExportFormat::Csv => admin::csv(&r),
+        };
+        emit(&body, a.output.as_ref())?;
+        return Ok(ExitCode::SUCCESS);
+    }
+    print!("{}", admin::summary(&r));
+    let out = match a.output {
+        Some(p) => p,
+        None => rosfix::pack::cache_root()
+            .ok_or("no cache directory for the page: pass -o FILE or set ROSFIX_CACHE_DIR")?
+            .join("admin.html"),
+    };
+    if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
+        std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    }
+    emit(&admin::page(&r.to_string()), Some(&out))?;
     eprintln!("rosfix: wrote {}", out.display());
     if !a.no_open {
         if let Err(e) = open_in_browser(&out) {

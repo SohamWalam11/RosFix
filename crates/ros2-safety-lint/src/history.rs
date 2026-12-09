@@ -35,6 +35,10 @@ pub struct Scan {
     /// undone (or the problem came back).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub reverted: Vec<String>,
+    /// Analysis time in milliseconds (indexing, resolution and agents). Absent in runs
+    /// recorded before rosfix measured it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration_ms: Option<u64>,
 }
 
 /// A short, stable key for a finding: its rule and a hash of rule and message. Only the hash
@@ -115,6 +119,8 @@ pub fn scan_of(a: &Analysis, fixes_written: usize) -> Scan {
         // Windows' canonical form starts with the verbatim prefix `\\?\`.
         workspace: root.strip_prefix(r"\\?\").unwrap_or(&root).to_string(),
         fixes_written,
+        duration_ms: u64::try_from(a.timings.index_ms + a.timings.resolve_ms + a.timings.agents_ms)
+            .ok(),
         ..Default::default()
     };
     for d in &a.diagnostics {
@@ -184,6 +190,57 @@ pub fn parse(text: &str) -> Vec<Entry> {
         .collect()
 }
 
+/// The runs of the last `days` days before `now` (all of them for `None`), oldest first.
+pub fn within(history: &[Entry], days: Option<u64>, now: u64) -> Vec<Entry> {
+    let from = days.map_or(0, |d| now.saturating_sub(d * 86_400));
+    history.iter().filter(|e| e.ts >= from).cloned().collect()
+}
+
+/// The runs as one JSON document: what `rosfix dashboard --export json` writes.
+pub fn export_json(history: &[Entry], period: &str) -> String {
+    let doc = serde_json::json!({
+        "rosfix": env!("CARGO_PKG_VERSION"),
+        "generated": now(),
+        "period": period,
+        "runs": history,
+    });
+    serde_json::to_string_pretty(&doc).unwrap_or_default() + "\n"
+}
+
+/// The runs as CSV, one row per run: what `rosfix dashboard --export csv` writes. Runs without
+/// a scan leave the scan columns empty, and an unmeasured duration stays empty (not 0).
+pub fn export_csv(history: &[Entry]) -> String {
+    fn field(s: &str) -> String {
+        if s.contains([',', '"', '\n', '\r']) {
+            format!("\"{}\"", s.replace('"', "\"\""))
+        } else {
+            s.to_string()
+        }
+    }
+    let mut out = String::from(
+        "time_utc,command,workspace,errors,warnings,notes,findings,fixes_written,duration_ms\n",
+    );
+    for e in history {
+        let scan = e.scan.as_ref().map_or_else(
+            || ",,,,,,".to_string(),
+            |s| {
+                format!(
+                    "{},{},{},{},{},{},{}",
+                    field(&s.workspace),
+                    s.errors,
+                    s.warnings,
+                    s.notes,
+                    s.findings(),
+                    s.fixes_written,
+                    s.duration_ms.map_or(String::new(), |d| d.to_string()),
+                )
+            },
+        );
+        out += &format!("{},{},{scan}\n", utc(e.ts), field(&e.command));
+    }
+    out
+}
+
 /// Seconds since the Unix epoch.
 pub fn now() -> u64 {
     std::time::SystemTime::now()
@@ -221,6 +278,60 @@ mod tests {
         assert_eq!(utc(0), "1970-01-01 00:00");
         assert_eq!(utc(1_795_996_800), "2026-11-30 00:00");
         assert_eq!(utc(951_782_400 + 3_661), "2000-02-29 01:01");
+    }
+
+    fn run(ts: u64, scan: Option<Scan>) -> Entry {
+        Entry {
+            ts,
+            command: "check".into(),
+            scan,
+        }
+    }
+
+    #[test]
+    fn period_keeps_only_recent_runs() {
+        let day = 86_400;
+        let h = vec![run(0, None), run(10 * day, None), run(29 * day, None)];
+        let now = 30 * day;
+        assert_eq!(within(&h, Some(7), now).len(), 1);
+        assert_eq!(within(&h, Some(30), now).len(), 3);
+        assert_eq!(within(&h, None, now).len(), 3);
+        // The boundary is inclusive: a run exactly 7 days old is in the last 7 days.
+        assert_eq!(within(&[run(23 * day, None)], Some(7), now).len(), 1);
+    }
+
+    #[test]
+    fn csv_quotes_paths_and_leaves_unknowns_empty() {
+        let scan = Scan {
+            workspace: r#"C:\ws, "a""#.into(),
+            errors: 1,
+            notes: 2,
+            ..Default::default()
+        };
+        let csv = export_csv(&[run(0, Some(scan)), run(60, None)]);
+        let lines: Vec<&str> = csv.lines().collect();
+        assert_eq!(lines.len(), 3);
+        assert_eq!(
+            lines[1],
+            r#"1970-01-01 00:00,check,"C:\ws, ""a""",1,0,2,3,0,"#
+        );
+        // A run without a scan: no workspace, no counts, not zeros.
+        assert_eq!(lines[2], "1970-01-01 00:01,check,,,,,,,");
+    }
+
+    #[test]
+    fn json_export_round_trips_the_runs() {
+        let scan = Scan {
+            workspace: "/ws".into(),
+            warnings: 4,
+            duration_ms: Some(120),
+            ..Default::default()
+        };
+        let h = vec![run(5, Some(scan))];
+        let v: serde_json::Value = serde_json::from_str(&export_json(&h, "7d")).unwrap();
+        assert_eq!(v["period"], "7d");
+        let back: Vec<Entry> = serde_json::from_value(v["runs"].clone()).unwrap();
+        assert_eq!(back, h);
     }
 
     #[test]

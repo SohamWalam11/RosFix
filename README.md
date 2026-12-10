@@ -453,17 +453,6 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 - `rosfix dashboard --period 7d|30d|90d|all` limits the history to a period, and
   `--export json|csv` writes your recorded runs without scanning. Each run now records its
   analysis time, and the page shows the average, fastest and slowest.
-- `rosfix dashboard admin` is the creator console. It shows rosfix's download counts from
-  the public statistics of crates.io, PyPI (pypistats.org) and Hugging Face, as a terminal
-  summary, a page or a JSON/CSV export. The counts are download events, not users. The
-  channels are never added together, and a value a source does not give is "not
-  available", not 0. Checked on 9 December against pypistats' own figures for the last
-  week (958) and last month (1,413) without mirrors; crates.io gave 153 downloads in all.
-- With the repository owner's GitHub login, the console also shows GitHub's unique cloners
-  and visitors per day, per week and over 14 days. On 9 December: 193 unique cloners (861
-  clones) and 9 unique visitors in 14 days, and 80 unique cloners in the week from 30
-  November. These count people and CI jobs fetching the source, not rosfix users. There is
-  no monthly figure, because GitHub keeps 14 days.
 - Repair-case dataset on Hugging Face: the cases behind the fix assistant are in
   [rosfix-knowledge-packs](https://huggingface.co/datasets/SohamW11/rosfix-knowledge-packs)
   under `research/`, tagged `v0.2.9` (load with `revision="v0.2.9"`):

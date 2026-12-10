@@ -12,8 +12,7 @@ Notable changes to rosfix. Releases up to 0.2.6 are described on the
 - **Dashboard:** `rosfix dashboard` opens a page in the browser with findings over time,
   fixes written, commands used and the current scan, from the history rosfix keeps on this
   machine. `--period 7d|30d|90d|all` limits the history and `--export json|csv` writes the
-  recorded runs. `rosfix dashboard admin` shows download counts from crates.io, PyPI and
-  Hugging Face.
+  recorded runs.
 - **132 rules in 23 agents:** the rules released in 0.2.7–0.2.9 (`api` and `localization`
   agents, node lifetimes, clocks and parameters) and new ones for launch actions, simulator
   descriptions and Jazzy migrations, plus the `plugins` and `custom` agents below.

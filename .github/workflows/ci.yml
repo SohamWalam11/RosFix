@@ -47,10 +47,10 @@ jobs:
           components: clippy
           targets: wasm32-wasip1
       - uses: Swatinem/rust-cache@v2
-      - run: cargo clippy -p rosfix -p rosfix-plugin --all-targets --features rosfix/plugins -- -D warnings
+      - run: cargo clippy -p rosfix -p rosfix-plugin --all-targets --features rosfix/plugins,rosfix/admin -- -D warnings
       - run: cargo test -p rosfix-plugin
       # Also builds every SDK example to wasm32-wasip1 and runs it through rosfix.
-      - run: cargo test -p rosfix --features plugins
+      - run: cargo test -p rosfix --features plugins,admin
       - name: Example plugins' own tests
         run: |
           for p in examples/plugins/*/Cargo.toml; do

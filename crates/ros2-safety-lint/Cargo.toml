@@ -36,6 +36,8 @@ online = ["dep:ureq"]
 # hostbound sandbox with no file or network access. Needs Rust 1.97 (Wasmtime 51).
 # Includes `online` for `rosfix plugin add/search/install-runtime` downloads, which run in
 # the same separate helper process as other downloads; nothing is fetched during analysis.
+# Maintainer tools. Not in released builds.
+admin = ["online"]
 plugins = ["dep:hostbound", "dep:sha2", "dep:toml_edit", "online"]
 
 [dependencies]

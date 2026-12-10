@@ -377,6 +377,7 @@ struct DashboardArgs {
     /// instead of opening the page. No scan is run
     #[arg(long, value_enum, conflicts_with_all = ["template", "web", "no_open"])]
     export: Option<ExportFormat>,
+    #[cfg(feature = "admin")]
     #[command(subcommand)]
     cmd: Option<DashboardCmd>,
 }
@@ -418,13 +419,15 @@ enum ExportFormat {
     Csv,
 }
 
+/// Maintainer tools (feature `admin`, not in released builds).
+#[cfg(feature = "admin")]
 #[derive(Subcommand)]
 enum DashboardCmd {
-    /// The creator console: rosfix's download counts from crates.io, PyPI and Hugging Face.
-    /// They are download events, not users; rosfix sends no telemetry
+    #[command(hide = true)]
     Admin(AdminArgs),
 }
 
+#[cfg(feature = "admin")]
 #[derive(Args)]
 struct AdminArgs {
     /// Count downloads over this period
@@ -1569,6 +1572,7 @@ fn triage(a: TriageArgs) -> Result<ExitCode, String> {
 }
 
 fn dashboard(a: DashboardArgs) -> Result<ExitCode, String> {
+    #[cfg(feature = "admin")]
     if let Some(DashboardCmd::Admin(x)) = a.cmd {
         return dashboard_admin(x);
     }
@@ -1639,6 +1643,7 @@ fn dashboard(a: DashboardArgs) -> Result<ExitCode, String> {
 
 /// The GitHub token for the repository's traffic: `GH_TOKEN`, `GITHUB_TOKEN`, else what the
 /// GitHub CLI is signed in with (`gh auth token`). Never printed or stored.
+#[cfg(feature = "admin")]
 fn github_token() -> Option<String> {
     let env = ["GH_TOKEN", "GITHUB_TOKEN"]
         .iter()
@@ -1655,9 +1660,10 @@ fn github_token() -> Option<String> {
     })
 }
 
-/// `rosfix dashboard admin`: rosfix's public download statistics and, with the owner's GitHub
+/// The maintainer console: rosfix's public download statistics and, with the owner's GitHub
 /// login, the repository's unique cloners and visitors, as a page, a terminal summary or an
 /// export. Fails only when no source answered.
+#[cfg(feature = "admin")]
 fn dashboard_admin(a: AdminArgs) -> Result<ExitCode, String> {
     use rosfix::dashboard_admin as admin;
     let token = github_token();

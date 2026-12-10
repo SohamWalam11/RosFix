@@ -396,7 +396,7 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--hair);
 "#;
 
 /// Icons, element builders, number formats, tooltips, the theme switch and the data loader,
-/// shared with the creator console (`crate::dashboard_admin`).
+/// shared with maintainer tools.
 pub(crate) const HELPERS: &str = r##"
 "use strict";
 const app = document.getElementById("app");

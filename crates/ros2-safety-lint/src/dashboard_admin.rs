@@ -1,4 +1,4 @@
-//! `rosfix dashboard admin`: the creator console, with rosfix's download counts from the public
+//! The maintainer console (feature `admin`, not in released builds), with rosfix's download counts from the public
 //! statistics of crates.io, PyPI (through pypistats.org) and Hugging Face, and the unique
 //! cloners and visitors of its GitHub repository.
 //!

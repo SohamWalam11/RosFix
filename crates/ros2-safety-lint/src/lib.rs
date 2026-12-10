@@ -13,6 +13,7 @@ pub mod assist;
 pub mod catalog;
 pub mod config;
 pub mod dashboard;
+#[cfg(feature = "admin")]
 pub mod dashboard_admin;
 pub mod dashboard_web;
 pub mod diag;

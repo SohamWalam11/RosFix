@@ -3,11 +3,14 @@
 #   docker run --rm -v "$PWD:/ws" rosfix:jazzy /ws --format sarif -o /ws/rosfix.sarif
 ARG ROS_DISTRO=jazzy
 
-FROM rust:1.88-bookworm AS build
+# The `plugins` feature needs wasmtime, which needs Rust 1.97 or later.
+FROM rust:1.100-bookworm AS build
 WORKDIR /src
 COPY Cargo.toml ./
 COPY crates ./crates
-RUN cargo build --release -p rosfix
+# Set by the release workflow: the Python runtime this build downloads for `.py` plugins.
+ARG ROSFIX_PY_RUNTIME_SHA256=""
+RUN ROSFIX_PY_RUNTIME_SHA256="$ROSFIX_PY_RUNTIME_SHA256" cargo build --release -p rosfix --features plugins
 
 FROM ros:${ROS_DISTRO}-ros-base
 COPY --from=build /src/target/release/rosfix /opt/rosfix/bin/rosfix

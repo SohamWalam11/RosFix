@@ -1,6 +1,6 @@
 # rosfix (Dev Container Feature)
 
-Installs [rosfix](https://github.com/SohamWalam11/ros2-safety-lint), the static checker for
+Installs [rosfix](https://github.com/SohamWalam11/RosFix), the static checker for
 silent ROS 2 misconfigurations, into a dev container.
 
 ```json

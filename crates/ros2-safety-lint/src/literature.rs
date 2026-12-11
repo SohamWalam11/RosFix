@@ -93,6 +93,11 @@ const URDF: Paper = Paper {
     doi: "10.1109/lra.2024.3381482",
 };
 
+const WEBASSEMBLY: Paper = Paper {
+    cite: "Haas, Rossberg, Schuff, Titzer et al. Bringing the Web up to Speed with WebAssembly. PLDI 2017",
+    doi: "10.1145/3062341.3062363",
+};
+
 const ROBOT_LOCALIZATION: Paper = Paper {
     cite: "Moore, Stouch. A Generalized Extended Kalman Filter Implementation for the Robot Operating System. Intelligent Autonomous Systems 13 (AISC), 2015",
     doi: "10.1007/978-3-319-08338-4_25",
@@ -124,6 +129,7 @@ pub fn for_rule(rule: &str) -> &'static [Paper] {
         Some(b'I') => &[IBUGS],
         Some(b'K') => &[ROBUST, IBUGS],
         Some(b'H') => &[ROBOT_LOCALIZATION, SLAM_TOOLBOX],
+        Some(b'W') => &[WEBASSEMBLY],
         // Other families (and new ones): the empirical study of ROS misconfiguration.
         _ => &[CANELAS],
     }

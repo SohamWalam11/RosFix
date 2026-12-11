@@ -1,0 +1,4 @@
+planner:
+  ros_parameters:
+    horizon: 3.0
+    frame_id: odom

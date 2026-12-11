@@ -123,7 +123,8 @@ fn build_registration(cx: &Context, out: &mut Vec<Diagnostic>) {
                     format!("package `{}` is built with ament_cmake but declares no build tool; it relies on another dependency to bring `ament_cmake`", p.name),
                 );
                 // Information only: no automatic edit.
-                d = d.help("Add `<buildtool_depend>ament_cmake</buildtool_depend>` to package.xml.");
+                d = d
+                    .help("Add `<buildtool_depend>ament_cmake</buildtool_depend>` to package.xml.");
                 out.push(d);
             }
         }

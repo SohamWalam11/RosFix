@@ -1,18 +1,54 @@
 # rosfix doctor
 
-    rosfix doctor
+    rosfix doctor [--online] [--format text|json]
 
-Checks the ROS 2 environment of the shell it runs in. The workspace checks (the network
+Checks the machine it runs on, in three groups: rosfix itself, the tools some of its
+commands need, and the ROS 2 environment of the shell. The workspace checks (the network
 agent, rules D001 to D005) see what launch files put into a node's environment; doctor
 sees what the shell itself sets, which is where most middleware problems come from: a
 setup.bash sourced from a deleted workspace, a mistyped RMW_IMPLEMENTATION exported in
 .bashrc, a Fast DDS profile copied from a container setup.
 
-Each check prints one line: a level (ok, note, warning, error), the variable, and what was
-found, followed by a hint when there is something to do. The exit code is 1 if any check
-is an error, else 0. doctor depends on the machine, so it is never part of `rosfix check`.
+Each check prints one line, marked [✓] ok, [•] note, [!] warning or [✗] error, with the
+subject and what was found, followed by a hint when there is something to do. The exit
+code is 1 if any check is an error, else 0; a missing tool is a warning or a note, never
+an error. doctor depends on the machine, so it is never part of `rosfix check`. With
+`--format json`, each check also carries its group: `rosfix`, `tools` or `environment`.
 
-## What it checks
+## rosfix
+
+rosfix
+    The version. With `--online`, doctor also asks api.github.com for the newest
+    release, through the same sandboxed helper as the other `--online` features; the
+    request is one fixed URL and sends nothing about the machine or workspace. Warning
+    when a newer release exists, with the update commands.
+
+knowledge packs
+    The distributions whose packs are built in, and how many local packs `--online`
+    has built on this machine.
+
+fix model
+    The built-in ranker, and any assist tier installed with `rosfix model pull`.
+    Warning when an installed tier file is damaged.
+
+## Tools
+
+docker
+    Needed by `rosfix confirm` and `rosfix fix --verify-build`. Ok with the server
+    version; warning when Docker is installed but its daemon does not answer (Docker
+    Desktop not started); warning with an install hint for the operating system when
+    it is missing. On Windows, Docker Engine inside WSL2 works as well as Docker Desktop.
+
+colcon
+    `fix --verify-build` builds with colcon when Docker is not available. A note when
+    colcon is missing but Docker works, a warning with an install hint when both are
+    missing.
+
+rosdep
+    The version, or a note with an install hint. rosfix itself does not need it on the
+    host: `confirm --deps` runs rosdep inside the container.
+
+## ROS 2 environment
 
 ROS_DISTRO
     Warning when unset (no ROS 2 environment sourced). Note when it names a distribution
@@ -75,10 +111,13 @@ When rosfix is installed from PyPI (`pip install rosfix`, from v0.2.3), the same
 `ros2 doctor --report` gets a ROSFIX ENVIRONMENT section listing every check. The Python
 package registers them through ros2doctor's `ros2doctor.checks` and `ros2doctor.report` entry
 points and runs `rosfix doctor --format json`, which is also available directly for scripts.
+Only the ROS 2 environment group counts as a ros2doctor warning or error; rosfix's version
+and tools appear in the report only.
 
 ## What it does not check
 
-doctor reads variables and files. Apart from the one local connection attempt to a Zenoh
-router, it does not start a participant, send packets or look at firewalls and network
+doctor reads variables and files and runs `docker version`, `colcon --help` and
+`rosdep --version`. Apart from the one local connection attempt to a Zenoh router and the
+release lookup of `--online`, it does not start a participant, send packets or look at firewalls and network
 interfaces. A clean doctor report means the configuration is
 consistent, not that discovery works on your network.

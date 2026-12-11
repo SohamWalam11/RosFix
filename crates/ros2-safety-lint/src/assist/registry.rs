@@ -18,7 +18,7 @@ pub struct Release {
     pub sha256: &'static str,
     pub bytes: u64,
     /// An `https://huggingface.co/SohamW11/rosfix-assist/resolve/<revision>/…` or
-    /// `https://github.com/SohamWalam11/ros2-safety-lint/releases/download/…` URL.
+    /// `https://github.com/SohamWalam11/RosFix/releases/download/…` URL.
     pub url: &'static str,
 }
 
@@ -203,6 +203,7 @@ pub fn pull(name: &str, show_requests: bool) -> Result<String, String> {
             url: rel.url.to_string(),
             dest: part.clone(),
             max_bytes: rel.bytes,
+            user_url: false,
         }],
         ..Default::default()
     };

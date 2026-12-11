@@ -1,0 +1,21 @@
+[package]
+name = "rosfix-plugin"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Write rosfix rules as WebAssembly plugins: typed workspace files and launch graph in, findings out."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/SohamWalam11/RosFix"
+documentation = "https://docs.rs/rosfix-plugin"
+keywords = ["ros2", "robotics", "linter", "wasm", "plugin"]
+categories = ["development-tools", "wasm"]
+readme = "README.md"
+include = ["src/**/*.rs", "README.md", "CHANGELOG.md"]
+
+[package.metadata.docs.rs]
+# Plain Rust with no target-specific code: one target is enough.
+targets = ["x86_64-unknown-linux-gnu"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

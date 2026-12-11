@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rosfix-plugin"
+version = "0.1.0"
+description = "Write rosfix rules as WebAssembly plugins in Python (componentize-py)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+license = { text = "MIT OR Apache-2.0" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[tool.setuptools]
+packages = ["rosfix_plugin"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -3,8 +3,8 @@
     "version": "1.0.0",
     "name": "rosfix",
     "description": "Installs rosfix, the static checker for silent ROS 2 misconfigurations, from a GitHub release (checksum verified).",
-    "documentationURL": "https://github.com/SohamWalam11/ros2-safety-lint/tree/main/devcontainer/src/rosfix",
-    "licenseURL": "https://github.com/SohamWalam11/ros2-safety-lint/blob/main/LICENSE-MIT",
+    "documentationURL": "https://github.com/SohamWalam11/RosFix/tree/main/devcontainer/src/rosfix",
+    "licenseURL": "https://github.com/SohamWalam11/RosFix/blob/main/LICENSE-MIT",
     "options": {
         "version": {
             "type": "string",

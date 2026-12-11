@@ -305,11 +305,19 @@ and GitLab job are pinned to the release of the rosfix that wrote them.
 
 ## doctor
 
-    rosfix doctor [--format text|json]
+    rosfix doctor [--online] [--format text|json]
 
-Checks the ROS 2 environment of the current shell: distribution, install prefixes,
-middleware, domain ID, discovery settings and DDS configuration files. Exits 1 if it finds
-an error. With the PyPI package installed, the same checks also run inside `ros2 doctor`.
+Checks this machine, one line per item marked ✓ (ok), • (note), ! (warning) or ✗ (error):
+
+- rosfix: its version, the knowledge packs and the fix model. With `--online` it also asks
+  api.github.com for the newest release (one fixed request, nothing about the machine or
+  workspace is sent).
+- Tools: Docker (needed by `confirm` and `fix --verify-build`), colcon and rosdep, each
+  with an install hint for this operating system when it is missing.
+- The ROS 2 environment of the current shell: distribution, install prefixes, middleware,
+  domain ID, discovery settings and DDS configuration files.
+
+Exits 1 if it finds an error. With the PyPI package installed, the same checks also run inside `ros2 doctor`.
 See `rosfix docs doctor`.
 
 ## migrate
@@ -355,6 +363,57 @@ graph is shown as its Mermaid source. Above 150 node instances the graph is left
 page follows the system's light or dark setting. Useful as a CI artifact:
 
     rosfix report . -o rosfix-report.html
+
+## dashboard
+
+    rosfix dashboard [PATH] [-o FILE] [--no-open] [--period 7d|30d|90d|all]
+    rosfix dashboard [PATH] --web [--no-open] [--period ...]
+    rosfix dashboard --export json|csv [--period ...] [-o FILE]
+    rosfix dashboard --template -o FILE
+
+Scans the workspace, writes one HTML page and opens it in the default browser. The page
+shows:
+
+- the current scan: counts, findings grouped by file (up to 300, errors first) and the
+  agent table;
+- findings over time in this workspace, as a chart and a table, and how each rule's count
+  changed since the first recorded run;
+- the fixes written by `rosfix fix --write`;
+- which rosfix commands were run, how often and when last;
+- the average, fastest and slowest analysis time of the recorded runs. Runs recorded before
+  rosfix measured the time have none, and the page says so rather than showing 0.
+
+`--period` limits the history to the runs of the last 7, 30 or 90 days (default: all). The
+current scan is always shown.
+
+**Export.** `--export json` writes your recorded runs of the period as one JSON document,
+and `--export csv` writes one row per run (time in UTC, command, workspace, findings per
+severity, fixes written, analysis time). Columns a run has no value for stay empty. The
+export goes to stdout, or to the file `-o` names. It runs no scan and contains only what is
+in your local history.
+
+The page is written to `dashboard.html` in rosfix's cache directory unless `-o` names
+another file. `--no-open` writes it without starting a browser. The page makes no network
+requests. `--template` writes the page without data and without scanning: that copy reads
+its data from the URL fragment instead.
+
+**On the web.** `--web` opens the same page from the project website
+(`https://sohamwalam11.github.io/RosFix/report/`) instead of a local file. The data
+travels in the part of the URL after `#` (`#v1=` followed by the compressed data), which
+browsers never send to a server: the website receives only the request for the empty page and
+the page decodes your data in the browser. The workspace path is shortened to its folder name
+because URLs get copied and shared. The URL does stay in your browser history. With
+`--no-open` the URL is printed instead of opened. If the data is too large for a URL, rosfix
+says so and writes the local page. `ROSFIX_DASHBOARD_URL` points `--web` at another copy of
+the page (for example one you host yourself).
+
+**History.** Every rosfix command appends one line to `history.jsonl` in the cache
+directory (`ROSFIX_CACHE_DIR`, else `$XDG_CACHE_HOME/rosfix`, `%LOCALAPPDATA%\rosfix` or
+`~/.cache/rosfix`). A line holds the time and the command. For commands that analyse a
+workspace it also holds the workspace path, the number of findings per severity and per
+rule, and the number of fixes written. No file contents or finding messages are recorded,
+and nothing is sent anywhere. Set `ROSFIX_NO_HISTORY=1` to stop
+recording; delete the file to clear the history.
 
 ## policy
 

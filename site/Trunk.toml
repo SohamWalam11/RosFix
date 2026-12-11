@@ -1,0 +1,9 @@
+[build]
+target = "index.html"
+dist = "dist"
+# GitHub Pages serves the project site under /RosFix/; override with
+# `trunk serve --public-url /` for local work.
+public_url = "/RosFix/"
+
+[serve]
+port = 8080

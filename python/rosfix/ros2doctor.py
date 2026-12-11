@@ -49,7 +49,11 @@ class RosfixEnvironmentCheck(DoctorCheck):
             doctor_warn('rosfix: could not run `rosfix doctor`')
             result.add_warning()
             return result
+        # Only the shell's ROS 2 environment counts here; rosfix's own version and tools
+        # (Docker, colcon) are not ROS problems. Older rosfix versions have no `group`.
         for c in checks:
+            if c.get('group', 'environment') != 'environment':
+                continue
             if c['level'] == 'error':
                 doctor_error(f'rosfix: {_line(c)}')
                 result.add_error()

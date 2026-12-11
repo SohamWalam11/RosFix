@@ -7,7 +7,7 @@
 writes .github/workflows/rosfix.yml, which runs on every push and pull request:
 
     - uses: actions/checkout@v4
-    - uses: SohamWalam11/ros2-safety-lint@v0.2.6
+    - uses: SohamWalam11/RosFix@v0.2.10
       with:
         path: .
         fail-on: error
@@ -78,7 +78,7 @@ pins `rosfix==` to its own version.
 writes a .pre-commit-config.yaml with this entry, or prints it if the file already
 exists:
 
-    - repo: https://github.com/SohamWalam11/ros2-safety-lint
+    - repo: https://github.com/SohamWalam11/RosFix
       rev: v0.2.6
       hooks:
         - id: rosfix

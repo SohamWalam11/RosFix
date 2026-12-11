@@ -3,6 +3,10 @@
 
 pub mod bt;
 pub mod cmake;
+#[cfg(feature = "cpp")]
+pub mod cpp;
+#[cfg(not(feature = "cpp"))]
+#[path = "cpp_off.rs"]
 pub mod cpp;
 pub mod guards;
 pub mod launch;

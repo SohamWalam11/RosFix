@@ -1,7 +1,7 @@
 # rosfix-model
 
 Runtime and trainer for the optional, downloadable assist models of
-[rosfix](https://github.com/SohamWalam11/ros2-safety-lint), a static checker for ROS 2
+[rosfix](https://github.com/SohamWalam11/RosFix), a static checker for ROS 2
 misconfigurations.
 
 When rosfix finds a mistake such as a misspelled parameter name, it builds a closed set of

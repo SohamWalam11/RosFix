@@ -1,0 +1,36 @@
+{
+  "name": "rosfix-plugin",
+  "version": "0.1.0",
+  "description": "Write rosfix rules as WebAssembly plugins in JavaScript or TypeScript",
+  "type": "module",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SohamWalam11/RosFix.git",
+    "directory": "sdk/js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./wasi": {
+      "types": "./src/wasi.d.ts",
+      "default": "./src/wasi.js"
+    },
+    "./testing": {
+      "types": "./src/testing.d.ts",
+      "default": "./src/testing.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

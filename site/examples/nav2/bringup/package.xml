@@ -1,0 +1,6 @@
+<package format="3">
+  <name>bringup</name>
+  <exec_depend>nav2_controller</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,6 @@
+package rosfix:plugin;
+
+world plugin {
+  include wasi:cli/command@0.2.12;
+}
+

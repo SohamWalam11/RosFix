@@ -71,5 +71,7 @@ Both run the same code; pick whichever suits you. See `rosfix docs commands`.
     rosfix docs
     rosfix doctor
 
-`rosfix doctor` reports on the ROS 2 environment of the current shell, which is a good
-first step on a new machine (see `rosfix docs doctor`).
+`rosfix doctor` reports the rosfix version, its packs and fix model, whether Docker,
+colcon and rosdep are installed (with install hints), and the ROS 2 environment of the
+current shell, which makes it a good first step on a new machine. `rosfix doctor --online`
+also tells you when a newer rosfix is out (see `rosfix docs doctor`).

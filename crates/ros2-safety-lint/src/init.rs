@@ -78,7 +78,7 @@ pub fn github_workflow(distro: Option<&str>) -> String {
          \x20   runs-on: ubuntu-latest\n\
          \x20   steps:\n\
          \x20     - uses: actions/checkout@v4\n\
-         \x20     - uses: SohamWalam11/ros2-safety-lint@{TAG}\n\
+         \x20     - uses: SohamWalam11/RosFix@{TAG}\n\
          \x20       with:\n\
          \x20         path: .\n\
          \x20         fail-on: error\n\
@@ -88,7 +88,7 @@ pub fn github_workflow(distro: Option<&str>) -> String {
 
 pub fn pre_commit() -> String {
     format!(
-        "repos:\n  - repo: https://github.com/SohamWalam11/ros2-safety-lint\n    rev: {TAG}\n    hooks:\n      - id: rosfix\n"
+        "repos:\n  - repo: https://github.com/SohamWalam11/RosFix\n    rev: {TAG}\n    hooks:\n      - id: rosfix\n"
     )
 }
 

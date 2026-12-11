@@ -78,6 +78,24 @@ impl ParamValue {
         }
     }
 
+    /// The value as JSON (plugins' `value`); null for unknown or non-finite values.
+    pub fn to_json(&self) -> serde_json::Value {
+        use serde_json::{Number, Value};
+        let double = |d: f64| Number::from_f64(d).map_or(Value::Null, Value::Number);
+        match self {
+            ParamValue::Bool(b) => Value::from(*b),
+            ParamValue::Int(i) => Value::from(*i),
+            ParamValue::Double(d) => double(*d),
+            ParamValue::Str(s) => Value::from(s.clone()),
+            ParamValue::BoolArray(a) => Value::from(a.clone()),
+            ParamValue::IntArray(a) => Value::from(a.clone()),
+            ParamValue::DoubleArray(a) => Value::Array(a.iter().map(|d| double(*d)).collect()),
+            ParamValue::StrArray(a) => Value::from(a.clone()),
+            ParamValue::EmptyArray => Value::Array(Vec::new()),
+            ParamValue::Unknown => Value::Null,
+        }
+    }
+
     pub fn as_bool(&self) -> Option<bool> {
         match self {
             ParamValue::Bool(b) => Some(*b),

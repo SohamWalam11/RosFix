@@ -62,6 +62,7 @@ pub mod api;
 pub mod code;
 pub mod control;
 pub mod cross;
+pub mod custom;
 pub mod executor;
 pub mod gzbridge;
 pub mod interfaces;
@@ -73,6 +74,7 @@ pub mod nav2;
 pub mod network;
 pub mod packaging;
 pub mod params;
+pub mod plugins;
 pub mod qos;
 pub mod ros1;
 pub mod security;
@@ -135,6 +137,11 @@ pub trait Agent {
     /// differential test in `tests/agents.rs`.
     fn inputs(&self) -> &'static [FileKind] {
         ALL_INPUTS
+    }
+    /// True when findings also depend on files outside the workspace index (such as a
+    /// plugin's `.wasm`), so they are never reused from a previous analysis.
+    fn always_rerun(&self) -> bool {
+        false
     }
     /// Cheap check: does the workspace contain anything this agent can analyse?
     fn relevant(&self, cx: &Context) -> bool;
@@ -207,6 +214,8 @@ pub fn all_agents() -> Vec<Box<dyn Agent>> {
         Box::new(api::ApiAgent),
         Box::new(localization::LocalizationAgent),
         Box::new(security::SecurityAgent),
+        Box::new(custom::CustomAgent),
+        Box::new(plugins::PluginsAgent),
     ]
 }
 
@@ -230,7 +239,7 @@ pub fn run(
     for a in all_agents() {
         let selected = only.is_none_or(|o| o.iter().any(|x| x == a.id()) || a.id() == "core");
         let t = Instant::now();
-        let reuse = event.and_then(|e| {
+        let reuse = event.filter(|_| !a.always_rerun()).and_then(|e| {
             let touched = a.inputs().iter().any(|k| e.changed.contains(k));
             if touched {
                 None

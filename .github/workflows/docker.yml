@@ -1,0 +1,54 @@
+# Rebuilds the Docker images of a release that is already tagged, for example when the
+# release workflow's Docker job failed. Run by hand: Actions > Docker images > Run workflow.
+# The sources come from the tag; the Dockerfile comes from the branch this runs on, so a
+# fixed Dockerfile can build an old tag. The Python runtime hash is read from the release's
+# SHA256SUMS, so the image downloads the same runtime as the release's other builds.
+name: Docker images
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build, such as v0.2.10"
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  docker:
+    name: Docker (${{ matrix.distro }})
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [humble, jazzy, kilted]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.tag }}" }
+      - name: Dockerfile from ${{ github.ref_name }}
+        run: |
+          git fetch --depth=1 origin "${{ github.sha }}"
+          git checkout "${{ github.sha }}" -- Dockerfile
+      - name: Image name and runtime hash
+        id: image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/rosfix" >> "$GITHUB_OUTPUT"
+          gh release download "${{ inputs.tag }}" -R "$GITHUB_REPOSITORY" -p SHA256SUMS
+          sha=$(awk '$2 ~ /rosfix-python-runtime\.wasm$/ {print $1}' SHA256SUMS)
+          test -n "$sha"
+          echo "runtime=$sha" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: |
+            ROS_DISTRO=${{ matrix.distro }}
+            ROSFIX_PY_RUNTIME_SHA256=${{ steps.image.outputs.runtime }}
+          tags: ${{ steps.image.outputs.name }}:${{ matrix.distro }}-lite,${{ steps.image.outputs.name }}:${{ inputs.tag }}-${{ matrix.distro }}-lite

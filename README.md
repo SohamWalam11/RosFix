@@ -10,18 +10,19 @@ rosfix is a static checker for ROS 2 misconfigurations that fail silently.
 
 ROS 2 configuration is spread over launch files, parameter YAML, C++/Python nodes,
 `package.xml`/CMake/`setup.py`, URDF/xacro, controller, Nav2, MoveIt and ros_gz_bridge configs.
-Many mistakes in that spread are never reported at runtime: a parameter under the wrong node key
-is simply dropped, a remap that matches nothing does nothing, a RELIABLE subscriber never hears a
+Many mistakes in those files are never reported at runtime. A parameter under the wrong node key
+is dropped, a remap that matches nothing does nothing, and a RELIABLE subscriber never hears a
 BEST_EFFORT publisher.
 
 rosfix reads the whole workspace, resolves the launch graph the way ROS 2 would (namespaces,
 remaps, launch arguments, includes, parameter-file matching), links every launched node to its
-source code, and reports what will not work, before you run anything.
+source code, and reports what will not work before you run anything.
 
 - It runs on Linux, macOS and Windows without a ROS installation, and uses your installed ROS 2
   when a shell is sourced.
 - It is single-threaded by default and typically uses 10–50 MB of RAM. It needs no GPU.
-- Facts it cannot resolve statically turn the dependent checks off, so it does not guess.
+- When a fact cannot be resolved statically, the checks that depend on it are turned off
+  instead of guessing.
 - Every automatic fix is re-checked against the whole workspace before a file is written.
 
 The website, [sohamwalam11.github.io/RosFix](https://sohamwalam11.github.io/RosFix/), runs
@@ -37,9 +38,9 @@ links every published version.
 | Docker | `docker run --rm -v "$PWD:/ws" ghcr.io/sohamwalam11/rosfix:jazzy-lite /ws` |
 | Prebuilt binaries | [GitHub releases](https://github.com/SohamWalam11/RosFix/releases) (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64; about 15 MB) |
 
-Docker images exist for `humble`, `jazzy` and `kilted` (`ghcr.io/sohamwalam11/rosfix:<distro>-lite`,
+There are Docker images for `humble`, `jazzy` and `kilted` (`ghcr.io/sohamwalam11/rosfix:<distro>-lite`,
 or `:v0.2.8-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
-ranker and knowledge packs built in. More in the
+ranker and knowledge packs built in. See the
 [install guide](https://github.com/SohamWalam11/RosFix/blob/main/crates/ros2-safety-lint/docs/install.md).
 
 ## Quick start
@@ -94,8 +95,8 @@ in `rosfix.toml`), plus `core`, which reports files it could not parse:
 `rosfix rules` lists all rules; `rosfix explain P001` explains one and lists research papers
 on that class of problem, with DOIs.
 
-Facts that cannot be resolved statically (dynamic launch code, parameters declared by plugins,
-external packages) are tracked, and the checks that depend on them stay silent.
+rosfix tracks the facts it cannot resolve statically (dynamic launch code, parameters declared
+by plugins, external packages), and the checks that depend on them stay silent.
 `rosfix graph` shows what rosfix understood.
 
 ## Works with your installed ROS
@@ -106,8 +107,9 @@ files of packages your launch files include.
 
 For nodes from installed packages (Nav2, ros2_controllers, robot_state_publisher, slam_toolbox,
 robot_localization, …) it uses a built-in knowledge pack per distribution (Humble, Jazzy,
-Kilted; Rolling uses the newest), extracted from their source. So `controller_frequency: 20` for
-Nav2's controller server is reported as a startup crash without Nav2's source on your machine.
+Kilted; Rolling uses the newest), extracted from their source. For example,
+`controller_frequency: 20` for Nav2's controller server is reported as a startup crash even
+though Nav2's source is not on your machine.
 
 - The distribution comes from `ROS_DISTRO`, `--distro`, or `distro = "jazzy"` in `rosfix.toml`.
   Without one, the packs are not used, because parameter names differ between distributions.
@@ -169,9 +171,9 @@ wraps it.
 ```
 
 The action downloads the checksum-verified release binary and uploads SARIF to code scanning.
-Each rule links its section of [docs/RULES.md](docs/RULES.md); each plugin rule is its own
-code scanning rule, linked where the plugin says. To
-install from crates.io instead, copy the
+Each rule links to its section of [docs/RULES.md](docs/RULES.md). Each plugin rule shows up as
+its own code scanning rule, with the link the plugin gives. To install from crates.io instead,
+copy the
 [workflow template](https://github.com/SohamWalam11/RosFix/blob/main/.github/workflows/ros2-safety-lint-template.yml).
 
 ### Configuration (`rosfix.toml`)
@@ -190,7 +192,7 @@ P003 = "off"
 Q004 = "warning"
 ```
 
-Unknown keys and rule IDs are errors, not silently ignored. Suppress one finding with a comment on
+Unknown keys and rule IDs are errors. Suppress one finding with a comment on
 the same or previous line: `# rosfix: ignore[P003]` (also `//` and `<!-- -->`). To adopt rosfix on
 an existing codebase, run `--write-baseline rosfix-baseline.json` once and
 `--baseline rosfix-baseline.json` afterwards: only new findings are reported.
@@ -205,11 +207,10 @@ extends = [
 ]
 ```
 
-Tables merge key by key and the workspace wins; `ignore`, `external_topics`,
-`custom_rules` and `plugins` add up. Remote files are downloaded only by
-`rosfix config fetch` (run it again to pick up changes; a fixed tag such as `@v3` keeps
-everyone on the same version), so analysis stays offline. A remote file cannot list
-plugins. `rosfix config show` prints the configuration in effect.
+Tables merge key by key, and the workspace's own value wins. `ignore`, `external_topics`,
+`custom_rules` and `plugins` are combined. Remote files are downloaded only by
+`rosfix config fetch`, so analysis stays offline. Run it again to pick up changes, or pin a
+tag such as `@v3` to keep everyone on the same version. A remote file cannot list plugins. `rosfix config show` prints the configuration in effect.
 
 ### Your own rules
 
@@ -222,7 +223,7 @@ node_requires_param = "use_sim_time"     # also: pattern, node_forbids_param, to
                                          #       node_name, package_requires
 ```
 
-For anything more, use rule plugins: WebAssembly modules, or plain Python rule files.
+Anything more needs a rule plugin: a WebAssembly module or a plain Python rule file.
 Release binaries run them; a `cargo install` build needs `--features plugins` (Rust 1.97+).
 
 ```text
@@ -256,8 +257,8 @@ plugins.
 
 ### Automatic fixes
 
-Only local, mechanical fixes are automatic (e.g. `1` → `1.0`, renaming a misspelled key, adding a
-`<depend>`, installing `launch/`). Every candidate fix is applied in memory, the whole
+Only local, mechanical fixes are automatic, such as `1` to `1.0`, renaming a misspelled key,
+adding a `<depend>` or installing `launch/`. Every candidate fix is applied in memory, the whole
 workspace is re-analysed, and the fix is kept only if its finding disappears and no new error
 appears. Files are then written atomically. Everything else is shown as a suggestion.
 
@@ -280,10 +281,10 @@ binary, and needs no model files, ML runtime, GPU or network. It scores a findin
 It is trained on 16,456 misspellings of names from the knowledge packs and 10,874
 real-context cases: names in launch and parameter files of 1,462 public ROS 2 repositories,
 misspelled the same way, with the options rosfix offers at that place. The mistakes are
-generated, not collected from users. It is
-evaluated on held-out packages and names: a test case is dropped if its name also occurs in
-training, because packages share many names. It also abstains when none of the options is the
-intended one (for example a remap of a name the node never uses).
+generated, not collected from users. Evaluation uses held-out packages and names. A test case
+is dropped if its name also occurs in training, because packages share many names. The ranker
+also abstains when none of the options is the intended one, for example a remap of a name the
+node never uses.
 
 Over 5 package folds (9,547 held-out cases, synthetic and real) it picks the right value 6,438
 times against 4,171 for plain lexical ranking, and makes 50 wrong picks against 54. On the shipped
@@ -292,14 +293,14 @@ Fold 1 remains its weak spot, with more wrong picks than lexical ranking (1.8% v
 
 | held-out (shipped model, fold 0) | cases | lexical: correct / abstain / wrong | learned: correct / abstain / wrong |
 |---|---:|---|---|
-| right answer offered | 2,161 | 1,118 / 1,042 / 1 | **1,471** / 689 / **1** |
-| right answer absent (any pick is wrong) | 679 | 0 / 666 / 13 | 0 / **676** / **3** |
+| right answer offered | 2,161 | 1,118 / 1,042 / 1 | 1,471 / 689 / 1 |
+| right answer absent (any pick is wrong) | 679 | 0 / 666 / 13 | 0 / 676 / 3 |
 
 The previous model (trained on synthetic cases only) fixed all 28 misspelled executable names of
 the mutation benchmark below (lexical: 12); that benchmark has not been re-run with this one.
 
-The assistant only chooses among real options, never invents text, and abstains unless there is a
-clear winner. Every choice is verified by re-analysis. Because verification cannot prove intent,
+The assistant chooses only among real options and abstains unless one is a clear winner. It
+writes no text of its own. Every choice is verified by re-analysis. Because verification cannot prove intent,
 assisted fixes are written only with `--fix --write --accept-assist`.
 
 Weights and model card: [SohamW11/rosfix-assist](https://huggingface.co/SohamW11/rosfix-assist).
@@ -309,9 +310,9 @@ Training and evaluation:
 #### Larger assist models (in development)
 
 `--model` selects the ranker: `builtin` (default), a downloadable tier, or a `.rfm` file path.
-Tiers also see the rule and the source lines around the problem, not just the two names. They are
-the same int8 transformer in different sizes, run on any CPU, need no GPU, network or Python, and
-give bit-identical results on every machine.
+Tiers also see the rule and the source lines around the problem, not only the two names. They
+are one int8 transformer in different sizes. They run on any CPU without a GPU, network or
+Python, and give bit-identical results on every machine.
 
 | tier | stored numbers | file | per candidate, 64-token input* |
 |---|---:|---:|---:|
@@ -332,7 +333,7 @@ accepts only the rosfix model repository and its download hosts, checking every 
 checks the size, SHA-256, format and tier against the release list built into rosfix before
 installing the file. While nothing is released, `pull` says so and downloads nothing.
 
-The first training result does not pass that bar. Over the 3,005 held-out cases of all five
+The first trained tier does not pass that bar. Over the 3,005 held-out cases of all five
 folds, nano trained as a correction on top of the built-in ranker is correct 1,302 times against
 1,298, with 48 wrong edits against 48; no fold passes the release gate. Trained alone it learns
 the training names instead of comparing strings (fold 0: 9 correct and 25 wrong edits, against
@@ -405,14 +406,14 @@ build, one thread, median of three runs after one warm-up, peak working set).
 | ros-controls/ros2_control | 124 | 0.60 s | 25 MB | none |
 | ros-navigation/navigation2 | 778 | 2.08 s | 51 MB | L002 ×49, S002 ×9, A002 ×2, N009, P005, T003 |
 
-The L002 findings are missing `package.xml` dependencies (e.g. `turtlebot3_bringup` starts
-`rclcpp_components`, `camera_ros` and `image_view` without declaring them); E002 are sleeps inside
-executor callbacks; S002 flags nodes in Nav2 example launch files that run beside a simulator
-without `use_sim_time` (low impact, but accurate).
+The L002 findings are missing `package.xml` dependencies. For example, `turtlebot3_bringup`
+starts `rclcpp_components`, `camera_ros` and `image_view` without declaring them. E002 findings
+are sleeps inside executor callbacks. S002 flags nodes in Nav2 example launch files that run
+beside a simulator without `use_sim_time`: low impact, but correct.
 
 ### Mutation benchmark
 
-Realistic misconfigurations are injected one at a time, in memory, at real
+The benchmark injects realistic misconfigurations one at a time, in memory, at real
 sites in 12 repositories (PX4-Autopilot, autoware, moveit2, navigation2, rmf_ros2, ros2_control,
 rmw_fastrtps, demos, system_tests, turtlebot3, sros2, rmw_cyclonedds; at most 20 sites per
 operator and repository). A mutation counts as detected only if the expected rule fires at the
@@ -427,7 +428,7 @@ mutated line.
 | runtime dependency removed from package.xml (L002) | 16 | 16 |
 | double written as integer (P004) | 4 | 4 |
 | parameter key abbreviated (P003) | 3 | 3 |
-| total | **161** | **161** |
+| total | 161 | 161 |
 
 These are synthetic, single-fault mutations designed alongside the tool, not a recall estimate for
 bugs in the wild. The executor, QoS, ros2_control and topic agents are covered by unit tests but
@@ -435,16 +436,18 @@ had no mutation sites in this corpus.
 
 ### Hand review of the other findings
 
-On the same 12 repositories, P003: the 3 in rmf_ros2 are real
-(undeclared `subns`, `verbose`, `run_composition_command`). O001/O002: all 31 ROS 1 leftovers are
-accurate; the 20 moveit2 sources with `ros/ros.h`/`rospy` are in no CMake target (dead code).
-U002: MoveIt's PRBT test robot really gives `prbt_flange` (revolute joint) zero inertia.
+On the same 12 repositories, the 3 P003 findings in rmf_ros2 are real (undeclared `subns`,
+`verbose` and `run_composition_command`). All 31 ROS 1 leftovers (O001, O002) are correct. The
+20 moveit2 sources that include `ros/ros.h` or import `rospy` belong to no CMake target, so they
+are dead code. The U002 finding is real too: MoveIt's PRBT test robot gives `prbt_flange`, a
+revolute joint, zero inertia.
 
 ### Field study
 
 rosfix was run on 826 rosdistro Jazzy repositories, twice at the same commits
-(20 and 25 November 2026). Findings went from 3,307 to 4,295, mostly from rules added in between;
-a hand check of about 40 new findings found them correct, and no triaged true positive was lost
+(20 and 25 November 2026). Findings went from 3,307 to 4,295, mostly from rules added in
+between. A hand check of about 40 new findings found them correct, and no triaged true positive
+was lost
 ([comparison](https://github.com/SohamWalam11/RosFix/blob/main/research/data/s2_rerun_2026-11-25_fix.md)).
 
 ## Milestones
@@ -496,7 +499,7 @@ a hand check of about 40 new findings found them correct, and no triaged true po
 - The site also lists every published version (crates.io, PyPI, GitHub releases with SHA-256
   digests, Docker tags, rule counts and changes, generated by `scripts/site_releases.py`), all
   rules and the manual (exported from the registries by `site/catalog`, so they cannot drift),
-  and the measured results of this README.
+  and the measured results listed here.
 - New cargo features: `cli`, `shell` (the line editor) and `cpp`, all on by default.
   `--no-default-features --features cli` builds rosfix for WASI.
 
@@ -505,10 +508,10 @@ a hand check of about 40 new findings found them correct, and no triaged true po
   `localization` for robot_localization and slam_toolbox) and nine existing ones. Each one is
   backed by source code of the library it checks (rcl name validation, rclcpp_lifecycle, rclpy
   actions, robot_localization, controller_manager, MoveIt planning pipelines, slam_toolbox).
-  On 830 cached Jazzy repositories they report 54 findings, all reviewed by hand. The review
-  first removed 228 false positives (of 282 first findings): wrappers named like rclcpp's calls, one-shot
-  timers, project-specific declaration helpers, xacro alternatives for another simulator, ROS 1
-  description collections and test fixtures.
+  On 830 cached Jazzy repositories they report 54 findings, all reviewed by hand. The first
+  run reported 282; review removed 228 false positives. These were wrappers named like rclcpp's
+  calls, one-shot timers, project-specific declaration helpers, xacro alternatives for another
+  simulator, ROS 1 description collections and test fixtures.
   - Real problems found: rclpy publishers without QoS (vision_opencv,
     py_trees_ros), service callbacks that never return the response (grbl_ros), action
     servers that reject every cancel (jig, PyBulletFleet) or never finish a goal (flexbe),
@@ -576,7 +579,7 @@ a hand check of about 40 new findings found them correct, and no triaged true po
   default), and Nav2 AMCL's `add_parameter` declarations are now extracted (0/7/8 parameters
   became 45/53/54). Before, every AMCL parameter was reported as undeclared when Nav2 was
   installed from binaries.
-- Fewer false positives for undeclared parameters (P003), 46 → 3 on the 12 benchmark
+- False positives for undeclared parameters (P003) dropped from 46 to 3 on the 12 benchmark
   repositories. Parameter libraries generated in CMake subdirectories and in workspace
   dependencies (MoveIt's smoothing filters) now count as declarations. The 3 that remain are real.
 - Fix ranker retrained and evaluated on held-out cases that come from unseen packages
@@ -603,7 +606,7 @@ the assist tiers (`crates/rosfix-model`).
 
 ## Citation
 
-If you use rosfix in research, please cite:
+To cite rosfix in research:
 
 ```bibtex
 @misc{walam2026rosfix,

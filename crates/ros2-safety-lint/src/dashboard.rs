@@ -178,7 +178,7 @@ pub fn page(data: Option<&str>) -> String {
          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\
          <meta name=\"referrer\" content=\"no-referrer\">\n\
          <meta name=\"color-scheme\" content=\"light dark\">\n\
-         <title>rosfix dashboard</title>\n<style>{STYLE}</style></head>\n<body>\n\
+         <title>rosfix dashboard</title>\n<style>{STYLE}{SHELL}</style></head>\n<body>\n\
          <div id=\"app\" class=\"app\"><p class=\"loading\">Reading your rosfix results</p></div>\n\
          <div id=\"tip\" class=\"tip\" role=\"tooltip\" hidden></div>\n\
          {embedded}<script>{HELPERS}{SCRIPT}</script>\n</body></html>\n"
@@ -395,8 +395,145 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--hair);
 }
 "#;
 
+/// The user page's frame: a sidebar, a tab bar, plain metrics, the radar and the ranked rules.
+/// Kept apart from [`STYLE`] so the creator console, which shares that, keeps its own layout.
+const SHELL: &str = r#"
+/* ---- the user page: a sidebar, a tab bar and an analytics overview (not used by the console) */
+body.shell-page { background: var(--raised); }
+.shell-page .app { max-width: none; margin: 0; padding: 12px; }
+.frame { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: calc(100vh - 24px); background: var(--card);
+  border-radius: 12px; box-shadow: var(--shadow), 0 0 0 1px var(--hair); overflow: hidden; }
+.side { display: flex; flex-direction: column; gap: 4px; padding: 20px 16px 16px; border-right: 1px solid var(--hair); min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; font-size: 18px; font-weight: 500; }
+.rf { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--accent); color: #fff;
+  font: 600 13px var(--mono); letter-spacing: -0.02em; flex: none; }
+.side-label { display: flex; justify-content: space-between; align-items: center; padding: 20px 10px 6px; color: var(--ink-2); font-size: 13px; font-weight: 500; }
+.nav-item { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 8px; color: var(--ink); width: 100%;
+  text-align: left; transition: background-color 150ms var(--ease); }
+.nav-item svg.i { color: var(--ink-2); }
+.nav-item:hover { background: var(--raised); }
+.nav-item[aria-current="page"] { background: var(--raised); font-weight: 500; }
+.nav-item .count { margin-left: auto; color: var(--ink-3); font: 12px var(--mono); }
+.ws-row { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 10px; color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
+.ws-row svg.i { color: var(--ink-3); }
+.ws-row b { color: var(--ink); font-weight: 500; }
+.side-foot { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.chip { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--raised); color: var(--ink-2); font-size: 13px; }
+.main { min-width: 0; display: flex; flex-direction: column; }
+.crumb { display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 40px; border-bottom: 1px solid var(--hair); font-size: 15px; }
+.crumb svg.i { color: var(--ink-2); }
+.crumb .sep { color: var(--ink-3); }
+.crumb .ws { color: var(--ink-2); overflow-wrap: anywhere; }
+.tabrow { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 40px;
+  border-bottom: 1px solid var(--hair); position: sticky; top: 0; z-index: 5; background: var(--card); }
+.tabbar { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--raised); overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.tabbar button { height: 32px; padding: 0 16px; border-radius: 8px; color: var(--ink-2); white-space: nowrap; font-size: 14px;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.tabbar button:hover { color: var(--ink); }
+.tabbar button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow), 0 0 0 1px var(--hair); }
+.period { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px; color: var(--ink);
+  box-shadow: 0 0 0 1px var(--hair); white-space: nowrap; cursor: default; }
+.period svg.i { color: var(--ink-2); }
+.view { padding: 32px 40px 64px; animation: fade 220ms var(--ease) both; }
+.view:focus { outline: none; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.tabbar button:focus-visible, .nav-item:focus-visible, .leader:focus-visible, button.metric:focus-visible, .btn:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; }
+.crumb-right { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 13px; }
+.btn { height: 32px; padding: 0 12px; border-radius: 8px; color: var(--ink); box-shadow: 0 0 0 1px var(--hair);
+  transition: background-color 150ms var(--ease); }
+.btn:hover { background: var(--raised); }
+.btn-in, .btn > svg { display: inline-flex; align-items: center; gap: 8px; }
+.vrow { display: flex; align-items: center; gap: 16px; min-height: 36px; }
+svg.spark { flex: none; overflow: visible; }
+svg.spark polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+svg.spark circle { fill: var(--accent); }
+.foot { display: flex; align-items: center; gap: 8px; }
+.pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font: 500 12px/22px var(--mono);
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill.bad { color: var(--crit); background: rgba(220, 38, 38, 0.09); }
+.pill.good { color: var(--good); background: rgba(22, 163, 74, 0.1); }
+.pill.warnp { color: var(--warn-ink); background: rgba(217, 119, 6, 0.1); }
+.pill.flat { color: var(--ink-3); background: var(--raised); }
+.health { padding: 20px; border-radius: 12px; box-shadow: 0 0 0 1px var(--hair); }
+.health-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+svg.gauge { display: block; width: 100%; max-width: 240px; margin: 12px auto 4px; }
+svg.gauge .track { fill: none; stroke: var(--raised); stroke-width: 14; stroke-linecap: round; }
+svg.gauge .value { fill: none; stroke-width: 14; stroke-linecap: round; }
+svg.gauge.good .value { stroke: var(--good); } svg.gauge.fair .value { stroke: var(--warn); } svg.gauge.poor .value { stroke: var(--crit); }
+svg.gauge .score { fill: var(--ink); font: 600 34px system-ui, -apple-system, "Segoe UI", sans-serif; }
+svg.gauge .of { fill: var(--ink-3); font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; }
+.health-note { font-size: 13px; text-align: center; }
+svg.radar .tick { fill: var(--ink-3); font: 11px var(--mono); }
+.clean { display: grid; gap: 12px; align-content: start; padding: 32px; border-radius: 12px; box-shadow: 0 0 0 1px var(--hair); }
+.clean-icon svg.i { width: 32px; height: 32px; }
+.clean .sec { max-width: 560px; }
+.view h1 { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em; }
+.view .lede { margin-top: 6px; color: var(--ink-2); max-width: 720px; }
+.view h2 { font-size: 20px; line-height: 28px; font-weight: 500; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 24px; margin-top: 32px; }
+.metric { display: grid; gap: 10px; align-content: start; text-align: left; min-width: 0; }
+button.metric { border-radius: 8px; }
+button.metric:hover .v { color: var(--accent-ink); }
+.metric .l { color: var(--ink-2); font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.metric .v { font-size: 30px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums; transition: color 150ms var(--ease); }
+.metric .change { font-size: 12px; color: var(--ink-3); }
+.insights { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 48px; margin-top: 64px; }
+.insight-body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 24px; }
+svg.radar { display: block; width: 100%; height: auto; max-width: 440px; margin: 0 auto; overflow: visible; }
+svg.radar .ring { fill: none; stroke: var(--hair); stroke-width: 1; }
+svg.radar .spoke { stroke: var(--hair); stroke-width: 1; }
+svg.radar .shape { fill: var(--accent); fill-opacity: 0.45; stroke: var(--accent-ink); stroke-width: 1.5; stroke-linejoin: round; }
+svg.radar .pt { fill: var(--accent-ink); stroke: var(--card); stroke-width: 1.5; }
+svg.radar text { fill: var(--ink-2); font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; }
+svg.radar .hit { fill: transparent; }
+.summary .k { color: var(--ink-2); font-size: 14px; }
+.summary .big { font-size: 20px; line-height: 28px; margin-top: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--hair); overflow-wrap: anywhere; }
+.sum-row { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--hair); }
+.sum-row:last-child { border-bottom: 0; }
+.sum-row.h { color: var(--ink-2); padding-top: 18px; }
+.sum-row .n { font-variant-numeric: tabular-nums; }
+.leaders { display: grid; gap: 8px; margin-top: 24px; }
+.leader { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 6px 8px; margin: 0 -8px;
+  border-radius: 10px; text-align: left; width: calc(100% + 16px); transition: background-color 150ms var(--ease); }
+.leader:hover { background: var(--raised); }
+.tile { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--raised); }
+.leader .name { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.leader .sub { color: var(--ink-3); font-size: 12px; }
+.badge { font: 12px/20px var(--mono); padding: 2px 8px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.badge.crit { color: var(--crit); background: rgba(220, 38, 38, 0.08); }
+.badge.warn { color: var(--warn-ink); background: rgba(217, 119, 6, 0.1); }
+.badge.note { color: var(--ink-2); background: var(--raised); }
+.radar-empty { height: 320px; display: grid; place-items: center; text-align: center; color: var(--ink-3); padding: 0 24px; }
+.viewhead { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; margin-bottom: 24px; }
+.findings-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.findings-grid .rank-card { position: sticky; top: 76px; }
+.view .card { box-shadow: 0 0 0 1px var(--hair); border-radius: 10px; }
+.view .stats { margin-top: 0; }
+.view .split { margin-top: 24px; }
+.view section + section { margin-top: 48px; }
+@media (max-width: 1100px) {
+  .insights, .insight-body, .findings-grid { grid-template-columns: minmax(0, 1fr); }
+  .findings-grid .rank-card { position: static; }
+}
+@media (max-width: 800px) {
+  .frame { grid-template-columns: minmax(0, 1fr); }
+  .side { border-right: 0; border-bottom: 1px solid var(--hair); }
+  .side nav, .side .ws-group { display: none; }
+  .side-foot { flex-direction: row; margin-top: 0; padding-top: 0; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .crumb, .tabrow { padding-left: 20px; padding-right: 20px; }
+  .view { padding: 24px 20px 48px; }
+}
+@media print {
+  .side, .tabrow { display: none !important; }
+  .frame { grid-template-columns: minmax(0, 1fr); box-shadow: none; }
+  .shell-page .app { padding: 0; } body.shell-page { background: #fff; }
+}
+"#;
+
 /// Icons, element builders, number formats, tooltips, the theme switch and the data loader,
-/// shared with maintainer tools.
+/// shared by the dashboard pages.
 pub(crate) const HELPERS: &str = r##"
 "use strict";
 const app = document.getElementById("app");
@@ -420,6 +557,16 @@ const ICONS = {
   sun: [["circle", { cx: 12, cy: 12, r: 4 }], ["path", { d: "M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" }]],
   moon: [["path", { d: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" }]],
   auto: [["rect", { x: 2, y: 3, width: 20, height: 14, rx: 2 }], ["path", { d: "M8 21h8M12 17v4" }]],
+  grid: [["rect", { x: 3, y: 3, width: 7, height: 7, rx: 1.5 }], ["rect", { x: 14, y: 3, width: 7, height: 7, rx: 1.5 }], ["rect", { x: 3, y: 14, width: 7, height: 7, rx: 1.5 }], ["rect", { x: 14, y: 14, width: 7, height: 7, rx: 1.5 }]],
+  list: [["path", { d: "M8 6h13M8 12h13M8 18h13" }], ["path", { d: "M3 6h.01M3 12h.01M3 18h.01" }]],
+  cpu: [["rect", { x: 5, y: 5, width: 14, height: 14, rx: 2 }], ["rect", { x: 9, y: 9, width: 6, height: 6 }], ["path", { d: "M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" }]],
+  clock: [["circle", { cx: 12, cy: 12, r: 10 }], ["path", { d: "M12 6v6l4 2" }]],
+  terminal: [["path", { d: "m4 17 6-6-6-6" }], ["path", { d: "M12 19h8" }]],
+  folder: [["path", { d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" }]],
+  layers: [["path", { d: "m12 2 10 5-10 5L2 7Z" }], ["path", { d: "m2 17 10 5 10-5" }], ["path", { d: "m2 12 10 5 10-5" }]],
+  chart: [["rect", { x: 3, y: 3, width: 18, height: 18, rx: 2 }], ["path", { d: "M8 16v-4M12 16V8M16 16v-6" }]],
+  calendar: [["rect", { x: 3, y: 4, width: 18, height: 18, rx: 2 }], ["path", { d: "M16 2v4M8 2v4M3 10h18" }]],
+  down: [["path", { d: "m6 9 6 6 6-6" }]],
   // the mark: a node graph, three nodes and their links
   mark: [["circle", { cx: 5, cy: 6, r: 2.5 }], ["circle", { cx: 19, cy: 6, r: 2.5 }], ["circle", { cx: 12, cy: 18, r: 2.5 }], ["path", { d: "M7.5 6h9M6.3 8.2l4.4 7.6M17.7 8.2l-4.4 7.6" }]],
 };
@@ -583,6 +730,87 @@ function change(now, before, ref = "last run") {
   return el("span", { class: "change " + (d > 0 ? "worse" : "better") }, `${d > 0 ? "+" : "−"}${fmt(Math.abs(d))} vs ${ref}`);
 }
 
+// ---- a sparkline of one count per run, with the run under the pointer in the tooltip
+function sparkline(values, runs, label) {
+  if (values.length < 2) return null;
+  const W = 88, H = 28, max = Math.max(1, ...values);
+  const x = i => 2 + i * (W - 4) / (values.length - 1), y = v => 3 + (H - 6) * (1 - v / max);
+  const pts = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const s = svg("svg", { class: "spark", width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": `${label} per run, oldest first: ${values.join(", ")}` },
+    svg("polyline", { points: pts }), svg("circle", { cx: x(values.length - 1), cy: y(values[values.length - 1]), r: 2.5 }));
+  s.addEventListener("pointermove", ev => {
+    const b = s.getBoundingClientRect();
+    const i = Math.max(0, Math.min(values.length - 1, Math.round((ev.clientX - b.left) / b.width * (values.length - 1))));
+    showTip(ev.clientX, ev.clientY, date(runs[i].ts), [count(values[i], label.replace(/s$/, ""), label)]);
+  });
+  s.addEventListener("pointerleave", hideTip);
+  return s;
+}
+
+// ▲/▼ against the run before. For errors and warnings fewer is better (green); notes stay grey.
+function delta(now, before, graded = true) {
+  if (before === undefined || before === null) return el("span", { class: "pill flat" }, "first run");
+  const d = now - before;
+  if (d === 0) return el("span", { class: "pill flat", title: "Same as the last run" }, "± 0");
+  const cls = !graded ? "flat" : d > 0 ? "bad" : "good";
+  return el("span", { class: "pill " + cls, title: `${d > 0 ? "+" : "−"}${fmt(Math.abs(d))} vs the last run` },
+    `${d > 0 ? "▲" : "▼"} ${fmt(Math.abs(d))}`);
+}
+
+// ---- workspace health, 0 to 100: each error costs 10 points and each warning 3, divided by the
+// number of packages (a large workspace is not punished for its size), times 4; notes cost
+// nothing. One error per package gives 60, two and a half give 0.
+function healthOf(s) {
+  const penalty = (10 * s.errors + 3 * s.warnings) / Math.max(1, s.packages);
+  return Math.max(0, Math.min(100, Math.round(100 - 4 * penalty)));
+}
+function gauge(score) {
+  const W = 220, H = 128, cx = W / 2, cy = 112, R = 92;
+  const arc = f => { const t = Math.PI * (1 - f); return `${(cx + R * Math.cos(t)).toFixed(1)},${(cy - R * Math.sin(t)).toFixed(1)}`; };
+  const cls = score >= 90 ? "good" : score >= 60 ? "fair" : "poor";
+  const s = svg("svg", { class: "gauge " + cls, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Health ${score} of 100` },
+    svg("path", { class: "track", d: `M${arc(0)} A${R},${R} 0 0 1 ${arc(1)}` }));
+  if (score > 0) s.append(svg("path", { class: "value", d: `M${arc(0)} A${R},${R} 0 0 1 ${arc(score / 100)}` }));
+  s.append(svg("text", { class: "score", x: cx, y: cy - 14, "text-anchor": "middle" }, String(score)),
+    svg("text", { class: "of", x: cx, y: cy + 8, "text-anchor": "middle" }, "of 100"));
+  return s;
+}
+
+// ---- the radar: one axis per agent, the share of the largest drawn as a filled shape
+function radar(axes, unit) {
+  const W = 380, H = 340, cx = W / 2, cy = H / 2 + 2, R = 112, n = axes.length;
+  const max = Math.max(1, ...axes.map(a => a[1]));
+  const at = (i, r) => { const t = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; };
+  const s = svg("svg", { class: "radar", viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": `${cap(unit)} per agent: ${axes.map(([k, v]) => `${k} ${v}`).join(", ")}` });
+  for (let k = 1; k <= 5; k++) s.append(svg("polygon", { class: "ring", points: axes.map((_, i) => at(i, R * k / 5).join(",")).join(" ") }));
+  axes.forEach((_, i) => { const [x, y] = at(i, R); s.append(svg("line", { class: "spoke", x1: cx, y1: cy, x2: x, y2: y })); });
+  // Scale: two values beside the first spoke, at the rings they mark (the outer ring holds the largest dot).
+  for (const k of [2, 4]) {
+    const v = Math.round(max * (k / 5 - 0.06) / 0.94);
+    if (v > 0) s.append(svg("text", { class: "tick", x: cx + 8, y: cy - R * k / 5 - 4 }, fmt(v)));
+  }
+  // A value of 0 still sits a little off the centre, so the shape never collapses to a point.
+  const pts = axes.map(([, v], i) => at(i, R * (0.06 + 0.94 * v / max)));
+  s.append(svg("polygon", { class: "shape", points: pts.map(p => p.join(",")).join(" ") }));
+  axes.forEach(([k, v], i) => {
+    const [x, y] = pts[i];
+    const dot = svg("circle", { class: "pt", cx: x, cy: y, r: 4.5 });
+    const [lx, ly] = at(i, R + 18);
+    const anchor = Math.abs(lx - cx) < 8 ? "middle" : lx > cx ? "start" : "end";
+    const label = svg("text", { x: lx, y: ly + 4, "text-anchor": anchor }, k);
+    const hit = svg("circle", { class: "hit", cx: x, cy: y, r: 14 });
+    hit.addEventListener("pointermove", ev => showTip(ev.clientX, ev.clientY, k, [count(v, unit.replace(/s$/, ""), unit),
+      `${Math.round(100 * v / Math.max(1, axes.reduce((a, b) => a + b[1], 0)))}% of the ${unit} drawn here`]));
+    hit.addEventListener("pointerleave", hideTip);
+    s.append(dot, label, hit);
+  });
+  return s;
+}
+
+const NAV_ICONS = { overview: "grid", findings: "list", agents: "cpu", history: "clock", usage: "terminal" };
+
 // ---- page
 function render(d) {
   const s = d.scan, h = d.history, runs = h.runs || [];
@@ -591,63 +819,104 @@ function render(d) {
   const total = s.errors + s.warnings + s.notes;
   const st = { q: "", sev: { error: true, warning: true, info: true }, rule: "" };
   const fromWeb = !document.getElementById("rosfix-data");
+  const ws = base(s.workspace);
+  document.body.classList.add("shell-page");
+  // Each rule's worst severity, for its colour.
+  const ruleSev = {};
+  const order = { error: 0, warning: 1, info: 2 };
+  for (const f of s.findings) if (!(f.rule in ruleSev) || order[f.severity] < order[ruleSev[f.rule]]) ruleSev[f.rule] = f.severity;
 
-  // header
-  const seg = el("div", { class: "seg", role: "group", "aria-label": "Theme" });
-  const drawSeg = () => seg.replaceChildren(...[["auto", "Match the system"], ["light", "Light"], ["dark", "Dark"]].map(([t, label]) =>
-    el("button", { type: "button", "aria-pressed": getTheme() === t ? "true" : "false", "aria-label": label, title: label,
-      onclick: () => { setTheme(t); drawSeg(); } }, icon(t === "auto" ? "auto" : t === "light" ? "sun" : "moon"))));
-  drawSeg();
-  const header = el("header", { class: "top" },
-    el("div", { class: "wordmark" }, icon("mark", "glyph"), "rosfix", el("span", { class: "slash" }, "/"), el("span", { class: "ws" }, base(s.workspace))),
-    seg);
-  const sections = [["overview", "Overview", null], ["findings", "Findings", s.findings_total], ["trends", "Trends", null], ["usage", "Usage", null], ["agents", "Agents", s.agents.length]];
-  const nav = el("nav", { class: "tabs", "aria-label": "Sections" }, ...sections.map(([id, t, c]) =>
-    el("a", { href: "#" + id, "data-id": id }, t, c !== null ? el("span", { class: "count num" }, fmt(c)) : null)));
-  nav.addEventListener("click", ev => {
-    const a = ev.target.closest("a"); if (!a) return;
-    ev.preventDefault();  // keep the data in the address: never replace the # part
-    go(a.dataset.id);
-  });
+  const tabs = [["overview", "Overview", null], ["findings", "Findings", s.findings_total], ["agents", "Agents", s.agents.length],
+    ["history", "History", runs.length], ["usage", "Usage", null]];
 
-  // overview: the verdict, four figures, then the trace and the ranked rules
+  // ---------------------------------------------------------------- overview
   const verdict = s.errors
-    ? [icon("x", "crit-c"), `${count(s.errors, "error", "errors")} to fix`, "Errors make a node fail or misbehave at runtime. They are listed first under Findings"]
-    : s.warnings
-      ? [icon("alert", "warn-c"), `No errors, ${count(s.warnings, "warning", "warnings")}`, "Warnings are likely problems: a value that is ignored, or a dependency that installs may miss"]
-      : [icon("check", "good-c"), total ? "No errors or warnings" : "Nothing found", total ? `${count(s.notes, "note", "notes")} for information` : "rosfix checked this workspace and found no problems"];
-  const figure = (key, n, before) => {
-    const v = SEV[key];
-    return el("button", { class: "card stat", type: "button", title: `Show only ${v.many}`,
-      onclick: () => { st.sev = { error: false, warning: false, info: false, [key]: true }; st.rule = ""; drawFindings(); go("findings"); } },
-      el("span", { class: "label" }, icon(v.icon, v.cls + "-c"), cap(v.many)),
-      el("span", { class: "fig" }, fmt(n)), change(n, before));
+    ? `${count(s.errors, "error", "errors")} to fix. Errors make a node fail or misbehave at runtime`
+    : s.warnings ? `No errors, ${count(s.warnings, "warning", "warnings")}: likely problems, such as a value that is ignored`
+      : total ? `No errors or warnings, ${count(s.notes, "note", "notes")} for information` : "rosfix checked this workspace and found no problems";
+  const metric = (label, n, opts = {}) => {
+    const kids = [el("span", { class: "l" }, opts.icon || null, label),
+      el("span", { class: "vrow" }, el("span", { class: "v" }, typeof n === "number" ? fmt(n) : n), opts.spark || null),
+      opts.foot || null];
+    return opts.onclick ? el("button", { class: "metric", type: "button", title: opts.title, onclick: opts.onclick }, ...kids)
+      : el("div", { class: "metric" }, ...kids);
   };
-  const overview = el("section", { id: "overview" },
-    el("div", { class: "verdict" }, verdict[0], el("div", {}, el("h1", {}, verdict[1]), el("p", { class: "sec" }, verdict[2]))),
-    el("div", { class: "meta" },
-      el("span", {}, `rosfix ${d.rosfix}`), el("span", {}, `ROS ${s.distro || "distribution unknown"}`),
-      el("span", {}, periodText(d.period)),
-      el("span", { title: date(d.generated) }, `scanned ${ago(d.generated)}`),
-      el("span", {}, `${fmt(s.packages)} packages, ${fmt(s.files)} files, ${fmt(s.launch_graphs)} launch graphs, ${fmt(s.node_instances)} nodes`)),
-    el("div", { class: "stats" },
-      figure("error", s.errors, prev && prev.errors),
-      figure("warning", s.warnings, prev && prev.warnings),
-      figure("info", s.notes, prev && prev.notes),
-      el("div", { class: "card stat" },
-        el("span", { class: "label" }, "Safe automatic fixes"),
-        el("span", { class: "fig" }, fmt(s.fixable)),
-        s.fixable ? el("span", { class: "change" }, el("code", {}, "rosfix fix --write")) : el("span", { class: "change" }, "none available"))),
-    el("div", { class: "split" },
-      el("div", { class: "card pad" },
-        el("div", { class: "chart-head" }, el("h3", {}, "Findings per run"), el("span", { class: "muted" }, runs.length ? count(runs.length, "run", "runs") + " recorded" : "")),
-        runs.length >= 2 ? traceBox(runs)
-          : el("div", { class: "trace-empty" }, el("span", {}, runs.length ? "One run recorded. The trace starts with your next rosfix check" : "No runs recorded yet. Every rosfix check adds a point"))),
-      el("div", { class: "card pad" },
-        el("div", { class: "chart-head" }, el("h3", {}, "Findings by rule"), el("span", { class: "muted" }, "select to filter")),
-        el("div", { id: "rank" }))));
+  const FIELD = { error: "errors", warning: "warnings", info: "notes" };
+  const sevMetric = (key, n, before) => metric(cap(SEV[key].many), n, {
+    icon: icon(SEV[key].icon, SEV[key].cls + "-c"), title: `Show only ${SEV[key].many}`,
+    spark: sparkline(runs.map(r => r[FIELD[key]]), runs, SEV[key].many),
+    foot: el("span", { class: "foot" }, delta(n, before, key !== "info"), el("span", { class: "change" }, before === null || before === undefined ? "" : "vs last run")),
+    onclick: () => { st.sev = { error: false, warning: false, info: false, [key]: true }; st.rule = ""; drawFindings(); show("findings"); },
+  });
+  const agentTotal = a => Object.values(a.findings).reduce((x, y) => x + y, 0);
+  let unit = "findings";
+  let axes = s.agents.map(a => [a.id, agentTotal(a)]).filter(a => a[1] > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
+  if (axes.length < 5) {
+    // Too few agents found something to draw a shape: fill up with the agents that ran.
+    const more = s.agents.filter(a => a.state === "ran" && !axes.some(x => x[0] === a.id))
+      .sort((a, b) => b.checked.length - a.checked.length || a.id.localeCompare(b.id)).map(a => [a.id, agentTotal(a)]);
+    axes = axes.concat(more).slice(0, 7);
+  }
+  if (axes.length && axes.every(a => a[1] === 0)) {
+    unit = "checks";
+    axes = s.agents.filter(a => a.checked.length).sort((a, b) => b.checked.length - a.checked.length || a.id.localeCompare(b.id))
+      .slice(0, 7).map(a => [a.id, a.checked.length]);
+  }
+  const ruleEntries = Object.entries(s.rules).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const ruleTotal = ruleEntries.reduce((a, [, n]) => a + n, 0);
+  const leaders = ruleEntries.slice(0, 6).map(([r, n]) => {
+    const sev = SEV[ruleSev[r]] || SEV.info;
+    const share = Math.round(100 * n / Math.max(1, ruleTotal));
+    const row = el("button", { class: "leader", type: "button", "aria-label": `${r}, ${count(n, "finding", "findings")}, ${share}%; show only ${r}`, onclick: () => pickRule(r) },
+      el("span", { class: "tile" }, icon(sev.icon, sev.cls + "-c")),
+      el("span", {}, el("div", { class: "name mono" }, r), el("div", { class: "sub" }, count(n, "finding", "findings"))),
+      el("span", { class: "badge " + sev.cls }, `${share}%`));
+    row.addEventListener("pointermove", ev => showTip(ev.clientX, ev.clientY, r, [
+      `${sev.word}, ${count(n, "finding", "findings")}`, `${share}% of all findings`, "Select to list them"]));
+    row.addEventListener("pointerleave", hideTip);
+    return row;
+  });
+  const score = healthOf(s);
+  const lowers = [s.errors ? count(s.errors, "error", "errors") + " (10 points each)" : null,
+    s.warnings ? count(s.warnings, "warning", "warnings") + " (3 each)" : null].filter(Boolean);
+  const health = el("div", { class: "health" },
+    el("div", { class: "health-head" }, el("h2", {}, "Health"),
+      el("span", { class: "pill " + (score >= 90 ? "good" : score >= 60 ? "warnp" : "bad") }, score >= 90 ? "Healthy" : score >= 60 ? "Fair" : "Needs work")),
+    gauge(score),
+    el("p", { class: "muted health-note" }, lowers.length
+      ? `Lowered by ${lowers.join(" and ")}, spread over ${count(s.packages, "package", "packages")}. Notes do not count`
+      : "Nothing lowers it: no errors or warnings. Notes do not count"));
+  const agentsRan = s.agents.filter(a => a.state === "ran").length;
+  const overview = el("div", {},
+    el("h1", {}, "Overview"), el("p", { class: "lede" }, verdict),
+    el("div", { class: "metrics" },
+      sevMetric("error", s.errors, prev && prev.errors),
+      sevMetric("warning", s.warnings, prev && prev.warnings),
+      sevMetric("info", s.notes, prev && prev.notes),
+      metric("Safe automatic fixes", s.fixable, { foot: el("span", { class: "change" }, s.fixable ? el("code", {}, "rosfix fix --write") : "none available") }),
+      metric("Packages", s.packages), metric("Files parsed", s.files), metric("Launch graphs", s.launch_graphs), metric("Node instances", s.node_instances)),
+    !s.findings_total ? el("div", { class: "insights" },
+      el("div", { class: "clean" },
+        el("span", { class: "clean-icon" }, icon("check", "good-c")),
+        el("h2", {}, "No findings"),
+        el("p", { class: "sec" }, `rosfix checked ${count(s.packages, "package", "packages")}, ${count(s.files, "file", "files")}, ` +
+          `${count(s.launch_graphs, "launch graph", "launch graphs")} and ${count(s.node_instances, "node", "nodes")} with ${count(agentsRan, "agent", "agents")}, and found nothing to report.`),
+        el("p", { class: "muted" }, "Run rosfix check again after a change; each run adds a point under History")),
+      el("div", {}, health)) :
+    el("div", { class: "insights" },
+      el("div", {},
+        el("h2", {}, "Workspace insights"),
+        el("div", { class: "insight-body" },
+          axes.length >= 3 ? radar(axes, unit) : el("div", { class: "radar-empty" }, "The chart needs at least three agents that ran in this workspace"),
+          el("div", { class: "summary" },
+            el("div", { class: "k" }, "Summary of workspace"), el("div", { class: "big" }, ws),
+            el("div", { class: "sum-row h" }, el("span", {}, unit === "checks" ? "What each agent checked" : "Findings per agent"), el("span", {}, cap(unit))),
+            ...axes.map(([k, v]) => el("div", { class: "sum-row" }, el("span", {}, k), el("span", { class: "n" }, fmt(v))))))),
+      el("div", {}, health,
+        el("h2", { style: "margin-top:40px" }, "Most findings"),
+        leaders.length ? el("div", { class: "leaders" }, ...leaders) : el("div", { class: "radar-empty", style: "height:200px" }, "No findings in this workspace"))));
 
-  // findings
+  // ---------------------------------------------------------------- findings
   const input = el("input", { type: "search", placeholder: "Search", "aria-label": "Search findings" });
   input.addEventListener("input", () => { st.q = input.value.trim().toLowerCase(); drawFindings(); });
   const counts = { error: 0, warning: 0, info: 0 };
@@ -666,17 +935,19 @@ function render(d) {
   });
   const noteLine = el("div", { class: "note-line" });
   const list = el("div", {});
-  const findings = el("section", { id: "findings" },
-    el("div", { class: "head" }, el("h2", {}, "Findings"),
+  const rankBox = el("div", {});
+  const findings = el("div", {},
+    el("div", { class: "viewhead" }, el("h1", {}, "Findings"),
       s.findings_total > s.findings.length ? el("span", { class: "muted" }, `First ${fmt(s.findings.length)} of ${fmt(s.findings_total)}, errors first. rosfix check lists all`) : null),
-    el("div", { class: "toolbar" }, el("label", { class: "search" }, icon("search"), input), ...filters, sel, fold), noteLine, list);
+    el("div", { class: "toolbar" }, el("label", { class: "search" }, icon("search"), input), ...filters, sel, fold), noteLine,
+    el("div", { class: "findings-grid" }, list,
+      el("div", { class: "card pad rank-card" }, el("div", { class: "chart-head" }, el("h3", {}, "Findings by rule"), el("span", { class: "muted" }, "select to filter")), rankBox)));
 
-  function pickRule(r) { st.rule = st.rule === r ? "" : r; drawFindings(); go("findings"); }
+  function pickRule(r) { st.rule = st.rule === r ? "" : r; drawFindings(); show("findings"); }
   function drawFindings() {
     sel.value = st.rule;
     for (const b of filters) b.setAttribute("aria-pressed", st.sev[b.dataset.sev] ? "true" : "false");
-    const ruleEntries = Object.entries(s.rules).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    document.getElementById("rank").replaceChildren(ranked(ruleEntries, { onPick: pickRule, active: st.rule }));
+    rankBox.replaceChildren(ranked(ruleEntries, { onPick: pickRule, active: st.rule }));
     const q = st.q;
     const shown = s.findings.filter(f => st.sev[f.severity] !== false && (!st.rule || f.rule === st.rule) &&
       (!q || `${f.file} ${f.rule} ${f.message} ${f.help || ""} ${f.fix || ""}`.toLowerCase().includes(q)));
@@ -713,58 +984,56 @@ function render(d) {
     }));
   }
 
-  // trends: per-rule change since the first recorded run
-  const trends = el("section", { id: "trends" }, el("div", { class: "head" }, el("h2", {}, "Trends"),
-    runs.length ? el("span", { class: "muted" }, `${count(runs.length, "run", "runs")} since ${day(runs[0].ts)}`) : null));
-  if (runs.length < 2) {
-    trends.append(el("div", { class: "card empty" }, "Trends need two recorded runs in this workspace"));
-  } else {
+  // ---------------------------------------------------------------- history: the trace and per-rule change
+  const history = el("div", {}, el("div", { class: "viewhead" }, el("h1", {}, "History"),
+    runs.length ? el("span", { class: "muted" }, `${count(runs.length, "run", "runs")} of this workspace since ${day(runs[0].ts)}`) : null),
+    el("div", { class: "card pad" },
+      el("div", { class: "chart-head" }, el("h3", {}, "Findings per run"), el("span", { class: "muted" }, runs.length ? count(runs.length, "run", "runs") + " recorded" : "")),
+      runs.length >= 2 ? traceBox(runs)
+        : el("div", { class: "trace-empty" }, el("span", {}, runs.length ? "One run recorded. The trace starts with your next rosfix check" : "No runs recorded yet. Every rosfix check adds a point"))));
+  if (runs.length >= 2) {
     const first = runs[0].rules || {}, now = s.rules || {};
     const ids = [...new Set([...Object.keys(first), ...Object.keys(now)])];
     const rows = ids.map(r => [r, first[r] || 0, now[r] || 0]).filter(([, a, b]) => a !== b || b > 0)
       .sort((p, q) => (q[2] - q[1]) - (p[2] - p[1]) || q[2] - p[2] || p[0].localeCompare(q[0]));
     const cleared = ids.filter(r => (first[r] || 0) > 0 && !(now[r] > 0));
     const then = runs[0].errors + runs[0].warnings + runs[0].notes;
-    trends.append(
-      el("div", { class: "stats three" },
-        el("div", { class: "card stat" }, el("span", { class: "label" }, `Findings on ${day(runs[0].ts)}`), el("span", { class: "fig" }, fmt(then))),
-        el("div", { class: "card stat" }, el("span", { class: "label" }, "Findings now"), el("span", { class: "fig" }, fmt(total)), change(total, then, day(runs[0].ts))),
-        el("div", { class: "card stat" }, el("span", { class: "label" }, "Rules cleared"), el("span", { class: "fig" }, fmt(cleared.length)),
-          el("span", { class: "change mono" }, cleared.slice(0, 4).join(" ") || "none yet"))),
-      el("div", { class: "card scroll", style: "margin-top:12px" }, el("table", {},
+    history.append(
+      el("div", { class: "metrics" },
+        metric(`Findings on ${day(runs[0].ts)}`, then),
+        metric("Findings now", total, { foot: change(total, then, day(runs[0].ts)) }),
+        metric("Rules cleared", cleared.length, { foot: el("span", { class: "change mono" }, cleared.slice(0, 4).join(" ") || "none yet") }),
+        metric("Runs recorded", runs.length)),
+      el("div", { class: "card scroll", style: "margin-top:40px" }, el("table", {},
         el("tr", {}, el("th", {}, "Rule"), el("th", { class: "r" }, `On ${day(runs[0].ts)}`), el("th", { class: "r" }, "Now"), el("th", { class: "r" }, "Change")),
         ...rows.map(([r, a, b]) => el("tr", {},
           el("td", {}, el("button", { class: "tag", type: "button", onclick: () => pickRule(r) }, r)),
           el("td", { class: "r" }, fmt(a)), el("td", { class: "r" }, fmt(b)),
           el("td", { class: "r " + (b > a ? "crit-c" : b < a ? "good-c" : "muted") }, b === a ? "0" : `${b > a ? "+" : "−"}${fmt(Math.abs(b - a))}`))))));
+  } else {
+    history.append(el("div", { class: "card empty", style: "margin-top:24px" }, "Changes per rule need two recorded runs in this workspace"));
   }
 
-  // usage
+  // ---------------------------------------------------------------- usage
   const cmds = [...(h.commands || [])].sort((a, b) => b.count - a.count).map(c => [c.name, c.count]);
   const withFixes = runs.filter(r => r.fixes > 0).reverse();
-  const usage = el("section", { id: "usage" },
-    el("div", { class: "head" }, el("h2", {}, "Your use of rosfix"), el("span", { class: "muted" }, `${cap(periodText(d.period))}, recorded on this computer only`)),
-    el("div", { class: "stats" },
-      el("div", { class: "card stat" }, el("span", { class: "label" }, "Commands run"), el("span", { class: "fig" }, fmt(h.runs_total))),
-      el("div", { class: "card stat" }, el("span", { class: "label" }, "Workspaces scanned"), el("span", { class: "fig" }, fmt(h.workspaces))),
-      el("div", { class: "card stat" }, el("span", { class: "label" }, "Fixes written"), el("span", { class: "fig" }, fmt(h.fixes_written))),
-      el("div", { class: "card stat" }, el("span", { class: "label" }, "First run in this period"), el("span", { class: "fig", style: "font-size:20px;line-height:40px" }, h.first ? day(h.first) : "today"))),
-    h.duration
-      ? el("div", { class: "stats three", style: "margin-top:12px" },
-          el("div", { class: "card stat" }, el("span", { class: "label" }, "Average analysis time"), el("span", { class: "fig" }, ms(h.duration.avg_ms)),
-            el("span", { class: "change" }, `over ${count(h.duration.runs, "measured run", "measured runs")}`)),
-          el("div", { class: "card stat" }, el("span", { class: "label" }, "Fastest"), el("span", { class: "fig" }, ms(h.duration.min_ms))),
-          el("div", { class: "card stat" }, el("span", { class: "label" }, "Slowest"), el("span", { class: "fig" }, ms(h.duration.max_ms))))
-      : el("div", { class: "card empty", style: "margin-top:12px" }, "No analysis times in this period: runs recorded before rosfix measured them have none"),
+  const usage = el("div", {},
+    el("div", { class: "viewhead" }, el("h1", {}, "Your use of rosfix"), el("span", { class: "muted" }, `${cap(periodText(d.period))}, recorded on this computer only`)),
+    el("div", { class: "metrics", style: "margin-top:0" },
+      metric("Commands run", h.runs_total), metric("Workspaces scanned", h.workspaces), metric("Fixes written", h.fixes_written),
+      metric("First run in this period", h.first ? day(h.first) : "today"),
+      ...(h.duration ? [
+        metric("Average analysis time", ms(h.duration.avg_ms), { foot: el("span", { class: "change" }, `over ${count(h.duration.runs, "measured run", "measured runs")}`) }),
+        metric("Fastest", ms(h.duration.min_ms)), metric("Slowest", ms(h.duration.max_ms))] : [])),
+    h.duration ? null : el("div", { class: "card empty", style: "margin-top:24px" }, "No analysis times in this period: runs recorded before rosfix measured them have none"),
     el("div", { class: "split" },
+      el("div", { class: "card pad" }, el("div", { class: "chart-head" }, el("h3", {}, "Commands")),
+        ranked(cmds, { wide: true, unit: "run", units: "runs" })),
       el("div", { class: "card pad" }, el("div", { class: "chart-head" }, el("h3", {}, "Fixes written here")),
         withFixes.length ? el("div", { class: "scroll" }, el("table", {}, el("tr", {}, el("th", {}, "When"), el("th", { class: "r" }, "Fixes")),
           ...withFixes.map(r => el("tr", {}, el("td", {}, date(r.ts)), el("td", { class: "r" }, fmt(r.fixes))))))
-          : el("div", { class: "empty" }, "None yet. rosfix fix --write applies verified fixes")),
-      el("div", { class: "card pad" }, el("div", { class: "chart-head" }, el("h3", {}, "Commands")),
-        ranked(cmds, { wide: true, unit: "run", units: "runs" }))));
-
-  // agents: the ones with findings first, idle ones folded away
+          : el("div", { class: "empty" }, "None yet. rosfix fix --write applies verified fixes"))));
+  // ---------------------------------------------------------------- agents
   const agentCard = a => el("div", { class: "card agent" },
     el("div", { class: "h" }, el("h3", {}, a.id), el("span", { class: "state" + (a.state === "ran" ? " ran" : "") }, el("span", { class: "dot" }), a.state)),
     el("div", { class: "sec" }, a.title),
@@ -774,33 +1043,81 @@ function render(d) {
   const busy = s.agents.filter(a => Object.keys(a.findings).length).sort((a, b) => a.id.localeCompare(b.id));
   const ran = s.agents.filter(a => !Object.keys(a.findings).length && a.state === "ran");
   const idle = s.agents.filter(a => !Object.keys(a.findings).length && a.state !== "ran");
-  const agents = el("section", { id: "agents" },
-    el("div", { class: "head" }, el("h2", {}, "Agents"), el("span", { class: "muted" }, "Analysis modules, each checks one area of the configuration")),
+  const agents = el("div", {},
+    el("div", { class: "viewhead" }, el("h1", {}, "Agents"), el("span", { class: "muted" }, "Analysis modules, each checks one area of the configuration")),
     el("div", { class: "agents" }, ...busy.map(agentCard), ...ran.map(agentCard)),
     idle.length ? el("details", { class: "idle" }, el("summary", {}, `${count(idle.length, "agent", "agents")} had nothing to check here`),
       el("div", { class: "agents", style: "margin-top:12px" }, ...idle.map(agentCard))) : null);
 
+  const views = { overview, findings, agents, history, usage };
   const foot = el("footer", {},
     el("div", {}, `Generated by rosfix ${d.rosfix} on ${date(d.generated)}`),
     el("div", {}, fromWeb
       ? "Your data is in this page's address after the # sign. Browsers do not send that part to the website, so it was not uploaded"
       : "This page is a file on your computer. It makes no network requests"));
 
-  app.replaceChildren(header, nav, el("main", {}, overview, findings, trends, usage, agents), foot);
+  // ---------------------------------------------------------------- frame: sidebar, crumb, tab bar
+  const seg = el("div", { class: "seg", role: "group", "aria-label": "Theme" });
+  const drawSeg = () => seg.replaceChildren(...[["auto", "Match the system"], ["light", "Light"], ["dark", "Dark"]].map(([t, label]) =>
+    el("button", { type: "button", "aria-pressed": getTheme() === t ? "true" : "false", "aria-label": label, title: label,
+      onclick: () => { setTheme(t); drawSeg(); } }, icon(t === "auto" ? "auto" : t === "light" ? "sun" : "moon"))));
+  drawSeg();
+  const navItems = tabs.map(([id, t, c]) => el("button", { class: "nav-item", type: "button", "data-id": id, onclick: () => show(id) },
+    icon(NAV_ICONS[id]), t, c !== null ? el("span", { class: "count" }, fmt(c)) : null));
+  const tabButtons = tabs.map(([id, t]) => el("button", { type: "button", role: "tab", id: "tab-" + id, "data-id": id,
+    "aria-controls": "panel", onclick: () => show(id) }, t));
+  const side = el("aside", { class: "side" },
+    el("div", { class: "brand" }, el("span", { class: "rf", "aria-hidden": "true" }, "rf"), "rosfix"),
+    el("nav", { "aria-label": "Sections" }, ...navItems),
+    el("div", { class: "ws-group" },
+      el("div", { class: "side-label" }, "Workspace"),
+      el("div", { class: "ws-row" }, icon("folder"), el("b", {}, ws)),
+      el("div", { class: "ws-row" }, icon("layers"), `ROS ${s.distro || "distribution unknown"}`),
+      el("div", { class: "ws-row", title: date(d.generated) }, icon("clock"), `scanned ${ago(d.generated)}`)),
+    el("div", { class: "side-foot" }, el("span", { class: "chip" }, `rosfix ${d.rosfix}`), seg));
+  const view = el("div", { class: "view", role: "tabpanel", id: "panel", tabindex: "-1" });
+  const summaryText = () => [
+    `rosfix ${d.rosfix}: ${ws}${s.distro ? ` (ROS ${s.distro})` : ""}`,
+    `${count(s.errors, "error", "errors")}, ${count(s.warnings, "warning", "warnings")}, ${count(s.notes, "note", "notes")}; health ${score}/100`,
+    ruleEntries.length ? "Top rules: " + ruleEntries.slice(0, 3).map(([r, n]) => `${r} (${n})`).join(", ") : "No findings",
+    `${fmt(s.packages)} packages, ${fmt(s.files)} files, scanned ${date(d.generated)}`,
+  ].join("\n");
+  const main = el("div", { class: "main" },
+    el("div", { class: "crumb" }, icon("chart"), "Dashboard", el("span", { class: "sep" }, "/"), el("span", { class: "ws" }, ws),
+      el("span", { class: "crumb-right" },
+        el("span", { class: "muted", title: date(d.generated) }, `Scanned ${ago(d.generated)}`),
+        el("button", { class: "btn", type: "button", title: "Copy a plain-text summary of this scan",
+          onclick: ev => copy(summaryText(), ev.currentTarget) }, el("span", { class: "btn-in" }, icon("copy"), "Copy summary")))),
+    el("div", { class: "tabrow" },
+      el("div", { class: "tabbar", role: "tablist", "aria-label": "Sections", onkeydown: ev => {
+        // Arrow keys move between tabs (and select them), Home and End jump to the ends.
+        const i = tabButtons.indexOf(document.activeElement);
+        if (i < 0) return;
+        const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabButtons.length - 1 }[ev.key];
+        if (j === undefined) return;
+        ev.preventDefault();
+        const b = tabButtons[(j + tabButtons.length) % tabButtons.length];
+        show(b.dataset.id); b.focus();
+      } }, ...tabButtons),
+      el("span", { class: "period", title: "Chosen when the page was made: rosfix dashboard --period 7d, 30d, 90d or all" },
+        icon("calendar"), cap(periodText(d.period)), icon("down"))),
+    view, el("div", { style: "padding:0 40px 32px" }, foot));
+  function show(id) {
+    view.replaceChildren(views[id]);
+    view.style.animation = "none"; void view.offsetWidth; view.style.animation = "";
+    for (const b of navItems) { if (b.dataset.id === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
+    for (const b of tabButtons) { const on = b.dataset.id === id; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; }
+    view.setAttribute("aria-labelledby", "tab-" + id);
+    // Remembered for a reload, without touching the address: the data lives after its # sign.
+    try { sessionStorage.setItem("rosfix-tab", id); } catch {}
+    hideTip();
+  }
+  app.replaceChildren(el("div", { class: "frame" }, side, main));
   drawFindings();
-
-  const links = [...nav.querySelectorAll("a")];
-  const secs = sections.map(([id]) => document.getElementById(id));
-  const mark = () => {
-    let cur = secs[0].id;
-    for (const e of secs) if (e.getBoundingClientRect().top <= 96) cur = e.id;
-    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) cur = secs[secs.length - 1].id;
-    links.forEach(l => l.classList.toggle("on", l.dataset.id === cur));
-  };
-  addEventListener("scroll", mark, { passive: true });
-  mark();
+  let saved = "overview";
+  try { saved = sessionStorage.getItem("rosfix-tab") || "overview"; } catch {}
+  show(saved in views ? saved : "overview");
 }
-function go(id) { document.getElementById(id).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
 
 // The hosted copy reads its data from the URL after `#`. Opening another `--web` link in the
 // same tab changes only that part, which does not reload the page: reload it here.
@@ -845,5 +1162,29 @@ mod tests {
         );
         assert!(!p.contains("https://"));
         assert!(!p.contains("src="));
+    }
+
+    #[test]
+    fn template_has_the_sidebar_tab_bar_and_radar() {
+        let p = page(None);
+        for want in [
+            ".frame {",
+            ".tabbar button[aria-selected=\"true\"]",
+            "svg.radar .shape",
+            "function radar(axes, unit)",
+            "role: \"tablist\"",
+            "Workspace insights",
+            "Most findings",
+            "function healthOf(s)",
+            "function sparkline(",
+            "Copy summary",
+            "ArrowRight",
+            "No findings",
+        ] {
+            assert!(p.contains(want), "page lacks {want}");
+        }
+        // Tabs switch without touching the address: the hosted copy keeps its data after `#`.
+        assert!(!SCRIPT.contains("location.hash ="));
+        assert!(!SCRIPT.contains("history.pushState"));
     }
 }

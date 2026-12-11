@@ -39,7 +39,7 @@ links every published version.
 | Prebuilt binaries | [GitHub releases](https://github.com/SohamWalam11/RosFix/releases) (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64; about 15 MB) |
 
 There are Docker images for `humble`, `jazzy` and `kilted` (`ghcr.io/sohamwalam11/rosfix:<distro>-lite`,
-or `:v0.2.8-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
+or `:v0.2.10-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
 ranker and knowledge packs built in. See the
 [install guide](https://github.com/SohamWalam11/RosFix/blob/main/crates/ros2-safety-lint/docs/install.md).
 
@@ -161,7 +161,7 @@ wraps it.
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: SohamWalam11/RosFix@v0.2.6
+- uses: SohamWalam11/RosFix@v0.2.10
   with:
     path: src
     distro: jazzy

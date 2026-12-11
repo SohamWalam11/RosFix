@@ -142,19 +142,18 @@ pub fn note_scan(scan: Scan) {
 }
 
 /// Appends this run (its command and any noted scan) to the history. Failures are ignored:
-/// the history must never make a run fail.
-pub fn record(command: &str) {
+/// the history must never make a run fail. Returns the noted scan.
+pub fn record(command: &str) -> Option<Scan> {
     let scan = PENDING.lock().ok().and_then(|mut p| p.take());
-    let Some(file) = path() else { return };
     let entry = Entry {
         ts: now(),
         command: command.to_string(),
         scan,
     };
-    let Ok(line) = serde_json::to_string(&entry) else {
-        return;
-    };
-    let _ = append(&file, &line);
+    if let (Some(file), Ok(line)) = (path(), serde_json::to_string(&entry)) {
+        let _ = append(&file, &line);
+    }
+    entry.scan
 }
 
 fn append(file: &PathBuf, line: &str) -> std::io::Result<()> {

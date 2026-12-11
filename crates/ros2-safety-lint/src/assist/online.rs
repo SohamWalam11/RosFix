@@ -32,6 +32,20 @@ pub struct FetchRequest {
     /// Files to download as they are (released model tiers, see `assist::registry::pull`).
     #[serde(default)]
     pub files: Vec<FileRequest>,
+    /// JSON bodies to POST: opt-in telemetry only (see `crate::telemetry`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub posts: Vec<PostRequest>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct PostRequest {
+    pub url: String,
+    pub body: String,
+}
+
+/// The allowlist for POST requests: exactly the telemetry server's events URL.
+pub fn post_allowed(url: &str) -> bool {
+    crate::telemetry::events_url().is_some_and(|e| e == url && url.starts_with("https://"))
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -307,20 +321,42 @@ pub fn lookup(
     Ok(n)
 }
 
-/// Starts `rosfix __fetch` and exchanges JSON over stdin/stdout, with an overall deadline.
-pub fn run_helper(req: &FetchRequest, timeout: Duration) -> Result<FetchResponse, String> {
+/// The helper process, with a cleared environment.
+fn helper_command(stdout: Stdio) -> Result<Command, String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let mut child = Command::new(exe)
-        .arg("__fetch")
+    let mut c = Command::new(exe);
+    c.arg("__fetch")
         .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
+        .stdout(stdout)
         .stderr(Stdio::null())
         .env_clear()
         .env("PATH", std::env::var_os("PATH").unwrap_or_default())
         .env(
             "SYSTEMROOT",
             std::env::var_os("SYSTEMROOT").unwrap_or_default(),
-        )
+        );
+    Ok(c)
+}
+
+/// Starts `rosfix __fetch` with `req` and returns without waiting for it (telemetry: the
+/// run must not wait for the network). The helper ends on its own after its timeouts.
+pub fn spawn_helper(req: &FetchRequest) -> Result<(), String> {
+    let mut child = helper_command(Stdio::null())?
+        .spawn()
+        .map_err(|e| format!("starting the online helper: {e}"))?;
+    let body = serde_json::to_vec(req).map_err(|e| e.to_string())?;
+    // Dropping stdin after writing closes it, so the helper sees the end of the request.
+    child
+        .stdin
+        .take()
+        .ok_or("no stdin")?
+        .write_all(&body)
+        .map_err(|e| e.to_string())
+}
+
+/// Starts `rosfix __fetch` and exchanges JSON over stdin/stdout, with an overall deadline.
+pub fn run_helper(req: &FetchRequest, timeout: Duration) -> Result<FetchResponse, String> {
+    let mut child = helper_command(Stdio::piped())?
         .spawn()
         .map_err(|e| format!("starting the online helper: {e}"))?;
     let body = serde_json::to_vec(req).map_err(|e| e.to_string())?;
@@ -632,6 +668,24 @@ fn get_text(_url: &str) -> Result<String, String> {
 }
 
 #[cfg(feature = "online")]
+fn post_json(p: &PostRequest) -> Result<(), String> {
+    if !post_allowed(&p.url) {
+        return Err(format!("blocked (not allowlisted): {}", p.url));
+    }
+    source_agent(Duration::from_secs(5))
+        .post(&p.url)
+        .header("Content-Type", "application/json")
+        .send(p.body.as_bytes())
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+#[cfg(not(feature = "online"))]
+fn post_json(_p: &PostRequest) -> Result<(), String> {
+    Err("this rosfix build has no online support (feature `online`)".into())
+}
+
+#[cfg(feature = "online")]
 fn get_tarball(t: &TarballRequest) -> TarballResult {
     let run = || -> Result<TarballResult, String> {
         if !allowed(&t.url, None) {
@@ -679,6 +733,11 @@ fn fetch_all(req: &FetchRequest) -> FetchResponse {
     }
     for f in req.files.iter().take(4) {
         resp.files.insert(f.url.clone(), get_file(f));
+    }
+    for p in req.posts.iter().take(1) {
+        if let Err(e) = post_json(p) {
+            resp.errors.push(format!("{}: {e}", p.url));
+        }
     }
     let sx = req.searxng_url.as_deref();
     for q in req.queries.iter().take(MAX_QUERIES) {

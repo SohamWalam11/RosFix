@@ -159,6 +159,21 @@ enum Cmd {
     /// Shared configurations (`extends` in rosfix.toml)
     #[command(subcommand)]
     Config(plugin_cli::ConfigCmd),
+    /// Opt-in usage counters: show the status, turn them on or off, or show what is sent
+    Telemetry {
+        #[command(subcommand)]
+        action: Option<TelemetryCmd>,
+    },
+}
+
+#[derive(Subcommand)]
+enum TelemetryCmd {
+    /// Send daily counts of commands run and rules that fired (off by default)
+    On,
+    /// Stop, delete the local counters and ask the server to delete what it has
+    Off,
+    /// Print exactly what the next request would send
+    Show,
 }
 
 #[derive(Subcommand)]
@@ -802,6 +817,19 @@ fn command_name(args: &[OsString]) -> String {
     name.to_string()
 }
 
+/// Records a finished run in the local history and, if the user turned it on, in the
+/// telemetry counters.
+fn record(command: &str) {
+    let scan = rosfix::history::record(command);
+    let outcome = rosfix::telemetry::Outcome {
+        distro: std::env::var("ROS_DISTRO").ok(),
+        fixes_written: scan.as_ref().map_or(0, |s| s.fixes_written as u64),
+        fixes_reverted: scan.as_ref().map_or(0, |s| s.reverted.len() as u64),
+    };
+    let rules = scan.map(|s| s.rules).unwrap_or_default();
+    rosfix::telemetry::record(command, &rules, &outcome);
+}
+
 fn main() -> ExitCode {
     // Internal: the sandboxed network helper used by --online (never invoked by users).
     if std::env::args().nth(1).as_deref() == Some("__fetch") {
@@ -817,7 +845,7 @@ fn main() -> ExitCode {
     } else {
         run(Run::parse_from(&args))
     };
-    rosfix::history::record(&command_name(&args));
+    record(&command_name(&args));
     match result {
         Ok(code) => code,
         Err(e) => {
@@ -922,6 +950,16 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
         Cmd::Diff(a) => diff(a),
         Cmd::Report(a) => html_report(a),
         Cmd::Dashboard(a) => dashboard(a),
+        Cmd::Telemetry { action } => {
+            let text = match action {
+                None => rosfix::telemetry::status(),
+                Some(TelemetryCmd::On) => rosfix::telemetry::enable()?,
+                Some(TelemetryCmd::Off) => rosfix::telemetry::disable()?,
+                Some(TelemetryCmd::Show) => rosfix::telemetry::show(),
+            };
+            println!("{text}");
+            Ok(ExitCode::SUCCESS)
+        }
         Cmd::Shell { path } => shell(&path),
         Cmd::Docs { topic } => {
             print!("{}", rosfix::docs::render(topic.as_deref())?);
@@ -1488,7 +1526,7 @@ fn shell(path: &Path) -> Result<ExitCode, String> {
                 }
             }
         };
-        rosfix::history::record(&command_name(&args));
+        record(&command_name(&args));
         match result {
             Ok(code) if code == ExitCode::SUCCESS => {}
             Ok(_) => println!(

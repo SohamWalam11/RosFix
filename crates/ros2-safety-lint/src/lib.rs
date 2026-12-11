@@ -49,6 +49,7 @@ pub mod session;
 pub mod since;
 pub mod source;
 pub mod status;
+pub mod telemetry;
 pub mod triage;
 pub mod util;
 pub mod why;

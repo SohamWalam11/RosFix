@@ -415,6 +415,45 @@ rule, and the number of fixes written. No file contents or finding messages are 
 and nothing is sent anywhere. Set `ROSFIX_NO_HISTORY=1` to stop
 recording; delete the file to clear the history.
 
+## telemetry
+
+    rosfix telemetry [on | off | show]
+
+Opt-in usage counters. **Off by default**: rosfix records and sends nothing unless you run
+`rosfix telemetry on`. Without an argument it shows the status.
+
+What is sent, once a day is over:
+
+| field | example |
+|---|---|
+| `id` | a random install id, made by `on` and deleted by `off` |
+| `version`, `os` | `0.3.0`, `linux` |
+| per day: `commands` | `{"check": 12, "fix": 1}`: runs of each rosfix command |
+| per day: `rules` | `{"P004": 3}`: findings of each built-in rule |
+| per day: `distros` | `{"jazzy": 12}`: runs per `ROS_DISTRO`, only for released distributions |
+| per day: `fixes` | `{"written": 2, "reverted": 1}`: verified fixes written, and fixes undone later |
+| per day: `hours` | `{"09": 3, "14": 1}`: runs per UTC hour of the day |
+
+Nothing else: no paths, file contents, package, node or topic names, plugin rule ids, user
+or host names. `rosfix telemetry show` prints exactly what the next request would send.
+
+- **Stays off** in CI (`CI`, `GITHUB_ACTIONS`, `GITLAB_CI` and other CI variables), and when
+  `DO_NOT_TRACK` is set or `ROSFIX_TELEMETRY` is `0`, `false`, `off` or `no`, even after `on`.
+- **Never slows a run.** At most once a day, the sandboxed `rosfix __fetch` helper sends the
+  finished days in the background. Its allowlist accepts this one URL for this one request.
+  A day that fails to send is dropped, never counted twice.
+- **`off`** deletes the local counters and the install id, and asks the server to delete the
+  days stored under that id.
+- **The server** (a Cloudflare Worker) stores no IP
+  addresses. It keeps, instead, the two-letter country Cloudflare derives from the address
+  of the request. It deletes days after 13 months and publishes only totals: active, new
+  and returning installs, and the counts of commands, rules, distributions, fix outcomes,
+  versions, operating systems and countries. Its page adds the public download counts of
+  crates.io, PyPI, Hugging Face and GitHub releases:
+  <https://rosfix-telemetry.walamsoham-46c.workers.dev/>.
+
+The state is in `telemetry.json` in the cache directory.
+
 ## policy
 
     rosfix policy [PATH] [--launch FILE] [-o policy.xml]

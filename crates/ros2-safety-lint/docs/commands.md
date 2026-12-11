@@ -77,17 +77,56 @@ with Ctrl-C.
 Runs a Model Context Protocol server over stdio, so an AI assistant (Claude Code, Claude
 Desktop, Cursor, VS Code) can use rosfix's analysis. Its tools:
 
-    check        every finding as JSON (optionally of one rule)
-    explain      one rule: what it detects and how to fix it
-    why          where a node's parameters come from and which value wins
-    graph        the resolved launch graph (json, text or mermaid)
-    fix_preview  the verified fixes as a unified diff; writes nothing
-    fix_apply    writes the verified fixes (only with --allow-write)
+    check            every finding as JSON (optionally of one rule)
+    explain          one rule: what it detects and how to fix it
+    explain_finding  the findings of one rule (in a file, on a line) with the rule's
+                     explanation and their verified fix
+    why              where a node's parameters come from and which value wins
+    graph            the resolved launch graph (json, text or mermaid)
+    topic            one topic: type, publishers, subscribers, findings that name it
+    node             one node: executable, topics, parameter sources, findings
+    verify_edit      re-analyses with proposed edits in memory: the findings they fix
+                     and introduce; writes nothing
+    diff             two launch files compared (as `rosfix diff`)
+    drift            files compared with a `ros2 param dump` (as `rosfix drift`)
+    check_bag        a recording compared with the launch graph (as `rosfix check-bag`)
+    triage_log       errors of a runtime log explained (as `rosfix triage`)
+    schema           the JSON Schema of each node's parameters (as `rosfix schema`)
+    migrate          findings a move to another distribution adds (as `rosfix migrate`)
+    doctor           the environment the server runs in (as `rosfix doctor`)
+    fix_preview      the verified fixes as a unified diff; writes nothing
+    fix_apply        writes verified fixes (see below)
 
-Each tool takes an optional `path`; the default is PATH. The rule list and every topic of
-this manual are readable resources (`rosfix://rules`, `rosfix://docs/<topic>`). Without
-`--allow-write` the server never changes a file, and with it only fixes that pass the
-same verification as `rosfix fix` are written. Nothing uses the network.
+Each tool takes an optional `path`; the default is PATH. Every tool declares an output
+schema and returns its result both as structured content and as text. The rule list and
+every topic of this manual are readable resources (`rosfix://rules`,
+`rosfix://docs/<topic>`). Nothing uses the network.
+
+The server keeps the last analysis of a workspace. The next tool call on the same workspace
+and configuration parses again only the files whose content changed, and runs again only
+the agents that read those files. Edits made between calls are always seen.
+
+Five prompts give a client ready-made workflows. Each one is a message that tells the model
+which tools to call, in what order, and to check every hand-written edit with `verify_edit`
+before making it:
+
+    review_workspace [path]               check, explain the errors and warnings, propose fixes
+    fix_finding rule [file] [path]        explain one rule's findings and fix them
+    trace_parameter node [param] [path]   where a parameter's value comes from, and why
+    explain_log log [path]                match a runtime log with the findings that cause it
+    plan_migration to [from] [path]       what a move to another distribution breaks
+
+A prompt that is unknown or lacks a required argument is refused with "invalid params".
+
+The server speaks MCP 2024-11-05 to 2025-11-25 (opened with `initialize`) and 2026-07-28
+(no handshake: each request names its version, and `server/discover` describes the
+server). It keeps no state between requests.
+
+Writing: without `--allow-write` the server never changes a file on its own. With it,
+`fix_apply` writes every verified fix. Without it, a 2026-07-28 client that can show forms
+(form elicitation) still gets `fix_apply`: the first call returns the verified fixes as a
+form for the user, and only the fixes the user selects are verified again and written.
+Either way only fixes that pass the same verification as `rosfix fix` are written.
 
 To add it to Claude Code:
 

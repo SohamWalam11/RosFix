@@ -760,10 +760,7 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
                 }
                 prepare(&r)
             };
-            let server = rosfix::mcp::Server {
-                prepare: &prep,
-                allow_write,
-            };
+            let server = rosfix::mcp::Server::new(&prep, allow_write);
             server.serve(&mut std::io::stdin().lock(), &mut std::io::stdout().lock());
             Ok(ExitCode::SUCCESS)
         }

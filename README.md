@@ -156,9 +156,11 @@ wraps it.
 
 ### AI assistants
 
-`rosfix mcp` is a Model Context Protocol server. An assistant can run the analysis, read
-rules, ask where a parameter's value comes from, and preview verified fixes; writing them
-needs `--allow-write`.
+`rosfix mcp` is a Model Context Protocol server (MCP 2024-11-05 to 2026-07-28). An assistant
+can run the analysis, read rules, ask where a parameter's value comes from, look up a topic or
+a node, check its own edit before making it (`verify_edit`), and preview verified fixes.
+Fixes are written with `--allow-write`, or after you pick them in a form your client shows.
+See `rosfix docs commands` for all 17 tools.
 
 ```bash
 claude mcp add rosfix -- rosfix mcp /path/to/ws

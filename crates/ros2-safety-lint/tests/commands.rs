@@ -317,7 +317,27 @@ fn mcp_server_lists_tools_and_answers_calls() {
         .iter()
         .map(|t| t["name"].as_str().unwrap())
         .collect();
-    assert_eq!(names, ["check", "explain", "why", "graph", "fix_preview"]);
+    assert_eq!(
+        names,
+        [
+            "check",
+            "explain",
+            "explain_finding",
+            "why",
+            "graph",
+            "topic",
+            "node",
+            "verify_edit",
+            "diff",
+            "drift",
+            "check_bag",
+            "triage_log",
+            "schema",
+            "migrate",
+            "doctor",
+            "fix_preview"
+        ]
+    );
     let text = |id: u64| {
         by(id)["result"]["content"][0]["text"]
             .as_str()
@@ -357,6 +377,308 @@ fn mcp_server_lists_tools_and_answers_calls() {
     assert_eq!(r[0]["result"]["isError"], false, "{r:#?}");
     let yaml = std::fs::read_to_string(ws.path().join("demo/config/talker.yaml")).unwrap();
     assert!(yaml.contains("rate: 2.0"), "{yaml}");
+}
+
+/// The `_meta` a 2026-07-28 client sends with every request.
+fn modern_meta(caps: serde_json::Value) -> serde_json::Value {
+    serde_json::json!({
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": {"name": "t", "version": "0"},
+        "io.modelcontextprotocol/clientCapabilities": caps,
+    })
+}
+
+/// Prompts: listed in both protocol eras, filled with their arguments, and refused with
+/// invalid params when unknown or missing a required argument.
+#[test]
+fn mcp_prompts_guide_the_model_through_the_tools() {
+    use serde_json::json;
+    let ws = workspace();
+    let meta = modern_meta(json!({}));
+    let get = |id: u64, name: &str, args: serde_json::Value| json!({"jsonrpc": "2.0", "id": id, "method": "prompts/get", "params": {"name": name, "arguments": args, "_meta": meta}});
+    let r = mcp_session(
+        &[p(ws.path()), "--no-ros"],
+        &[
+            json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}}),
+            json!({"jsonrpc": "2.0", "id": 2, "method": "prompts/list"}),
+            json!({"jsonrpc": "2.0", "id": 3, "method": "prompts/list", "params": {"_meta": meta}}),
+            get(
+                4,
+                "fix_finding",
+                json!({"rule": "P004", "file": "params.yaml"}),
+            ),
+            get(
+                5,
+                "trace_parameter",
+                json!({"node": "/talker", "path": "ws"}),
+            ),
+            get(6, "fix_finding", json!({})),
+            get(7, "no_such_prompt", json!({})),
+            get(8, "review_workspace", json!({})),
+        ],
+    );
+    let by = |id: u64| r.iter().find(|m| m["id"] == id).unwrap();
+    assert!(by(1)["result"]["capabilities"]["prompts"].is_object());
+    let names: Vec<&str> = by(2)["result"]["prompts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "review_workspace",
+            "fix_finding",
+            "trace_parameter",
+            "explain_log",
+            "plan_migration"
+        ]
+    );
+    // The modern list is cacheable.
+    assert_eq!(by(3)["result"]["resultType"], "complete");
+    assert!(by(3)["result"]["ttlMs"].is_u64());
+    let text = |id: u64| {
+        by(id)["result"]["messages"][0]["content"]["text"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    };
+    let fix = text(4);
+    assert!(
+        fix.contains("rule P004 in files matching `params.yaml`"),
+        "{fix}"
+    );
+    assert!(
+        fix.contains("`explain_finding` with `rule: \"P004\"` and `file: \"params.yaml\"`"),
+        "{fix}"
+    );
+    assert!(fix.contains("`verify_edit`"), "{fix}");
+    assert_eq!(by(4)["result"]["messages"][0]["role"], "user");
+    let trace = text(5);
+    assert!(
+        trace.contains("the parameters of node `/talker` in the workspace at `ws`"),
+        "{trace}"
+    );
+    assert!(!trace.contains("`param:"), "{trace}");
+    assert_eq!(by(6)["error"]["code"], -32602);
+    assert!(by(6)["error"]["message"]
+        .as_str()
+        .unwrap()
+        .contains("`rule`"));
+    assert_eq!(by(7)["error"]["code"], -32602);
+    assert!(text(8).contains("Call `check`"));
+}
+
+/// 2026-07-28: no handshake, `server/discover`, version errors, `resultType` and cache
+/// fields, and the resource-not-found code; old clients still get the legacy answers.
+#[test]
+fn mcp_server_speaks_the_2026_protocol() {
+    use serde_json::json;
+    let ws = workspace();
+    let meta = modern_meta(json!({}));
+    let r = mcp_session(
+        &[p(ws.path()), "--no-ros"],
+        &[
+            json!({"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": {"_meta": meta}}),
+            json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {"_meta": meta}}),
+            json!({"jsonrpc": "2.0", "id": 3, "method": "tools/list", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "1900-01-01", "io.modelcontextprotocol/clientCapabilities": {}}}}),
+            json!({"jsonrpc": "2.0", "id": 4, "method": "tools/list", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}}),
+            json!({"jsonrpc": "2.0", "id": 5, "method": "resources/read", "params": {"uri": "rosfix://nope", "_meta": meta}}),
+            json!({"jsonrpc": "2.0", "id": 6, "method": "resources/read", "params": {"uri": "rosfix://nope"}}),
+            json!({"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "check", "arguments": {"rule": "P004"}, "_meta": meta}}),
+            json!({"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "no_such_tool", "arguments": {}, "_meta": meta}}),
+            json!({"jsonrpc": "2.0", "id": 9, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}}),
+        ],
+    );
+    let by = |id: u64| r.iter().find(|m| m["id"] == id).unwrap();
+    let d = &by(1)["result"];
+    assert_eq!(d["resultType"], "complete");
+    assert!(d["supportedVersions"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("2026-07-28")));
+    assert!(d["ttlMs"].as_u64().unwrap() > 0 && d["cacheScope"] == "public");
+    assert_eq!(
+        d["_meta"]["io.modelcontextprotocol/serverInfo"]["name"],
+        "rosfix"
+    );
+    let list = &by(2)["result"];
+    assert_eq!(list["resultType"], "complete");
+    assert!(list["ttlMs"].is_u64());
+    let tools = list["tools"].as_array().unwrap();
+    // Every tool has an output schema; fix_apply is not offered (no --allow-write, and
+    // this client cannot be asked).
+    assert!(tools.iter().all(|t| t["outputSchema"]["type"] == "object"));
+    assert!(tools.iter().all(|t| t["name"] != "fix_apply"));
+    for name in [
+        "verify_edit",
+        "topic",
+        "node",
+        "explain_finding",
+        "diff",
+        "drift",
+        "schema",
+    ] {
+        assert!(tools.iter().any(|t| t["name"] == name), "{name}");
+    }
+    assert_eq!(by(3)["error"]["code"], -32022);
+    assert_eq!(by(3)["error"]["data"]["requested"], "1900-01-01");
+    assert_eq!(by(4)["error"]["code"], -32602);
+    assert_eq!(by(5)["error"]["code"], -32602);
+    assert_eq!(by(6)["error"]["code"], -32002);
+    let call = &by(7)["result"];
+    assert_eq!(call["resultType"], "complete");
+    let diags = call["structuredContent"]["diagnostics"].as_array().unwrap();
+    assert!(!diags.is_empty() && diags.iter().all(|d| d["rule"] == "P004"));
+    // The text content carries the same JSON, for clients without structured content.
+    let text: serde_json::Value =
+        serde_json::from_str(call["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(
+        text["diagnostics"],
+        call["structuredContent"]["diagnostics"]
+    );
+    assert_eq!(by(8)["error"]["code"], -32602);
+    assert_eq!(by(9)["result"]["protocolVersion"], "2025-11-25");
+    assert!(by(9)["result"].get("resultType").is_none());
+}
+
+/// The query tools: topic, node, explain_finding, verify_edit, schema.
+#[test]
+fn mcp_query_tools_answer_about_the_workspace() {
+    use serde_json::json;
+    let ws = workspace();
+    let call = |id: u64, name: &str, args: serde_json::Value| json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": name, "arguments": args}});
+    let r = mcp_session(
+        &[p(ws.path()), "--no-ros"],
+        &[
+            call(1, "node", json!({"name": "talker"})),
+            call(2, "explain_finding", json!({"rule": "P004"})),
+            call(
+                3,
+                "verify_edit",
+                json!({"edits": [{"file": "demo/config/talker.yaml", "old_text": "rate: 2\n", "new_text": "rate: 2.0\n"}]}),
+            ),
+            call(
+                4,
+                "verify_edit",
+                json!({"edits": [{"file": "demo/config/talker.yaml", "old_text": "no such text", "new_text": ""}]}),
+            ),
+            call(5, "schema", json!({"node": "talker"})),
+            call(6, "node", json!({"name": "no_such_node"})),
+        ],
+    );
+    let by = |id: u64| &r.iter().find(|m| m["id"] == id).unwrap()["result"];
+    let node = &by(1)["structuredContent"];
+    assert_eq!(by(1)["isError"], false, "{r:#?}");
+    assert!(node["nodes"][0]["name"]
+        .as_str()
+        .unwrap()
+        .ends_with("talker"));
+    assert!(node["parameters"].as_array().is_some_and(|p| !p.is_empty()));
+    let f = &by(2)["structuredContent"];
+    assert_eq!(f["rule"]["rule"], "P004");
+    assert!(
+        f["fix"].as_str().unwrap().contains("+    rate: 2.0"),
+        "{f:#?}"
+    );
+    let v = &by(3)["structuredContent"];
+    assert!(
+        v["fixed"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["rule"] == "P004"),
+        "{v:#?}"
+    );
+    assert!(v["introduced"].as_array().unwrap().is_empty(), "{v:#?}");
+    assert_eq!(by(4)["isError"], true);
+    assert!(by(5)["structuredContent"]["schemas"][0]["schema"].is_object());
+    assert_eq!(by(6)["isError"], true);
+    // verify_edit wrote nothing.
+    let yaml = std::fs::read_to_string(ws.path().join("demo/config/talker.yaml")).unwrap();
+    assert!(yaml.contains("rate: 2\n"));
+}
+
+/// Without --allow-write, a client that can show forms gets fix_apply: the first call asks
+/// which fixes to write; the retry with the user's answer writes them, and a stale answer
+/// is asked again.
+#[test]
+fn mcp_fix_apply_asks_the_user_first() {
+    use serde_json::json;
+    let ws = workspace();
+    let meta = modern_meta(json!({"elicitation": {"form": {}}}));
+    let apply = |id: u64, extra: serde_json::Value| {
+        let mut params = json!({"name": "fix_apply", "arguments": {}, "_meta": meta});
+        for (k, v) in extra.as_object().unwrap() {
+            params[k] = v.clone();
+        }
+        json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": params})
+    };
+    let r = mcp_session(
+        &[p(ws.path()), "--no-ros"],
+        &[
+            json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {"_meta": meta}}),
+            apply(2, json!({})),
+        ],
+    );
+    assert!(r[0]["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|t| t["name"] == "fix_apply"));
+    let ask = &r[1]["result"];
+    assert_eq!(ask["resultType"], "input_required", "{ask:#?}");
+    let form = &ask["inputRequests"]["confirm_fixes"];
+    assert_eq!(form["method"], "elicitation/create");
+    let options = form["params"]["requestedSchema"]["properties"]["fixes"]["items"]["anyOf"]
+        .as_array()
+        .unwrap();
+    assert!(options
+        .iter()
+        .any(|o| o["title"].as_str().unwrap().starts_with("P004")));
+    let state = ask["requestState"].as_str().unwrap().to_string();
+    let yaml = || std::fs::read_to_string(ws.path().join("demo/config/talker.yaml")).unwrap();
+    assert!(yaml().contains("rate: 2\n"), "asking wrote nothing");
+
+    // Declined: nothing written. A forged state: asked again.
+    let r = mcp_session(
+        &[p(ws.path()), "--no-ros"],
+        &[
+            apply(
+                1,
+                json!({"inputResponses": {"confirm_fixes": {"action": "decline"}}, "requestState": state}),
+            ),
+            apply(
+                2,
+                json!({"inputResponses": {"confirm_fixes": {"action": "accept", "content": {"fixes": ["1"]}}}, "requestState": "other"}),
+            ),
+        ],
+    );
+    assert!(r[0]["result"]["content"][0]["text"]
+        .as_str()
+        .unwrap()
+        .contains("declined"));
+    assert_eq!(r[1]["result"]["resultType"], "input_required");
+    assert!(yaml().contains("rate: 2\n"));
+
+    // Accepted: the chosen fix is verified again and written.
+    let all: Vec<String> = (1..=options.len()).map(|i| i.to_string()).collect();
+    let r = mcp_session(
+        &[p(ws.path()), "--no-ros"],
+        &[apply(
+            1,
+            json!({"inputResponses": {"confirm_fixes": {"action": "accept", "content": {"fixes": all}}}, "requestState": state}),
+        )],
+    );
+    let done = &r[0]["result"];
+    assert_eq!(done["isError"], false, "{done:#?}");
+    assert!(done["structuredContent"]["written"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|f| f.as_str().unwrap().ends_with("talker.yaml")));
+    assert!(yaml().contains("rate: 2.0"), "{}", yaml());
 }
 
 #[test]

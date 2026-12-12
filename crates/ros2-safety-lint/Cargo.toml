@@ -38,7 +38,6 @@ online = ["dep:ureq"]
 # the same separate helper process as other downloads; nothing is fetched during analysis.
 plugins = ["dep:hostbound", "dep:sha2", "dep:toml_edit", "online"]
 # Maintainer tools. Not in released builds.
-admin = ["online"]
 
 [dependencies]
 ureq = { version = "3.5", optional = true, default-features = false, features = ["rustls", "gzip"] }

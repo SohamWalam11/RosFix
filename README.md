@@ -452,6 +452,14 @@ was lost
 
 ## Milestones
 
+### 12 December 2026
+- **1,960 ROS 2 repositories outside rosdistro, listed on Hugging Face.** A GitHub topic search
+  (`ros2`, `ros2-humble`, `ros2-jazzy`, `nav2`, `moveit2`, `micro-ros`, `autoware`) found 2,230
+  repositories; 1,960 are not in rosdistro, up from 600. The list is
+  `research/corpus/corpus_github.json` in
+  [SohamW11/rosfix-knowledge-packs](https://huggingface.co/datasets/SohamW11/rosfix-knowledge-packs).
+  These repositories have not been analysed or mined for repair cases yet.
+
 ### 9 December 2026
 - `rosfix dashboard --period 7d|30d|90d|all` limits the history to a period, and
   `--export json|csv` writes your recorded runs without scanning. Each run now records its

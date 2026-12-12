@@ -458,6 +458,10 @@ struct DashboardArgs {
     /// instead of opening the page. No scan is run
     #[arg(long, value_enum, conflicts_with_all = ["template", "web", "no_open"])]
     export: Option<ExportFormat>,
+    /// Show the dashboard in this terminal instead of a browser page
+    #[cfg(feature = "tui")]
+    #[arg(long, conflicts_with_all = ["template", "web", "export", "output", "no_open"])]
+    tui: bool,
 }
 
 #[derive(Copy, Clone, PartialEq, Eq, ValueEnum)]
@@ -1798,7 +1802,13 @@ fn dashboard(a: DashboardArgs) -> Result<ExitCode, String> {
     }
     rosfix::history::note_scan(scan);
     let history = rosfix::history::within(&history, days, rosfix::history::now());
-    let data = rosfix::dashboard::payload(&analysis, &st, &history, a.period.label()).to_string();
+    let payload = rosfix::dashboard::payload(&analysis, &st, &history, a.period.label());
+    #[cfg(feature = "tui")]
+    if a.tui {
+        rosfix::tui::run(payload).map_err(|e| format!("terminal dashboard: {e}"))?;
+        return Ok(ExitCode::SUCCESS);
+    }
+    let data = payload.to_string();
     if a.web {
         let mut v: serde_json::Value = serde_json::from_str(&data).map_err(|e| e.to_string())?;
         rosfix::dashboard_web::redact(&mut v);

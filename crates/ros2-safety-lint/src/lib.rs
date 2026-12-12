@@ -51,6 +51,8 @@ pub mod source;
 pub mod status;
 pub mod telemetry;
 pub mod triage;
+#[cfg(feature = "tui")]
+pub mod tui;
 pub mod util;
 pub mod why;
 pub mod workspace;

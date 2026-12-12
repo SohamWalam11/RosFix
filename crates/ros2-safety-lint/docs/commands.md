@@ -368,6 +368,7 @@ page follows the system's light or dark setting. Useful as a CI artifact:
 
     rosfix dashboard [PATH] [-o FILE] [--no-open] [--period 7d|30d|90d|all]
     rosfix dashboard [PATH] --web [--no-open] [--period ...]
+    rosfix dashboard [PATH] --tui [--period ...]
     rosfix dashboard --export json|csv [--period ...] [-o FILE]
     rosfix dashboard --template -o FILE
 
@@ -396,6 +397,12 @@ The page is written to `dashboard.html` in rosfix's cache directory unless `-o` 
 another file. `--no-open` writes it without starting a browser. The page makes no network
 requests. `--template` writes the page without data and without scanning: that copy reads
 its data from the URL fragment instead.
+
+**In the terminal.** `--tui` shows the same data in the terminal instead of a browser, with
+the same five tabs (Overview, Findings, Trends, Usage, Agents). Switch tabs with the arrow
+keys, Tab or `1`-`5`; scroll with the up and down arrows, `j`/`k`, Page Up and Page Down; show
+only errors, warnings or notes with `e`, `w` or `n` (`a` shows all again); quit with `q` or
+Esc. It needs an interactive terminal.
 
 **On the web.** `--web` opens the same page from the project website
 (`https://sohamwalam11.github.io/RosFix/report/`) instead of a local file. The data

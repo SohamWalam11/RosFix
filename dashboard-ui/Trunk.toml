@@ -1,0 +1,10 @@
+[build]
+target = "index.html"
+dist = "dist"
+# Relative URLs: the bundle is inlined into a page by rosfix, never served from a fixed path.
+public_url = "./"
+filehash = false
+minify = "on_release"
+
+[tools]
+tailwindcss = "4.1.13"

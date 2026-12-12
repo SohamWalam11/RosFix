@@ -37,6 +37,25 @@ jobs:
           rustup target add wasm32-wasip1
           cargo build -p rosfix --no-default-features --features cli --target wasm32-wasip1
 
+  dashboard-ui:
+    name: Dashboard web app (dashboard-ui)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: dashboard-ui
+      # The built bundle is committed under crates/ros2-safety-lint/assets/dashboard/ by
+      # scripts/build_dashboard.sh; this keeps the source it comes from compiling and clean.
+      - working-directory: dashboard-ui
+        run: |
+          cargo fmt -- --check
+          cargo clippy --target wasm32-unknown-unknown -- -D warnings
+
   plugins:
     name: WebAssembly plugins (feature `plugins`)
     runs-on: ubuntu-latest

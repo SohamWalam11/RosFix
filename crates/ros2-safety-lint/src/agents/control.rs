@@ -1,7 +1,7 @@
 //! ros2_control agent: controller configuration vs robot description.
 
 use super::{Agent, Context};
-use crate::catalog::{is_joint_param, CONTROLLERS};
+use crate::catalog::{CONTROLLERS, is_joint_param};
 use crate::diag::Diagnostic;
 use crate::facts::*;
 use crate::resolve::NodeInstance;
@@ -359,10 +359,10 @@ fn graph_update_rates(
     let cm = inline.or(from_file).unwrap_or(100.0);
     let mut files = m_files;
     for sp in spawners {
-        if let Some(Some(p)) = parse_spawner(sp).map(|s| s.param_file) {
-            if let crate::resolve::PathRes::Found(f) = crate::resolve::resolve_path(cx.ix, &p) {
-                files.push(f);
-            }
+        if let Some(Some(p)) = parse_spawner(sp).map(|s| s.param_file)
+            && let crate::resolve::PathRes::Found(f) = crate::resolve::resolve_path(cx.ix, &p)
+        {
+            files.push(f);
         }
     }
     for pf in files.iter().filter_map(|f| cx.ix.param_files.get(f)) {
@@ -623,7 +623,10 @@ fn spawner_checks(cx: &Context, out: &mut Vec<Diagnostic>) {
                 let mut d = Diagnostic::new(
                     "C007",
                     sp.decl.loc,
-                    format!("spawner starts controller `{name}`, but neither `{}` nor the spawner's parameter file defines it (no `type`); the spawner fails", m.display_name()),
+                    format!(
+                        "spawner starts controller `{name}`, but neither `{}` nor the spawner's parameter file defines it (no `type`); the spawner fails",
+                        m.display_name()
+                    ),
                 );
                 if let Some(c) = closest(name, known.iter().copied()) {
                     d = d.help(format!("Did you mean `{c}`?"));
@@ -762,20 +765,19 @@ fn check_controller(
     let _ = cx;
     // ------------------------------------------------------------- C003 type typo
     let known = |t: &str| CONTROLLERS.iter().any(|(k, _)| *k == t) || ws_types.contains(t);
-    if let Some((t, loc, raw)) = &c.ty {
-        if !known(t) {
-            if let Some(s) = closest(t, CONTROLLERS.iter().map(|(k, _)| *k)) {
-                let replacement = if raw.is_some() {
-                    s.to_string()
-                } else {
-                    format!("\"{s}\"")
-                };
-                out.push(
+    if let Some((t, loc, raw)) = &c.ty
+        && !known(t)
+        && let Some(s) = closest(t, CONTROLLERS.iter().map(|(k, _)| *k))
+    {
+        let replacement = if raw.is_some() {
+            s.to_string()
+        } else {
+            format!("\"{s}\"")
+        };
+        out.push(
                     Diagnostic::new("C003", *loc, format!("controller `{}` has type `{t}`, which is not a known controller plugin; did you mean `{s}`?", c.name))
                         .safe_fix(format!("Use `{s}`"), loc.file, loc.start, loc.end, replacement),
                 );
-            }
-        }
     }
     // ------------------------------------------------------------- C004 consistency
     let ty_name = c.ty.as_ref().map(|t| t.0.as_str()).unwrap_or("");
@@ -845,16 +847,19 @@ fn check_controller(
             .filter(|n| !n.contains('/') && !joints.contains_key(n.as_str()))
             .collect();
         if !missing.is_empty() {
-            let mut d =
-                Diagnostic::new(
-                    "C001",
-                    e.value_loc,
-                    format!(
+            let mut d = Diagnostic::new(
+                "C001",
+                e.value_loc,
+                format!(
                     "controller `{}`: joint(s) {} are not declared in any `<ros2_control>` block",
                     c.name,
-                    missing.iter().map(|m| format!("`{m}`")).collect::<Vec<_>>().join(", ")
+                    missing
+                        .iter()
+                        .map(|m| format!("`{m}`"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
                 ),
-                );
+            );
             if let Some(m) = missing.first() {
                 if let Some(s) = closest(m, joints.keys().copied()) {
                     d = d.help(format!("Did you mean `{s}`?"));
@@ -949,7 +954,9 @@ mod tests {
 
     #[test]
     fn spawned_vs_defined_controllers() {
-        let d = run("        Node(package='controller_manager', executable='spawner', arguments=['joint_state_broadcaster', '--controller-manager', '/controller_manager']),\n        Node(package='controller_manager', executable='spawner', arguments=['diff_drive_controler']),\n");
+        let d = run(
+            "        Node(package='controller_manager', executable='spawner', arguments=['joint_state_broadcaster', '--controller-manager', '/controller_manager']),\n        Node(package='controller_manager', executable='spawner', arguments=['diff_drive_controler']),\n",
+        );
         let c007 = d.iter().find(|x| x.rule == "C007").expect("C007");
         assert!(
             c007.message.contains("diff_drive_controler")
@@ -968,16 +975,22 @@ mod tests {
 
     #[test]
     fn all_spawned_or_unknown_spawners_are_silent() {
-        let ok = run("        Node(package='controller_manager', executable='spawner', arguments=['joint_state_broadcaster', 'diff_drive_controller', '--inactive', '--controller-ros-args', '-r ~/cmd_vel:=/cmd_vel']),\n");
+        let ok = run(
+            "        Node(package='controller_manager', executable='spawner', arguments=['joint_state_broadcaster', 'diff_drive_controller', '--inactive', '--controller-ros-args', '-r ~/cmd_vel:=/cmd_vel']),\n",
+        );
         assert!(
             ok.iter().all(|x| x.rule != "C007" && x.rule != "C008"),
             "{ok:#?}"
         );
         // A spawner with an unknown flag: we cannot tell what it starts, so no C008.
-        let unk = run("        Node(package='controller_manager', executable='spawner', arguments=['joint_state_broadcaster', '--some-new-flag']),\n");
+        let unk = run(
+            "        Node(package='controller_manager', executable='spawner', arguments=['joint_state_broadcaster', '--some-new-flag']),\n",
+        );
         assert!(unk.iter().all(|x| x.rule != "C008"), "{unk:#?}");
         // --param-file: the spawner brings its own definition.
-        let pf = run("        Node(package='controller_manager', executable='spawner', arguments=['joint_state_broadcaster', 'diff_drive_controller', 'extra_ctrl', '--param-file', '/x.yaml']),\n");
+        let pf = run(
+            "        Node(package='controller_manager', executable='spawner', arguments=['joint_state_broadcaster', 'diff_drive_controller', 'extra_ctrl', '--param-file', '/x.yaml']),\n",
+        );
         assert!(pf.iter().all(|x| x.rule != "C007"), "{pf:#?}");
     }
 
@@ -1095,8 +1108,14 @@ generate_parameter_library(ddc_params src/p.yaml)
     #[test]
     fn controller_update_rates() {
         let d = analyze_files(&[
-            ("p/package.xml", "<package format=\"3\"><name>p</name></package>"),
-            ("p/config/c.yaml", "controller_manager:\n  ros__parameters:\n    update_rate: 100\n    fast:\n      type: joint_state_broadcaster/JointStateBroadcaster\n    odd:\n      type: joint_state_broadcaster/JointStateBroadcaster\n    ok:\n      type: joint_state_broadcaster/JointStateBroadcaster\nfast:\n  ros__parameters:\n    update_rate: 500\nodd:\n  ros__parameters:\n    update_rate: 30\nok:\n  ros__parameters:\n    update_rate: 50\n"),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name></package>",
+            ),
+            (
+                "p/config/c.yaml",
+                "controller_manager:\n  ros__parameters:\n    update_rate: 100\n    fast:\n      type: joint_state_broadcaster/JointStateBroadcaster\n    odd:\n      type: joint_state_broadcaster/JointStateBroadcaster\n    ok:\n      type: joint_state_broadcaster/JointStateBroadcaster\nfast:\n  ros__parameters:\n    update_rate: 500\nodd:\n  ros__parameters:\n    update_rate: 30\nok:\n  ros__parameters:\n    update_rate: 50\n",
+            ),
         ]);
         let c010: Vec<&str> = d
             .iter()
@@ -1114,7 +1133,7 @@ generate_parameter_library(ddc_params src/p.yaml)
 #[cfg(test)]
 mod graph_tests {
     use crate::config::Config;
-    use crate::engine::{analyze, Options};
+    use crate::engine::{Options, analyze};
 
     /// One mobile-base workspace planting F006, C011, C012 and L013.
     #[test]
@@ -1122,11 +1141,23 @@ mod graph_tests {
         let dir = tempfile::tempdir().unwrap();
         let launch = "from launch import LaunchDescription\nfrom launch_ros.actions import Node\nimport os\nfrom ament_index_python.packages import get_package_share_directory\ndef generate_launch_description():\n    share = get_package_share_directory('mob')\n    return LaunchDescription([\n        Node(package='controller_manager', executable='ros2_control_node', parameters=[os.path.join(share, 'config', 'controllers.yaml'), {'robot_description': 'x'}]),\n        Node(package='controller_manager', executable='spawner', arguments=['diff_cont']),\n        Node(package='controller_manager', executable='spawner', arguments=['joint_broad', '-c', '/robot1/controller_manager']),\n        Node(package='robot_localization', executable='ekf_node', parameters=[os.path.join(share, 'config', 'ekf.yaml')]),\n        Node(package='usb_cam', executable='usb_cam_node_exe', parameters=[{'camera_info_url': 'camera.yaml'}, {'other_camera_info_url': 'package://mob/config/missing.yaml'}]),\n    ])\n";
         let files = [
-            ("mob/package.xml", "<package format=\"3\"><name>mob</name></package>"),
-            ("mob/CMakeLists.txt", "project(mob)\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\n"),
+            (
+                "mob/package.xml",
+                "<package format=\"3\"><name>mob</name></package>",
+            ),
+            (
+                "mob/CMakeLists.txt",
+                "project(mob)\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\n",
+            ),
             ("mob/launch/bringup.launch.py", launch),
-            ("mob/config/controllers.yaml", "controller_manager:\n  ros__parameters:\n    update_rate: 100\n    diff_cont:\n      type: diff_drive_controller/DiffDriveController\n    joint_broad:\n      type: joint_state_broadcaster/JointStateBroadcaster\ndiff_cont:\n  ros__parameters:\n    left_wheel_names: [l]\n    right_wheel_names: [r]\n"),
-            ("mob/config/ekf.yaml", "ekf_filter_node:\n  ros__parameters:\n    world_frame: odom\n    odom0: /odom\n"),
+            (
+                "mob/config/controllers.yaml",
+                "controller_manager:\n  ros__parameters:\n    update_rate: 100\n    diff_cont:\n      type: diff_drive_controller/DiffDriveController\n    joint_broad:\n      type: joint_state_broadcaster/JointStateBroadcaster\ndiff_cont:\n  ros__parameters:\n    left_wheel_names: [l]\n    right_wheel_names: [r]\n",
+            ),
+            (
+                "mob/config/ekf.yaml",
+                "ekf_filter_node:\n  ros__parameters:\n    world_frame: odom\n    odom0: /odom\n",
+            ),
         ];
         for (rel, text) in files {
             let p = dir.path().join(rel);

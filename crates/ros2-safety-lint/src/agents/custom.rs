@@ -7,7 +7,7 @@
 //! file every package must have. `paths`, `packages` and `executables` narrow where it
 //! applies. Findings are W004, with the message prefixed by the rule's id.
 
-use super::{Agent, Context, ALL_INPUTS};
+use super::{ALL_INPUTS, Agent, Context};
 use crate::config::{CustomCheck, CustomRule};
 use crate::diag::{Diagnostic, Fix, FixSafety, TextEdit};
 use crate::facts::{Durability, LaunchItem, ParamValue, Reliability};
@@ -55,10 +55,10 @@ fn in_scope(cx: &Context, rule: &CustomRule, loc: Loc) -> bool {
         return true;
     }
     let path = &cx.ix.file(loc.file).rel_path;
-    if let Some(globs) = &rule.paths {
-        if !globs.is_match(path) {
-            return false;
-        }
+    if let Some(globs) = &rule.paths
+        && !globs.is_match(path)
+    {
+        return false;
     }
     if rule.packages.is_empty() {
         return true;
@@ -200,10 +200,10 @@ fn check(cx: &Context, rule: &CustomRule, report: &mut Report) {
                     continue;
                 };
                 let actual = p.value.as_ref().map(|v| v.to_json());
-                if let Some(want) = value {
-                    if actual.as_ref() != Some(want) {
-                        continue;
-                    }
+                if let Some(want) = value
+                    && actual.as_ref() != Some(want)
+                {
+                    continue;
                 }
                 let shown = match (&actual, &p.raw) {
                     (Some(v), _) if !v.is_null() => v.to_string(),
@@ -231,10 +231,10 @@ fn check(cx: &Context, rule: &CustomRule, report: &mut Report) {
         CustomCheck::NodeName(regex) => {
             for n in nodes() {
                 // Unnamed nodes have no name to check.
-                if let Some(name) = &n.name {
-                    if !regex.is_match(name) {
-                        report(n.decl.loc, &[("node", name)], None);
-                    }
+                if let Some(name) = &n.name
+                    && !regex.is_match(name)
+                {
+                    report(n.decl.loc, &[("node", name)], None);
                 }
             }
         }
@@ -292,21 +292,21 @@ fn check(cx: &Context, rule: &CustomRule, report: &mut Report) {
                     }
                     // Unknown QoS (a profile rosfix cannot evaluate) is not reported.
                     let mut wrong = Vec::new();
-                    if let (Some(want), Some(got)) = (reliability, e.qos.reliability) {
-                        if *want != got {
-                            wrong.push(match got {
-                                Reliability::Reliable => "reliable",
-                                Reliability::BestEffort => "best_effort",
-                            });
-                        }
+                    if let (Some(want), Some(got)) = (reliability, e.qos.reliability)
+                        && *want != got
+                    {
+                        wrong.push(match got {
+                            Reliability::Reliable => "reliable",
+                            Reliability::BestEffort => "best_effort",
+                        });
                     }
-                    if let (Some(want), Some(got)) = (durability, e.qos.durability) {
-                        if *want != got {
-                            wrong.push(match got {
-                                Durability::Volatile => "volatile",
-                                Durability::TransientLocal => "transient_local",
-                            });
-                        }
+                    if let (Some(want), Some(got)) = (durability, e.qos.durability)
+                        && *want != got
+                    {
+                        wrong.push(match got {
+                            Durability::Volatile => "volatile",
+                            Durability::TransientLocal => "transient_local",
+                        });
                     }
                     if !wrong.is_empty() {
                         report(
@@ -361,7 +361,7 @@ fn check(cx: &Context, rule: &CustomRule, report: &mut Report) {
 #[cfg(test)]
 mod tests {
     use crate::config::{Config, RawConfig};
-    use crate::engine::{analyze, Options};
+    use crate::engine::{Options, analyze};
 
     fn run(files: &[(&str, &str)], toml: &str) -> Vec<String> {
         let d = tempfile::tempdir().unwrap();

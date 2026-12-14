@@ -104,8 +104,14 @@ int main(int argc, char ** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::m
 "#;
         let launch = "from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([\n        Node(package='p', executable='nav', parameters=[{'use_sim_time': True}]),\n    ])\n";
         let d = analyze_files(&[
-            ("p/package.xml", "<package format=\"3\"><name>p</name><depend>rclcpp</depend><export><build_type>ament_cmake</build_type></export></package>"),
-            ("p/CMakeLists.txt", "project(p)\nfind_package(rclcpp REQUIRED)\nadd_executable(nav src/n.cpp)\ninstall(TARGETS nav DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n"),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name><depend>rclcpp</depend><export><build_type>ament_cmake</build_type></export></package>",
+            ),
+            (
+                "p/CMakeLists.txt",
+                "project(p)\nfind_package(rclcpp REQUIRED)\nadd_executable(nav src/n.cpp)\ninstall(TARGETS nav DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n",
+            ),
             ("p/src/n.cpp", cpp),
             ("p/src/lc.cpp", lc),
             ("p/launch/a.launch.py", launch),
@@ -121,8 +127,9 @@ int main(int argc, char ** argv) { rclcpp::init(argc, argv); rclcpp::spin(std::m
         ] {
             assert_eq!(count(r), n, "{r}: {d:#?}");
         }
-        assert!(d
-            .iter()
-            .any(|x| x.rule == "P009" && x.message.contains("`gain`")));
+        assert!(
+            d.iter()
+                .any(|x| x.rule == "P009" && x.message.contains("`gain`"))
+        );
     }
 }

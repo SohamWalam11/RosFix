@@ -120,7 +120,11 @@ pub fn page(a: &Analysis, st: &Status) -> String {
     }
     for (file, mut ds) in by_file {
         ds.sort_by_key(|d| d.loc.start);
-        let _ = writeln!(h, "<h3>{}</h3><div class=\"wrap\"><table><tr><th>Line</th><th>Rule</th><th>Severity</th><th>Finding</th></tr>", esc(file));
+        let _ = writeln!(
+            h,
+            "<h3>{}</h3><div class=\"wrap\"><table><tr><th>Line</th><th>Rule</th><th>Severity</th><th>Finding</th></tr>",
+            esc(file)
+        );
         for d in ds {
             let line = a.index.file(d.loc.file).line_col(d.loc.start).0;
             let sev = d.severity.as_str();
@@ -167,7 +171,11 @@ pub fn page(a: &Analysis, st: &Status) -> String {
             "<tr{class}><td><b>{}</b><div class=\"help\">{}</div></td><td>{state}</td><td class=\"mono\">{}</td><td>{}</td><td>",
             esc(ag.id),
             esc(ag.title),
-            if findings.is_empty() { "-".to_string() } else { findings.join(" ") },
+            if findings.is_empty() {
+                "-".to_string()
+            } else {
+                findings.join(" ")
+            },
             esc(&ag.checked.join(", "))
         );
         if !ag.next.is_empty() {

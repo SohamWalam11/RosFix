@@ -11,7 +11,7 @@
 //! are added in a fixed order, and all floating-point code runs in a fixed order without fused
 //! multiply-add, so a seed gives the same model on every machine.
 
-use crate::net::{dot_f32, exp, gelu, tanh, Config};
+use crate::net::{Config, dot_f32, exp, gelu, tanh};
 
 /// One trainable tensor with its gradient and Adam moments.
 #[derive(Debug, Clone)]
@@ -1012,7 +1012,9 @@ mod tests {
         }
         // Always abstaining scores ~1/3. This 1-layer, d=16 model learns letter priors rather
         // than full query/candidate comparison (~75%); that is enough to test the export.
-        eprintln!("int8 export: same decision {same}/{n}; correct f32 {right_f32}/{n}, int8 {right_int8}/{n}");
+        eprintln!(
+            "int8 export: same decision {same}/{n}; correct f32 {right_f32}/{n}, int8 {right_int8}/{n}"
+        );
         assert!(
             right_f32 as f32 > 0.6 * n as f32,
             "toy model did not learn: {right_f32}/{n}"

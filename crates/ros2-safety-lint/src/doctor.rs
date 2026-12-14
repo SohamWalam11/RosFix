@@ -6,8 +6,8 @@
 //! machine, so they are reported here and never affect `rosfix check`.
 
 use crate::agents::network::{
-    dds_config_paths, domain_id_valid, zenoh_value_problem, KNOWN_RMW, ZENOH_FILE_VARS,
-    ZENOH_VALUE_VARS,
+    KNOWN_RMW, ZENOH_FILE_VARS, ZENOH_VALUE_VARS, dds_config_paths, domain_id_valid,
+    zenoh_value_problem,
 };
 use crate::util::closest;
 use std::collections::BTreeMap;
@@ -157,7 +157,7 @@ const LATEST_RELEASE: &str = "https://api.github.com/repos/SohamWalam11/RosFix/r
 /// The tag of the newest published release, through the sandboxed `rosfix __fetch` helper.
 /// Only this fixed URL is requested; nothing about the machine or workspace is sent.
 pub fn latest_release() -> Result<String, String> {
-    use crate::assist::online::{run_helper, FetchRequest};
+    use crate::assist::online::{FetchRequest, run_helper};
     let resp = run_helper(
         &FetchRequest {
             texts: vec![LATEST_RELEASE.to_string()],
@@ -246,7 +246,7 @@ pub fn tools(
         .in_group("rosfix"),
     );
 
-    use crate::assist::registry::{installed_in, model_dir, Installed};
+    use crate::assist::registry::{Installed, installed_in, model_dir};
     let mut tiers = Vec::new();
     let mut model = check(Level::Ok, "fix model", "");
     if let Some(dir) = model_dir() {
@@ -774,10 +774,11 @@ mod tests {
         let c = tool_checks(Probe::Missing, Probe::Missing, None);
         assert_eq!(levels(&c, "docker"), [Level::Warning]);
         assert_eq!(levels(&c, "colcon"), [Level::Warning]);
-        assert!(c
-            .iter()
-            .filter(|x| x.group == "tools")
-            .all(|x| x.help.is_some()));
+        assert!(
+            c.iter()
+                .filter(|x| x.group == "tools")
+                .all(|x| x.help.is_some())
+        );
         let c = tool_checks(
             Probe::Failed("daemon not running".into()),
             Probe::Missing,
@@ -793,9 +794,10 @@ mod tests {
         assert!(c[0].message.contains("99.0.0 is available"));
         let c = tool_checks(Probe::Missing, Probe::Missing, Some(Ok("v0.0.1".into())));
         assert_eq!(levels(&c, "rosfix"), [Level::Ok]);
-        assert!(c[0]
-            .message
-            .contains("newer than the latest release, v0.0.1"));
+        assert!(
+            c[0].message
+                .contains("newer than the latest release, v0.0.1")
+        );
         let c = tool_checks(Probe::Missing, Probe::Missing, Some(Err("offline".into())));
         assert_eq!(levels(&c, "rosfix"), [Level::Ok]);
     }
@@ -817,9 +819,10 @@ mod tests {
             ("ROS_AUTOMATIC_DISCOVERY_RANGE", "LOCAL"),
         ]));
         assert_eq!(levels(&c, "RMW_IMPLEMENTATION"), [Level::Error]);
-        assert!(c
-            .iter()
-            .any(|x| x.help.as_deref() == Some("Did you mean `rmw_cyclonedds_cpp`?")));
+        assert!(
+            c.iter()
+                .any(|x| x.help.as_deref() == Some("Did you mean `rmw_cyclonedds_cpp`?"))
+        );
         assert_eq!(levels(&c, "ROS_DOMAIN_ID"), [Level::Error]);
         assert_eq!(levels(&c, "ROS_AUTOMATIC_DISCOVERY_RANGE"), [Level::Error]);
     }

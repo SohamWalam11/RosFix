@@ -917,22 +917,20 @@ fn build_rust(dir: &Path) -> Result<PathBuf, String> {
         .args(["target", "list", "--installed"])
         .current_dir(dir)
         .output()
+        && out.status.success()
+        && !String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .any(|l| l.trim() == TARGET)
     {
-        if out.status.success()
-            && !String::from_utf8_lossy(&out.stdout)
-                .lines()
-                .any(|l| l.trim() == TARGET)
-        {
-            eprintln!("rosfix: installing the {TARGET} target (rustup target add {TARGET})");
-            let ok = Command::new("rustup")
-                .args(["target", "add", TARGET])
-                .current_dir(dir)
-                .status()
-                .map_err(|e| format!("rustup: {e}"))?
-                .success();
-            if !ok {
-                return Err(format!("`rustup target add {TARGET}` failed"));
-            }
+        eprintln!("rosfix: installing the {TARGET} target (rustup target add {TARGET})");
+        let ok = Command::new("rustup")
+            .args(["target", "add", TARGET])
+            .current_dir(dir)
+            .status()
+            .map_err(|e| format!("rustup: {e}"))?
+            .success();
+        if !ok {
+            return Err(format!("`rustup target add {TARGET}` failed"));
         }
     }
     let out = Command::new("cargo")
@@ -1316,7 +1314,7 @@ fn analyze_fixture(
     runtime: Option<&Path>,
 ) -> Result<(crate::engine::Analysis, crate::config::Config), String> {
     use crate::config::{Config, RawConfig};
-    use crate::engine::{analyze, Options};
+    use crate::engine::{Options, analyze};
 
     if !module.is_file() {
         return Err(format!("{} is not a file", module.display()));
@@ -1349,7 +1347,7 @@ fn analyze_fixture(
             }
         }
         Some(_) => {
-            return Err("the fixture's rosfix.toml must list exactly one [[plugins]] entry".into())
+            return Err("the fixture's rosfix.toml must list exactly one [[plugins]] entry".into());
         }
         None => {
             // Named after the file stem, as in a workspace's rosfix.toml.
@@ -1553,9 +1551,10 @@ mod tests {
         assert!(get("README.md").contains("release/my-rule.wasm"));
         let py = template("my-rule", Lang::Python, Template::Params, &Sdk::Published).unwrap();
         assert!(py.iter().any(|(r, _)| r == "wit/deps/cli.wit"));
-        assert!(py
-            .iter()
-            .any(|(r, t)| r == "README.md" && t.contains("include = [\"params\"]")));
+        assert!(
+            py.iter()
+                .any(|(r, t)| r == "README.md" && t.contains("include = [\"params\"]"))
+        );
     }
 
     #[test]

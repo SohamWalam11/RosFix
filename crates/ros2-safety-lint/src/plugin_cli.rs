@@ -183,7 +183,7 @@ fn new(
     dir: Option<PathBuf>,
     sdk: Option<PathBuf>,
 ) -> Result<ExitCode, String> {
-    use rosfix::plugin_kit::{create, Lang, Sdk, Template};
+    use rosfix::plugin_kit::{Lang, Sdk, Template, create};
     let dir = dir.unwrap_or_else(|| PathBuf::from(name));
     let sdk = match sdk {
         Some(p) if p.is_dir() => {
@@ -588,7 +588,9 @@ fn bytes(n: u64) -> String {
 fn list(root: &Path, explain: Option<&str>) -> Result<ExitCode, String> {
     let config = Config::load_from_dir(root)?;
     if config.plugins.is_empty() {
-        println!("No plugins in rosfix.toml. Add one with `rosfix plugin add <source>`, or find one with `rosfix plugin search`.");
+        println!(
+            "No plugins in rosfix.toml. Add one with `rosfix plugin add <source>`, or find one with `rosfix plugin search`."
+        );
         return Ok(ExitCode::SUCCESS);
     }
     let a = index_only(root, &config);
@@ -728,8 +730,8 @@ fn test_once(module: &Path, fixtures: &[PathBuf], o: &TestOpts) -> Result<ExitCo
 #[cfg(feature = "plugins")]
 fn test_fixture(module: &Path, fixture: &Path, o: &TestOpts) -> Result<bool, String> {
     use rosfix::plugin_kit::{
-        bless_fixed, check_expectations, check_fixed, difference, expectations,
-        run_fixture_with_fixes, EXPECTED_FILE, FIXED_DIR,
+        EXPECTED_FILE, FIXED_DIR, bless_fixed, check_expectations, check_fixed, difference,
+        expectations, run_fixture_with_fixes,
     };
     let (reported, fixed) = run_fixture_with_fixes(module, fixture, o.runtime.as_deref())?;
     let has_snapshot = fixture.join(FIXED_DIR).is_dir();
@@ -946,7 +948,7 @@ pub fn run_config(cmd: ConfigCmd) -> Result<ExitCode, String> {
 
 /// Downloads a shared configuration (at most 1 MiB) through the download helper.
 fn fetch_config(url: &str, dest: &Path) -> Result<(), String> {
-    use rosfix::assist::online::{run_helper, FetchRequest, FileRequest};
+    use rosfix::assist::online::{FetchRequest, FileRequest, run_helper};
     if let Some(parent) = dest.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
     }

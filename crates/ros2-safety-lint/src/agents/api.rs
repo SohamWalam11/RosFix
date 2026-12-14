@@ -56,27 +56,37 @@ impl Agent for ApiAgent {
                 let (rule, msg, help) = match f.kind {
                     ApiKind::SharedFromThisInCtor => (
                         "K001",
-                        format!("`shared_from_this()` in the constructor of `{d}`: no shared_ptr owns the object yet, so it throws `std::bad_weak_ptr` and the node never starts"),
+                        format!(
+                            "`shared_from_this()` in the constructor of `{d}`: no shared_ptr owns the object yet, so it throws `std::bad_weak_ptr` and the node never starts"
+                        ),
                         "Move the code into a method called after construction (for example an `init()` called after `std::make_shared`), or into a timer or lifecycle callback.",
                     ),
                     ApiKind::ServiceNoReturn => (
                         "K002",
-                        format!("service callback `{d}` never returns the response, so rclpy cannot send it and the client never gets a reply"),
+                        format!(
+                            "service callback `{d}` never returns the response, so rclpy cannot send it and the client never gets a reply"
+                        ),
                         "End the callback with `return response`.",
                     ),
                     ApiKind::ActionNoTerminalState => (
                         "K003",
-                        format!("action execute callback `{d}` never calls `succeed()`, `abort()` or `canceled()` on the goal handle; rclpy logs \"Goal state not set, assuming aborted\" and the client sees ABORTED"),
+                        format!(
+                            "action execute callback `{d}` never calls `succeed()`, `abort()` or `canceled()` on the goal handle; rclpy logs \"Goal state not set, assuming aborted\" and the client sees ABORTED"
+                        ),
                         "Call `goal_handle.succeed()` (or `abort()` / `canceled()`) before returning the result.",
                     ),
                     ApiKind::ActionCancelRejected => (
                         "K004",
-                        format!("action execute callback `{d}` checks `is_cancel_requested`, but the server has no `cancel_callback`, and the default one rejects every cancel request"),
+                        format!(
+                            "action execute callback `{d}` checks `is_cancel_requested`, but the server has no `cancel_callback`, and the default one rejects every cancel request"
+                        ),
                         "Pass `cancel_callback=lambda goal_handle: CancelResponse.ACCEPT` (or your own) to `ActionServer`.",
                     ),
                     ApiKind::MissingQos => (
                         "K005",
-                        format!("`{d}` without a QoS argument: rclpy has no default, so this raises TypeError at startup"),
+                        format!(
+                            "`{d}` without a QoS argument: rclpy has no default, so this raises TypeError at startup"
+                        ),
                         "Pass a history depth (`10`) or a `QoSProfile`, e.g. `create_publisher(String, 'chatter', 10)`.",
                     ),
                 };

@@ -9,7 +9,7 @@
 //!   with an optional `error:`/`warning:`/`note:` and a trailing `[check-name]` (clang-tidy,
 //!   ament_flake8, ament_cpplint, ament_xmllint, gcc).
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
 pub struct Input {
@@ -33,7 +33,7 @@ pub fn parse_input(s: &str) -> Result<Input, String> {
     let (file, subject) = match rest.split_once('@') {
         Some((f, u)) if tool == "check_urdf" => (f, Some(u.to_string())),
         _ if tool == "check_urdf" => {
-            return Err(format!("`{s}`: check_urdf needs OUTPUT@ROBOT.urdf"))
+            return Err(format!("`{s}`: check_urdf needs OUTPUT@ROBOT.urdf"));
         }
         _ => (rest, None),
     };
@@ -142,13 +142,13 @@ fn compiler_line(tool: &str, line: &str, root: &Path) -> Option<Value> {
         }
     }
     let mut rule = tool.to_string();
-    if msg.ends_with(']') {
-        if let Some(i) = msg.rfind(" [") {
-            let r = msg[i + 2..msg.len() - 1].trim().to_string();
-            if !r.is_empty() && !r.contains(' ') {
-                rule = r;
-                msg = msg[..i].trim().to_string();
-            }
+    if msg.ends_with(']')
+        && let Some(i) = msg.rfind(" [")
+    {
+        let r = msg[i + 2..msg.len() - 1].trim().to_string();
+        if !r.is_empty() && !r.contains(' ') {
+            rule = r;
+            msg = msg[..i].trim().to_string();
         }
     }
     if msg.is_empty() {

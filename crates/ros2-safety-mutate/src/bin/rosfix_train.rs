@@ -35,8 +35,8 @@
 //!
 //! Usage: rosfix-train [--data f.jsonl]... [--no-synthetic] [--calib-ratio R[,R...]] [--max-shift S] [--per-rule-calib | --sweep-per-rule] [--seeds N] [--absent-weight W] [--compare old.rs] [--epochs N] [--seed N] [--out learned_weights.rs] [--force] [--dump-tier cases.jsonl] [--decisions held_out.jsonl] [--base-scores scores.jsonl]
 
-use rosfix::assist::learned::{features, mean_score, Weights, N_FEATURES, N_HIDDEN};
-use rosfix::assist::{decide, decide_lexical, lexical, TOP_K};
+use rosfix::assist::learned::{N_FEATURES, N_HIDDEN, Weights, features, mean_score};
+use rosfix::assist::{TOP_K, decide, decide_lexical, lexical};
 use rosfix::facts::ParamType;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -1025,7 +1025,9 @@ fn main() {
             "--per-rule-calib" => per_rule = vec![true],
             "--sweep-per-rule" => per_rule = vec![false, true],
             _ => {
-                eprintln!("usage: rosfix-train [--data f.jsonl]... [--no-synthetic] [--calib-ratio R[,R...]] [--max-shift S] [--per-rule-calib | --sweep-per-rule] [--seeds N] [--absent-weight W] [--epochs N] [--seed N] [--per-name N] [--out file.rs] [--force] [--compare old_weights.rs] [--dump-tier f.jsonl] [--decisions f.jsonl] [--base-scores f.jsonl]");
+                eprintln!(
+                    "usage: rosfix-train [--data f.jsonl]... [--no-synthetic] [--calib-ratio R[,R...]] [--max-shift S] [--per-rule-calib | --sweep-per-rule] [--seeds N] [--absent-weight W] [--epochs N] [--seed N] [--per-name N] [--out file.rs] [--force] [--compare old_weights.rs] [--dump-tier f.jsonl] [--decisions f.jsonl] [--base-scores f.jsonl]"
+                );
                 std::process::exit(2);
             }
         }
@@ -1090,7 +1092,9 @@ fn main() {
         "Calibration settings ({} members, absent weight {}, pooled over {FOLDS} folds):\n",
         opts.seeds, opts.absent_weight
     );
-    println!("| ratio | per rule | correct | wrong | lexical correct | lexical wrong | gate |\n|---:|---|---:|---:|---:|---:|---|");
+    println!(
+        "| ratio | per rule | correct | wrong | lexical correct | lexical wrong | gate |\n|---:|---|---:|---:|---:|---:|---|"
+    );
     for (o, t) in calibs.iter().zip(&pooled) {
         println!(
             "| {} | {} | {} | {} | {} | {} | {} |",
@@ -1132,7 +1136,9 @@ fn main() {
         sv.shifts.rules
     );
 
-    println!("Held-out packages, name-disjoint (fold 0) — correct / abstained / wrong (for \"absent\" cases abstaining is correct, any pick is wrong):\n");
+    println!(
+        "Held-out packages, name-disjoint (fold 0) — correct / abstained / wrong (for \"absent\" cases abstaining is correct, any pick is wrong):\n"
+    );
     println!("| case | n | lexical | learned |\n|---|---:|---|---|");
     let f = |a: [usize; 3]| format!("{} / {} / {}", a[0], a[1], a[2]);
     for (op, t) in &sv.result {
@@ -1193,7 +1199,9 @@ fn main() {
 
     // Cross-validation over package folds, name-disjoint, as rates per held-out case.
     println!("\n{FOLDS}-fold cross-validation (name-disjoint held-out cases):\n");
-    println!("| fold | n | lexical correct | learned correct | lexical wrong | learned wrong |\n|---|---:|---:|---:|---:|---:|");
+    println!(
+        "| fold | n | lexical correct | learned correct | lexical wrong | learned wrong |\n|---|---:|---:|---:|---:|---:|"
+    );
     let mut rates: [Vec<f64>; 4] = Default::default();
     for (k, r) in runs.iter().enumerate() {
         let t = r.variants[vi]
@@ -1283,7 +1291,9 @@ fn main() {
     // Ship only if, over all folds' name-disjoint held-out cases, the learned ranker is right
     // more often AND makes no more wrong edits than the lexical one.
     if !passes(&total) && !force {
-        eprintln!("not written: across {FOLDS} folds the learned ranker does not beat the lexical ranker on name-disjoint held-out cases (use --force)");
+        eprintln!(
+            "not written: across {FOLDS} folds the learned ranker does not beat the lexical ranker on name-disjoint held-out cases (use --force)"
+        );
         std::process::exit(1);
     }
     let all = sv.result.get("ALL").copied().unwrap_or_default();

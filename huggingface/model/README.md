@@ -171,7 +171,7 @@ value when the intended name isn't among them (it abstains instead).
 ## Use
 
 ```bash
-cargo install rosfix         # Rust 1.88+, or: pip install rosfix
+cargo install rosfix         # Rust 1.95+, or: pip install rosfix
 rosfix fix --assist          # preview assisted fixes
 ```
 

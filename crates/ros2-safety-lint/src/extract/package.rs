@@ -86,13 +86,13 @@ pub fn parse_manifest(file: FileId, text: &str) -> Result<Manifest, String> {
         };
         if let Some(kind) = kind {
             // REP 149: a dependency for ROS 1 only is not a dependency on ROS 2.
-            if let Some(cond) = n.attribute("condition") {
-                if !condition_holds_on_ros2(cond) {
-                    if !txt.is_empty() && !m.ros1_deps.contains(&txt) {
-                        m.ros1_deps.push(txt);
-                    }
-                    continue;
+            if let Some(cond) = n.attribute("condition")
+                && !condition_holds_on_ros2(cond)
+            {
+                if !txt.is_empty() && !m.ros1_deps.contains(&txt) {
+                    m.ros1_deps.push(txt);
                 }
+                continue;
             }
             if !txt.is_empty() {
                 m.deps.push(Dependency {
@@ -155,11 +155,10 @@ pub fn parse_setup_py(
     };
     let mut consts: Vec<(String, String)> = vec![("package_name".into(), pkg_name.to_string())];
     for stmt in &m.body {
-        if let Stmt::Assign(a) = stmt {
-            if let (Some(Expr::Name(n)), Some(v)) = (a.targets.first(), str_expr(&a.value, &consts))
-            {
-                consts.push((n.id.to_string(), v));
-            }
+        if let Stmt::Assign(a) = stmt
+            && let (Some(Expr::Name(n)), Some(v)) = (a.targets.first(), str_expr(&a.value, &consts))
+        {
+            consts.push((n.id.to_string(), v));
         }
     }
     let mut setup_calls = Vec::new();
@@ -359,12 +358,12 @@ pub fn setup_cfg_ok(text: &str) -> bool {
             section = l[1..l.len() - 1].trim().to_ascii_lowercase();
             continue;
         }
-        if section == "install" {
-            if let Some((k, v)) = l.split_once('=') {
-                let k = k.trim().replace('-', "_");
-                if k == "install_scripts" && v.contains("lib/") {
-                    return true;
-                }
+        if section == "install"
+            && let Some((k, v)) = l.split_once('=')
+        {
+            let k = k.trim().replace('-', "_");
+            if k == "install_scripts" && v.contains("lib/") {
+                return true;
             }
         }
     }
@@ -590,13 +589,15 @@ mod tests {
         let names: Vec<&str> = m.deps.iter().map(|d| d.name.as_str()).collect();
         assert_eq!(names, ["ament_cmake", "rclcpp", "foo"]);
         assert!(!m.ros1_deps.is_empty());
-        assert!(parse_manifest(
-            0,
-            "<package format=\"3\"><name>q</name><depend>rclcpp</depend></package>"
-        )
-        .unwrap()
-        .ros1_deps
-        .is_empty());
+        assert!(
+            parse_manifest(
+                0,
+                "<package format=\"3\"><name>q</name><depend>rclcpp</depend></package>"
+            )
+            .unwrap()
+            .ros1_deps
+            .is_empty()
+        );
     }
 
     #[test]
@@ -637,12 +638,15 @@ setup(
         let src = "jtc:\n  joints:\n    type: string_array\n    default_value: []\n  gains:\n    __map_joints:\n      p:\n        type: double\n";
         let (d, open) = parse_param_lib_spec(0, src);
         assert!(open);
-        assert!(d
-            .iter()
-            .any(|p| p.name == NamePattern::Exact("joints".into()) && p.ty == ParamType::StrArray));
-        assert!(d
-            .iter()
-            .any(|p| p.name == NamePattern::Suffix(".gains.p".into())
-                || p.name == NamePattern::Suffix(".p".into())));
+        assert!(
+            d.iter()
+                .any(|p| p.name == NamePattern::Exact("joints".into())
+                    && p.ty == ParamType::StrArray)
+        );
+        assert!(
+            d.iter()
+                .any(|p| p.name == NamePattern::Suffix(".gains.p".into())
+                    || p.name == NamePattern::Suffix(".p".into()))
+        );
     }
 }

@@ -330,7 +330,7 @@ fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
                 Some(x) => {
                     return Err(format!(
                         "custom rule `{id}`: reliability `{x}` is not reliable or best_effort"
-                    ))
+                    ));
                 }
             };
             let durability = match r.durability.as_deref() {
@@ -340,7 +340,7 @@ fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
                 Some(x) => {
                     return Err(format!(
                         "custom rule `{id}`: durability `{x}` is not volatile or transient_local"
-                    ))
+                    ));
                 }
             };
             if reliability.is_none() && durability.is_none() {
@@ -362,10 +362,10 @@ fn custom_rules(raw: &[RawCustomRule]) -> Result<Vec<CustomRule>, String> {
                     "custom rule `{id}`: `param_range` needs `min` and/or `max`"
                 ));
             }
-            if let (Some(lo), Some(hi)) = (r.min, r.max) {
-                if lo > hi {
-                    return Err(format!("custom rule `{id}`: `min` is larger than `max`"));
-                }
+            if let (Some(lo), Some(hi)) = (r.min, r.max)
+                && lo > hi
+            {
+                return Err(format!("custom rule `{id}`: `min` is larger than `max`"));
             }
             (
                 CustomCheck::ParamRange {
@@ -552,19 +552,19 @@ fn plugin_specs(raw: &[RawPlugin]) -> Result<Vec<PluginSpec>, String> {
         if p.fuel == Some(0) {
             return Err(format!("plugin `{name}`: `fuel` must be greater than 0"));
         }
-        if let Some(t) = p.timeout_ms {
-            if t == 0 || t > MAX_PLUGIN_TIMEOUT_MS {
-                return Err(format!(
-                    "plugin `{name}`: `timeout_ms` must be between 1 and {MAX_PLUGIN_TIMEOUT_MS}"
-                ));
-            }
+        if let Some(t) = p.timeout_ms
+            && (t == 0 || t > MAX_PLUGIN_TIMEOUT_MS)
+        {
+            return Err(format!(
+                "plugin `{name}`: `timeout_ms` must be between 1 and {MAX_PLUGIN_TIMEOUT_MS}"
+            ));
         }
-        if let Some(m) = p.memory_mb {
-            if m == 0 || m > MAX_PLUGIN_MEMORY_MB {
-                return Err(format!(
-                    "plugin `{name}`: `memory_mb` must be between 1 and {MAX_PLUGIN_MEMORY_MB}"
-                ));
-            }
+        if let Some(m) = p.memory_mb
+            && (m == 0 || m > MAX_PLUGIN_MEMORY_MB)
+        {
+            return Err(format!(
+                "plugin `{name}`: `memory_mb` must be between 1 and {MAX_PLUGIN_MEMORY_MB}"
+            ));
         }
         let sha256 = match &p.sha256 {
             None => None,
@@ -601,7 +601,7 @@ fn plugin_specs(raw: &[RawPlugin]) -> Result<Vec<PluginSpec>, String> {
                 other => {
                     return Err(format!(
                         "plugin `{name}`: unknown `include` value `{other}` (expected `params` or `manifests`)"
-                    ))
+                    ));
                 }
             }
         }
@@ -927,7 +927,7 @@ pub mod extends {
                 return Err(format!(
                     "{label}: a shared configuration fetched from the web cannot list [[plugins]]; \
                      add them with `rosfix plugin add`"
-                ))
+                ));
             }
             _ => {}
         }
@@ -941,7 +941,7 @@ pub mod extends {
                     None => {
                         return Err(format!(
                             "{label}: a shared configuration from the web can only extend other web ones, not `{b}`"
-                        ))
+                        ));
                     }
                 },
             };
@@ -1145,9 +1145,11 @@ mod tests {
         #[cfg(feature = "plugins")]
         assert_eq!(Config::load_from_dir(&ws).unwrap().custom_rules.len(), 2);
         #[cfg(not(feature = "plugins"))]
-        assert!(Config::load_from_dir(&ws)
-            .unwrap_err()
-            .contains("without the `plugins` feature"));
+        assert!(
+            Config::load_from_dir(&ws)
+                .unwrap_err()
+                .contains("without the `plugins` feature")
+        );
 
         // Loops and missing remote bases are errors that say what to do.
         std::fs::write(
@@ -1155,17 +1157,21 @@ mod tests {
             "extends = \"../ws/rosfix.toml\"\n",
         )
         .unwrap();
-        assert!(extends::load(&ws.join("rosfix.toml"))
-            .unwrap_err()
-            .contains("loops"));
+        assert!(
+            extends::load(&ws.join("rosfix.toml"))
+                .unwrap_err()
+                .contains("loops")
+        );
         std::fs::write(
             ws.join("rosfix.toml"),
             "extends = \"github:o/never-fetched@v1/rosfix.toml\"\n",
         )
         .unwrap();
-        assert!(extends::load(&ws.join("rosfix.toml"))
-            .unwrap_err()
-            .contains("rosfix config fetch"));
+        assert!(
+            extends::load(&ws.join("rosfix.toml"))
+                .unwrap_err()
+                .contains("rosfix config fetch")
+        );
         assert_eq!(
             extends::remote_bases(&ws.join("rosfix.toml")).unwrap(),
             ["https://raw.githubusercontent.com/o/never-fetched/v1/rosfix.toml"]

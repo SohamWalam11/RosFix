@@ -5,7 +5,7 @@
 
 use rosfix::config::Config;
 use rosfix::diag::Diagnostic;
-use rosfix::engine::{analyze, Analysis, Options};
+use rosfix::engine::{Analysis, Options, analyze};
 use rosfix::rules::Severity;
 use std::path::Path;
 use std::sync::Arc;
@@ -210,9 +210,11 @@ fn kinds_limits_the_files_a_plugin_gets_and_may_report_on() {
     )
     .unwrap();
     let a = run(t.path());
-    assert!(failure(&a)
-        .message
-        .contains("not one of the files it was given"));
+    assert!(
+        failure(&a)
+            .message
+            .contains("not one of the files it was given")
+    );
     assert!(by_rule(&a, "W001").is_empty());
 }
 
@@ -459,9 +461,10 @@ fn a_plugin_that_does_not_finish_blocks_every_fix() {
     assert!(r.applied.is_empty(), "{:#?}", r.applied);
     assert!(r.files.is_empty());
     assert!(!r.rejected.is_empty());
-    assert!(r.rejected.iter().all(|(_, why)| why
-        .contains("sandboxed plugin check did not complete")
-        && why.contains("fuel exhausted")));
+    assert!(r.rejected.iter().all(
+        |(_, why)| why.contains("sandboxed plugin check did not complete")
+            && why.contains("fuel exhausted")
+    ));
 }
 
 #[test]
@@ -584,7 +587,9 @@ fn the_sdk_use_sim_time_example_reads_launch_graph_parameters() {
     assert!(by_rule(&a, "W002").is_empty(), "{:#?}", a.diagnostics);
     assert_eq!(
         w001(&a),
-        ["pkg/launch/robot.launch.py:6 sim/use-sim-time-unset: `/robot/b` does not set use_sim_time"]
+        [
+            "pkg/launch/robot.launch.py:6 sim/use-sim-time-unset: `/robot/b` does not set use_sim_time"
+        ]
     );
 }
 
@@ -627,7 +632,9 @@ fn the_sdk_topic_naming_example_reads_endpoints_from_source() {
     assert!(by_rule(&a, "W002").is_empty(), "{:#?}", a.diagnostics);
     assert_eq!(
         w001(&a),
-        ["cam/src/driver.cpp:6 names/topic-not-snake-case: topic `/front/imageRaw` is not lowercase snake_case"]
+        [
+            "cam/src/driver.cpp:6 names/topic-not-snake-case: topic `/front/imageRaw` is not lowercase snake_case"
+        ]
     );
     // The SDK's rename fix arrives as a suggestion; with `allow_fixes` it is verified
     // and applied.
@@ -643,8 +650,9 @@ fn the_sdk_topic_naming_example_reads_endpoints_from_source() {
     .unwrap();
     let r = fix_report(t.path());
     assert_eq!(w001_fixes(&r), 1, "{:#?}", r.rejected);
-    assert!(r.files.values().any(|(_, new)| new
-        .contains("create_publisher<sensor_msgs::msg::Image>(\"image_raw\", 10);\n    ok_")));
+    assert!(r.files.values().any(|(_, new)| {
+        new.contains("create_publisher<sensor_msgs::msg::Image>(\"image_raw\", 10);\n    ok_")
+    }));
 }
 
 #[test]
@@ -834,9 +842,11 @@ fn related_locations_are_attached_and_validated() {
     let t = workspace(LAUNCH, TOML, &printer(&bad));
     let a = run(t.path());
     assert!(by_rule(&a, "W001").is_empty());
-    assert!(by_rule(&a, "W002")[0]
-        .message
-        .contains("`elsewhere.txt` is not one of the files"));
+    assert!(
+        by_rule(&a, "W002")[0]
+            .message
+            .contains("`elsewhere.txt` is not one of the files")
+    );
 }
 
 /// Replaces `'192.168.1.20'` (line 2, columns 6-19 of LAUNCH) with `'127.0.0.1'`.
@@ -855,10 +865,11 @@ fn plugin_fixes_are_verified_and_applied_only_when_allowed() {
         "{:#?}",
         r.rejected
     );
-    assert!(r
-        .files
-        .values()
-        .any(|(_, new)| new.contains("ip = '127.0.0.1'")));
+    assert!(
+        r.files
+            .values()
+            .any(|(_, new)| new.contains("ip = '127.0.0.1'"))
+    );
 
     // Without `allow_fixes` the fix is only a suggestion and is never applied.
     let t = workspace(LAUNCH, TOML, &plugin);
@@ -1022,10 +1033,11 @@ fn fix_snapshots_record_and_check_what_fixes_produce() {
     assert_eq!(fixed.len(), 1);
     assert!(fixed["pkg/launch/robot.launch.py"].contains("ip = '127.0.0.1'"));
     bless_fixed(t.path(), &fixed).unwrap();
-    assert!(t
-        .path()
-        .join("expected.fixed/pkg/launch/robot.launch.py")
-        .is_file());
+    assert!(
+        t.path()
+            .join("expected.fixed/pkg/launch/robot.launch.py")
+            .is_file()
+    );
     // The snapshot is not analysed as part of the workspace, and matches.
     let (reported, again) = run_fixture_with_fixes(&module, t.path(), None).unwrap();
     assert_eq!(reported.iter().filter(|r| r.rule == "W001").count(), 1);
@@ -1069,9 +1081,11 @@ fn several_plugins_run_in_parallel_with_stable_results() {
     let found: Vec<_> = first.iter().filter(|m| m.starts_with("W001")).collect();
     assert_eq!(found.len(), 5, "{first:#?}");
     for i in [0, 1, 2, 4, 5] {
-        assert!(first
-            .iter()
-            .any(|m| m.ends_with(&format!("from plugin {i}"))));
+        assert!(
+            first
+                .iter()
+                .any(|m| m.ends_with(&format!("from plugin {i}")))
+        );
     }
     assert_eq!(first.iter().filter(|m| m.starts_with("W002")).count(), 1);
     for _ in 0..3 {

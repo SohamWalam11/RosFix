@@ -18,7 +18,7 @@
 
 use super::{Agent, Context};
 use crate::diag::Diagnostic;
-use crate::resolve::{resolve_path, PathRes};
+use crate::resolve::{PathRes, resolve_path};
 use crate::util::closest;
 use std::collections::HashSet;
 
@@ -118,23 +118,33 @@ pub fn zenoh_value_problem(name: &str, v: &str) -> Option<String> {
                             ));
                         }
                     }
-                    _ => return Some(format!("`{pair}` in `ZENOH_CONFIG_OVERRIDE` is not `key=value`, so rmw_zenoh_cpp skips it without a message")),
+                    _ => {
+                        return Some(format!(
+                            "`{pair}` in `ZENOH_CONFIG_OVERRIDE` is not `key=value`, so rmw_zenoh_cpp skips it without a message"
+                        ));
+                    }
                 }
             }
             None
         }
-        "ZENOH_ROUTER_CHECK_ATTEMPTS" if !v.is_empty() && leading_int(v).is_none() => Some(format!(
-            "`ZENOH_ROUTER_CHECK_ATTEMPTS` = `{v}` is not a number; rmw_zenoh_cpp reads it as 0 and waits for a Zenoh router forever"
-        )),
+        "ZENOH_ROUTER_CHECK_ATTEMPTS" if !v.is_empty() && leading_int(v).is_none() => {
+            Some(format!(
+                "`ZENOH_ROUTER_CHECK_ATTEMPTS` = `{v}` is not a number; rmw_zenoh_cpp reads it as 0 and waits for a Zenoh router forever"
+            ))
+        }
         "ZENOH_SHM_ALLOC_SIZE" if !v.is_empty() && leading_int(v).is_none_or(|n| n <= 0) => {
-            Some(format!("`ZENOH_SHM_ALLOC_SIZE` = `{v}` is not a positive number, so rmw_zenoh_cpp ignores it"))
+            Some(format!(
+                "`ZENOH_SHM_ALLOC_SIZE` = `{v}` is not a positive number, so rmw_zenoh_cpp ignores it"
+            ))
         }
         "ZENOH_SHM_MESSAGE_SIZE_THRESHOLD" if !v.is_empty() => match leading_int(v) {
             Some(n) if n > 0 && n & (n - 1) != 0 => Some(format!(
                 "`ZENOH_SHM_MESSAGE_SIZE_THRESHOLD` = `{v}` is not a power of 2, so rmw_zenoh_cpp ignores it"
             )),
             Some(n) if n > 0 => None,
-            _ => Some(format!("`ZENOH_SHM_MESSAGE_SIZE_THRESHOLD` = `{v}` is not a positive number, so rmw_zenoh_cpp ignores it")),
+            _ => Some(format!(
+                "`ZENOH_SHM_MESSAGE_SIZE_THRESHOLD` = `{v}` is not a positive number, so rmw_zenoh_cpp ignores it"
+            )),
         },
         _ => None,
     }
@@ -305,11 +315,13 @@ mod tests {
     fn zenoh_values() {
         use super::zenoh_value_problem as p;
         assert!(p("ZENOH_CONFIG_OVERRIDE", "mode=\"peer\";connect/endpoints=[\"tcp/10.0.0.2:7447\"];scouting/multicast/enabled=false").is_none());
-        assert!(p(
-            "ZENOH_CONFIG_OVERRIDE",
-            "transport/shared_memory/enabled=true;"
-        )
-        .is_none());
+        assert!(
+            p(
+                "ZENOH_CONFIG_OVERRIDE",
+                "transport/shared_memory/enabled=true;"
+            )
+            .is_none()
+        );
         assert!(p("ZENOH_CONFIG_OVERRIDE", "mode=peer").is_some());
         assert!(p("ZENOH_CONFIG_OVERRIDE", "mode").is_some());
         assert!(p("ZENOH_ROUTER_CHECK_ATTEMPTS", "0").is_none());

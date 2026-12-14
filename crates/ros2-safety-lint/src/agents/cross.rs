@@ -136,7 +136,10 @@ fn costmap_footprint_and_radius(cx: &Context, out: &mut Vec<Diagnostic>) {
 mod tests {
     use crate::testutil::analyze_files;
 
-    const PKG: (&str, &str) = ("b/package.xml", "<package format=\"3\"><name>b</name><exec_depend>robot_localization</exec_depend></package>");
+    const PKG: (&str, &str) = (
+        "b/package.xml",
+        "<package format=\"3\"><name>b</name><exec_depend>robot_localization</exec_depend></package>",
+    );
 
     fn ekf(yaml: &str) -> Vec<crate::diag::Diagnostic> {
         let launch = "<launch><node pkg=\"robot_localization\" exec=\"ekf_node\" name=\"ekf\"><param from=\"$(find-pkg-share b)/config/ekf.yaml\"/></node></launch>";
@@ -162,9 +165,11 @@ mod tests {
             "{p008:#?}"
         );
         // Defaults and distinct values are fine.
-        assert!(ekf("ekf:\n  ros__parameters:\n    two_d_mode: true\n")
-            .iter()
-            .all(|x| x.rule != "P008"));
+        assert!(
+            ekf("ekf:\n  ros__parameters:\n    two_d_mode: true\n")
+                .iter()
+                .all(|x| x.rule != "P008")
+        );
         assert!(
             ekf("ekf:\n  ros__parameters:\n    base_link_frame: base_footprint\n")
                 .iter()

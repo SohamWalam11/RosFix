@@ -19,7 +19,7 @@
 
 use crate::config::Config;
 use crate::engine::{self, Analysis, Options};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashSet};
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
@@ -172,28 +172,44 @@ fn tools(allow_write: bool, can_ask: bool) -> Value {
                 "path": path,
                 "rule": {"type": "string", "description": "Only findings of this rule, for example P003"}
             }}),
-            object(json!({"diagnostics": array_of(finding.clone())}), &["diagnostics"]),
+            object(
+                json!({"diagnostics": array_of(finding.clone())}),
+                &["diagnostics"],
+            ),
         ),
         tool(
             "explain",
             "Explain rule",
             "Explain one rosfix rule: what it detects, why ROS 2 fails silently, and how to fix it.",
-            object(json!({"rule": {"type": "string", "description": "Rule ID, for example P003"}}), &["rule"]),
+            object(
+                json!({"rule": {"type": "string", "description": "Rule ID, for example P003"}}),
+                &["rule"],
+            ),
             object(
                 json!({"rule": s, "name": s, "severity": s, "agent": s, "summary": s, "explanation": s}),
-                &["rule", "name", "severity", "agent", "summary", "explanation"],
+                &[
+                    "rule",
+                    "name",
+                    "severity",
+                    "agent",
+                    "summary",
+                    "explanation",
+                ],
             ),
         ),
         tool(
             "explain_finding",
             "Explain finding",
             "The findings of one rule (optionally in one file or on one line), with the rule's explanation and the verified fix for them as a unified diff, if rosfix has one.",
-            object(json!({
-                "rule": {"type": "string", "description": "Rule ID, for example P003"},
-                "file": {"type": "string", "description": "Only findings in a file whose workspace-relative path contains this"},
-                "line": {"type": "integer", "description": "Only findings starting on this line"},
-                "path": path
-            }), &["rule"]),
+            object(
+                json!({
+                    "rule": {"type": "string", "description": "Rule ID, for example P003"},
+                    "file": {"type": "string", "description": "Only findings in a file whose workspace-relative path contains this"},
+                    "line": {"type": "integer", "description": "Only findings starting on this line"},
+                    "path": path
+                }),
+                &["rule"],
+            ),
             object(
                 json!({"findings": array_of(finding.clone()), "rule": {"type": "object"}, "fix": {"type": ["string", "null"]}}),
                 &["findings", "rule", "fix"],
@@ -203,11 +219,14 @@ fn tools(allow_write: bool, can_ask: bool) -> Value {
             "why",
             "Parameter provenance",
             "Where a node's parameters come from: the declaration, every file or launch value that sets them, and which value wins.",
-            object(json!({
-                "node": {"type": "string", "description": "Fully qualified node name (/ns/name) or its name"},
-                "param": {"type": "string", "description": "Only this parameter"},
-                "path": path
-            }), &["node"]),
+            object(
+                json!({
+                    "node": {"type": "string", "description": "Fully qualified node name (/ns/name) or its name"},
+                    "param": {"type": "string", "description": "Only this parameter"},
+                    "path": path
+                }),
+                &["node"],
+            ),
             object(json!({"nodes": any_array()}), &["nodes"]),
         ),
         tool(
@@ -224,14 +243,23 @@ fn tools(allow_write: bool, can_ask: bool) -> Value {
             "topic",
             "Topic",
             "One topic of the launch graph, by its resolved name (after namespaces and remaps) or its last segment: its message type, publishers and subscribers in each launch graph, and the findings that name it.",
-            object(json!({"name": {"type": "string", "description": "Topic name, for example /cmd_vel or cmd_vel"}, "path": path}), &["name"]),
-            object(json!({"topics": any_array(), "findings": array_of(finding.clone())}), &["topics", "findings"]),
+            object(
+                json!({"name": {"type": "string", "description": "Topic name, for example /cmd_vel or cmd_vel"}, "path": path}),
+                &["name"],
+            ),
+            object(
+                json!({"topics": any_array(), "findings": array_of(finding.clone())}),
+                &["topics", "findings"],
+            ),
         ),
         tool(
             "node",
             "Node",
             "One launched node, by its fully qualified name or its name: its executable, the topics it publishes and subscribes, where each parameter comes from, and the findings that name it.",
-            object(json!({"name": {"type": "string", "description": "Node name, for example /robot/controller or controller"}, "path": path}), &["name"]),
+            object(
+                json!({"name": {"type": "string", "description": "Node name, for example /robot/controller or controller"}, "path": path}),
+                &["name"],
+            ),
             object(
                 json!({"nodes": any_array(), "parameters": any_array(), "findings": array_of(finding.clone())}),
                 &["nodes", "parameters", "findings"],
@@ -241,14 +269,17 @@ fn tools(allow_write: bool, can_ask: bool) -> Value {
             "verify_edit",
             "Verify an edit",
             "Re-analyse the workspace with proposed edits applied in memory and report the findings they fix and the findings they introduce. Writes nothing. Each edit replaces text that occurs exactly once in an existing workspace file.",
-            object(json!({
-                "edits": array_of(object(json!({
-                    "file": {"type": "string", "description": "Workspace-relative path"},
-                    "old_text": {"type": "string", "description": "Text to replace; must occur exactly once"},
-                    "new_text": {"type": "string"}
-                }), &["file", "old_text", "new_text"])),
-                "path": path
-            }), &["edits"]),
+            object(
+                json!({
+                    "edits": array_of(object(json!({
+                        "file": {"type": "string", "description": "Workspace-relative path"},
+                        "old_text": {"type": "string", "description": "Text to replace; must occur exactly once"},
+                        "new_text": {"type": "string"}
+                    }), &["file", "old_text", "new_text"])),
+                    "path": path
+                }),
+                &["edits"],
+            ),
             object(
                 json!({"fixed": array_of(finding.clone()), "introduced": array_of(finding.clone()), "remaining": {"type": "integer"}}),
                 &["fixed", "introduced", "remaining"],
@@ -258,11 +289,14 @@ fn tools(allow_write: bool, can_ask: bool) -> Value {
             "diff",
             "Compare launch files",
             "Compare the nodes two launch files start: nodes only one starts, and parameters, remaps and executables that differ.",
-            object(json!({
-                "a": {"type": "string", "description": "First launch file (path or a unique part of it)"},
-                "b": {"type": "string", "description": "Second launch file"},
-                "path": path
-            }), &["a", "b"]),
+            object(
+                json!({
+                    "a": {"type": "string", "description": "First launch file (path or a unique part of it)"},
+                    "b": {"type": "string", "description": "Second launch file"},
+                    "path": path
+                }),
+                &["a", "b"],
+            ),
             object(json!({"a": s, "b": s}), &["a", "b"]),
         ),
         tool(
@@ -274,18 +308,27 @@ fn tools(allow_write: bool, can_ask: bool) -> Value {
                 "dump_file": {"type": "string", "description": "Path of a dump file (relative to the workspace)"},
                 "path": path
             }}),
-            object(json!({"items": any_array(), "nodes": {"type": "integer"}}), &["items", "nodes"]),
+            object(
+                json!({"items": any_array(), "nodes": {"type": "integer"}}),
+                &["items", "nodes"],
+            ),
         ),
         tool(
             "check_bag",
             "Compare with a recording",
             "Compare a rosbag's metadata.yaml (or `ros2 topic list -t` output) with the launch graph: type mismatches, QoS differences, recorded topics nobody publishes.",
-            object(json!({
-                "bag": {"type": "string", "description": "Bag directory or metadata file (relative to the workspace)"},
-                "launch": {"type": "string", "description": "Also report topics this launch file publishes that the recording lacks"},
-                "path": path
-            }), &["bag"]),
-            object(json!({"recorded": any_array(), "items": any_array()}), &["recorded", "items"]),
+            object(
+                json!({
+                    "bag": {"type": "string", "description": "Bag directory or metadata file (relative to the workspace)"},
+                    "launch": {"type": "string", "description": "Also report topics this launch file publishes that the recording lacks"},
+                    "path": path
+                }),
+                &["bag"],
+            ),
+            object(
+                json!({"recorded": any_array(), "items": any_array()}),
+                &["recorded", "items"],
+            ),
         ),
         tool(
             "triage_log",
@@ -312,11 +355,14 @@ fn tools(allow_write: bool, can_ask: bool) -> Value {
             "migrate",
             "Distribution migration",
             "The findings a move to another ROS distribution would add (for example humble to jazzy), from its knowledge pack.",
-            object(json!({
-                "to": {"type": "string", "description": "Target distribution"},
-                "from": {"type": "string", "description": "Current distribution; default: rosfix.toml or ROS_DISTRO"},
-                "path": path
-            }), &["to"]),
+            object(
+                json!({
+                    "to": {"type": "string", "description": "Target distribution"},
+                    "from": {"type": "string", "description": "Current distribution; default: rosfix.toml or ROS_DISTRO"},
+                    "path": path
+                }),
+                &["to"],
+            ),
             object(
                 json!({"from": s, "to": s, "resolved": {"type": "integer"}, "unchanged": {"type": "integer"}, "diagnostics": array_of(finding.clone())}),
                 &["from", "to", "diagnostics"],
@@ -716,13 +762,13 @@ impl<'a> Server<'a> {
                             return Err(format!(
                                 "edit {}: `old_text` does not occur in {rel}",
                                 i + 1
-                            ))
+                            ));
                         }
                         n => {
                             return Err(format!(
-                            "edit {}: `old_text` occurs {n} times in {rel}; include more context",
-                            i + 1
-                        ))
+                                "edit {}: `old_text` occurs {n} times in {rel}; include more context",
+                                i + 1
+                            ));
                         }
                     }
                     texts.insert(f.abs_path.clone(), cur.replacen(old, new, 1));
@@ -764,7 +810,7 @@ impl<'a> Server<'a> {
                     (Some(t), _) => t.to_string(),
                     (None, Some(f)) => read_arg_file(&root, f)?,
                     (None, None) => {
-                        return Err("give the dump as `dump` (text) or `dump_file` (path)".into())
+                        return Err("give the dump as `dump` (text) or `dump_file` (path)".into());
                     }
                 };
                 let dump = crate::drift::read_dump(&text)?;
@@ -797,7 +843,7 @@ impl<'a> Server<'a> {
                     (Some(t), _) => t.to_string(),
                     (None, Some(f)) => read_arg_file(&root, f)?,
                     (None, None) => {
-                        return Err("give the log as `log` (text) or `log_file` (path)".into())
+                        return Err("give the log as `log` (text) or `log_file` (path)".into());
                     }
                 };
                 let items = crate::triage::run(&log, &a);
@@ -1109,8 +1155,7 @@ impl<'a> Server<'a> {
         let ws = get("path").map_or("the server's workspace".to_string(), |p| {
             format!("the workspace at `{p}` (pass `path: \"{p}\"` to each tool)")
         });
-        const VERIFY: &str =
-            "Do not edit files without first passing the edit to `verify_edit` and \
+        const VERIFY: &str = "Do not edit files without first passing the edit to `verify_edit` and \
              checking that it fixes the finding and introduces none.";
         let (description, text) = match name {
             "review_workspace" => (
@@ -1397,11 +1442,26 @@ mod tests {
     fn calls_reuse_the_last_analysis_and_still_see_edits() {
         let dir = tempfile::tempdir().unwrap();
         let files: &[(&str, &str)] = &[
-            ("demo/package.xml", "<package format=\"3\">\n  <name>demo</name>\n  <depend>rclcpp</depend>\n</package>\n"),
-            ("demo/CMakeLists.txt", "project(demo)\nfind_package(rclcpp REQUIRED)\nadd_executable(talker src/talker.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\nament_package()\n"),
-            ("demo/src/talker.cpp", "#include <rclcpp/rclcpp.hpp>\nclass Talker : public rclcpp::Node {\npublic:\n  Talker() : Node(\"talker\") {\n    declare_parameter(\"rate\", 1.0);\n  }\n};\n"),
-            ("demo/config/talker.yaml", "talker:\n  ros__parameters:\n    rate: 2\n"),
-            ("demo/launch/demo.launch.xml", "<launch>\n  <node pkg=\"demo\" exec=\"talker\">\n    <param from=\"$(find-pkg-share demo)/config/talker.yaml\"/>\n  </node>\n</launch>\n"),
+            (
+                "demo/package.xml",
+                "<package format=\"3\">\n  <name>demo</name>\n  <depend>rclcpp</depend>\n</package>\n",
+            ),
+            (
+                "demo/CMakeLists.txt",
+                "project(demo)\nfind_package(rclcpp REQUIRED)\nadd_executable(talker src/talker.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\nament_package()\n",
+            ),
+            (
+                "demo/src/talker.cpp",
+                "#include <rclcpp/rclcpp.hpp>\nclass Talker : public rclcpp::Node {\npublic:\n  Talker() : Node(\"talker\") {\n    declare_parameter(\"rate\", 1.0);\n  }\n};\n",
+            ),
+            (
+                "demo/config/talker.yaml",
+                "talker:\n  ros__parameters:\n    rate: 2\n",
+            ),
+            (
+                "demo/launch/demo.launch.xml",
+                "<launch>\n  <node pkg=\"demo\" exec=\"talker\">\n    <param from=\"$(find-pkg-share demo)/config/talker.yaml\"/>\n  </node>\n</launch>\n",
+            ),
         ];
         for (rel, text) in files {
             let p = dir.path().join(rel);

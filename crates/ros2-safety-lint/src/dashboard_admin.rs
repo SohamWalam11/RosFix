@@ -22,7 +22,7 @@
 //!   for 7 or 90 days, days missing from a series) is `null` and shown as "not available",
 //!   never as 0.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 /// Payload format of the console page and of `--export json`.
@@ -32,10 +32,8 @@ pub const PAYLOAD_VERSION: u32 = 1;
 pub const CRATE_URL: &str = "https://crates.io/api/v1/crates/rosfix";
 pub const CRATE_DAILY_URL: &str = "https://crates.io/api/v1/crates/rosfix/downloads";
 pub const PYPI_URL: &str = "https://pypistats.org/api/packages/rosfix/overall";
-pub const HF_MODELS_URL: &str =
-    "https://huggingface.co/api/models?author=SohamW11&expand%5B%5D=downloads&expand%5B%5D=downloadsAllTime&expand%5B%5D=lastModified";
-pub const HF_DATASETS_URL: &str =
-    "https://huggingface.co/api/datasets?author=SohamW11&expand%5B%5D=downloads&expand%5B%5D=downloadsAllTime&expand%5B%5D=lastModified";
+pub const HF_MODELS_URL: &str = "https://huggingface.co/api/models?author=SohamW11&expand%5B%5D=downloads&expand%5B%5D=downloadsAllTime&expand%5B%5D=lastModified";
+pub const HF_DATASETS_URL: &str = "https://huggingface.co/api/datasets?author=SohamW11&expand%5B%5D=downloads&expand%5B%5D=downloadsAllTime&expand%5B%5D=lastModified";
 
 /// Every URL the console requests.
 pub const URLS: [&str; 5] = [
@@ -69,7 +67,7 @@ const GITHUB_DAYS: i64 = 14;
 /// Fetches the statistics through the `rosfix __fetch` helper: the answers by URL, and one
 /// message per URL that failed. With a GitHub token, the repository's traffic is fetched too.
 pub fn fetch(github_token: Option<String>) -> (BTreeMap<String, String>, Vec<String>) {
-    use crate::assist::online::{run_helper, FetchRequest, Secret};
+    use crate::assist::online::{FetchRequest, Secret, run_helper};
     let github = github_token.is_some();
     let req = FetchRequest {
         texts: URLS
@@ -975,7 +973,7 @@ mod tests {
 
     #[test]
     fn the_token_goes_only_to_the_traffic_urls() {
-        use crate::assist::online::{bearer_for, Secret};
+        use crate::assist::online::{Secret, bearer_for};
         let t = Secret("tok".into());
         for u in GH_URLS {
             assert!(u.starts_with(crate::assist::online::GITHUB_TRAFFIC));

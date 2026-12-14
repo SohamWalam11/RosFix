@@ -3,7 +3,7 @@
 use super::{Agent, Context};
 use crate::diag::{Diagnostic, Fix, FixSafety, TextEdit};
 use crate::facts::*;
-use crate::resolve::{declared_params, is_load_marker, ImplStatus, NodeInstance};
+use crate::resolve::{ImplStatus, NodeInstance, declared_params, is_load_marker};
 use crate::util::closest;
 use std::collections::HashSet;
 
@@ -611,10 +611,22 @@ mod tests {
     #[test]
     fn opaque_value_under_declared_namespace() {
         let d = analyze_files(&[
-            ("demo/package.xml", "<package format=\"3\"><name>demo</name></package>"),
-            ("demo/CMakeLists.txt", "project(demo)\nadd_executable(n src/n.cpp)\ninstall(TARGETS n DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n"),
-            ("demo/src/n.cpp", "class N : public rclcpp::Node { public: N() : Node(\"n\") { declare_parameter(\"servo.rate\", 1.0); } };\n"),
-            ("demo/launch/a.launch.py", "from launch import LaunchDescription\nfrom launch_ros.actions import Node\nfrom launch_param_builder import ParameterBuilder\ndef generate_launch_description():\n    p = {'servo': ParameterBuilder('demo').yaml('c.yaml').to_dict()}\n    return LaunchDescription([Node(package='demo', executable='n', parameters=[p, {'other': 1}])])\n"),
+            (
+                "demo/package.xml",
+                "<package format=\"3\"><name>demo</name></package>",
+            ),
+            (
+                "demo/CMakeLists.txt",
+                "project(demo)\nadd_executable(n src/n.cpp)\ninstall(TARGETS n DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n",
+            ),
+            (
+                "demo/src/n.cpp",
+                "class N : public rclcpp::Node { public: N() : Node(\"n\") { declare_parameter(\"servo.rate\", 1.0); } };\n",
+            ),
+            (
+                "demo/launch/a.launch.py",
+                "from launch import LaunchDescription\nfrom launch_ros.actions import Node\nfrom launch_param_builder import ParameterBuilder\ndef generate_launch_description():\n    p = {'servo': ParameterBuilder('demo').yaml('c.yaml').to_dict()}\n    return LaunchDescription([Node(package='demo', executable='n', parameters=[p, {'other': 1}])])\n",
+            ),
         ]);
         let p003: Vec<_> = d.iter().filter(|x| x.rule == "P003").collect();
         assert_eq!(p003.len(), 1, "{p003:#?}");
@@ -627,7 +639,9 @@ mod tests {
     #[test]
     fn param_listener_prefix_declares_namespaced_library_params() {
         let files = |prefix_src: &str| {
-            let cpp = format!("#include <rclcpp/rclcpp.hpp>\nint main() {{\n  auto node = std::make_shared<rclcpp::Node>(\"servo_demo\");\n  {prefix_src}\n  auto l = std::make_shared<const servo::ParamListener>(node, param_namespace);\n}}\n");
+            let cpp = format!(
+                "#include <rclcpp/rclcpp.hpp>\nint main() {{\n  auto node = std::make_shared<rclcpp::Node>(\"servo_demo\");\n  {prefix_src}\n  auto l = std::make_shared<const servo::ParamListener>(node, param_namespace);\n}}\n"
+            );
             vec![
                 ("s/package.xml".to_string(), "<package format=\"3\"><name>s</name></package>".to_string()),
                 ("s/CMakeLists.txt".into(), "project(s)\ngenerate_parameter_library(servo_params config/servo.yaml)\nadd_executable(demo src/demo.cpp)\ninstall(TARGETS demo DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n".into()),
@@ -665,16 +679,43 @@ mod tests {
     #[test]
     fn dependency_param_library_declares_on_hosting_node() {
         let d = analyze_files(&[
-            ("core/package.xml", "<package format=\"3\"><name>core</name></package>"),
+            (
+                "core/package.xml",
+                "<package format=\"3\"><name>core</name></package>",
+            ),
             // As in moveit_core, the parameter library is generated in a subdirectory.
-            ("core/CMakeLists.txt", "project(core)\nadd_subdirectory(smoothing)\n"),
-            ("core/smoothing/CMakeLists.txt", "generate_parameter_library(accel_params src/accel.yaml)\nadd_library(accel src/accel.cpp)\n"),
-            ("core/smoothing/src/accel.yaml", "online_signal_smoothing:\n  update_period:\n    type: double\n  planning_group_name:\n    type: string\n"),
-            ("core/smoothing/src/accel.cpp", "#include <rclcpp/rclcpp.hpp>\nvoid AccelerationFilter::initialize(rclcpp::Node::SharedPtr node) {\n  auto l = online_signal_smoothing::ParamListener(node);\n}\n"),
-            ("servo/package.xml", "<package format=\"3\"><name>servo</name><depend>core</depend></package>"),
-            ("servo/CMakeLists.txt", "project(servo)\nadd_executable(demo src/demo.cpp)\ninstall(TARGETS demo DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n"),
-            ("servo/src/demo.cpp", "#include <rclcpp/rclcpp.hpp>\nint main() {\n  auto node = std::make_shared<rclcpp::Node>(\"servo_demo\");\n  node->declare_parameter(\"rate\", 1.0);\n}\n"),
-            ("servo/launch/a.launch.py", "from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([Node(package='servo', executable='demo', parameters=[{'update_period': 0.01}, {'planning_group_name': 'arm'}, {'other': 1}])])\n"),
+            (
+                "core/CMakeLists.txt",
+                "project(core)\nadd_subdirectory(smoothing)\n",
+            ),
+            (
+                "core/smoothing/CMakeLists.txt",
+                "generate_parameter_library(accel_params src/accel.yaml)\nadd_library(accel src/accel.cpp)\n",
+            ),
+            (
+                "core/smoothing/src/accel.yaml",
+                "online_signal_smoothing:\n  update_period:\n    type: double\n  planning_group_name:\n    type: string\n",
+            ),
+            (
+                "core/smoothing/src/accel.cpp",
+                "#include <rclcpp/rclcpp.hpp>\nvoid AccelerationFilter::initialize(rclcpp::Node::SharedPtr node) {\n  auto l = online_signal_smoothing::ParamListener(node);\n}\n",
+            ),
+            (
+                "servo/package.xml",
+                "<package format=\"3\"><name>servo</name><depend>core</depend></package>",
+            ),
+            (
+                "servo/CMakeLists.txt",
+                "project(servo)\nadd_executable(demo src/demo.cpp)\ninstall(TARGETS demo DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n",
+            ),
+            (
+                "servo/src/demo.cpp",
+                "#include <rclcpp/rclcpp.hpp>\nint main() {\n  auto node = std::make_shared<rclcpp::Node>(\"servo_demo\");\n  node->declare_parameter(\"rate\", 1.0);\n}\n",
+            ),
+            (
+                "servo/launch/a.launch.py",
+                "from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([Node(package='servo', executable='demo', parameters=[{'update_period': 0.01}, {'planning_group_name': 'arm'}, {'other': 1}])])\n",
+            ),
         ]);
         let p003: Vec<&str> = d
             .iter()
@@ -694,10 +735,22 @@ mod tests {
     #[test]
     fn unevaluated_xml_param_is_still_checked() {
         let d = analyze_files(&[
-            ("s/package.xml", "<package format=\"3\"><name>s</name></package>"),
-            ("s/CMakeLists.txt", "project(s)\nadd_executable(agg src/a.cpp)\ninstall(TARGETS agg DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n"),
-            ("s/src/a.cpp", "#include <rclcpp/rclcpp.hpp>\nint main() {\n  auto node = std::make_shared<rclcpp::Node>(\"agg\");\n  node->declare_parameter(\"rate\", 1.0);\n  auto l = std::make_shared<p::ParamListener>(node, get_ns());\n}\n"),
-            ("s/launch/a.launch.xml", "<launch>\n<arg name=\"verbose\" default=\"false\"/>\n<node pkg=\"s\" exec=\"agg\">\n  <param name=\"run_command\" value=\"ros2 launch x $(var verbose)\"/>\n</node>\n</launch>\n"),
+            (
+                "s/package.xml",
+                "<package format=\"3\"><name>s</name></package>",
+            ),
+            (
+                "s/CMakeLists.txt",
+                "project(s)\nadd_executable(agg src/a.cpp)\ninstall(TARGETS agg DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\n",
+            ),
+            (
+                "s/src/a.cpp",
+                "#include <rclcpp/rclcpp.hpp>\nint main() {\n  auto node = std::make_shared<rclcpp::Node>(\"agg\");\n  node->declare_parameter(\"rate\", 1.0);\n  auto l = std::make_shared<p::ParamListener>(node, get_ns());\n}\n",
+            ),
+            (
+                "s/launch/a.launch.xml",
+                "<launch>\n<arg name=\"verbose\" default=\"false\"/>\n<node pkg=\"s\" exec=\"agg\">\n  <param name=\"run_command\" value=\"ros2 launch x $(var verbose)\"/>\n</node>\n</launch>\n",
+            ),
         ]);
         assert!(
             d.iter()
@@ -803,7 +856,10 @@ def generate_launch_description():
                 std::fs::create_dir_all(p.parent().unwrap()).unwrap();
                 std::fs::write(p, t).unwrap();
             };
-            w("bot/package.xml", "<package format=\"3\"><name>bot</name><exec_depend>nav2_controller</exec_depend></package>");
+            w(
+                "bot/package.xml",
+                "<package format=\"3\"><name>bot</name><exec_depend>nav2_controller</exec_depend></package>",
+            );
             w(
                 "bot/config/nav2.yaml",
                 "controller_server:
@@ -891,12 +947,30 @@ def generate_launch_description():
     #[test]
     fn undeclared_and_type_mismatch() {
         let d = analyze_files(&[
-            ("demo/package.xml", "<package format=\"3\"><name>demo</name><depend>rclcpp</depend></package>"),
-            ("demo/CMakeLists.txt", "project(demo)\nadd_executable(talker src/talker.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\n"),
-            ("demo/src/talker.cpp", "#include <rclcpp/rclcpp.hpp>\nclass T : public rclcpp::Node { public: T() : Node(\"talker\") { declare_parameter(\"max_velocity\", 1.0); declare_parameter(\"frame\", std::string(\"map\")); } };\n"),
-            ("demo/config/p.yaml", "talker:\n  ros__parameters:\n    max_velocty: 2.0\n    frame: map\n/robot/talker:\n  ros__parameters:\n    frame: x\n"),
-            ("demo/config/q.yaml", "talker:\n  ros__parameters:\n    max_velocity: 2\n"),
-            ("demo/launch/a.launch.py", "from launch import LaunchDescription\nfrom launch_ros.actions import Node\nimport os\nfrom ament_index_python.packages import get_package_share_directory\ndef generate_launch_description():\n    d = get_package_share_directory('demo')\n    return LaunchDescription([Node(package='demo', executable='talker', parameters=[os.path.join(d, 'config', 'p.yaml'), os.path.join(d, 'config', 'q.yaml')])])\n"),
+            (
+                "demo/package.xml",
+                "<package format=\"3\"><name>demo</name><depend>rclcpp</depend></package>",
+            ),
+            (
+                "demo/CMakeLists.txt",
+                "project(demo)\nadd_executable(talker src/talker.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\n",
+            ),
+            (
+                "demo/src/talker.cpp",
+                "#include <rclcpp/rclcpp.hpp>\nclass T : public rclcpp::Node { public: T() : Node(\"talker\") { declare_parameter(\"max_velocity\", 1.0); declare_parameter(\"frame\", std::string(\"map\")); } };\n",
+            ),
+            (
+                "demo/config/p.yaml",
+                "talker:\n  ros__parameters:\n    max_velocty: 2.0\n    frame: map\n/robot/talker:\n  ros__parameters:\n    frame: x\n",
+            ),
+            (
+                "demo/config/q.yaml",
+                "talker:\n  ros__parameters:\n    max_velocity: 2\n",
+            ),
+            (
+                "demo/launch/a.launch.py",
+                "from launch import LaunchDescription\nfrom launch_ros.actions import Node\nimport os\nfrom ament_index_python.packages import get_package_share_directory\ndef generate_launch_description():\n    d = get_package_share_directory('demo')\n    return LaunchDescription([Node(package='demo', executable='talker', parameters=[os.path.join(d, 'config', 'p.yaml'), os.path.join(d, 'config', 'q.yaml')])])\n",
+            ),
         ]);
         let ids: Vec<&str> = d.iter().map(|x| x.rule).collect();
         assert!(ids.contains(&"P003"), "{d:#?}");
@@ -914,11 +988,26 @@ def generate_launch_description():
     #[test]
     fn namespaced_key_mismatch() {
         let d = analyze_files(&[
-            ("demo/package.xml", "<package format=\"3\"><name>demo</name></package>"),
-            ("demo/CMakeLists.txt", "project(demo)\nadd_executable(n src/n.cpp)\ninstall(TARGETS n DESTINATION lib/${PROJECT_NAME})\n"),
-            ("demo/src/n.cpp", "class N : public rclcpp::Node { public: N() : Node(\"amcl\") { declare_parameter(\"a\", 1); } };\n"),
-            ("demo/config/p.yaml", "amcl:\n  ros__parameters:\n    a: 2\n"),
-            ("demo/launch/a.launch.xml", "<launch><node pkg=\"demo\" exec=\"n\" namespace=\"robot1\"><param from=\"$(find-pkg-share demo)/config/p.yaml\"/></node></launch>"),
+            (
+                "demo/package.xml",
+                "<package format=\"3\"><name>demo</name></package>",
+            ),
+            (
+                "demo/CMakeLists.txt",
+                "project(demo)\nadd_executable(n src/n.cpp)\ninstall(TARGETS n DESTINATION lib/${PROJECT_NAME})\n",
+            ),
+            (
+                "demo/src/n.cpp",
+                "class N : public rclcpp::Node { public: N() : Node(\"amcl\") { declare_parameter(\"a\", 1); } };\n",
+            ),
+            (
+                "demo/config/p.yaml",
+                "amcl:\n  ros__parameters:\n    a: 2\n",
+            ),
+            (
+                "demo/launch/a.launch.xml",
+                "<launch><node pkg=\"demo\" exec=\"n\" namespace=\"robot1\"><param from=\"$(find-pkg-share demo)/config/p.yaml\"/></node></launch>",
+            ),
         ]);
         let p001 = d.iter().find(|x| x.rule == "P001").expect("P001");
         assert!(p001.message.contains("/robot1/amcl"), "{}", p001.message);

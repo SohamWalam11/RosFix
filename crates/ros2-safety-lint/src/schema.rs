@@ -7,9 +7,9 @@
 
 use crate::engine::Analysis;
 use crate::facts::{Constraint, NamePattern, ParamDecl, ParamType};
-use crate::resolve::{declared_params, ImplStatus, NodeInstance};
+use crate::resolve::{ImplStatus, NodeInstance, declared_params};
 use serde::Serialize;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Parameters every node accepts without declaring them (as in the params agent).

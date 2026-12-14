@@ -8,7 +8,7 @@
 //! - F003 a frame the node looks up starting with `/` (tf2 rejects it in lookups);
 //! - F004 a frame parameter that is a near-typo of a known frame.
 
-use super::{value_span, Agent, Context};
+use super::{Agent, Context, value_span};
 use crate::catalog::{NAV2_FRAME_PARAMS, WORLD_FRAMES};
 use crate::diag::{Diagnostic, Fix, FixSafety, TextEdit};
 use crate::facts::ParamValue;
@@ -379,7 +379,7 @@ fn parse_stp(n: &NodeInstance) -> StpArgs {
                 "--frame-id" => parent = Some(v.clone()),
                 "--child-frame-id" => child = Some(v.clone()),
                 _ if v.parse::<f64>().is_err() => {
-                    return StpArgs::Invalid(format!("`{flag} {v}` is not a number"))
+                    return StpArgs::Invalid(format!("`{flag} {v}` is not a number"));
                 }
                 _ => {}
             }

@@ -2,11 +2,11 @@
 //! `qos_overrides` that silently do nothing.
 
 use super::{Agent, Context};
-use crate::catalog::{known_publishers, LATCHED_TOPICS};
+use crate::catalog::{LATCHED_TOPICS, known_publishers};
 use crate::diag::Diagnostic;
 use crate::facts::*;
 use crate::resolve::{
-    expand_name, instance_endpoints, resolve_path, ImplStatus, NodeInstance, PathRes,
+    ImplStatus, NodeInstance, PathRes, expand_name, instance_endpoints, resolve_path,
 };
 use crate::source::Loc;
 use std::collections::{HashMap, HashSet};
@@ -314,16 +314,16 @@ fn incompatibilities(p: &Ep, s: &Ep) -> Vec<(&'static str, String)> {
     {
         v.push(("Q002", format!("subscription requests TRANSIENT_LOCAL ({}) but publisher `{}` offers VOLATILE — no messages will be delivered", s.qos.origin, p.owner)));
     }
-    if let (Some(pd), Some(sd)) = (p.qos.deadline_ns, s.qos.deadline_ns) {
-        if pd > sd {
-            v.push((
-                "Q003",
-                format!(
-                    "publisher `{}` offers a longer deadline than the subscription requests",
-                    p.owner
-                ),
-            ));
-        }
+    if let (Some(pd), Some(sd)) = (p.qos.deadline_ns, s.qos.deadline_ns)
+        && pd > sd
+    {
+        v.push((
+            "Q003",
+            format!(
+                "publisher `{}` offers a longer deadline than the subscription requests",
+                p.owner
+            ),
+        ));
     }
     if let (Some(LivelinessKind::Automatic), Some(LivelinessKind::ManualByTopic)) =
         (p.qos.liveliness, s.qos.liveliness)
@@ -336,16 +336,16 @@ fn incompatibilities(p: &Ep, s: &Ep) -> Vec<(&'static str, String)> {
             ),
         ));
     }
-    if let (Some(pl), Some(sl)) = (p.qos.lease_ns, s.qos.lease_ns) {
-        if pl > sl {
-            v.push((
-                "Q003",
-                format!(
-                    "publisher `{}` offers a longer liveliness lease than requested",
-                    p.owner
-                ),
-            ));
-        }
+    if let (Some(pl), Some(sl)) = (p.qos.lease_ns, s.qos.lease_ns)
+        && pl > sl
+    {
+        v.push((
+            "Q003",
+            format!(
+                "publisher `{}` offers a longer liveliness lease than requested",
+                p.owner
+            ),
+        ));
     }
     v
 }
@@ -508,17 +508,32 @@ mod tests {
         "p/package.xml",
         "<package format=\"3\"><name>p</name></package>",
     );
-    const CMAKE: (&str, &str) = ("p/CMakeLists.txt", "project(p)\nadd_executable(drv src/d.cpp)\nadd_executable(user src/u.cpp)\ninstall(TARGETS drv user DESTINATION lib/${PROJECT_NAME})\n");
+    const CMAKE: (&str, &str) = (
+        "p/CMakeLists.txt",
+        "project(p)\nadd_executable(drv src/d.cpp)\nadd_executable(user src/u.cpp)\ninstall(TARGETS drv user DESTINATION lib/${PROJECT_NAME})\n",
+    );
 
     #[test]
     fn reliability_mismatch_and_ignored_override() {
         let d = analyze_files(&[
             PKG,
             CMAKE,
-            ("p/src/d.cpp", "class D : public rclcpp::Node { public: D() : Node(\"driver\") { pub_ = create_publisher<sensor_msgs::msg::LaserScan>(\"scan\", rclcpp::SensorDataQoS()); } };\n"),
-            ("p/src/u.cpp", "class U : public rclcpp::Node { public: U() : Node(\"user\") { sub_ = create_subscription<sensor_msgs::msg::LaserScan>(\"scan\", 10, [](sensor_msgs::msg::LaserScan::SharedPtr) {}); } };\n"),
-            ("p/config/u.yaml", "user:\n  ros__parameters:\n    qos_overrides:\n      /scan:\n        subscription:\n          reliability: best_effort\n"),
-            ("p/launch/a.launch.xml", "<launch><node pkg=\"p\" exec=\"drv\"/><node pkg=\"p\" exec=\"user\"><param from=\"$(find-pkg-share p)/config/u.yaml\"/></node></launch>"),
+            (
+                "p/src/d.cpp",
+                "class D : public rclcpp::Node { public: D() : Node(\"driver\") { pub_ = create_publisher<sensor_msgs::msg::LaserScan>(\"scan\", rclcpp::SensorDataQoS()); } };\n",
+            ),
+            (
+                "p/src/u.cpp",
+                "class U : public rclcpp::Node { public: U() : Node(\"user\") { sub_ = create_subscription<sensor_msgs::msg::LaserScan>(\"scan\", 10, [](sensor_msgs::msg::LaserScan::SharedPtr) {}); } };\n",
+            ),
+            (
+                "p/config/u.yaml",
+                "user:\n  ros__parameters:\n    qos_overrides:\n      /scan:\n        subscription:\n          reliability: best_effort\n",
+            ),
+            (
+                "p/launch/a.launch.xml",
+                "<launch><node pkg=\"p\" exec=\"drv\"/><node pkg=\"p\" exec=\"user\"><param from=\"$(find-pkg-share p)/config/u.yaml\"/></node></launch>",
+            ),
         ]);
         assert!(d.iter().any(|x| x.rule == "Q001"), "{d:#?}");
         assert!(d.iter().any(|x| x.rule == "Q005"), "{d:#?}");
@@ -529,10 +544,22 @@ mod tests {
         let d = analyze_files(&[
             PKG,
             CMAKE,
-            ("p/src/d.cpp", "class D : public rclcpp::Node { public: D() : Node(\"driver\") { pub_ = create_publisher<sensor_msgs::msg::LaserScan>(\"scan\", rclcpp::SensorDataQoS()); } };\n"),
-            ("p/src/u.cpp", "class U : public rclcpp::Node { public: U() : Node(\"user\") { rclcpp::SubscriptionOptions o; o.qos_overriding_options = rclcpp::QosOverridingOptions::with_default_policies(); sub_ = create_subscription<sensor_msgs::msg::LaserScan>(\"scan\", 10, [](sensor_msgs::msg::LaserScan::SharedPtr) {}, o); } };\n"),
-            ("p/config/u.yaml", "user:\n  ros__parameters:\n    qos_overrides:\n      /scan:\n        subscription:\n          reliability: best_effort\n"),
-            ("p/launch/a.launch.xml", "<launch><node pkg=\"p\" exec=\"drv\"/><node pkg=\"p\" exec=\"user\"><param from=\"$(find-pkg-share p)/config/u.yaml\"/></node></launch>"),
+            (
+                "p/src/d.cpp",
+                "class D : public rclcpp::Node { public: D() : Node(\"driver\") { pub_ = create_publisher<sensor_msgs::msg::LaserScan>(\"scan\", rclcpp::SensorDataQoS()); } };\n",
+            ),
+            (
+                "p/src/u.cpp",
+                "class U : public rclcpp::Node { public: U() : Node(\"user\") { rclcpp::SubscriptionOptions o; o.qos_overriding_options = rclcpp::QosOverridingOptions::with_default_policies(); sub_ = create_subscription<sensor_msgs::msg::LaserScan>(\"scan\", 10, [](sensor_msgs::msg::LaserScan::SharedPtr) {}, o); } };\n",
+            ),
+            (
+                "p/config/u.yaml",
+                "user:\n  ros__parameters:\n    qos_overrides:\n      /scan:\n        subscription:\n          reliability: best_effort\n",
+            ),
+            (
+                "p/launch/a.launch.xml",
+                "<launch><node pkg=\"p\" exec=\"drv\"/><node pkg=\"p\" exec=\"user\"><param from=\"$(find-pkg-share p)/config/u.yaml\"/></node></launch>",
+            ),
         ]);
         assert!(
             !d.iter().any(|x| x.rule == "Q001" || x.rule == "Q005"),
@@ -544,8 +571,14 @@ mod tests {
     /// without a profile, decided by a Fast DDS profile when the launch graph points at one.
     #[test]
     fn system_default_qos_follows_the_fastdds_profile() {
-        let drv = ("p/src/d.cpp", "class D : public rclcpp::Node { public: D() : Node(\"driver\") { pub_ = create_publisher<sensor_msgs::msg::LaserScan>(\"scan\", rclcpp::SensorDataQoS()); } };\n");
-        let user = ("p/src/u.cpp", "class U : public rclcpp::Node { public: U() : Node(\"user\") { sub_ = create_subscription<sensor_msgs::msg::LaserScan>(\"scan\", rclcpp::SystemDefaultsQoS(), [](sensor_msgs::msg::LaserScan::SharedPtr) {}); } };\n");
+        let drv = (
+            "p/src/d.cpp",
+            "class D : public rclcpp::Node { public: D() : Node(\"driver\") { pub_ = create_publisher<sensor_msgs::msg::LaserScan>(\"scan\", rclcpp::SensorDataQoS()); } };\n",
+        );
+        let user = (
+            "p/src/u.cpp",
+            "class U : public rclcpp::Node { public: U() : Node(\"user\") { sub_ = create_subscription<sensor_msgs::msg::LaserScan>(\"scan\", rclcpp::SystemDefaultsQoS(), [](sensor_msgs::msg::LaserScan::SharedPtr) {}); } };\n",
+        );
         let plain =
             "<launch><node pkg=\"p\" exec=\"drv\"/><node pkg=\"p\" exec=\"user\"/></launch>";
         let d = analyze_files(&[PKG, CMAKE, drv, user, ("p/launch/a.launch.xml", plain)]);
@@ -556,7 +589,9 @@ mod tests {
 
         let profile = "<?xml version=\"1.0\"?><profiles xmlns=\"http://www.eprosima.com\"><data_reader profile_name=\"/scan\"><qos><reliability><kind>RELIABLE_RELIABILITY_QOS</kind></reliability></qos></data_reader></profiles>";
         let with = |rmw: &str| {
-            format!("<launch><set_env name=\"FASTRTPS_DEFAULT_PROFILES_FILE\" value=\"$(find-pkg-share p)/config/fastdds.xml\"/>{rmw}<node pkg=\"p\" exec=\"drv\"/><node pkg=\"p\" exec=\"user\"/></launch>")
+            format!(
+                "<launch><set_env name=\"FASTRTPS_DEFAULT_PROFILES_FILE\" value=\"$(find-pkg-share p)/config/fastdds.xml\"/>{rmw}<node pkg=\"p\" exec=\"drv\"/><node pkg=\"p\" exec=\"user\"/></launch>"
+            )
         };
         let fast = with("");
         let d = analyze_files(&[
@@ -592,15 +627,27 @@ mod tests {
 #[cfg(test)]
 mod intra_tests {
     use crate::config::Config;
-    use crate::engine::{analyze, Options};
+    use crate::engine::{Options, analyze};
 
     fn run(distro: &str) -> Vec<String> {
         let dir = tempfile::tempdir().unwrap();
         let files = [
-            ("c/package.xml", "<package format=\"3\"><name>c</name><depend>rclcpp</depend><depend>rclcpp_components</depend></package>"),
-            ("c/CMakeLists.txt", "project(c)\nfind_package(rclcpp REQUIRED)\nfind_package(rclcpp_components REQUIRED)\nadd_library(fuse SHARED src/fuse.cpp)\nrclcpp_components_register_nodes(fuse \"c::Fuse\")\ninstall(TARGETS fuse LIBRARY DESTINATION lib)\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\nament_package()\n"),
-            ("c/src/fuse.cpp", "#include <rclcpp/rclcpp.hpp>\nnamespace c {\nclass Fuse : public rclcpp::Node {\npublic:\n  explicit Fuse(const rclcpp::NodeOptions & o) : Node(\"fuse\", o) {\n    a_ = create_publisher<std_msgs::msg::String>(\"all\", rclcpp::QoS(rclcpp::KeepAll()));\n    b_ = create_publisher<std_msgs::msg::String>(\"latched\", rclcpp::QoS(1).transient_local());\n    c_ = create_publisher<std_msgs::msg::String>(\"ok\", 10);\n  }\n  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr a_, b_, c_;\n};\n}\n#include <rclcpp_components/register_node_macro.hpp>\nRCLCPP_COMPONENTS_REGISTER_NODE(c::Fuse)\n"),
-            ("c/launch/a.launch.py", "from launch import LaunchDescription\nfrom launch_ros.actions import ComposableNodeContainer\nfrom launch_ros.descriptions import ComposableNode\ndef generate_launch_description():\n    return LaunchDescription([ComposableNodeContainer(name='box', namespace='', package='rclcpp_components', executable='component_container', composable_node_descriptions=[ComposableNode(package='c', plugin='c::Fuse', extra_arguments=[{'use_intra_process_comms': True}])])])\n"),
+            (
+                "c/package.xml",
+                "<package format=\"3\"><name>c</name><depend>rclcpp</depend><depend>rclcpp_components</depend></package>",
+            ),
+            (
+                "c/CMakeLists.txt",
+                "project(c)\nfind_package(rclcpp REQUIRED)\nfind_package(rclcpp_components REQUIRED)\nadd_library(fuse SHARED src/fuse.cpp)\nrclcpp_components_register_nodes(fuse \"c::Fuse\")\ninstall(TARGETS fuse LIBRARY DESTINATION lib)\ninstall(DIRECTORY launch DESTINATION share/${PROJECT_NAME})\nament_package()\n",
+            ),
+            (
+                "c/src/fuse.cpp",
+                "#include <rclcpp/rclcpp.hpp>\nnamespace c {\nclass Fuse : public rclcpp::Node {\npublic:\n  explicit Fuse(const rclcpp::NodeOptions & o) : Node(\"fuse\", o) {\n    a_ = create_publisher<std_msgs::msg::String>(\"all\", rclcpp::QoS(rclcpp::KeepAll()));\n    b_ = create_publisher<std_msgs::msg::String>(\"latched\", rclcpp::QoS(1).transient_local());\n    c_ = create_publisher<std_msgs::msg::String>(\"ok\", 10);\n  }\n  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr a_, b_, c_;\n};\n}\n#include <rclcpp_components/register_node_macro.hpp>\nRCLCPP_COMPONENTS_REGISTER_NODE(c::Fuse)\n",
+            ),
+            (
+                "c/launch/a.launch.py",
+                "from launch import LaunchDescription\nfrom launch_ros.actions import ComposableNodeContainer\nfrom launch_ros.descriptions import ComposableNode\ndef generate_launch_description():\n    return LaunchDescription([ComposableNodeContainer(name='box', namespace='', package='rclcpp_components', executable='component_container', composable_node_descriptions=[ComposableNode(package='c', plugin='c::Fuse', extra_arguments=[{'use_intra_process_comms': True}])])])\n",
+            ),
         ];
         for (rel, text) in files {
             let p = dir.path().join(rel);

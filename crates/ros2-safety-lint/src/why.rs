@@ -8,7 +8,7 @@
 
 use crate::engine::Analysis;
 use crate::facts::NamePattern;
-use crate::resolve::{declared_params, is_load_marker, NodeInstance};
+use crate::resolve::{NodeInstance, declared_params, is_load_marker};
 use crate::source::Loc;
 use serde::Serialize;
 use std::collections::BTreeSet;

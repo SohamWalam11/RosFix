@@ -2,7 +2,7 @@
 
 use super::{Agent, Context};
 use crate::catalog::{
-    nav2_params, normalize_plugin, NAV2_FRAME_PARAMS, NAV2_PLUGINS, NAV2_PLUGIN_LISTS, WORLD_FRAMES,
+    NAV2_FRAME_PARAMS, NAV2_PLUGIN_LISTS, NAV2_PLUGINS, WORLD_FRAMES, nav2_params, normalize_plugin,
 };
 use crate::diag::Diagnostic;
 use crate::facts::*;
@@ -15,7 +15,7 @@ pub struct Nav2Agent;
 /// map_server resolves `image` relative to the YAML file and fails to load the map
 /// ("Failed to load image file"), so the map server does not activate.
 fn map_images(cx: &Context, out: &mut Vec<Diagnostic>) {
-    use crate::resolve::{resolve_path, PathRes};
+    use crate::resolve::{PathRes, resolve_path};
     static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
     let re = RE.get_or_init(|| {
         regex::Regex::new(r#"(?m)^image:\s*['"]?([^'"\r\n#]+?)['"]?\s*(?:#.*)?$"#).unwrap()
@@ -232,7 +232,9 @@ fn behavior_trees(cx: &Context, out: &mut Vec<Diagnostic>) {
             let mut d = Diagnostic::new(
                 "N009",
                 *loc,
-                format!("behavior-tree node type `{id}` is not provided by BehaviorTree.CPP, the Nav2 packages of this ROS distribution or this workspace; the tree fails to load"),
+                format!(
+                    "behavior-tree node type `{id}` is not provided by BehaviorTree.CPP, the Nav2 packages of this ROS distribution or this workspace; the tree fails to load"
+                ),
             );
             d = d.help(match (near, elsewhere.is_empty()) {
                 (Some(c), true) => format!("Did you mean `{c}`?"),
@@ -327,7 +329,10 @@ fn plugin_migration(
         let mut d = Diagnostic::new(
             "N008",
             e.value_loc,
-            format!("plugin `{v}` (`{}`) does not exist in this ROS distribution; it was renamed or removed, so the server fails to load it", e.name),
+            format!(
+                "plugin `{v}` (`{}`) does not exist in this ROS distribution; it was renamed or removed, so the server fails to load it",
+                e.name
+            ),
         );
         let origin = if legacy.is_some() {
             "an older Nav2 release".to_string()
@@ -369,7 +374,10 @@ fn plugin_sections(s: &ParamSection, known: &HashSet<String>, out: &mut Vec<Diag
                         e.name
                     )
                 } else {
-                    format!("`{n}` is listed in `{}` but there is no `{n}:` section defining its `plugin:`", e.name)
+                    format!(
+                        "`{n}` is listed in `{}` but there is no `{n}:` section defining its `plugin:`",
+                        e.name
+                    )
                 };
                 out.push(Diagnostic::new(
                     "N001",
@@ -519,43 +527,43 @@ fn footprint(s: &ParamSection, out: &mut Vec<Diagnostic>) {
     for pre in prefixes {
         let get = |n: &str| s.params.iter().find(|e| e.name == format!("{pre}{n}"));
         let mut radius = None;
-        if let Some(r) = get("robot_radius") {
-            if let Some(v) = r.value.as_f64() {
-                if v <= 0.0 {
-                    out.push(Diagnostic::new(
-                        "N004",
-                        r.value_loc,
-                        format!("`robot_radius` is {v}; it must be positive"),
-                    ));
-                }
-                radius = Some(v);
+        if let Some(r) = get("robot_radius")
+            && let Some(v) = r.value.as_f64()
+        {
+            if v <= 0.0 {
+                out.push(Diagnostic::new(
+                    "N004",
+                    r.value_loc,
+                    format!("`robot_radius` is {v}; it must be positive"),
+                ));
             }
+            radius = Some(v);
         }
-        if let Some(fp) = get("footprint") {
-            if let ParamValue::Str(text) = &fp.value {
-                match parse_polygon(text) {
-                    None => out.push(Diagnostic::new(
-                        "N004",
-                        fp.value_loc,
-                        format!("footprint `{text}` is not a list of [x, y] points"),
-                    )),
-                    Some(pts) if !pts.is_empty() && pts.len() < 3 => out.push(Diagnostic::new(
-                        "N004",
-                        fp.value_loc,
-                        format!(
-                            "footprint has {} point(s); a polygon needs at least 3",
-                            pts.len()
-                        ),
-                    )),
-                    Some(pts) if !pts.is_empty() => {
-                        radius = Some(
-                            pts.iter()
-                                .map(|(x, y)| (x * x + y * y).sqrt())
-                                .fold(0.0, f64::max),
-                        );
-                    }
-                    _ => {}
+        if let Some(fp) = get("footprint")
+            && let ParamValue::Str(text) = &fp.value
+        {
+            match parse_polygon(text) {
+                None => out.push(Diagnostic::new(
+                    "N004",
+                    fp.value_loc,
+                    format!("footprint `{text}` is not a list of [x, y] points"),
+                )),
+                Some(pts) if !pts.is_empty() && pts.len() < 3 => out.push(Diagnostic::new(
+                    "N004",
+                    fp.value_loc,
+                    format!(
+                        "footprint has {} point(s); a polygon needs at least 3",
+                        pts.len()
+                    ),
+                )),
+                Some(pts) if !pts.is_empty() => {
+                    radius = Some(
+                        pts.iter()
+                            .map(|(x, y)| (x * x + y * y).sqrt())
+                            .fold(0.0, f64::max),
+                    );
                 }
+                _ => {}
             }
         }
         // Inflation layers in the same costmap.
@@ -570,14 +578,14 @@ fn footprint(s: &ParamSection, out: &mut Vec<Diagnostic>) {
                 x.name == format!("{layer}.plugin")
                     && matches!(&x.value, ParamValue::Str(v) if v.contains("InflationLayer"))
             });
-            if let (true, Some(ir)) = (is_inflation, e.value.as_f64()) {
-                if ir < r {
-                    out.push(Diagnostic::new(
+            if let (true, Some(ir)) = (is_inflation, e.value.as_f64())
+                && ir < r
+            {
+                out.push(Diagnostic::new(
                         "N005",
                         e.value_loc,
                         format!("inflation_radius {ir} is smaller than the robot's radius {r:.3}; paths can pass closer to obstacles than the robot is wide"),
                     ));
-                }
             }
         }
     }
@@ -698,8 +706,14 @@ local_costmap:
             "bt/package.xml",
             "<package format=\"3\"><name>bt</name></package>",
         );
-        w("bt/config/nav2.yaml", "amcl:\n  ros__parameters:\n    robot_model_type: \"differential\"\nplanner_server:\n  ros__parameters:\n    planner_plugins: [\"GridBased\"]\n    GridBased:\n      plugin: \"nav2_navfn_planner::NavfnPlanner\"\n");
-        w("bt/behavior_trees/nav.xml", "<root BTCPP_format=\"4\" main_tree_to_execute=\"Main\">\n  <BehaviorTree ID=\"Main\">\n    <Sequence>\n      <ComputePathToPos goal=\"{goal}\"/>\n      <FollowPath path=\"{path}\"/>\n      <SubTree ID=\"Recovry\"/>\n      <MyCustomNode/>\n    </Sequence>\n  </BehaviorTree>\n  <BehaviorTree ID=\"Recovery\"><Wait wait_duration=\"1\"/></BehaviorTree>\n</root>\n");
+        w(
+            "bt/config/nav2.yaml",
+            "amcl:\n  ros__parameters:\n    robot_model_type: \"differential\"\nplanner_server:\n  ros__parameters:\n    planner_plugins: [\"GridBased\"]\n    GridBased:\n      plugin: \"nav2_navfn_planner::NavfnPlanner\"\n",
+        );
+        w(
+            "bt/behavior_trees/nav.xml",
+            "<root BTCPP_format=\"4\" main_tree_to_execute=\"Main\">\n  <BehaviorTree ID=\"Main\">\n    <Sequence>\n      <ComputePathToPos goal=\"{goal}\"/>\n      <FollowPath path=\"{path}\"/>\n      <SubTree ID=\"Recovry\"/>\n      <MyCustomNode/>\n    </Sequence>\n  </BehaviorTree>\n  <BehaviorTree ID=\"Recovery\"><Wait wait_duration=\"1\"/></BehaviorTree>\n</root>\n",
+        );
         let opts = crate::engine::Options {
             distro: Some("jazzy".into()),
             ..Default::default()

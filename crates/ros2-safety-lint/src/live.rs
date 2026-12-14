@@ -231,20 +231,21 @@ pub fn compare(
             .map(Vec::as_slice)
             .unwrap_or_default();
         for e in eps {
-            if let Some(t) = &e.msg_type {
-                if !o.msg_type.is_empty() && !same_type(t, &o.msg_type) {
-                    out.push(Item {
-                        kind: Kind::TypeMismatch,
-                        topic: o.topic.clone(),
-                        message: format!(
-                            "`{}` uses `{}`, but the recording has `{}`",
-                            e.node,
-                            norm_type(t),
-                            o.msg_type
-                        ),
-                        location: Some(at(e.loc)),
-                    });
-                }
+            if let Some(t) = &e.msg_type
+                && !o.msg_type.is_empty()
+                && !same_type(t, &o.msg_type)
+            {
+                out.push(Item {
+                    kind: Kind::TypeMismatch,
+                    topic: o.topic.clone(),
+                    message: format!(
+                        "`{}` uses `{}`, but the recording has `{}`",
+                        e.node,
+                        norm_type(t),
+                        o.msg_type
+                    ),
+                    location: Some(at(e.loc)),
+                });
             }
         }
         let pubs: Vec<&StaticEp> = eps
@@ -266,15 +267,15 @@ pub fn compare(
         let rec_dur = uniform(o.offered.iter().map(|x| x.1).collect());
         for p in &pubs {
             let mut diffs = Vec::new();
-            if let (Some(r), Some(s)) = (rec_rel, p.reliability) {
-                if r != s {
-                    diffs.push(format!("reliability {s:?} in code, {r:?} recorded"));
-                }
+            if let (Some(r), Some(s)) = (rec_rel, p.reliability)
+                && r != s
+            {
+                diffs.push(format!("reliability {s:?} in code, {r:?} recorded"));
             }
-            if let (Some(r), Some(s)) = (rec_dur, p.durability) {
-                if r != s {
-                    diffs.push(format!("durability {s:?} in code, {r:?} recorded"));
-                }
+            if let (Some(r), Some(s)) = (rec_dur, p.durability)
+                && r != s
+            {
+                diffs.push(format!("durability {s:?} in code, {r:?} recorded"));
             }
             if !diffs.is_empty() {
                 out.push(Item {

@@ -157,6 +157,9 @@ jobs:
     runs-on: ubuntu-22.04
     environment: release
     steps:
+      # Full history: the release notes list the commits since the previous tag.
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       # Named patterns only: docker/build-push-action also uploads *.dockerbuild records,
       # which are not zip archives and make an unfiltered download fail.
       - uses: actions/download-artifact@v4
@@ -171,9 +174,27 @@ jobs:
         run: cd artifacts && sha256sum * > SHA256SUMS
       - uses: actions/attest-build-provenance@v2
         with: { subject-path: "artifacts/*" }
+      # Written notes in docs/releases/<tag>.md are used as they are; without them, the notes
+      # list the commits since the previous tag.
+      - name: Release notes
+        run: |
+          set -euo pipefail
+          if [ -f "docs/releases/${GITHUB_REF_NAME}.md" ]; then
+            cp "docs/releases/${GITHUB_REF_NAME}.md" release-notes.md
+          else
+            prev=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+            owner=${GITHUB_REPOSITORY_OWNER,,}
+            {
+              echo "## rosfix ${GITHUB_REF_NAME#v}"
+              echo
+              git log --no-merges --format='- %s' "${prev:+$prev..}${GITHUB_REF_NAME}" | grep -v '^- chore(release)' || true
+              echo
+              echo "Install: \`cargo install rosfix\`, \`pip install rosfix\`, or \`docker pull ghcr.io/${owner}/rosfix:jazzy-lite\`."
+            } > release-notes.md
+          fi
       - name: GitHub release
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "${{ github.ref_name }}" artifacts/* --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --notes-file /dev/null --draft
+        run: gh release create "${{ github.ref_name }}" artifacts/* --repo "${{ github.repository }}" --title "rosfix ${GITHUB_REF_NAME#v}" --notes-file release-notes.md --verify-tag
       - name: Collect Python distributions
         run: |
           mkdir pydist
@@ -182,6 +203,34 @@ jobs:
       - name: PyPI (trusted publishing)
         uses: pypa/gh-action-pypi-publish@release/v1
         with: { packages-dir: pydist/, skip-existing: true }
+
+  # Publishes the rosfix crate to crates.io with trusted publishing (no token secret): the
+  # crate's crates.io settings must name this repository, release.yml and the `release`
+  # environment. Runs after every artifact is published, because a crates.io version cannot
+  # be deleted. Skipped (not failed) when the version is already on crates.io.
+  crates:
+    needs: publish
+    runs-on: ubuntu-22.04
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check version
+        id: gate
+        run: |
+          set -euo pipefail
+          v=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "rosfix") | .version')
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then echo "::error::tag $GITHUB_REF_NAME does not match rosfix $v"; exit 1; fi
+          if curl -fsS -o /dev/null -A "rosfix-release-workflow" "https://crates.io/api/v1/crates/rosfix/$v"; then
+            echo "::notice::rosfix $v is already on crates.io; skipping"
+          else echo "publish=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: rust-lang/crates-io-auth-action@v1
+        if: steps.gate.outputs.publish == 'true'
+        id: auth
+      - name: cargo publish
+        if: steps.gate.outputs.publish == 'true'
+        env: { CARGO_REGISTRY_TOKEN: "${{ steps.auth.outputs.token }}" }
+        run: cargo publish -p rosfix
 
   # Uploads the fix ranker (model repo) and the knowledge packs (dataset repo) to Hugging Face,
   # from the tagged sources, so the published weights and packs match the released binaries.

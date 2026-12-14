@@ -60,7 +60,7 @@ pub mod workspace;
 pub(crate) mod testutil {
     use crate::config::Config;
     use crate::diag::Diagnostic;
-    use crate::engine::{analyze, Options};
+    use crate::engine::{Options, analyze};
 
     /// Writes files into a temporary workspace and runs the full analysis.
     pub fn analyze_files(files: &[(&str, &str)]) -> Vec<Diagnostic> {
@@ -101,7 +101,10 @@ mod installed_tests {
     #[test]
     fn installed_packages_are_understood() {
         let a = analyze_with_ros(&[
-            ("p/package.xml", "<package format=\"3\"><name>p</name><exec_depend>nav2_controller</exec_depend><exec_depend>nav2_bringup</exec_depend><exec_depend>not_a_pkg</exec_depend></package>"),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name><exec_depend>nav2_controller</exec_depend><exec_depend>nav2_bringup</exec_depend><exec_depend>not_a_pkg</exec_depend></package>",
+            ),
             (
                 "p/launch/a.launch.xml",
                 "<launch>\n<node pkg=\"nav2_controller\" exec=\"controller_srever\"/>\n<node pkg=\"not_a_pkg\" exec=\"x\"/>\n<include file=\"$(find-pkg-share nav2_bringup)/launch/bringup.launch.py\"/>\n</launch>",
@@ -127,8 +130,9 @@ mod installed_tests {
             a.graph.roots
         );
         // Nothing is reported inside installed files.
-        assert!(d
-            .iter()
-            .all(|x| !a.index.external_files.contains(&x.loc.file)));
+        assert!(
+            d.iter()
+                .all(|x| !a.index.external_files.contains(&x.loc.file))
+        );
     }
 }

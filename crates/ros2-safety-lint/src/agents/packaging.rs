@@ -3,7 +3,7 @@
 use super::{Agent, Context};
 use crate::diag::{Diagnostic, Fix, FixSafety, TextEdit};
 use crate::facts::*;
-use crate::resolve::{resolve_lval, ImplStatus};
+use crate::resolve::{ImplStatus, resolve_lval};
 use crate::rules::Severity;
 use crate::source::{FileId, Loc};
 use crate::util::closest;
@@ -86,16 +86,19 @@ fn build_registration(cx: &Context, out: &mut Vec<Diagnostic>) {
             continue;
         }
         if p.build_type == BuildType::AmentCmake {
-            if let Some(f) = p.cmake_file {
-                if !cm.ament_package && !cm.delegates && !built_by_parent(cx, p) {
-                    let text = &cx.ix.file(f).text;
-                    let end = text.len();
-                    let nl = if text.is_empty() || text.ends_with('\n') {
-                        ""
-                    } else {
-                        "\n"
-                    };
-                    out.push(
+            if let Some(f) = p.cmake_file
+                && !cm.ament_package
+                && !cm.delegates
+                && !built_by_parent(cx, p)
+            {
+                let text = &cx.ix.file(f).text;
+                let end = text.len();
+                let nl = if text.is_empty() || text.ends_with('\n') {
+                    ""
+                } else {
+                    "\n"
+                };
+                out.push(
                         Diagnostic::new(
                             "L014",
                             Loc::new(f, end, end),
@@ -103,7 +106,6 @@ fn build_registration(cx: &Context, out: &mut Vec<Diagnostic>) {
                         )
                         .safe_fix("Add `ament_package()` at the end of CMakeLists.txt", f, end, end, format!("{nl}ament_package()\n")),
                     );
-                }
             }
             // Any non-test dependency on ament_cmake* makes rosdep install it, and any build
             // tool may bring it (`autoware_cmake`, `rosidl_default_generators`); ament_cmake's
@@ -120,7 +122,10 @@ fn build_registration(cx: &Context, out: &mut Vec<Diagnostic>) {
                 let mut d = Diagnostic::new(
                     "L016",
                     p.manifest_name_loc,
-                    format!("package `{}` is built with ament_cmake but declares no build tool; it relies on another dependency to bring `ament_cmake`", p.name),
+                    format!(
+                        "package `{}` is built with ament_cmake but declares no build tool; it relies on another dependency to bring `ament_cmake`",
+                        p.name
+                    ),
                 );
                 // Information only: no automatic edit.
                 d = d
@@ -146,10 +151,11 @@ fn build_registration(cx: &Context, out: &mut Vec<Diagnostic>) {
                 );
             }
         }
-        if p.build_type == BuildType::AmentPython {
-            if let Some(sp) = p.python.as_ref().and_then(|i| i.setup_py) {
-                if !cx.ix.file(sp).text.contains("resource_index") {
-                    out.push(
+        if p.build_type == BuildType::AmentPython
+            && let Some(sp) = p.python.as_ref().and_then(|i| i.setup_py)
+            && !cx.ix.file(sp).text.contains("resource_index")
+        {
+            out.push(
                         Diagnostic::new(
                             "L017",
                             Loc::new(sp, 0, 0),
@@ -157,8 +163,6 @@ fn build_registration(cx: &Context, out: &mut Vec<Diagnostic>) {
                         )
                         .help("Add `('share/ament_index/resource_index/packages', ['resource/' + package_name])` to `data_files` and create the empty file `resource/<package>`."),
                     );
-                }
-            }
         }
     }
 }
@@ -190,12 +194,10 @@ fn camera_info_urls(cx: &Context, out: &mut Vec<Diagnostic>) {
                         if let LaunchParamSource::Inline {
                             name, value, loc, ..
                         } = p
-                        {
-                            if let (true, Some(v)) =
+                            && let (true, Some(v)) =
                                 (name.ends_with("camera_info_url"), value.as_lit())
-                            {
-                                urls.push((v.to_string(), *loc));
-                            }
+                        {
+                            urls.push((v.to_string(), *loc));
                         }
                     }
                 }
@@ -379,7 +381,9 @@ fn unknown_executables(cx: &Context, out: &mut Vec<Diagnostic>) {
                     "L001",
                     n.decl.loc,
                     if registers_none {
-                        format!("component `{plugin}` is loaded, but package `{pkg}` registers no components (no `rclcpp_components_register_nodes` in its CMakeLists.txt); the container cannot load it")
+                        format!(
+                            "component `{plugin}` is loaded, but package `{pkg}` registers no components (no `rclcpp_components_register_nodes` in its CMakeLists.txt); the container cannot load it"
+                        )
                     } else {
                         format!("component `{plugin}` is not registered by package `{pkg}`")
                     },
@@ -805,7 +809,10 @@ fn setup_cfg(cx: &Context, out: &mut Vec<Diagnostic>) {
                 let mut d = Diagnostic::new(
                     "L003",
                     Loc::new(cfg, 0, 0),
-                    format!("setup.cfg of `{}` does not install console scripts into `lib/{}`; `ros2 run`/`ros2 launch` will not find them", p.name, p.name),
+                    format!(
+                        "setup.cfg of `{}` does not install console scripts into `lib/{}`; `ros2 run`/`ros2 launch` will not find them",
+                        p.name, p.name
+                    ),
                 );
                 if !has_install {
                     let end = f.text.len();
@@ -868,7 +875,10 @@ fn rosdep_keys(cx: &Context, out: &mut Vec<Diagnostic>) {
             let mut diag = Diagnostic::new(
                 "L009",
                 d.loc,
-                format!("`{n}` (package `{}`) is not a rosdep key or a released package of this ROS distribution, nor a workspace package; `rosdep install` cannot resolve it", p.name),
+                format!(
+                    "`{n}` (package `{}`) is not a rosdep key or a released package of this ROS distribution, nor a workspace package; `rosdep install` cannot resolve it",
+                    p.name
+                ),
             );
             match near {
                 Some(c) => diag = diag.help(format!("Did you mean `{c}`?")),
@@ -1049,23 +1059,20 @@ fn uninstalled_dirs(cx: &Context, out: &mut Vec<Diagnostic>) {
     for root in cx.graph.roots.iter().filter(|r| runtime(r.root)) {
         for n in &root.nodes {
             for s in &n.decl.params {
-                if let LaunchParamSource::File { path, loc, .. } = s {
-                    if let Some(r) = resolve_lval(path, &Default::default()) {
-                        if let Some(rest) = r.strip_prefix("@share:") {
-                            if let Some((pkg, sub)) = rest.split_once('/') {
-                                if let (Some(pi), Some((top, _))) = (
-                                    cx.ix.packages.iter().position(|p| p.name == pkg),
-                                    sub.split_once('/'),
-                                ) {
-                                    wanted
-                                        .entry(pi)
-                                        .or_default()
-                                        .entry(top.to_string())
-                                        .or_insert(*loc);
-                                }
-                            }
-                        }
-                    }
+                if let LaunchParamSource::File { path, loc, .. } = s
+                    && let Some(r) = resolve_lval(path, &Default::default())
+                    && let Some(rest) = r.strip_prefix("@share:")
+                    && let Some((pkg, sub)) = rest.split_once('/')
+                    && let (Some(pi), Some((top, _))) = (
+                        cx.ix.packages.iter().position(|p| p.name == pkg),
+                        sub.split_once('/'),
+                    )
+                {
+                    wanted
+                        .entry(pi)
+                        .or_default()
+                        .entry(top.to_string())
+                        .or_insert(*loc);
                 }
             }
         }
@@ -1107,18 +1114,15 @@ fn uninstalled_dirs(cx: &Context, out: &mut Vec<Diagnostic>) {
                     .text
                     .find("ament_package(")
                     .or_else(|| f.text.find("ament_auto_package("))
+                    && !f.text[pos..].starts_with("ament_auto")
                 {
-                    if !f.text[pos..].starts_with("ament_auto") {
-                        d = d.safe_fix(
-                            format!("Install `{dir}/` before ament_package()"),
-                            bf,
-                            pos,
-                            pos,
-                            format!(
-                                "install(DIRECTORY {dir} DESTINATION share/${{PROJECT_NAME}})\n\n"
-                            ),
-                        );
-                    }
+                    d = d.safe_fix(
+                        format!("Install `{dir}/` before ament_package()"),
+                        bf,
+                        pos,
+                        pos,
+                        format!("install(DIRECTORY {dir} DESTINATION share/${{PROJECT_NAME}})\n\n"),
+                    );
                 }
             } else {
                 d = d.help(format!("Add `(os.path.join('share', package_name, '{dir}'), glob('{dir}/*'))` to data_files in setup.py."));
@@ -1190,18 +1194,20 @@ add_subdirectory(lib/inner)
 ament_package()
 ";
         let inner_xml = "<package format=\"3\"><name>inner</name><buildtool_depend>ament_cmake</buildtool_depend></package>";
-        assert!(rules(&[
-            ("p/package.xml", XML_OK),
-            ("p/CMakeLists.txt", parent),
-            ("p/lib/inner/package.xml", inner_xml),
-            (
-                "p/lib/inner/CMakeLists.txt",
-                "project(inner)
+        assert!(
+            rules(&[
+                ("p/package.xml", XML_OK),
+                ("p/CMakeLists.txt", parent),
+                ("p/lib/inner/package.xml", inner_xml),
+                (
+                    "p/lib/inner/CMakeLists.txt",
+                    "project(inner)
 add_library(inner src/a.cpp)
 "
-            )
-        ])
-        .is_empty());
+                )
+            ])
+            .is_empty()
+        );
         // Without REQUIRED configuration does not fail; an include may call ament_package().
         let soft = "project(p)\nfind_package(ament_cmake_gtest)\ninclude(cmake/common.cmake)\n";
         assert!(rules(&[("p/package.xml", XML_OK), ("p/CMakeLists.txt", soft)]).is_empty());
@@ -1231,12 +1237,14 @@ add_library(inner src/a.cpp)
     fn python_package_index_marker() {
         let xml = "<package format=\"3\"><name>q</name><export><build_type>ament_python</build_type></export></package>";
         let indexed = "from setuptools import setup\npackage_name = 'q'\nsetup(name=package_name, packages=[package_name], data_files=[('share/ament_index/resource_index/packages', ['resource/' + package_name]), ('share/' + package_name, ['package.xml'])])\n";
-        assert!(rules(&[
-            ("q/package.xml", xml),
-            ("q/setup.py", indexed),
-            ("q/resource/q", "")
-        ])
-        .is_empty());
+        assert!(
+            rules(&[
+                ("q/package.xml", xml),
+                ("q/setup.py", indexed),
+                ("q/resource/q", "")
+            ])
+            .is_empty()
+        );
         let missing = "from setuptools import setup\npackage_name = 'q'\nsetup(name=package_name, packages=[package_name], data_files=[('share/' + package_name, ['package.xml'])])\n";
         assert_eq!(
             rules(&[("q/package.xml", xml), ("q/setup.py", missing)]),
@@ -1247,11 +1255,26 @@ add_library(inner src/a.cpp)
     #[test]
     fn packaging_checks() {
         let d = analyze_files(&[
-            ("p/package.xml", "<package format=\"3\">\n  <name>p</name>\n  <depend>rclcpp</depend>\n</package>\n"),
-            ("p/CMakeLists.txt", "project(p)\nfind_package(rclcpp REQUIRED)\nfind_package(sensor_msgs REQUIRED)\nadd_executable(talker src/t.cpp)\nadd_executable(hidden src/h.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\nament_package()\n"),
-            ("p/launch/a.launch.xml", "<launch><node pkg=\"p\" exec=\"talkr\"/><node pkg=\"p\" exec=\"hidden\"/><node pkg=\"p\" exec=\"talker\"><param from=\"$(find-pkg-share p)/config/missing.yaml\"/></node></launch>"),
-            ("q/package.xml", "<package format=\"3\"><name>q</name><export><build_type>ament_python</build_type></export></package>"),
-            ("q/setup.py", "from setuptools import setup\nsetup(name='q', entry_points={'console_scripts': ['n = q.n:main']})\n"),
+            (
+                "p/package.xml",
+                "<package format=\"3\">\n  <name>p</name>\n  <depend>rclcpp</depend>\n</package>\n",
+            ),
+            (
+                "p/CMakeLists.txt",
+                "project(p)\nfind_package(rclcpp REQUIRED)\nfind_package(sensor_msgs REQUIRED)\nadd_executable(talker src/t.cpp)\nadd_executable(hidden src/h.cpp)\ninstall(TARGETS talker DESTINATION lib/${PROJECT_NAME})\nament_package()\n",
+            ),
+            (
+                "p/launch/a.launch.xml",
+                "<launch><node pkg=\"p\" exec=\"talkr\"/><node pkg=\"p\" exec=\"hidden\"/><node pkg=\"p\" exec=\"talker\"><param from=\"$(find-pkg-share p)/config/missing.yaml\"/></node></launch>",
+            ),
+            (
+                "q/package.xml",
+                "<package format=\"3\"><name>q</name><export><build_type>ament_python</build_type></export></package>",
+            ),
+            (
+                "q/setup.py",
+                "from setuptools import setup\nsetup(name='q', entry_points={'console_scripts': ['n = q.n:main']})\n",
+            ),
             ("q/setup.cfg", "[metadata]\nname=q\n"),
         ]);
         let ids: Vec<&str> = d.iter().map(|x| x.rule).collect();
@@ -1302,7 +1325,9 @@ ament_package()
     #[test]
     fn component_registration() {
         let launch = |pkg: &str| {
-            format!("from launch import LaunchDescription\nfrom launch_ros.actions import ComposableNodeContainer\nfrom launch_ros.descriptions import ComposableNode\ndef generate_launch_description():\n    return LaunchDescription([ComposableNodeContainer(name='c', namespace='', package='rclcpp_components', executable='component_container', composable_node_descriptions=[ComposableNode(package='{pkg}', plugin='{pkg}::Talker', name='talker')])])\n")
+            format!(
+                "from launch import LaunchDescription\nfrom launch_ros.actions import ComposableNodeContainer\nfrom launch_ros.descriptions import ComposableNode\ndef generate_launch_description():\n    return LaunchDescription([ComposableNodeContainer(name='c', namespace='', package='rclcpp_components', executable='component_container', composable_node_descriptions=[ComposableNode(package='{pkg}', plugin='{pkg}::Talker', name='talker')])])\n"
+            )
         };
         let pkg = |name: &str, cmake: &str, cpp: &str, l: &str| {
             vec![
@@ -1316,7 +1341,16 @@ ament_package()
             ]
         };
         let cpp = |ns: &str, with_macro: bool| {
-            format!("#include <rclcpp/rclcpp.hpp>\nnamespace {ns} {{ class Talker : public rclcpp::Node {{ public: explicit Talker(const rclcpp::NodeOptions & o) : Node(\"talker\", o) {{}} }}; }}\n{}", if with_macro { format!("#include <rclcpp_components/register_node_macro.hpp>\nRCLCPP_COMPONENTS_REGISTER_NODE({ns}::Talker)\n") } else { String::new() })
+            format!(
+                "#include <rclcpp/rclcpp.hpp>\nnamespace {ns} {{ class Talker : public rclcpp::Node {{ public: explicit Talker(const rclcpp::NodeOptions & o) : Node(\"talker\", o) {{}} }}; }}\n{}",
+                if with_macro {
+                    format!(
+                        "#include <rclcpp_components/register_node_macro.hpp>\nRCLCPP_COMPONENTS_REGISTER_NODE({ns}::Talker)\n"
+                    )
+                } else {
+                    String::new()
+                }
+            )
         };
         let mut files = Vec::new();
         // a: no registration at all
@@ -1349,8 +1383,23 @@ ament_package()
     fn interface_packages() {
         let pkg = |name: &str, listed: &str, group: bool| {
             vec![
-                (format!("{name}/package.xml"), format!("<package format=\"3\"><name>{name}</name>{}</package>", if group { "<member_of_group>rosidl_interface_packages</member_of_group>" } else { "" })),
-                (format!("{name}/CMakeLists.txt"), format!("project({name})\nfind_package(rosidl_default_generators REQUIRED)\nrosidl_generate_interfaces(${{PROJECT_NAME}} {listed} DEPENDENCIES std_msgs)\nament_package()\n")),
+                (
+                    format!("{name}/package.xml"),
+                    format!(
+                        "<package format=\"3\"><name>{name}</name>{}</package>",
+                        if group {
+                            "<member_of_group>rosidl_interface_packages</member_of_group>"
+                        } else {
+                            ""
+                        }
+                    ),
+                ),
+                (
+                    format!("{name}/CMakeLists.txt"),
+                    format!(
+                        "project({name})\nfind_package(rosidl_default_generators REQUIRED)\nrosidl_generate_interfaces(${{PROJECT_NAME}} {listed} DEPENDENCIES std_msgs)\nament_package()\n"
+                    ),
+                ),
                 (format!("{name}/msg/A.msg"), "int32 a\n".to_string()),
                 (format!("{name}/msg/B.msg"), "int32 b\n".to_string()),
             ]
@@ -1389,8 +1438,14 @@ ament_package()
             std::fs::create_dir_all(p.parent().unwrap()).unwrap();
             std::fs::write(p, t).unwrap();
         };
-        w("c/package.xml", "<package format=\"3\"><name>c</name><depend>rclcpp</depend><depend>rclcpp_componets</depend><depend>my_private_driver</depend></package>");
-        w("c/CMakeLists.txt", "project(c)\nadd_library(talker SHARED src/t.cpp)\nadd_library(listener SHARED src/l.cpp)\nrclcpp_components_register_nodes(talker \"c::Talker\")\nrclcpp_components_register_nodes(listener \"c::Listener\")\ninstall(TARGETS listener ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)\n");
+        w(
+            "c/package.xml",
+            "<package format=\"3\"><name>c</name><depend>rclcpp</depend><depend>rclcpp_componets</depend><depend>my_private_driver</depend></package>",
+        );
+        w(
+            "c/CMakeLists.txt",
+            "project(c)\nadd_library(talker SHARED src/t.cpp)\nadd_library(listener SHARED src/l.cpp)\nrclcpp_components_register_nodes(talker \"c::Talker\")\nrclcpp_components_register_nodes(listener \"c::Listener\")\ninstall(TARGETS listener ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)\n",
+        );
         let opts = crate::engine::Options {
             distro: Some("jazzy".into()),
             ..Default::default()
@@ -1432,7 +1487,10 @@ ament_package()
     fn install_sources_must_exist() {
         let cmake = "cmake_minimum_required(VERSION 3.8)\nproject(p)\nfind_package(ament_cmake REQUIRED)\ninstall(FILES config/params.yaml config/gone.yaml DESTINATION share/${PROJECT_NAME}/config)\ninstall(PROGRAMS scripts/tool.py DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch maps DESTINATION share/${PROJECT_NAME})\ninstall(FILES include/p/a.h TYPE INCLUDE)\ninstall(FILES win/extra.dll DESTINATION bin OPTIONAL)\ninstall(FILES ${CMAKE_CURRENT_BINARY_DIR}/generated.yaml DESTINATION share/${PROJECT_NAME})\ninstall(FILES ${UNKNOWN_DIR}/x.yaml DESTINATION share/${PROJECT_NAME})\nament_package()\n";
         let d = analyze_files(&[
-            ("p/package.xml", "<package format=\"3\"><name>p</name><export><build_type>ament_cmake</build_type></export></package>"),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name><export><build_type>ament_cmake</build_type></export></package>",
+            ),
             ("p/CMakeLists.txt", cmake),
             ("p/config/params.yaml", "p:\n  ros__parameters:\n    a: 1\n"),
             ("p/launch/a.launch.xml", "<launch/>"),

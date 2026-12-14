@@ -8,7 +8,7 @@
 use crate::agents::all_agents;
 use crate::diag::FixSafety;
 use crate::engine::Analysis;
-use crate::resolve::{instance_endpoints, ImplStatus};
+use crate::resolve::{ImplStatus, instance_endpoints};
 use crate::rules::Severity;
 use crate::workspace::FileKind;
 use serde::Serialize;
@@ -389,17 +389,29 @@ pub fn text(st: &Status) -> String {
 #[cfg(test)]
 mod tests {
     use crate::config::Config;
-    use crate::engine::{analyze, Options};
+    use crate::engine::{Options, analyze};
 
     #[test]
     fn status_reports_every_agent_and_its_limits() {
         let dir = tempfile::tempdir().unwrap();
         for (rel, text) in [
-            ("p/package.xml", "<package format=\"3\"><name>p</name></package>"),
-            ("p/CMakeLists.txt", "project(p)\nadd_executable(n src/n.cpp)\ninstall(TARGETS n DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\n"),
-            ("p/src/n.cpp", "class N : public rclcpp::Node { public: N() : Node(\"n\") { declare_parameter(\"rate\", 1.0); } };\n"),
+            (
+                "p/package.xml",
+                "<package format=\"3\"><name>p</name></package>",
+            ),
+            (
+                "p/CMakeLists.txt",
+                "project(p)\nadd_executable(n src/n.cpp)\ninstall(TARGETS n DESTINATION lib/${PROJECT_NAME})\ninstall(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})\n",
+            ),
+            (
+                "p/src/n.cpp",
+                "class N : public rclcpp::Node { public: N() : Node(\"n\") { declare_parameter(\"rate\", 1.0); } };\n",
+            ),
             ("p/config/n.yaml", "n:\n  ros__parameters:\n    rate: 2\n"),
-            ("p/launch/a.launch.xml", "<launch><node pkg=\"p\" exec=\"n\"><param from=\"$(find-pkg-share p)/config/n.yaml\"/></node><node pkg=\"nav2_amcl\" exec=\"amcl\"/></launch>"),
+            (
+                "p/launch/a.launch.xml",
+                "<launch><node pkg=\"p\" exec=\"n\"><param from=\"$(find-pkg-share p)/config/n.yaml\"/></node><node pkg=\"nav2_amcl\" exec=\"amcl\"/></launch>",
+            ),
         ] {
             let f = dir.path().join(rel);
             std::fs::create_dir_all(f.parent().unwrap()).unwrap();

@@ -144,7 +144,9 @@ mod tests {
 
     #[test]
     fn sections_and_flattening() {
-        let p = pf("controller_server:\n  ros__parameters:\n    FollowPath:\n      max_vel: 0.5\n    freq: 20\n");
+        let p = pf(
+            "controller_server:\n  ros__parameters:\n    FollowPath:\n      max_vel: 0.5\n    freq: 20\n",
+        );
         assert_eq!(p.sections.len(), 1);
         let s = &p.sections[0];
         assert_eq!(s.node_key, "controller_server");
@@ -174,7 +176,9 @@ mod tests {
 
     #[test]
     fn namespaced_keys() {
-        let p = pf("robot1:\n  amcl:\n    ros__parameters:\n      a: 1\n/**:\n  ros__parameters:\n    use_sim_time: true\n");
+        let p = pf(
+            "robot1:\n  amcl:\n    ros__parameters:\n      a: 1\n/**:\n  ros__parameters:\n    use_sim_time: true\n",
+        );
         let keys: Vec<_> = p.sections.iter().map(|s| s.node_key.as_str()).collect();
         assert_eq!(keys, ["robot1/amcl", "/**"]);
     }

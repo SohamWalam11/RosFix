@@ -6,8 +6,8 @@
 //! own choice; its hash is shown in the model name. Any failure is reported and rosfix falls
 //! back to the built-in ranker, so `--assist` never stops working.
 
-use super::{learned::LearnedRanker, Query, Ranker};
-use rosfix_model::{format, Model, Tier};
+use super::{Query, Ranker, learned::LearnedRanker};
+use rosfix_model::{Model, Tier, format};
 use std::path::{Path, PathBuf};
 
 /// A released tier file: where `rosfix model pull` downloads it from, and the size and SHA-256
@@ -305,7 +305,7 @@ impl TierRanker {
                 return Err(format!(
                     "model `{}` is a residual on `{other}`, which this rosfix does not have",
                     model.tier
-                ))
+                ));
             }
         };
         let plus = if base.is_some() { "+builtin" } else { "" };
@@ -341,7 +341,7 @@ impl Ranker for TierRanker {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rosfix_model::{net, Config, Tokenizer};
+    use rosfix_model::{Config, Tokenizer, net};
 
     fn tiny(heads: &[&str]) -> Model {
         let c = Config {
@@ -399,10 +399,12 @@ mod tests {
 
         let no_head = dir.join("nohead.rfm");
         format::save(&no_head, &tiny(&["confidence"])).unwrap();
-        assert!(load(Some(no_head.to_str().unwrap()))
-            .err()
-            .unwrap()
-            .contains("rank"));
+        assert!(
+            load(Some(no_head.to_str().unwrap()))
+                .err()
+                .unwrap()
+                .contains("rank")
+        );
         assert!(load(Some(dir.join("missing.rfm").to_str().unwrap())).is_err());
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -506,9 +508,11 @@ mod tests {
             "{e}"
         );
         assert!(pull("huge", false).unwrap_err().contains("unknown model"));
-        assert!(pull("builtin", false)
-            .unwrap()
-            .contains("nothing to download"));
+        assert!(
+            pull("builtin", false)
+                .unwrap()
+                .contains("nothing to download")
+        );
     }
 
     #[test]

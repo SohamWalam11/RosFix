@@ -165,23 +165,23 @@ fn check_file(cx: &Context, fid: FileId, own: &BTreeSet<&str>, out: &mut Vec<Dia
         )),
         _ => None,
     };
-    if let Some((n, why)) = want {
-        if seps.len() != n {
-            let loc = near
-                .first()
-                .or(seps.get(n))
-                .map_or(at(0, 0), |s| at(*s, *s + 3));
-            let extra = if near.is_empty() {
-                String::new()
-            } else {
-                " (a separator line must be exactly `---`, without spaces or extra dashes)".into()
-            };
-            out.push(Diagnostic::new(
+    if let Some((n, why)) = want
+        && seps.len() != n
+    {
+        let loc = near
+            .first()
+            .or(seps.get(n))
+            .map_or(at(0, 0), |s| at(*s, *s + 3));
+        let extra = if near.is_empty() {
+            String::new()
+        } else {
+            " (a separator line must be exactly `---`, without spaces or extra dashes)".into()
+        };
+        out.push(Diagnostic::new(
                 "I002",
                 loc,
                 format!("`{name}` has {} `---` line(s): {why}{extra}; rosidl stops the build with \"Could not find separator\"", seps.len()),
             ));
-        }
     }
     // Fields and constants, per section.
     let mut names: BTreeSet<String> = BTreeSet::new();
@@ -224,7 +224,9 @@ fn check_file(cx: &Context, fid: FileId, own: &BTreeSet<&str>, out: &mut Vec<Dia
                 let mut d = Diagnostic::new(
                     "I001",
                     nloc,
-                    format!("constant name `{n}` must be upper case (`^[A-Z]([A-Z0-9_]?[A-Z0-9]+)*$`); rosidl rejects the file"),
+                    format!(
+                        "constant name `{n}` must be upper case (`^[A-Z]([A-Z0-9_]?[A-Z0-9]+)*$`); rosidl rejects the file"
+                    ),
                 );
                 if constant_re().is_match(&up) {
                     d = d.fix(rename(fid, nloc, &up));
@@ -243,7 +245,9 @@ fn check_file(cx: &Context, fid: FileId, own: &BTreeSet<&str>, out: &mut Vec<Dia
             let mut d = Diagnostic::new(
                 "I001",
                 nloc,
-                format!("field name `{n}` must be lower case with single underscores (`{fixed}`); rosidl rejects the file, so the package does not build"),
+                format!(
+                    "field name `{n}` must be lower case with single underscores (`{fixed}`); rosidl rejects the file, so the package does not build"
+                ),
             );
             if field_re().is_match(&fixed) {
                 d = d.fix(rename(fid, nloc, &fixed));
@@ -294,14 +298,26 @@ mod tests {
         let pkg = "<package format=\"3\"><name>m</name><buildtool_depend>rosidl_default_generators</buildtool_depend><member_of_group>rosidl_interface_packages</member_of_group></package>";
         let d = analyze_files(&[
             ("m/package.xml", pkg),
-            ("m/CMakeLists.txt", "project(m)\nfind_package(rosidl_default_generators REQUIRED)\nrosidl_generate_interfaces(${PROJECT_NAME} \"msg/Good.msg\" \"msg/Good2.msg\" \"msg/bad_name.msg\" \"srv/Do.srv\" \"action/Go.action\")\nament_package()\n"),
+            (
+                "m/CMakeLists.txt",
+                "project(m)\nfind_package(rosidl_default_generators REQUIRED)\nrosidl_generate_interfaces(${PROJECT_NAME} \"msg/Good.msg\" \"msg/Good2.msg\" \"msg/bad_name.msg\" \"srv/Do.srv\" \"action/Go.action\")\nament_package()\n",
+            ),
             // Not listed: never read by rosidl.
             ("m/msg/Old.msg", "Header header\n"),
-            ("m/msg/Good.msg", "# comment\nstd_msgs/Header header\nint32 count 0\nint32[<=3] small\nstring<=10 tag\nGood2 other\nuint8 MODE_A=1\n"),
+            (
+                "m/msg/Good.msg",
+                "# comment\nstd_msgs/Header header\nint32 count 0\nint32[<=3] small\nstring<=10 tag\nGood2 other\nuint8 MODE_A=1\n",
+            ),
             ("m/msg/Good2.msg", "float64 x\n"),
-            ("m/msg/bad_name.msg", "int32 myField\nint32 a__b\nHeader header\nuint8 mode_b=2\nint32 x\nint32 x\nint32\nstd_msgs/Header C=1\n"),
+            (
+                "m/msg/bad_name.msg",
+                "int32 myField\nint32 a__b\nHeader header\nuint8 mode_b=2\nint32 x\nint32 x\nint32\nstd_msgs/Header C=1\n",
+            ),
             ("m/srv/Do.srv", "int32 a\n--- \nint32 b\n"),
-            ("m/action/Go.action", "int32 a\n---\nint32 b\n---\nint32 c\n"),
+            (
+                "m/action/Go.action",
+                "int32 a\n---\nint32 b\n---\nint32 c\n",
+            ),
         ]);
         let got: Vec<(&str, &str)> = d
             .iter()

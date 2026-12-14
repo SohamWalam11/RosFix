@@ -105,13 +105,11 @@ pub fn discover(prefixes: &[PathBuf], ros_distro: Option<String>) -> InstalledEn
                     if e.file_type()
                         .map(|t| t.is_file() || t.is_symlink())
                         .unwrap_or(false)
+                        && let Some(n) = e.file_name().to_str()
                     {
-                        if let Some(n) = e.file_name().to_str() {
-                            let n = n.strip_suffix(".exe").unwrap_or(n);
-                            if !n.ends_with(".so") && !n.ends_with(".dll") && !n.ends_with(".dylib")
-                            {
-                                executables.push(n.to_string());
-                            }
+                        let n = n.strip_suffix(".exe").unwrap_or(n);
+                        if !n.ends_with(".so") && !n.ends_with(".dll") && !n.ends_with(".dylib") {
+                            executables.push(n.to_string());
                         }
                     }
                 }
@@ -147,10 +145,10 @@ pub fn discover(prefixes: &[PathBuf], ros_distro: Option<String>) -> InstalledEn
                             classes.extend(parse_plugin_xml(&xml));
                         }
                     }
-                    if let Some(p) = env.packages.get_mut(&pkg) {
-                        if p.prefix == *prefix {
-                            p.plugin_classes.extend(classes);
-                        }
+                    if let Some(p) = env.packages.get_mut(&pkg)
+                        && p.prefix == *prefix
+                    {
+                        p.plugin_classes.extend(classes);
                     }
                 }
             }
@@ -161,16 +159,16 @@ pub fn discover(prefixes: &[PathBuf], ros_distro: Option<String>) -> InstalledEn
             else {
                 continue;
             };
-            if let Some(p) = env.packages.get_mut(&pkg) {
-                if p.prefix == *prefix {
-                    p.components.extend(
-                        marker
-                            .lines()
-                            .filter_map(|l| l.split(';').next())
-                            .map(|s| s.trim().to_string())
-                            .filter(|s| !s.is_empty()),
-                    );
-                }
+            if let Some(p) = env.packages.get_mut(&pkg)
+                && p.prefix == *prefix
+            {
+                p.components.extend(
+                    marker
+                        .lines()
+                        .filter_map(|l| l.split(';').next())
+                        .map(|s| s.trim().to_string())
+                        .filter(|s| !s.is_empty()),
+                );
             }
         }
     }
@@ -222,7 +220,10 @@ pub(crate) mod tests {
             "share/ament_index/resource_index/nav2_core__pluginlib__plugin/nav2_controller",
             "share/nav2_controller/plugins.xml\n",
         );
-        w("share/nav2_controller/plugins.xml", "<class_libraries><library path=\"x\"><class type=\"nav2_controller::SimpleGoalChecker\" base_class_type=\"nav2_core::GoalChecker\"/></library></class_libraries>");
+        w(
+            "share/nav2_controller/plugins.xml",
+            "<class_libraries><library path=\"x\"><class type=\"nav2_controller::SimpleGoalChecker\" base_class_type=\"nav2_core::GoalChecker\"/></library></class_libraries>",
+        );
         w(
             "share/ament_index/resource_index/rclcpp_components/nav2_controller",
             "nav2_controller::ControllerServer;lib/libcontroller_server_core.so\n",

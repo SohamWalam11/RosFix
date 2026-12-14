@@ -34,10 +34,10 @@ pub fn guard_constraints(src: &str) -> Vec<(String, Constraint)> {
         let e = bound
             .entry(var.to_string())
             .or_insert_with(|| Some((param.to_string(), at)));
-        if let Some((p, _)) = e {
-            if p != param {
-                *e = None;
-            }
+        if let Some((p, _)) = e
+            && p != param
+        {
+            *e = None;
         }
     };
     let assign = re(

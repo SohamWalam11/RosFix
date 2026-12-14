@@ -1,7 +1,7 @@
 [package]
 name = "ros2-safety-mutate"
 version = "0.2.0"
-edition = "2021"
+edition = "2024"
 publish = false
 description = "Mutation benchmark for rosfix: injects realistic misconfigurations into real ROS 2 workspaces and measures detection"
 

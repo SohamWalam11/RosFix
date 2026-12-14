@@ -383,18 +383,16 @@ pub fn build_reusing(ix: &Index, previous: Option<(&[RootGraph], &HashSet<FileId
     roots.sort();
     let links = LinkMemo::default();
     for r in roots {
-        if let Some((prev, changed)) = previous {
-            if let Some(old) = prev.iter().find(|x| x.root == r) {
-                if !old
-                    .files
-                    .iter()
-                    .chain(old.param_deps.iter())
-                    .any(|f| changed.contains(f))
-                {
-                    g.roots.push(old.clone());
-                    continue;
-                }
-            }
+        if let Some((prev, changed)) = previous
+            && let Some(old) = prev.iter().find(|x| x.root == r)
+            && !old
+                .files
+                .iter()
+                .chain(old.param_deps.iter())
+                .any(|f| changed.contains(f))
+        {
+            g.roots.push(old.clone());
+            continue;
         }
         let mut b = Builder {
             ix,
@@ -428,10 +426,10 @@ pub fn build_reusing(ix: &Index, previous: Option<(&[RootGraph], &HashSet<FileId
         for (ni, n) in root.nodes.iter().enumerate() {
             let mut seen = HashSet::new();
             for p in &n.params {
-                if let Some(f) = p.from_file {
-                    if seen.insert(f) {
-                        g.file_loads.entry(f).or_default().push((ri, ni));
-                    }
+                if let Some(f) = p.from_file
+                    && seen.insert(f)
+                {
+                    g.file_loads.entry(f).or_default().push((ri, ni));
                 }
             }
         }
@@ -860,12 +858,12 @@ pub fn link_impl(
         if let Some(cls) = plugin {
             classes.push(cls.rsplit("::").next().unwrap_or(cls).to_string());
         }
-    } else if let Some(e) = exec {
-        if let Some(x) = p.executables.iter().find(|x| x.name == e) {
-            for s in &x.sources {
-                if let Some(id) = ix.find_rel(s) {
-                    files.push(id);
-                }
+    } else if let Some(e) = exec
+        && let Some(x) = p.executables.iter().find(|x| x.name == e)
+    {
+        for s in &x.sources {
+            if let Some(id) = ix.find_rel(s) {
+                files.push(id);
             }
         }
     }

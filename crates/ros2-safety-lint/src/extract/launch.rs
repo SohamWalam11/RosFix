@@ -1061,12 +1061,11 @@ fn eval_call(
                     }
                     PyVal::List(l) => {
                         for t in l {
-                            if let PyVal::List(kv) = t {
-                                if let (Some(PyVal::S(LVal::Lit(k))), Some(v)) =
+                            if let PyVal::List(kv) = t
+                                && let (Some(PyVal::S(LVal::Lit(k))), Some(v)) =
                                     (kv.first(), kv.get(1))
-                                {
-                                    args.push((k.clone(), v.to_lval()));
-                                }
+                            {
+                                args.push((k.clone(), v.to_lval()));
                             }
                         }
                     }
@@ -1226,11 +1225,10 @@ fn eval_call(
                 scoped: false,
                 ..
             }) = items.first()
+                && inner.is_empty()
             {
-                if inner.is_empty() {
-                    ns = namespace.clone();
-                    items.remove(0);
-                }
+                ns = namespace.clone();
+                items.remove(0);
             }
             let scoped = !matches!(
                 kw(c, "scoped").map(|a| eval(ctx, a, env, added, cond)),
@@ -1330,16 +1328,14 @@ fn eval_call(
                 );
                 if let (false, Some(PyVal::List(l))) =
                     (shell, kw(c, "cmd").map(|a| eval(ctx, a, env, added, cond)))
+                    && let Some(PyVal::S(LVal::Lit(first))) = l.first()
+                    && first.trim().contains(char::is_whitespace)
                 {
-                    if let Some(PyVal::S(LVal::Lit(first))) = l.first() {
-                        if first.trim().contains(char::is_whitespace) {
-                            ctx.findings.push(LaunchFinding {
-                                kind: LaunchFindingKind::SpacedCommand,
-                                detail: first.clone(),
-                                loc,
-                            });
-                        }
-                    }
+                    ctx.findings.push(LaunchFinding {
+                        kind: LaunchFindingKind::SpacedCommand,
+                        detail: first.clone(),
+                        loc,
+                    });
                 }
             }
             if name == "OpaqueFunction" || name == "TimerAction" {
@@ -1364,18 +1360,18 @@ fn eval_call(
         "Command" => {
             let parts = arg_or_kw(c, 0, "command").map(|a| eval(ctx, a, env, added, cond));
             // A007: `Command(['xacro', path])` runs `xacro<path>`: the parts are joined as is.
-            if let Some(PyVal::List(l)) = &parts {
-                if let [PyVal::S(LVal::Lit(first)), next, ..] = l.as_slice() {
-                    let joins = !first.is_empty()
-                        && first.chars().last().is_some_and(|ch| ch.is_alphanumeric())
-                        && !matches!(next, PyVal::S(LVal::Lit(n)) if n.starts_with(char::is_whitespace) || n.is_empty());
-                    if joins {
-                        ctx.findings.push(LaunchFinding {
-                            kind: LaunchFindingKind::JoinedCommand,
-                            detail: first.clone(),
-                            loc,
-                        });
-                    }
+            if let Some(PyVal::List(l)) = &parts
+                && let [PyVal::S(LVal::Lit(first)), next, ..] = l.as_slice()
+            {
+                let joins = !first.is_empty()
+                    && first.chars().last().is_some_and(|ch| ch.is_alphanumeric())
+                    && !matches!(next, PyVal::S(LVal::Lit(n)) if n.starts_with(char::is_whitespace) || n.is_empty());
+                if joins {
+                    ctx.findings.push(LaunchFinding {
+                        kind: LaunchFindingKind::JoinedCommand,
+                        detail: first.clone(),
+                        loc,
+                    });
                 }
             }
             let shown = format!("{:?}", parts.map(|p| p.to_lval())).to_ascii_lowercase();
@@ -1394,33 +1390,29 @@ fn eval_call(
         },
         _ => {
             // A helper function defined in this file: evaluate it with bound args.
-            if recv.is_none() {
-                if let Some(f) = ctx.funcs.get(name.as_str()).copied() {
-                    if ctx.depth < 4 {
-                        let mut local: HashMap<String, PyVal> = env.clone();
-                        for (i, p) in f.args.args.iter().enumerate() {
-                            let v = c
-                                .args
-                                .get(i)
-                                .map(|a| eval(ctx, a, env, added, cond))
-                                .or_else(|| {
-                                    kw(c, p.def.arg.as_str())
-                                        .map(|a| eval(ctx, a, env, added, cond))
-                                })
-                                .or_else(|| {
-                                    p.default.as_ref().map(|d| eval(ctx, d, env, added, cond))
-                                })
-                                .unwrap_or(PyVal::Unknown);
-                            local.insert(p.def.arg.to_string(), v);
-                        }
-                        ctx.depth += 1;
-                        let mut inner_added = Vec::new();
-                        let ret = exec_body(ctx, &f.body, &mut local, &mut inner_added, cond);
-                        ctx.depth -= 1;
-                        added.extend(inner_added);
-                        return ret.unwrap_or(PyVal::Unknown);
-                    }
+            if recv.is_none()
+                && let Some(f) = ctx.funcs.get(name.as_str()).copied()
+                && ctx.depth < 4
+            {
+                let mut local: HashMap<String, PyVal> = env.clone();
+                for (i, p) in f.args.args.iter().enumerate() {
+                    let v = c
+                        .args
+                        .get(i)
+                        .map(|a| eval(ctx, a, env, added, cond))
+                        .or_else(|| {
+                            kw(c, p.def.arg.as_str()).map(|a| eval(ctx, a, env, added, cond))
+                        })
+                        .or_else(|| p.default.as_ref().map(|d| eval(ctx, d, env, added, cond)))
+                        .unwrap_or(PyVal::Unknown);
+                    local.insert(p.def.arg.to_string(), v);
                 }
+                ctx.depth += 1;
+                let mut inner_added = Vec::new();
+                let ret = exec_body(ctx, &f.body, &mut local, &mut inner_added, cond);
+                ctx.depth -= 1;
+                added.extend(inner_added);
+                return ret.unwrap_or(PyVal::Unknown);
             }
             PyVal::Unknown
         }
@@ -1533,10 +1525,10 @@ fn py_node_decl(
         match eval(ctx, r, env, added, cond) {
             PyVal::List(l) => {
                 for t in l {
-                    if let PyVal::List(kv) = t {
-                        if kv.len() == 2 {
-                            remaps.push((kv[0].to_lval(), kv[1].to_lval(), rloc));
-                        }
+                    if let PyVal::List(kv) = t
+                        && kv.len() == 2
+                    {
+                        remaps.push((kv[0].to_lval(), kv[1].to_lval(), rloc));
                     }
                 }
             }
@@ -1607,10 +1599,10 @@ fn push_dict(
         match val {
             PyVal::Dict(inner) => push_dict(params, yaml_commands, &name, inner, loc),
             val => {
-                if let PyVal::Command { loc: cloc, xml } = &val {
-                    if *xml || name.contains("robot_description") {
-                        yaml_commands.push((name.clone(), *cloc));
-                    }
+                if let PyVal::Command { loc: cloc, xml } = &val
+                    && (*xml || name.contains("robot_description"))
+                {
+                    yaml_commands.push((name.clone(), *cloc));
                 }
                 let typed = val.typed();
                 params.push(LaunchParamSource::Inline {

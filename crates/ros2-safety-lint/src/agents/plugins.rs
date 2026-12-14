@@ -11,7 +11,7 @@
 //!
 //! [hostbound]: https://crates.io/crates/hostbound
 
-use super::{Agent, Context, ALL_INPUTS};
+use super::{ALL_INPUTS, Agent, Context};
 use crate::diag::Diagnostic;
 use crate::workspace::FileKind;
 
@@ -97,7 +97,7 @@ impl Agent for PluginsAgent {
 }
 
 #[cfg(feature = "plugins")]
-pub use runner::{audit, input_json, precompile, run_with_stats, DeclaredRule, RunStats};
+pub use runner::{DeclaredRule, RunStats, audit, input_json, precompile, run_with_stats};
 
 #[cfg(feature = "plugins")]
 mod runner {
@@ -637,10 +637,11 @@ mod runner {
             .flat_map(graph::ParamFile::paths)
             .chain(manifests.iter().flatten().flat_map(graph::Manifest::paths));
         for p in graph.paths().chain(extra_paths) {
-            if let Some(id) = ix.sources.find_by_rel(p) {
-                if Some(id) != anchor && !ix.external_files.contains(&id) {
-                    given.insert(id);
-                }
+            if let Some(id) = ix.sources.find_by_rel(p)
+                && Some(id) != anchor
+                && !ix.external_files.contains(&id)
+            {
+                given.insert(id);
             }
         }
         let options = serde_json::from_str(&spec.options_json).unwrap_or_default();
@@ -696,7 +697,10 @@ mod runner {
             let actual = sha256_hex(&pinned);
             if &actual != expected {
                 return Err(fail(
-                    format!("`{}` does not match its pinned sha256 and was not run", spec.path),
+                    format!(
+                        "`{}` does not match its pinned sha256 and was not run",
+                        spec.path
+                    ),
                     Some(format!(
                         "expected {expected}\nactual   {actual}\nif you rebuilt or updated the plugin on purpose, set `sha256 = \"{actual}\"`"
                     )),
@@ -759,7 +763,7 @@ mod runner {
                 match &report.outcome {
                     Outcome::Exited(0) => {}
                     Outcome::Exited(code) => {
-                        return Err(fail(format!("exited with code {code}"), stderr))
+                        return Err(fail(format!("exited with code {code}"), stderr));
                     }
                     Outcome::Violation(v) => {
                         let help = Some(match stderr {
@@ -800,7 +804,7 @@ mod runner {
                 return Err(fail(
                     format!("printed output that is not rosfix plugin JSON: {e}"),
                     Some("see docs/PLUGINS.md for the output format".into()),
-                ))
+                ));
             }
         };
 
@@ -1117,10 +1121,10 @@ mod runner {
         }
         d.related = related;
         d.fix = fix;
-        if let Some(m) = meta {
-            if let Some(url) = &m.url {
-                d.references.push((m.summary.clone(), url.clone()));
-            }
+        if let Some(m) = meta
+            && let Some(url) = &m.url
+        {
+            d.references.push((m.summary.clone(), url.clone()));
         }
         Ok(Some(d))
     }
@@ -1142,7 +1146,7 @@ mod runner {
             BuildType, DepKind, Durability, EndpointKind, LaunchNodeKind, ParamValue, QosSpec,
             Reliability,
         };
-        use crate::resolve::{instance_endpoints, ImplStatus, NodeInstance};
+        use crate::resolve::{ImplStatus, NodeInstance, instance_endpoints};
         use crate::source::Loc;
         use serde::Serialize;
         use serde_json::Value;

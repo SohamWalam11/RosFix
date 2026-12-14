@@ -87,7 +87,9 @@ pub enum Source {
 pub fn parse_source(s: &str) -> Result<Option<Source>, String> {
     if let Some(rest) = s.strip_prefix("github:") {
         let bad = || {
-            format!("`{s}`: expected github:OWNER/REPO@TAG/ASSET, such as github:me/rules@v1.0/check.wasm")
+            format!(
+                "`{s}`: expected github:OWNER/REPO@TAG/ASSET, such as github:me/rules@v1.0/check.wasm"
+            )
         };
         let (repo, rest) = rest.split_once('@').ok_or_else(bad)?;
         let (tag, asset) = rest.split_once('/').ok_or_else(bad)?;
@@ -367,7 +369,7 @@ fn add_entry(
     include: &[String],
     source: Option<&str>,
 ) -> Result<String, String> {
-    use toml_edit::{value, Array, ArrayOfTables, DocumentMut, Item, Table};
+    use toml_edit::{Array, ArrayOfTables, DocumentMut, Item, Table, value};
     let mut doc: DocumentMut = text.parse().map_err(|e| format!("rosfix.toml: {e}"))?;
     let plugins = doc
         .entry("plugins")
@@ -410,7 +412,7 @@ fn add_entry(
 /// file as it is now. Returns `(name, path, hash)` for each.
 #[cfg(feature = "plugins")]
 pub fn pin(root: &Path, names: &[String]) -> Result<Vec<(String, String, String)>, String> {
-    use toml_edit::{value, DocumentMut};
+    use toml_edit::{DocumentMut, value};
     let toml_path = root.join("rosfix.toml");
     let text =
         std::fs::read_to_string(&toml_path).map_err(|e| format!("{}: {e}", toml_path.display()))?;
@@ -459,7 +461,7 @@ pub fn update(
     check_only: bool,
     verify: bool,
 ) -> Result<Vec<(String, Update)>, String> {
-    use toml_edit::{value, DocumentMut};
+    use toml_edit::{DocumentMut, value};
     let toml_path = root.join("rosfix.toml");
     let text =
         std::fs::read_to_string(&toml_path).map_err(|e| format!("{}: {e}", toml_path.display()))?;
@@ -522,7 +524,7 @@ pub fn update(
 /// Downloads `url` to `dest` through the download helper.
 #[cfg(feature = "plugins")]
 pub fn download(url: &str, dest: &Path, max_bytes: u64) -> Result<(), String> {
-    use crate::assist::online::{run_helper, FetchRequest, FileRequest};
+    use crate::assist::online::{FetchRequest, FileRequest, run_helper};
     let req = FetchRequest {
         files: vec![FileRequest {
             url: url.to_string(),
@@ -545,7 +547,7 @@ pub fn download(url: &str, dest: &Path, max_bytes: u64) -> Result<(), String> {
 
 #[cfg(feature = "plugins")]
 fn fetch_text(url: &str) -> Result<String, String> {
-    use crate::assist::online::{run_helper, FetchRequest};
+    use crate::assist::online::{FetchRequest, run_helper};
     let req = FetchRequest {
         texts: vec![url.to_string()],
         ..Default::default()
@@ -660,18 +662,22 @@ source = "github:SohamWalam11/RosFix@latest/topic-naming.wasm"
             "{text}"
         );
         assert!(root.join("tools/check-ip.wasm").is_file());
-        assert!(add(&root, module.to_str().unwrap(), None, false)
-            .unwrap_err()
-            .contains("already has a plugin"));
+        assert!(
+            add(&root, module.to_str().unwrap(), None, false)
+                .unwrap_err()
+                .contains("already has a plugin")
+        );
 
         // Not a module: refused before anything is written.
         let junk = d.path().join("junk.wasm");
         std::fs::write(&junk, b"hello").unwrap();
         assert!(add(&root, junk.to_str().unwrap(), None, false).is_err());
         // A local file has no attestation to verify.
-        assert!(add(&root, module.to_str().unwrap(), Some("x"), true)
-            .unwrap_err()
-            .contains("no attestation"));
+        assert!(
+            add(&root, module.to_str().unwrap(), Some("x"), true)
+                .unwrap_err()
+                .contains("no attestation")
+        );
         assert!(!root.join("tools/junk.wasm").exists());
 
         std::fs::write(root.join("tools/check-ip.wasm"), b"\0asm\x01\0\0\0rebuilt").unwrap();

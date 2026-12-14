@@ -81,7 +81,14 @@ fn default_base_frames(cx: &Context, out: &mut Vec<Diagnostic>) {
                 .iter()
                 .find(|l| l.as_str() == "base_link")
                 .cloned();
-            let mut d = Diagnostic::new("H002", n.decl.loc, format!("`{}` uses the default `{param}: {default}`, but the robot description has no `{default}` link, so it waits for a transform that never exists (\"Timed out waiting for transform from {default}\")", n.display_name()));
+            let mut d = Diagnostic::new(
+                "H002",
+                n.decl.loc,
+                format!(
+                    "`{}` uses the default `{param}: {default}`, but the robot description has no `{default}` link, so it waits for a transform that never exists (\"Timed out waiting for transform from {default}\")",
+                    n.display_name()
+                ),
+            );
             if let Some(b) = has {
                 d = d.help(format!("Set `{param}: {b}` (the base frame the rest of the stack uses), or add a `{default}` link to the URDF."));
             }
@@ -221,7 +228,7 @@ mod tests {
 #[cfg(test)]
 mod config_tests {
     use crate::config::Config;
-    use crate::engine::{analyze, Options};
+    use crate::engine::{Options, analyze};
 
     /// One simulation workspace planting A005-A007, U005, U006, V006, C013, N011, H002, H003.
     #[test]
@@ -238,14 +245,32 @@ mod config_tests {
 </ros2_control></robot>"#;
         let launch = "import os\nfrom launch import LaunchDescription\nfrom launch.actions import ExecuteProcess\nfrom launch.substitutions import Command\nfrom launch_ros.actions import Node, ComposableNodeContainer, LoadComposableNodes\nfrom launch_ros.descriptions import ComposableNode\nfrom ament_index_python.packages import get_package_share_directory\ndef generate_launch_description():\n    share = get_package_share_directory('sim')\n    desc = Command(['xacro', os.path.join(share, 'urdf', 'r.urdf')])\n    return LaunchDescription([\n        Node(package='robot_state_publisher', executable='robot_state_publisher', parameters=[{'robot_description': desc}]),\n        ExecuteProcess(cmd=['ros2 run demo talker']),\n        ExecuteProcess(cmd=['ros2', 'run', 'demo', 'talker']),\n        ComposableNodeContainer(name='box', namespace='', package='rclcpp_components', executable='component_container'),\n        LoadComposableNodes(target_container='/my_box', composable_node_descriptions=[ComposableNode(package='demo', plugin='demo::Talker')]),\n        Node(package='ros_gz_sim', executable='create'),\n        Node(package='nav2_map_server', executable='map_server', parameters=[{'yaml_filename': os.path.join(share, 'maps', 'map.yaml')}]),\n    ])\n";
         let files = [
-            ("sim/package.xml", "<package format=\"3\"><name>sim</name><export><build_type>ament_cmake</build_type></export></package>"),
-            ("sim/CMakeLists.txt", "project(sim)\ninstall(DIRECTORY launch urdf maps config DESTINATION share/${PROJECT_NAME})\n"),
+            (
+                "sim/package.xml",
+                "<package format=\"3\"><name>sim</name><export><build_type>ament_cmake</build_type></export></package>",
+            ),
+            (
+                "sim/CMakeLists.txt",
+                "project(sim)\ninstall(DIRECTORY launch urdf maps config DESTINATION share/${PROJECT_NAME})\n",
+            ),
             ("sim/urdf/r.urdf", urdf),
             ("sim/launch/sim.launch.py", launch),
-            ("sim/launch/loc.launch.py", "from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([Node(package='nav2_amcl', executable='amcl')])\n"),
-            ("sim/maps/map.yaml", "image: missing.pgm\nresolution: 0.05\norigin: [0.0, 0.0, 0.0]\n"),
-            ("sim/config/slam.yaml", "slam_toolbox:\n  ros__parameters:\n    mode: localization\n    map_start_pose: [1.0, 2.0]\n"),
-            ("sim/config/ompl_planning.yaml", "planning_plugin: ompl_interface/OMPLPlanner\nrequest_adapters: >-\n  default_planner_request_adapters/AddTimeOptimalParameterization\n"),
+            (
+                "sim/launch/loc.launch.py",
+                "from launch import LaunchDescription\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([Node(package='nav2_amcl', executable='amcl')])\n",
+            ),
+            (
+                "sim/maps/map.yaml",
+                "image: missing.pgm\nresolution: 0.05\norigin: [0.0, 0.0, 0.0]\n",
+            ),
+            (
+                "sim/config/slam.yaml",
+                "slam_toolbox:\n  ros__parameters:\n    mode: localization\n    map_start_pose: [1.0, 2.0]\n",
+            ),
+            (
+                "sim/config/ompl_planning.yaml",
+                "planning_plugin: ompl_interface/OMPLPlanner\nrequest_adapters: >-\n  default_planner_request_adapters/AddTimeOptimalParameterization\n",
+            ),
         ];
         let dir = tempfile::tempdir().unwrap();
         for (rel, text) in files {

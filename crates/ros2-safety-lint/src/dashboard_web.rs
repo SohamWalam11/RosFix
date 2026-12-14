@@ -70,16 +70,16 @@ pub fn url(json: &str) -> Result<String, String> {
 /// Removes what a URL should not carry: the workspace's absolute path, which can contain the
 /// user name, becomes its folder name. URLs get copied and shared; the local page keeps the path.
 pub fn redact(payload: &mut serde_json::Value) {
-    if let Some(w) = payload.get_mut("scan").and_then(|s| s.get_mut("workspace")) {
-        if let Some(path) = w.as_str() {
-            let name = path
-                .trim_end_matches(['/', '\\'])
-                .rsplit(['/', '\\'])
-                .next()
-                .unwrap_or("")
-                .to_string();
-            *w = serde_json::Value::String(name);
-        }
+    if let Some(w) = payload.get_mut("scan").and_then(|s| s.get_mut("workspace"))
+        && let Some(path) = w.as_str()
+    {
+        let name = path
+            .trim_end_matches(['/', '\\'])
+            .rsplit(['/', '\\'])
+            .next()
+            .unwrap_or("")
+            .to_string();
+        *w = serde_json::Value::String(name);
     }
 }
 

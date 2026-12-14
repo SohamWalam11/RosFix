@@ -18,7 +18,7 @@ use crate::engine::Analysis;
 use crate::extract::yaml::{self, YNode};
 use crate::facts::*;
 use crate::pack::{Pack, PackEndpoint, PackNode, PackParam};
-use crate::resolve::{link_impl, ImplStatus};
+use crate::resolve::{ImplStatus, link_impl};
 use crate::workspace::Index;
 use std::fmt::Write;
 
@@ -483,11 +483,7 @@ fn yaml_key(k: &str) -> String {
         && k.chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '/' | '-'))
         && !matches!(k, "true" | "false" | "null" | "yes" | "no" | "on" | "off");
-    if plain {
-        k.to_string()
-    } else {
-        quoted(k)
-    }
+    if plain { k.to_string() } else { quoted(k) }
 }
 
 #[cfg(test)]
@@ -526,16 +522,18 @@ mod tests {
         let n = to_pack_node(doc, "p/x").unwrap();
         assert!(!n.params_open);
         assert_eq!(n.params.len(), 2);
-        assert!(n
-            .params
-            .iter()
-            .any(|p| p.name == NamePattern::Exact("rate".into())
-                && p.ty == ParamType::Double
-                && p.has_default));
-        assert!(n
-            .params
-            .iter()
-            .any(|p| p.name == NamePattern::Exact("cells".into()) && !p.has_default));
+        assert!(
+            n.params
+                .iter()
+                .any(|p| p.name == NamePattern::Exact("rate".into())
+                    && p.ty == ParamType::Double
+                    && p.has_default)
+        );
+        assert!(
+            n.params
+                .iter()
+                .any(|p| p.name == NamePattern::Exact("cells".into()) && !p.has_default)
+        );
         let pubs: Vec<_> = n
             .endpoints
             .iter()

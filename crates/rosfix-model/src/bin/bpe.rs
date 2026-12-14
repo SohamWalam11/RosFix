@@ -7,7 +7,7 @@
 //!
 //! Usage: rosfix-model-bpe [--merges N] [--out merges.txt] REPO_DIR... | --repos-in DIR
 
-use rosfix_model::tokenizer::{Tokenizer, FIRST_MERGE};
+use rosfix_model::tokenizer::{FIRST_MERGE, Tokenizer};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
@@ -84,7 +84,9 @@ fn main() {
             }
             _ if !a.starts_with("--") => repos.push(PathBuf::from(a)),
             _ => {
-                eprintln!("usage: rosfix-model-bpe [--merges N] [--out merges.txt] REPO_DIR... | --repos-in DIR");
+                eprintln!(
+                    "usage: rosfix-model-bpe [--merges N] [--out merges.txt] REPO_DIR... | --repos-in DIR"
+                );
                 std::process::exit(2);
             }
         }

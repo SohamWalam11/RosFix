@@ -6,7 +6,7 @@
 
 use crate::config::Config;
 use crate::diag::Diagnostic;
-use crate::engine::{analyze, fingerprint, Analysis, Options};
+use crate::engine::{Analysis, Options, analyze, fingerprint};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -32,11 +32,7 @@ pub struct Delta {
 fn norm_path(p: &Path) -> String {
     let s = p.to_string_lossy().replace('\\', "/");
     let s = s.strip_prefix("//?/").unwrap_or(&s).to_string();
-    if cfg!(windows) {
-        s.to_lowercase()
-    } else {
-        s
-    }
+    if cfg!(windows) { s.to_lowercase() } else { s }
 }
 
 fn line(a: &Analysis, d: &Diagnostic) -> String {
@@ -238,12 +234,13 @@ fn percent_decode(s: &str) -> String {
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;
     while i < b.len() {
-        if b[i] == b'%' && i + 2 < b.len() {
-            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
-                out.push(v);
-                i += 3;
-                continue;
-            }
+        if b[i] == b'%'
+            && i + 2 < b.len()
+            && let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16)
+        {
+            out.push(v);
+            i += 3;
+            continue;
         }
         out.push(b[i]);
         i += 1;
@@ -856,8 +853,14 @@ mod tests {
             std::fs::create_dir_all(p.parent().unwrap()).unwrap();
             std::fs::write(p, t).unwrap();
         };
-        w("demo/package.xml", "<package format=\"3\"><name>demo</name><depend>rclcpp</depend><depend>std_msgs</depend></package>");
-        w("demo/CMakeLists.txt", "project(demo)\nadd_executable(talker src/talker.cpp)\nadd_executable(listener src/listener.cpp)\ninstall(TARGETS talker listener DESTINATION lib/${PROJECT_NAME})\nament_package()\n");
+        w(
+            "demo/package.xml",
+            "<package format=\"3\"><name>demo</name><depend>rclcpp</depend><depend>std_msgs</depend></package>",
+        );
+        w(
+            "demo/CMakeLists.txt",
+            "project(demo)\nadd_executable(talker src/talker.cpp)\nadd_executable(listener src/listener.cpp)\ninstall(TARGETS talker listener DESTINATION lib/${PROJECT_NAME})\nament_package()\n",
+        );
         let talker = "#include <rclcpp/rclcpp.hpp>\n#include <std_msgs/msg/string.hpp>\nclass Talker : public rclcpp::Node {\npublic:\n  Talker() : Node(\"talker\") {\n    declare_parameter(\"rate\", 1.0);\n    pub_ = create_publisher<std_msgs::msg::String>(\"chatter\", 10);\n  }\n  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr pub_;\n};\n";
         let listener = "#include <rclcpp/rclcpp.hpp>\n#include <std_msgs/msg/string.hpp>\nclass Listener : public rclcpp::Node {\npublic:\n  Listener() : Node(\"listener\") {\n    sub_ = create_subscription<std_msgs::msg::String>(\"chatter\", 10, [](std_msgs::msg::String::SharedPtr) {});\n  }\n  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr sub_;\n};\n";
         w("demo/src/talker.cpp", talker);
@@ -866,7 +869,10 @@ mod tests {
             "demo/config/talker.yaml",
             "talker:\n  ros__parameters:\n    rate: 2.0\n",
         );
-        w("demo/launch/demo.launch.xml", "<launch>\n  <node pkg=\"demo\" exec=\"talker\">\n    <param from=\"$(find-pkg-share demo)/config/talker.yaml\"/>\n  </node>\n  <node pkg=\"demo\" exec=\"listener\"/>\n</launch>\n");
+        w(
+            "demo/launch/demo.launch.xml",
+            "<launch>\n  <node pkg=\"demo\" exec=\"talker\">\n    <param from=\"$(find-pkg-share demo)/config/talker.yaml\"/>\n  </node>\n  <node pkg=\"demo\" exec=\"listener\"/>\n</launch>\n",
+        );
         let uri = |r: &str| path_to_uri(&d.path().join(r));
         // Line and character of the first occurrence of `needle` in `text`.
         let pos = |text: &str, needle: &str| {
@@ -989,7 +995,10 @@ mod tests {
         );
         let py = "from launch import LaunchDescription\nfrom launch.actions import DeclareLaunchArgument\nfrom launch.substitutions import LaunchConfiguration\nfrom launch_ros.actions import Node\ndef generate_launch_description():\n    return LaunchDescription([\n        DeclareLaunchArgument('robot', default_value='r1'),\n        Node(package='demo', executable='talker', namespace=LaunchConfiguration('robot')),\n    ])\n";
         w("demo/launch/a.launch.py", py);
-        w("demo/launch/b.launch.xml", "<launch>\n  <arg name=\"rate\" default=\"10\"/>\n  <node pkg=\"demo\" exec=\"talker\">\n    <param name=\"rate\" value=\"$(var rate)\"/>\n  </node>\n</launch>\n");
+        w(
+            "demo/launch/b.launch.xml",
+            "<launch>\n  <arg name=\"rate\" default=\"10\"/>\n  <node pkg=\"demo\" exec=\"talker\">\n    <param name=\"rate\" value=\"$(var rate)\"/>\n  </node>\n</launch>\n",
+        );
         let req = |id: u64, file: &str| serde_json::json!({"jsonrpc": "2.0", "id": id, "method": "textDocument/inlayHint", "params": {"textDocument": {"uri": path_to_uri(&d.path().join(file))}, "range": {"start": {"line": 0, "character": 0}, "end": {"line": 99, "character": 0}}}});
         let msgs = [
             serde_json::json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}),

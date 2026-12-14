@@ -12,8 +12,8 @@
 //! (crates/ros2-safety-mutate) and compiled into the binary from `learned_weights.rs`.
 //! Training and inference share [`features`], so they cannot drift apart.
 
-use super::lexical;
 use super::Ranker;
+use super::lexical;
 use crate::util::edit_distance;
 use std::collections::HashSet;
 

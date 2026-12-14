@@ -34,7 +34,7 @@ links every published version.
 | Channel | Command |
 |---|---|
 | PyPI (adds `ros2 rosfix`) | `pip install rosfix` |
-| crates.io (Rust 1.88+) | `cargo install rosfix` |
+| crates.io (Rust 1.95+) | `cargo install rosfix` |
 | Docker | `docker run --rm -v "$PWD:/ws" ghcr.io/sohamwalam11/rosfix:jazzy-lite /ws` |
 | Prebuilt binaries | [GitHub releases](https://github.com/SohamWalam11/RosFix/releases) (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64; about 15 MB) |
 

@@ -9,7 +9,7 @@
 use crate::engine::Analysis;
 use crate::history::{Entry, Scan};
 use crate::status::{State, Status};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 /// Version of the payload format, also the `v1=` prefix of the URL fragment.

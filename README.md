@@ -39,7 +39,7 @@ links every published version.
 | Prebuilt binaries | [GitHub releases](https://github.com/SohamWalam11/RosFix/releases) (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64; about 15 MB) |
 
 There are Docker images for `humble`, `jazzy` and `kilted` (`ghcr.io/sohamwalam11/rosfix:<distro>-lite`,
-or `:v0.2.10-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
+or `:v0.3.0-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
 ranker and knowledge packs built in. See the
 [install guide](https://github.com/SohamWalam11/RosFix/blob/main/crates/ros2-safety-lint/docs/install.md).
 
@@ -178,7 +178,7 @@ claude mcp add rosfix -- rosfix mcp /path/to/ws
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: SohamWalam11/RosFix@v0.2.10
+- uses: SohamWalam11/RosFix@v0.3.0
   with:
     path: src
     distro: jazzy
@@ -468,6 +468,17 @@ was lost
 ([comparison](https://github.com/SohamWalam11/RosFix/blob/main/research/data/s2_rerun_2026-11-25_fix.md)).
 
 ## Milestones
+
+### 14 December 2026
+- Release 0.3.0: 136 rules in 23 agents. It adds `rosfix mcp` (17 tools, five prompts, MCP
+  2024-11-05 to 2026-07-28, `verify_edit` to check an assistant's edit before it is made), hover,
+  go-to-definition, find-references and inline launch argument values in `rosfix lsp`,
+  `rosfix drift --params`, `rosfix schema`, `rosfix sarif merge`, GitLab Code Quality output and
+  a Dev Container Feature. Every 0.2.10 rule, flag and output format is kept.
+- Rust 2024 edition and current dependencies (tree-sitter 0.27, toml 1.2, rustyline 19, …).
+  Building from source now needs Rust 1.95. On 830 cached Jazzy repositories the upgrade changed
+  no finding.
+- [Release notes](https://github.com/SohamWalam11/RosFix/blob/main/docs/releases/v0.3.0.md).
 
 ### 12 December 2026
 - **1,960 ROS 2 repositories outside rosdistro, listed on Hugging Face.** A GitHub topic search

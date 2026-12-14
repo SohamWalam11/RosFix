@@ -7,7 +7,7 @@
 writes .github/workflows/rosfix.yml, which runs on every push and pull request:
 
     - uses: actions/checkout@v4
-    - uses: SohamWalam11/RosFix@v0.2.10
+    - uses: SohamWalam11/RosFix@v0.3.0
       with:
         path: .
         fail-on: error

@@ -1,6 +1,6 @@
 # GitHub Action: run rosfix on a ROS 2 repository and upload SARIF to code scanning.
 #
-#   - uses: SohamWalam11/RosFix@v0.2.10
+#   - uses: SohamWalam11/RosFix@v0.3.0
 #     with:
 #       path: src
 #       fail-on: error

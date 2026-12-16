@@ -11,6 +11,21 @@
 //!    line* (or, for dependency removal, names the removed dependency).
 //!
 //! Usage: rosfix-bench <workspace>... [--max-per-op N] [--out results.md]
+//!
+//! `--tier-cases FILE` instead writes training and test cases for the assist rankers with real
+//! context: every bound parameter key a node really declares (P003) and every launched
+//! executable a package really installs (L001) is misspelled in each of the ways
+//! `rosfix-train`'s synthetic cases are (see `corrupt.rs`), the workspace is re-analysed with
+//! the change in memory, and the finding rosfix reports at that exact site gives the case:
+//! its candidates as rosfix offers them, the source lines around the site as the rankers see
+//! them at runtime, and the right answer's position (or none). Cases whose context still
+//! contains the right name are dropped (the answer would be in the input). Each site also
+//! gives one "absent: siblings only" case: the same finding with the right name removed from
+//! the candidates, which the rankers must decline. Lines are JSON in the format of
+//! `rosfix-train --dump-tier` plus `repo`, `file` and `context`, so they serve both as
+//! `rosfix-train --data` input and directly as `rosfix-tier` cases. The fold is the
+//! repository's (`rosfix-train`'s fold function), so every case of a repository lands in
+//! the same fold.
 
 use rosfix::assist::lexical;
 use rosfix::config::Config;
@@ -22,6 +37,8 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
+
+mod corrupt;
 
 struct Mutation {
     op: &'static str,
@@ -108,6 +125,7 @@ fn main() {
     let mut out_path: Option<PathBuf> = None;
     let mut dataset_path: Option<PathBuf> = None;
     let mut ablation = false;
+    let mut tier_path: Option<PathBuf> = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -120,6 +138,10 @@ fn main() {
                 out_path = args.get(i).map(PathBuf::from);
             }
             "--ablation" => ablation = true,
+            "--tier-cases" => {
+                i += 1;
+                tier_path = args.get(i).map(PathBuf::from);
+            }
             "--emit-dataset" => {
                 i += 1;
                 dataset_path = args.get(i).map(PathBuf::from);
@@ -141,6 +163,10 @@ fn main() {
     let mut dataset = dataset_path
         .as_ref()
         .map(|p| std::io::BufWriter::new(std::fs::File::create(p).expect("create dataset file")));
+    let mut tier_out = tier_path
+        .as_ref()
+        .map(|p| std::io::BufWriter::new(std::fs::File::create(p).expect("create tier case file")));
+    let mut tier_stats = TierStats::default();
     let model = rosfix::assist::load_model();
     let mut assist: BTreeMap<&'static str, AssistStats> = BTreeMap::new();
     let mut ablation_rows: Vec<String> = Vec::new();
@@ -172,6 +198,32 @@ fn main() {
             "[{name}] clean analysis: {} findings in {clean_ms} ms",
             clean.diagnostics.len()
         );
+
+        if let Some(w) = tier_out.as_mut() {
+            let t = Instant::now();
+            let before = tier_stats.clone();
+            tier_cases(
+                root,
+                &name,
+                &config,
+                &clean,
+                &cache,
+                &previous,
+                w,
+                &mut tier_stats,
+            );
+            eprintln!(
+                "[{name}] tier cases: {} sites, {} offered, {} not offered, {} absent, {} dropped (answer in context), {} no finding, in {} ms",
+                tier_stats.sites - before.sites,
+                tier_stats.offered - before.offered,
+                tier_stats.not_offered - before.not_offered,
+                tier_stats.absent - before.absent,
+                tier_stats.leaked - before.leaked,
+                tier_stats.no_finding - before.no_finding,
+                t.elapsed().as_millis()
+            );
+            continue;
+        }
 
         let mut by_rule: BTreeMap<&'static str, usize> = BTreeMap::new();
         for d in &clean.diagnostics {
@@ -369,6 +421,25 @@ fn main() {
             let _ = writeln!(report, "| (no mutation sites found) | | 0 | 0 | |");
         }
         report.push('\n');
+    }
+
+    if let Some(mut w) = tier_out {
+        w.flush().expect("write tier cases");
+        let s = &tier_stats;
+        eprintln!(
+            "tier cases: {} sites; {} offered, {} not offered, {} absent; {} dropped (answer in context), {} mutations without the finding; written {}",
+            s.sites,
+            s.offered,
+            s.not_offered,
+            s.absent,
+            s.leaked,
+            s.no_finding,
+            tier_path
+                .as_ref()
+                .map(|p| p.display().to_string())
+                .unwrap_or_default()
+        );
+        return;
     }
 
     let _ = writeln!(
@@ -905,4 +976,247 @@ fn discover(a: &Analysis, max: usize) -> Vec<Mutation> {
     }
     let _ = Path::new(".");
     out
+}
+
+// ---------------------------------------------------------------------------- tier cases
+
+#[derive(Default, Clone)]
+struct TierStats {
+    sites: usize,
+    offered: usize,
+    not_offered: usize,
+    absent: usize,
+    leaked: usize,
+    no_finding: usize,
+}
+
+/// A name rosfix checks, written correctly in a real file: a bound parameter key that the
+/// node declares (P003 when wrong) or a launched executable the package installs (L001).
+struct TierSite {
+    rule: &'static str,
+    file: rosfix::source::FileId,
+    start: usize,
+    end: usize,
+    original: String,
+    /// Names that are valid here: a corruption that lands on one is not a mistake.
+    valid: HashSet<String>,
+}
+
+fn tier_sites(a: &Analysis) -> Vec<TierSite> {
+    let ix = &a.index;
+    let mut out = Vec::new();
+    let mut used: HashSet<(rosfix::source::FileId, usize)> = HashSet::new();
+    for (_, _, inst) in a.graph.instances() {
+        if inst.impl_status != ImplStatus::Resolved || inst.params_open || inst.conditional {
+            continue;
+        }
+        let decls = declared_params(ix, inst);
+        let valid: HashSet<String> = decls
+            .iter()
+            .filter_map(|d| match &d.name {
+                NamePattern::Exact(n) => Some(n.clone()),
+                _ => None,
+            })
+            .collect();
+        for b in &inst.params {
+            let Some(fid) = b.from_file else { continue };
+            if is_load_marker(b) || !used.insert((fid, b.key_loc.start)) {
+                continue;
+            }
+            let key = ix.file(fid).slice(b.key_loc);
+            if key != b.name || !valid.contains(key) {
+                continue;
+            }
+            out.push(TierSite {
+                rule: "P003",
+                file: fid,
+                start: b.key_loc.start,
+                end: b.key_loc.end,
+                original: key.to_string(),
+                valid: valid.clone(),
+            });
+        }
+    }
+    // Executables, located exactly as the L001 mutation above does.
+    let mut seen = HashSet::new();
+    for (_, _, inst) in a.graph.instances() {
+        let (Some(pkg), Some(exec)) = (&inst.pkg, &inst.exec) else {
+            continue;
+        };
+        let Some(p) = ix.package_by_name(pkg) else {
+            continue;
+        };
+        if !p.executables_complete
+            || !p.executables.iter().any(|e| e.name == *exec)
+            || !seen.insert(inst.decl.loc)
+        {
+            continue;
+        }
+        let f = ix.file(inst.decl.loc.file);
+        let span = &f.text[inst.decl.loc.start..inst.decl.loc.end.min(f.text.len())];
+        let needles: Vec<String> = ["exec=", "executable="]
+            .iter()
+            .flat_map(|k| [format!("{k}\"{exec}\""), format!("{k}'{exec}'")])
+            .collect();
+        let Some((off, n)) = needles
+            .iter()
+            .find_map(|n| span.find(n.as_str()).map(|o| (o, n)))
+        else {
+            continue;
+        };
+        let start = inst.decl.loc.start + off + n.find(['"', '\'']).unwrap_or(0) + 1;
+        out.push(TierSite {
+            rule: "L001",
+            file: inst.decl.loc.file,
+            start,
+            end: start + exec.len(),
+            original: exec.clone(),
+            valid: p.executables.iter().map(|e| e.name.clone()).collect(),
+        });
+    }
+    out
+}
+
+/// Does `text` contain `name` as a whole identifier (not as part of a longer one)?
+fn contains_ident(text: &str, name: &str) -> bool {
+    let ident = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    text.match_indices(name).any(|(i, _)| {
+        let before = text[..i].chars().next_back();
+        let after = text[i + name.len()..].chars().next();
+        !before.is_some_and(ident) && !after.is_some_and(ident)
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+fn tier_cases(
+    root: &Path,
+    repo: &str,
+    config: &Config,
+    clean: &Analysis,
+    cache: &std::sync::Arc<rosfix::workspace::ExtractCache>,
+    previous: &std::sync::Arc<rosfix::engine::Snapshot>,
+    w: &mut impl std::io::Write,
+    st: &mut TierStats,
+) {
+    use rosfix::assist::{CONTEXT_LINES, Query, TOP_K, context_lines, registry::input_text};
+    let fold = rosfix::util::fnv1a(repo.as_bytes()) % 5;
+    let top = |current: &str, pool: &[String]| -> Vec<String> {
+        lexical::rank(current, pool)
+            .into_iter()
+            .take(TOP_K)
+            .map(|x| x.0)
+            .collect()
+    };
+    let mut emit = |rule: &str,
+                    op: &str,
+                    target: &str,
+                    current: &str,
+                    options: &[String],
+                    answer: Option<usize>,
+                    context: &str,
+                    file: &str| {
+        let q = Query {
+            rule,
+            current,
+            candidates: options,
+            context,
+        };
+        let inputs: Vec<String> = options.iter().map(|o| input_text(&q, o)).collect();
+        let line = serde_json::json!({
+            "fold": fold,
+            "op": op,
+            "target": target,
+            "rule": rule,
+            "current": current,
+            "options": options,
+            "answer": answer,
+            "inputs": inputs,
+            "repo": repo,
+            "file": file,
+            "context": context,
+        });
+        writeln!(w, "{line}").expect("write tier case");
+    };
+    for site in tier_sites(clean) {
+        st.sites += 1;
+        let f = clean.index.file(site.file);
+        let mut absent_done = false;
+        for (k, (op, corrupt_fn)) in corrupt::OPS.iter().enumerate() {
+            let seed = rosfix::util::fnv1a(
+                format!("{repo}\0{}\0{}\0{op}", f.rel_path, site.start).as_bytes(),
+            );
+            let current = corrupt_fn(&site.original, &mut corrupt::Rng(seed));
+            if current == site.original || current.is_empty() || site.valid.contains(&current) {
+                continue;
+            }
+            let mut o = Options {
+                cache: Some(cache.clone()),
+                previous: Some(previous.clone()),
+                ..Default::default()
+            };
+            o.overrides.insert(
+                f.abs_path.clone(),
+                replace_at(&f.text, site.start, site.end, &current),
+            );
+            let after = analyze(root, config, &o);
+            let Some(r) = after.diagnostics.iter().find_map(|d| {
+                let r = d.repair.as_ref()?;
+                (d.rule == site.rule
+                    && r.current == current
+                    && r.span.start == site.start
+                    && after.index.file(r.span.file).rel_path == f.rel_path)
+                    .then_some(r)
+            }) else {
+                st.no_finding += 1;
+                continue;
+            };
+            let context = context_lines(&after, r.span.file, r.span.start, CONTEXT_LINES);
+            if contains_ident(&context, &site.original) {
+                st.leaked += 1;
+                continue;
+            }
+            let options = top(&current, &r.candidates);
+            let answer = options.iter().position(|c| *c == site.original);
+            if answer.is_some() {
+                st.offered += 1;
+            } else {
+                st.not_offered += 1;
+            }
+            emit(
+                site.rule,
+                op,
+                &site.original,
+                &current,
+                &options,
+                answer,
+                &context,
+                &f.rel_path,
+            );
+            // One "absent" case per site (from the first usable corruption, alternating by
+            // site so both ops and sites vary): the right name is not among the candidates.
+            if !absent_done && (st.sites + k).is_multiple_of(2) {
+                let pool: Vec<String> = r
+                    .candidates
+                    .iter()
+                    .filter(|c| **c != site.original)
+                    .cloned()
+                    .collect();
+                let options = top(&current, &pool);
+                if !options.is_empty() {
+                    absent_done = true;
+                    st.absent += 1;
+                    emit(
+                        site.rule,
+                        "absent: siblings only",
+                        &site.original,
+                        &current,
+                        &options,
+                        None,
+                        &context,
+                        &f.rel_path,
+                    );
+                }
+            }
+        }
+    }
 }

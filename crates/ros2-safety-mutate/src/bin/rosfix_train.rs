@@ -1261,6 +1261,31 @@ fn main() {
         Tally::wrong(total.lex),
         Tally::wrong(total.learned)
     );
+    // The ranker rosfix ships now, on the same pooled held-out cases. It may have trained on
+    // some of them, so this flatters it; it is the bar a new model must not do worse than.
+    let mut now = [0usize; 3];
+    for k in 0..FOLDS {
+        let calib = (k + 1) % FOLDS;
+        let seen: BTreeSet<&str> = cases
+            .iter()
+            .filter(|c| c.fold != k && c.fold != calib)
+            .map(|c| c.target.as_str())
+            .collect();
+        for c in cases
+            .iter()
+            .filter(|c| c.fold == k && !seen.contains(c.target.as_str()))
+        {
+            let scores =
+                rosfix::assist::learned::builtin().score_all(&c.rule, &c.current, &c.options);
+            now[judge(decide(&scores).map(|x| x.0), c.answer)] += 1;
+        }
+    }
+    println!(
+        "| shipped now | {} | | {} | | {} |",
+        now.iter().sum::<usize>(),
+        now[0],
+        now[2]
+    );
     println!(
         "\nmodel: {n_members} × ({NP} weights + {} normalisation constants) ({:.1} KB as f32)",
         2 * N_FEATURES,

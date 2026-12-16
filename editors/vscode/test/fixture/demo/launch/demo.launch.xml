@@ -1,0 +1,5 @@
+<launch>
+  <node pkg="demo" exec="talker">
+    <param from="$(find-pkg-share demo)/config/talker.yaml"/>
+  </node>
+</launch>

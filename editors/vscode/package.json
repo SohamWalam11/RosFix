@@ -2,53 +2,128 @@
   "name": "rosfix",
   "displayName": "rosfix",
   "description": "ROS 2 misconfiguration checks and verified quick fixes from the rosfix language server",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "rosfix",
   "license": "MIT OR Apache-2.0",
+  "icon": "icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/SohamWalam11/RosFix"
   },
+  "homepage": "https://github.com/SohamWalam11/RosFix/tree/main/editors/vscode",
+  "bugs": {
+    "url": "https://github.com/SohamWalam11/RosFix/issues"
+  },
   "engines": {
     "vscode": "^1.82.0"
   },
-  "categories": ["Linters"],
-  "keywords": ["ros", "ros2", "robotics", "launch", "urdf"],
+  "categories": ["Linters", "Programming Languages"],
+  "keywords": ["ros", "ros2", "robotics", "launch", "urdf", "nav2", "ros2_control"],
   "main": "./extension.js",
   "activationEvents": [
-    "workspaceContains:**/package.xml"
+    "workspaceContains:**/package.xml",
+    "onCommand:rosfix.menu"
   ],
   "contributes": {
     "commands": [
-      {
-        "command": "rosfix.restart",
-        "title": "rosfix: Restart language server"
-      }
+      { "command": "rosfix.menu", "title": "Commands…", "category": "rosfix" },
+      { "command": "rosfix.fixAll", "title": "Fix all (preview, then apply)", "category": "rosfix", "icon": "$(wrench)" },
+      { "command": "rosfix.explainRule", "title": "Explain a rule", "category": "rosfix" },
+      { "command": "rosfix.why", "title": "Where does a parameter come from?", "category": "rosfix" },
+      { "command": "rosfix.graph", "title": "Show the launch graph", "category": "rosfix" },
+      { "command": "rosfix.report", "title": "Open the HTML report", "category": "rosfix" },
+      { "command": "rosfix.dashboard", "title": "Open the dashboard", "category": "rosfix" },
+      { "command": "rosfix.status", "title": "What each agent did", "category": "rosfix" },
+      { "command": "rosfix.migrate", "title": "Check a move to another ROS distribution", "category": "rosfix" },
+      { "command": "rosfix.triage", "title": "Explain a launch log", "category": "rosfix" },
+      { "command": "rosfix.doctor", "title": "Check this machine", "category": "rosfix" },
+      { "command": "rosfix.init", "title": "Write rosfix.toml and a CI workflow", "category": "rosfix" },
+      { "command": "rosfix.restart", "title": "Restart", "category": "rosfix" },
+      { "command": "rosfix.showOutput", "title": "Show output", "category": "rosfix" }
     ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "rosfix.fixAll",
+          "when": "rosfix.available && resourceFilename =~ /(\\.launch(\\.(xml|py|yaml))?|\\.ya?ml|\\.urdf|\\.xacro|package\\.xml)$/",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        { "command": "rosfix.triage", "when": "rosfix.available && resourceExtname == .log", "group": "rosfix" }
+      ]
+    },
     "configuration": {
       "title": "rosfix",
       "properties": {
         "rosfix.path": {
           "type": "string",
           "default": "rosfix",
+          "scope": "machine-overridable",
           "description": "The rosfix executable: a name on PATH or an absolute path."
+        },
+        "rosfix.distro": {
+          "type": "string",
+          "enum": ["", "humble", "jazzy", "kilted", "rolling"],
+          "enumDescriptions": ["From ROS_DISTRO or the installed ROS", "Humble", "Jazzy", "Kilted", "Rolling"],
+          "default": "",
+          "description": "ROS distribution to check against (`--distro`). Empty: ROS_DISTRO, else the installed ROS."
         },
         "rosfix.extraArgs": {
           "type": "array",
           "items": { "type": "string" },
           "default": [],
-          "description": "Extra options for `rosfix lsp`, for example [\"--distro\", \"jazzy\"]."
+          "description": "Extra options for the language server and the analysis commands, for example [\"--no-ros\"] or [\"--config\", \"ci/rosfix.toml\"]."
+        },
+        "rosfix.statusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the number of errors and warnings in the status bar."
         },
         "rosfix.trace.server": {
           "type": "string",
           "enum": ["off", "messages", "verbose"],
           "default": "off",
-          "description": "Log the messages between VS Code and the language server."
+          "description": "Log the messages between VS Code and the language server in the rosfix output."
         }
       }
-    }
+    },
+    "taskDefinitions": [
+      {
+        "type": "rosfix",
+        "required": ["command"],
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": ["check", "fix"],
+            "description": "check reports findings in the Problems view; fix writes every verified fix."
+          }
+        }
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "rosfix",
+        "owner": "rosfix",
+        "source": "rosfix",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": [
+          { "regexp": "^(error|warning|info)\\[([A-Z]{1,2}\\d{3})\\]: (.*)$", "severity": 1, "code": 2, "message": 3 },
+          { "regexp": "^\\s+--> (.+):(\\d+):(\\d+)$", "file": 1, "line": 2, "column": 3 }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/unit.test.js",
+    "test:integration": "node test/integration/run.js",
+    "package": "vsce package"
   },
   "dependencies": {
     "vscode-languageclient": "9.0.1"
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^3.2.1"
   }
 }

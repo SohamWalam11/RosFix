@@ -158,9 +158,12 @@ and in `rosfix docs`.
 
 `rosfix lsp` is a language server: findings as you type, fixes as quick fixes, the rule's explanation and the symbol on hover,
 go-to-definition and find-references for parameters and topics across the launch graph,
-and launch argument values shown inline. A
+and launch argument values shown inline. The
 [VS Code extension](https://github.com/SohamWalam11/RosFix/tree/main/editors/vscode)
-wraps it.
+starts it for each workspace folder with a package.xml. It also runs the commands from the
+palette: fix all with a diff preview, where a parameter comes from (`why`), explain a rule,
+the launch graph, the report, migrate, triage, doctor and init. It adds a status bar count,
+a `rosfix: check` task and a `$rosfix` problem matcher.
 
 ### AI assistants
 

@@ -141,6 +141,33 @@ jobs:
           done
           cd "$RUNNER_TEMP/demo-js-graph" && "$rosfix" plugin test . tests/fixture
 
+  vscode:
+    name: VS Code extension
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: editors/vscode
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci --no-fund --no-audit
+      - name: Unit tests
+        run: npm test
+      - name: Integration tests in VS Code, against this rosfix
+        run: |
+          cargo build -q -p rosfix
+          ROSFIX_BIN="$GITHUB_WORKSPACE/target/debug/rosfix" xvfb-run -a npm run test:integration
+      - name: Package
+        run: npx vsce package --out rosfix.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rosfix-vscode
+          path: editors/vscode/rosfix.vsix
+
   msrv:
     name: Minimum supported Rust version
     runs-on: ubuntu-latest

@@ -33,11 +33,16 @@ const MAX_RUNS: usize = 100;
 /// the caller has already limited to `period` (`7d`, `30d`, `90d` or `all`).
 pub fn payload(a: &Analysis, st: &Status, history: &[Entry], period: &str) -> Value {
     let scan = crate::history::scan_of(a, 0);
-    let mine: Vec<&Scan> = history
+    let mut mine: Vec<&Scan> = history
         .iter()
         .filter_map(|e| e.scan.as_ref())
         .filter(|s| s.workspace == scan.workspace && !s.keys.is_empty())
         .collect();
+    // `rosfix dashboard` adds this scan to the history it passes, so the trend shows it:
+    // compare with the scans before it.
+    if mine.last().is_some_and(|s| **s == scan) {
+        mine.pop();
+    }
     let compare = Compare::new(&mine);
     json!({
         "v": PAYLOAD_VERSION,

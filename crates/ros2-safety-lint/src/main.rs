@@ -1802,7 +1802,9 @@ fn dashboard(a: DashboardArgs) -> Result<ExitCode, String> {
     }
     rosfix::history::note_scan(scan);
     let history = rosfix::history::within(&history, days, rosfix::history::now());
-    let payload = rosfix::dashboard::payload(&analysis, &st, &history, a.period.label());
+    let mut payload = rosfix::dashboard::payload(&analysis, &st, &history, a.period.label());
+    // The severity at which `rosfix check` fails here, for the page's quality gate.
+    payload["scan"]["fail_on"] = config.fail_on.as_str().into();
     #[cfg(feature = "tui")]
     if a.tui {
         rosfix::tui::run(payload).map_err(|e| format!("terminal dashboard: {e}"))?;

@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rosfix dashboard</title>
+<link rel="stylesheet" href="rosfix-ui.css">
+<style>
+/* Tokens come from rosfix-ui.css (shared with the admin console); these names map onto them. */
+:root{
+  --bg:var(--ui-sunken);--panel:var(--ui-surface);--panel-2:var(--ui-surface-2);--border:var(--ui-border);--border-2:var(--ui-border-2);
+  --text:var(--ui-text);--muted:var(--ui-muted);--faint:var(--ui-faint);
+  --err:var(--ui-err);--warn:var(--ui-warn);--info:var(--ui-info);--ok:var(--ui-ok);
+  --hover:color-mix(in srgb,var(--ui-text) 4%,transparent);--sel:color-mix(in srgb,var(--ui-accent) 10%,transparent);--drawer-shadow:var(--ui-shadow-lg);
+  --sans:var(--ui-sans);--mono:var(--ui-mono);--ease:var(--ui-ease);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased;
+  transition:background-color .2s,color .2s;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--muted)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* shell */
+.app{display:grid;grid-template-columns:var(--sw,220px) 1fr;height:100vh;transition:grid-template-columns .2s var(--ease)}
+.app.collapsed{--sw:56px}
+.side{border-right:1px solid var(--border);display:flex;flex-direction:column;padding:12px 8px;gap:2px;overflow:hidden;background:var(--bg)}
+.brand{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;margin-bottom:12px;font-weight:600;font-size:15px;white-space:nowrap}
+.logo{width:22px;height:22px;border-radius:6px;background:var(--text);color:var(--bg);display:grid;place-items:center;font:700 12px var(--mono);flex:none}
+.nav{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:6px;color:var(--muted);white-space:nowrap;transition:background .12s,color .12s}
+.nav:hover{background:var(--hover);color:var(--text)}
+.nav.on{background:var(--sel);color:var(--text)}
+.nav .n{margin-left:auto;font:12px var(--mono);color:var(--muted)}
+.collapsed .nav .lbl,.collapsed .nav .n,.collapsed .brand .lbl,.collapsed .side-foot .lbl{display:none}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px}
+.mainwrap{display:flex;flex-direction:column;min-width:0;height:100vh}
+.top{height:52px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;flex:none}
+.ws{font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+.chip.sample{border-style:dashed}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;padding:2px;gap:2px}
+.seg button{height:24px;padding:0 9px;border-radius:4px;font-size:12px;color:var(--muted);transition:background .12s,color .12s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--panel);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+.search{display:flex;align-items:center;gap:8px;height:30px;width:240px;padding:0 10px;border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:13px}
+.search:hover{border-color:var(--border-2)}
+kbd{font:11px var(--mono);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--muted);background:var(--panel)}
+.iconbtn{width:30px;height:30px;display:grid;place-items:center;border-radius:6px;color:var(--muted);transition:background .12s,color .12s}
+.iconbtn:hover{background:var(--hover);color:var(--text)}
+.spacer{flex:1}
+main{flex:1;overflow:auto;scroll-behavior:smooth}
+.view{max-width:1280px;margin:0 auto;padding:24px 24px 64px}
+.view.full{max-width:none;padding:0;height:100%}
+h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em}
+h2{font-size:14px;font-weight:600;margin:0}
+.head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.grid{display:grid;gap:16px}
+.grid>*{min-width:0}
+.heatwrap{overflow-x:auto}
+
+/* entrance */
+.enter .rise{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.draw{stroke-dasharray:1;stroke-dashoffset:0}
+.enter .draw{animation:draw .9s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms + 120ms)}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* gate */
+.gate{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid color-mix(in srgb,var(--err) 40%,var(--border));
+  background:color-mix(in srgb,var(--err) 7%,var(--panel));border-radius:8px;margin-bottom:16px}
+.gate.pass{border-color:color-mix(in srgb,var(--ok) 40%,var(--border));background:color-mix(in srgb,var(--ok) 7%,var(--panel))}
+.gate b{font-weight:600}
+.gate .act{margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);font-size:12.5px;transition:border-color .12s,background .12s}
+.btn:hover{border-color:var(--border-2);background:var(--hover)}
+.btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn.primary:hover{opacity:.9}
+
+/* kpis */
+.kpis{grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.kpi{padding:14px 16px 10px;text-align:left;transition:border-color .12s}
+.kpi:hover{border-color:var(--border-2)}
+.kpi .lab{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.kpi .val{font:600 28px/1.2 var(--sans);letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:14px;color:var(--muted);font-weight:500}
+.delta{font:12px var(--mono);padding:1px 6px;border-radius:4px}
+.delta.good{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.delta.bad{color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
+.delta.flat{color:var(--muted);background:var(--hover)}
+.kpi svg.spark{display:block;width:100%;height:34px;margin-top:6px;overflow:visible}
+
+/* tabs + tables */
+.tabs{display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--border)}
+.tab{height:34px;padding:0 10px;color:var(--muted);font-size:13px;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px;transition:color .12s,border-color .2s}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);border-color:var(--text)}
+.tab .n{font:11.5px var(--mono);color:var(--muted);background:var(--hover);border-radius:4px;padding:0 5px}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:18px 52px minmax(0,1fr) 230px 92px 60px 20px;align-items:center;gap:12px;height:40px;padding:0 16px;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;position:relative}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--hover)}
+.row.sel{background:var(--sel)}
+.row.sel::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;border-radius:2px;background:var(--info)}
+.row .rule{font:600 12.5px var(--mono)}
+.row .msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .loc{font:12px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ag{font-size:12px;color:var(--muted)}
+.row .acts{position:absolute;right:44px;display:flex;gap:4px;opacity:0;transform:translateX(4px);transition:opacity .12s,transform .12s;background:inherit}
+.row:hover .acts{opacity:1;transform:none}
+.sev{display:grid;place-items:center}
+.sev.error{color:var(--err)}.sev.warning{color:var(--warn)}.sev.note{color:var(--info)}
+.zap{color:var(--ok);display:grid;place-items:center}
+.strip{display:flex;gap:1.5px;height:12px;align-items:stretch}
+.strip i{width:3px;border-radius:1px;background:var(--border)}
+.strip i.on{background:var(--muted)}
+.strip i.on.last{background:var(--text)}
+.status{font-size:11.5px;padding:1px 6px;border-radius:4px;font-weight:500}
+.st-new{color:var(--info);background:color-mix(in srgb,var(--info) 13%,transparent)}
+.st-regressed{color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
+.st-fixed{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.st-open{color:var(--muted);background:var(--hover)}
+.grouph{display:flex;align-items:center;gap:10px;height:34px;padding:0 16px;background:var(--panel-2);border-bottom:1px solid var(--border);font-size:12.5px;color:var(--muted);cursor:pointer}
+.grouph b{color:var(--text);font-family:var(--mono);font-weight:600}
+.grouph svg{transition:transform .18s var(--ease)}
+.grouph.open svg{transform:rotate(90deg)}
+.collapse{display:grid;grid-template-rows:1fr;transition:grid-template-rows .22s var(--ease)}
+.collapse.shut{grid-template-rows:0fr}
+.collapse>div{overflow:hidden}
+
+/* two-col overview */
+.ov2{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);margin-top:16px}
+.heat{width:100%;border-collapse:separate;border-spacing:3px;padding:10px 12px 14px;font-size:12px}
+.heat th{font-weight:500;color:var(--muted);padding:2px 6px;transition:color .1s;white-space:nowrap}
+.heat th.hl{color:var(--text)}
+.heat thead th{font:11.5px var(--mono);text-align:center}
+.heat tbody th{text-align:right;font:12px var(--mono)}
+.heat td{height:30px;border-radius:4px;text-align:center;font:12px var(--mono);cursor:pointer;transition:box-shadow .1s, transform .1s}
+.heat td.z{background:var(--panel-2);color:transparent;cursor:default}
+.heat td:not(.z):hover{box-shadow:0 0 0 1.5px var(--text);transform:scale(1.04)}
+.trend{padding:8px 12px 4px}
+.trend svg{width:100%;height:190px;display:block;overflow:visible}
+.trend path.line{transition:d .35s var(--ease)}
+.trend circle{transition:cy .35s var(--ease),r .12s}
+.trend circle:hover{r:5}
+.axis{font:11px var(--mono);fill:var(--muted)}
+.gridl{stroke:var(--border);stroke-width:1}
+.tl{padding:6px 16px 10px}
+.tli{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:start;padding:8px 0;position:relative}
+.tli::before{content:"";position:absolute;left:6px;top:24px;bottom:-8px;width:1px;background:var(--border)}
+.tli:last-child::before{display:none}
+.dot{width:9px;height:9px;border-radius:50%;margin:5px 0 0 2px;border:2px solid var(--muted)}
+.dot.e{border-color:var(--err)}.dot.ok{border-color:var(--ok)}
+.tli .t{font-size:13px}
+.tli .s{font:12px var(--mono);color:var(--muted)}
+
+/* filters */
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.sel-in{height:28px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font:12.5px var(--sans);padding:0 8px}
+.toggle{height:28px;padding:0 10px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;transition:all .12s}
+.toggle.on{color:var(--text);border-color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;min-height:24px}
+.fchip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 4px 0 9px;border-radius:12px;background:var(--sel);font-size:12px;animation:pop .18s var(--ease)}
+.fchip button{width:18px;height:18px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.fchip button:hover{background:var(--hover);color:var(--text)}
+.fchip svg.i{width:12px;height:12px}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.bulk{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:12.5px;color:var(--muted)}
+
+/* drawer */
+#scrim{position:fixed;inset:0;pointer-events:none}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:480px;background:var(--bg);border-left:1px solid var(--border);box-shadow:none;visibility:hidden;
+  transform:translateX(100%);transition:transform .22s var(--ease);display:flex;flex-direction:column;z-index:20}
+#drawer.open{transform:none;box-shadow:var(--drawer-shadow);visibility:visible}
+#drawer:not(.open){transition:transform .22s var(--ease),visibility 0s .22s}
+.dh{padding:16px 20px 12px;border-bottom:1px solid var(--border)}
+.dh .top1{display:flex;align-items:center;gap:8px}
+.dh h3{font-size:15px;font-weight:600;margin:10px 0 0;line-height:1.4}
+.db{flex:1;overflow:auto;padding:16px 20px 28px;display:flex;flex-direction:column;gap:18px}
+.sect h4{font-size:11.5px;font-weight:600;text-transform:none;color:var(--muted);margin:0 0 8px;letter-spacing:.01em}
+.code{background:var(--panel);border:1px solid var(--border);border-radius:8px;font:12.5px/1.65 var(--mono);overflow:auto;padding:8px 0}
+.code .ln{display:grid;grid-template-columns:44px 1fr;white-space:pre}
+.code .ln>span:first-child{color:var(--faint);text-align:right;padding-right:14px;user-select:none}
+.code .ln.hl{background:color-mix(in srgb,var(--warn) 9%,transparent)}
+.code .ln.hl>span:first-child{color:var(--warn)}
+.tok{text-decoration:underline wavy var(--warn);text-underline-offset:4px;text-decoration-thickness:1px}
+.code .del{background:color-mix(in srgb,var(--err) 11%,transparent)}
+.code .add{background:color-mix(in srgb,var(--ok) 11%,transparent)}
+.code .del>span:first-child{color:var(--err)}.code .add>span:first-child{color:var(--ok)}
+.wipe .add{clip-path:inset(0 100% 0 0);animation:wipe .4s var(--ease) .25s forwards}
+@keyframes wipe{to{clip-path:inset(0 0 0 0)}}
+.k-key{color:#79C0FF}.k-str{color:#A5D6FF}.k-num{color:#F2CC60}.k-com{color:var(--faint)}.k-kw{color:#FF7B72}
+:root[data-theme=light] .k-key{color:#0550AE}:root[data-theme=light] .k-str{color:#0A3069}:root[data-theme=light] .k-num{color:#953800}:root[data-theme=light] .k-kw{color:#CF222E}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:12px;border:1px solid var(--border)}
+.badge.v{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--border))}
+.badge.t{color:var(--info);border-color:color-mix(in srgb,var(--info) 35%,var(--border))}
+.badge svg.i{width:13px;height:13px}
+.paper{display:block;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;color:var(--text);text-decoration:none;margin-bottom:6px;transition:border-color .12s}
+.paper:hover{border-color:var(--border-2)}
+.paper .doi{font:11.5px var(--mono);color:var(--muted);display:block;margin-top:2px}
+.rel{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border);cursor:pointer}
+.rel:last-child{border-bottom:0}
+.dacts{display:flex;gap:8px;padding:12px 20px;border-top:1px solid var(--border)}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);
+  padding:8px 14px;border-radius:8px;font-size:13px;transition:opacity .15s,transform .2s var(--ease);z-index:50;display:flex;gap:8px;align-items:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast code{font:12px var(--mono)}
+
+/* palette + sheet */
+.overlay{position:fixed;inset:0;background:rgba(5,8,12,.55);display:none;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:40}
+:root[data-theme=light] .overlay{background:rgba(31,35,40,.25)}
+.overlay.on{display:flex;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.pal{width:600px;background:var(--bg);border:1px solid var(--border-2);border-radius:10px;overflow:hidden;animation:pop .18s var(--ease)}
+.pal input{width:100%;height:48px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:15px var(--sans);padding:0 16px;outline:none}
+.pal .items{max-height:360px;overflow:auto;padding:6px}
+.pal .it{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:6px;font-size:13.5px;cursor:pointer}
+.pal .it.on{background:var(--sel)}
+.pal .it .k{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.pal .grp{font-size:11.5px;color:var(--muted);padding:8px 10px 4px}
+.sheet{width:520px;background:var(--bg);border:1px solid var(--border-2);border-radius:10px;padding:18px 20px;animation:pop .18s var(--ease)}
+.sheet dl{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin:12px 0 0;font-size:13px}
+.sheet dd{margin:0;color:var(--muted)}
+
+/* graph */
+.gwrap{position:relative;height:100%;overflow:hidden;background:var(--bg);
+  background-image:radial-gradient(var(--border) 1px,transparent 1px);background-size:24px 24px}
+.gtools{position:absolute;top:14px;left:16px;right:16px;display:flex;align-items:center;gap:8px;z-index:2;pointer-events:none}
+.gtools>*{pointer-events:auto}
+.legend{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:22px;height:8px}
+#gsvg{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+#gsvg.dragging{cursor:grabbing}
+.edge{fill:none;stroke:var(--border-2);stroke-width:1.5;transition:opacity .15s,stroke-width .15s}
+.edge.qos{stroke:var(--warn)}
+.edge.remap{stroke:var(--warn);stroke-dasharray:5 4}
+.edge.type{stroke:var(--err)}
+.gnode{cursor:pointer;transition:opacity .15s}
+.gnode circle.b{fill:var(--panel);stroke:var(--muted);stroke-width:1.5}
+.gnode.err circle.b{stroke:var(--err)}.gnode.warn circle.b{stroke:var(--warn)}
+.gnode.nosrc circle.b{fill:var(--bg);stroke-dasharray:3 3}
+.gnode rect.b{fill:var(--panel);stroke:var(--border-2);stroke-width:1}
+.gnode.warn rect.b{stroke:var(--warn)}.gnode.err rect.b{stroke:var(--err)}
+.gnode text{font:12px var(--mono);fill:var(--text)}
+.gnode text.ns{font-size:10.5px;fill:var(--muted)}
+.gnode .badge-n{font:600 10px var(--mono);fill:var(--bg)}
+svg.dim .edge,svg.dim .gnode{opacity:.15}
+svg.dim .edge.hl,svg.dim .gnode.hl{opacity:1}
+svg.dim .edge.hl{stroke-width:2.5}
+.ring{fill:none;stroke:var(--info);stroke-width:2;opacity:0}
+.ring.go{animation:ring .7s var(--ease) 1}
+@keyframes ring{from{opacity:.9;r:20}to{opacity:0;r:42}}
+.mini{position:absolute;right:16px;bottom:16px;width:220px;height:130px;background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer}
+.mini svg{width:100%;height:100%}
+.mini .vp{fill:color-mix(in srgb,var(--info) 10%,transparent);stroke:var(--info);stroke-width:6}
+.ginfo{position:absolute;left:16px;bottom:16px;font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 10px}
+#tip{position:fixed;pointer-events:none;background:var(--text);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:60;max-width:280px}
+#tip.on{opacity:1}
+#tip b{font-weight:600}
+
+/* tf */
+.tfedge{fill:none;stroke:var(--border-2);stroke-width:1.5}
+.tfedge.bad{stroke:var(--err);stroke-width:2}
+.tfedge.dash{stroke-dasharray:4 4}
+.tfnode rect{fill:var(--panel);stroke:var(--border-2)}
+.tfnode.bad rect{stroke:var(--err)}
+.tfnode.ghost rect{fill:var(--bg);stroke-dasharray:4 3;stroke:var(--muted)}
+.tfnode text{font:12px var(--mono);fill:var(--text)}
+.tfnote{font:11px var(--sans);fill:var(--err)}
+
+/* fixes + blind */
+.fixg{margin-bottom:12px;overflow:hidden}
+.fixg .card-h{cursor:pointer}
+.fixg .card-h:hover{background:var(--hover)}
+.fixg .card-h svg.i:first-child{transition:transform .18s var(--ease)}
+svg.i.rot{transform:rotate(90deg)}
+.fixitem{padding:12px 16px;border-top:1px solid var(--border)}
+.fixitem .loc{font:12px var(--mono);color:var(--muted);margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.blind{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:16px;border-bottom:1px solid var(--border)}
+.blind:last-child{border-bottom:0}
+.blind .ic{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;background:var(--hover);color:var(--muted)}
+.blind .why{color:var(--muted);font-size:13px;margin-top:2px}
+.off{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.off span{font:12px var(--mono);border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--muted)}
+.cov{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.cov .card{padding:14px 16px}
+.bar{height:6px;border-radius:3px;background:var(--border);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:3px;transform-origin:left;animation:grow .7s var(--ease) both .15s}
+@keyframes grow{from{transform:scaleX(0)}}
+
+/* history */
+table.hist{width:100%;border-collapse:collapse;font-size:13px}
+table.hist th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:10px 16px;border-bottom:1px solid var(--border)}
+table.hist td{padding:0 16px;height:40px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+table.hist tr:hover td{background:var(--hover)}
+table.hist tr.pick td{background:var(--sel)}
+.radio{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--muted);display:inline-block;vertical-align:middle;transition:all .12s}
+.radio.on{border:4px solid var(--info)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.empty svg{display:block;margin:0 auto 12px}
+.arm{transform-origin:40px 46px;animation:armgo .8s var(--ease) 1 both}
+@keyframes armgo{from{transform:rotate(-38deg)}to{transform:rotate(0)}}
+
+/* shared look (rosfix-ui.css, after dioxus-components): cards, buttons, toggles, pills */
+.side{background:var(--ui-sunken)}
+.nav.on{background:var(--ui-surface);box-shadow:var(--ui-shadow-sm),0 0 0 1px var(--ui-border)}
+.logo{background:var(--ui-accent);color:var(--ui-on-accent)}
+.top{background:var(--ui-surface)}
+main{background:var(--ui-sunken)}
+.card{background:var(--ui-surface);border-color:var(--ui-border);border-radius:var(--ui-r-card);box-shadow:var(--ui-shadow);overflow:hidden}
+.card-h{padding:16px 20px}
+.kpi{border-radius:var(--ui-r-card);transition:transform .15s var(--ease),box-shadow .15s,border-color .15s}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--ui-shadow-lg)}
+.kpi .lab{font-size:13px;font-weight:500;color:var(--ui-text-2)}
+.kpi .lab svg{width:26px;height:26px;padding:5px;border-radius:8px;background:color-mix(in srgb,var(--kc,var(--ui-accent)) 15%,transparent);color:var(--kc,var(--ui-accent))}
+.kpi:nth-child(1){--kc:var(--ui-c1)}.kpi:nth-child(2){--kc:var(--ui-err)}.kpi:nth-child(3){--kc:var(--ui-ok)}.kpi:nth-child(4){--kc:var(--ui-c4)}
+.btn{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;height:32px;padding:0 12px;border-radius:var(--ui-r);background:var(--ui-surface);border-color:var(--ui-border);font-size:13px;font-weight:500;box-shadow:0 1px 2px rgb(0 0 0 / 5%)}
+.btn:hover{background:var(--ui-tint);border-color:var(--ui-border)}
+.btn.primary{background:var(--ui-strong);color:var(--ui-on-strong);border-color:var(--ui-strong)}
+.seg{border-radius:var(--ui-r);padding:0;gap:0;overflow:hidden;background:var(--ui-surface)}
+.seg button{height:30px;padding:0 12px;border-radius:0;border-right:1px solid var(--ui-border);font-weight:500}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ui-strong);color:var(--ui-on-strong);box-shadow:none}
+.search,.chip{border-radius:var(--ui-r)}
+.chip{height:24px;border-radius:12px;background:var(--ui-surface-2)}
+.delta,.status,.tab .n{border-radius:10px;padding:1px 8px;font-family:var(--sans);font-weight:500}
+.gate{border-radius:var(--ui-r)}
+.iconbtn{border-radius:var(--ui-r)}
+.presets{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--ui-border);border-radius:var(--ui-r);background:var(--ui-surface)}
+.presets button{width:26px;height:26px;display:grid;place-items:center;border-radius:6px}
+.presets button:hover{background:var(--ui-tint)}
+.presets button.on{background:var(--ui-tint);box-shadow:inset 0 0 0 1px var(--ui-border-2)}
+.presets i{display:block;width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--a) 0 50%,var(--b) 0)}
+/* screenshot mode (#static=1): final frame of every animation */
+.static *,.static *::before,.static *::after{animation:none!important;transition:none!important}
+.static .wipe .add{clip-path:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:100ms!important}
+  .enter .rise,.enter .draw,.wipe .add,.bar i,.arm{animation:none!important;clip-path:none!important}
+}
+@media (max-width:700px){
+  .app,.app.collapsed{grid-template-columns:48px minmax(0,1fr)}
+  .side{padding:10px 4px}.nav{padding:0;justify-content:center}.brand{padding:0;justify-content:center}
+  .nav .lbl,.nav .n,.brand .lbl,.side-foot .lbl{display:none}
+  .top{padding:0 12px;gap:8px}.top .chip,.top .seg{display:none}
+  .view{padding:16px 12px 48px}
+  .gate{flex-wrap:wrap;align-items:flex-start}.gate .act{margin-left:0}
+  .kpi{padding:12px}.kpi .val{font-size:22px}.kpi .val .delta,.kpi .val .muted{display:none}
+  .tabs{overflow-x:auto}.tab{white-space:nowrap}
+  .heat{font-size:11px}
+}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ov2{grid-template-columns:1fr}.search{display:none}#drawer{width:100%}.row{grid-template-columns:18px 52px minmax(0,1fr) 20px}.row .loc,.row .ag,.row .strip{display:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side" id="side"></aside>
+  <div class="mainwrap">
+    <header class="top" id="top"></header>
+    <main id="main"></main>
+  </div>
+</div>
+<aside id="drawer" role="dialog" aria-modal="false" aria-label="Finding details"></aside>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="palette"></div>
+<div class="overlay" id="keys"></div>
+<div id="tip"></div>
+<script>
+"use strict";
+/* ------------------------------------------------------------------ icons (Lucide paths) */
+const IC={
+ overview:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+ findings:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ graph:'<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6h9M6.3 8.2l4.4 7.6M17.7 8.2l-4.4 7.6"/>',
+ tf:'<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M12 7.5V12M12 12H6v4.5M12 12h6v4.5"/>',
+ fixes:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+ blind:'<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20"/>',
+ history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+ moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+ copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+ chev:'<path d="m9 18 6-6-6-6"/>',
+ panel:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>',
+ error:'<path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86L7.86 2z"/><path d="M12 8v4M12 16h.01"/>',
+ warning:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>',
+ note:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+ shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+ star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
+ fit:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+ keyboard:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>',
+ code:'<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+ pkg:'<path d="M16.5 9.4 7.55 4.24M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/>',
+ plug:'<path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+ dollar:'<path d="M4 17l6-6-6-6M12 19h8"/>',
+};
+const icon=(n,cls="")=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||""}</svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ------------------------------------------------------------------ sample data (payload v2 shape) */
+const DAY=86400;
+const NOW=Date.UTC(2026,11,14,9,40)/1000;
+const DATA=(()=>{
+  const ws="warehouse_bot_ws", root="/home/dev/warehouse_bot_ws/src/";
+  const P={
+    canelas:["Canelas, Schmerl, Fonseca, Timperley. Understanding Misconfigurations in ROS: An Empirical Study and Current Approaches. ISSTA 2024","10.1145/3650212.3680350"],
+    rosdiscover:["Timperley et al. ROSDiscover: Statically Detecting Run-Time Architecture Misconfigurations in Robotics Systems. ICSA 2022","10.1109/icsa53651.2022.00019"],
+    qos:["Dependency Chain Analysis of ROS 2 DDS QoS Policies: From Lifecycle Tutorial to Static Validation. IEEE IoT Journal 2026","10.1109/jiot.2026.3728458"],
+    dds:["A Systematic Literature Review of DDS Middleware in Robotic Systems. Robotics 2025","10.3390/robotics14050063"],
+    casini:["Casini, Blass, Luetkebohle, Brandenburg. Response-Time Analysis of ROS 2 Processing Chains Under Reservation-Based Scheduling. ECRTS 2019","10.4230/lipics.ecrts.2019.6"],
+    kolak:["Kolak, Afzal, Le Goues, Hilton, Timperley. It Takes a Village to Build a Robot: An Empirical Study of the ROS Ecosystem. ICSME 2020","10.1109/icsme46990.2020.00048"],
+    tf:["Foote. tf: The Transform Library. TePRA 2013","10.1109/tepra.2013.6556373"],
+    nav2:["Macenski, Martin, White, Gines Clavero. The Marathon 2: A Navigation System. IROS 2020","10.1109/iros45743.2020.9341207"],
+    rl:["Moore, Stouch. A Generalized Extended Kalman Filter Implementation for the Robot Operating System. IAS-13, 2015","10.1007/978-3-319-08338-4_25"],
+    ctl:["Chitta et al. ros_control: A Generic and Simple Control Framework for ROS. JOSS 2017","10.21105/joss.00456"],
+  };
+  // f(id, rule, sev, agent, pkg, file, line, msg, extra)
+  const F=[];
+  const f=(rule,sev,agent,pkg,file,line,msg,x={})=>F.push(Object.assign({id:"f"+(F.length+1),rule,sev,agent,pkg,file,line,msg,status:"open",first:3},x));
+  f("P003","warning","params","wb_teleop","wb_teleop/config/joy.yaml",6,"`deadzon` is not declared by node `/joy_node`",{
+    status:"new",first:23,help:"Did you mean `deadzone`?",node:"joy_node",papers:[P.canelas,P.rosdiscover],
+    why:"A parameter key the node never declares is silently ignored: `/joy_node` keeps its default dead zone (0.05 → 0.5 in your YAML is never applied), so small stick movements still move the robot.",
+    snip:{start:1,lines:["joy_node:","  ros__parameters:","    device_id: 0","    autorepeat_rate: 20.0","    coalesce_interval_ms: 1","    deadzon: 0.5","    sticky_buttons: false"],tok:"deadzon"},
+    fix:{desc:"Rename `deadzon` to `deadzone`",del:"    deadzon: 0.5",add:"    deadzone: 0.5",trusted:true}});
+  f("Q001","warning","qos","wb_perception","wb_perception/launch/lidar.launch.py",21,"RELIABLE subscription on `/scan` by `/slam_toolbox`; the only publisher `/lidar_driver` is BEST_EFFORT",{
+    status:"new",first:23,help:"Use `qos_profile_sensor_data` in the subscriber or make the driver RELIABLE.",node:"slam_toolbox",edge:"scan>slam_toolbox",papers:[P.qos,P.dds],
+    why:"DDS never matches a RELIABLE reader with a BEST_EFFORT writer. No error is raised: SLAM simply receives no scans and the map stays empty.",
+    snip:{start:16,lines:["    lidar = Node(","        package='vendor_lidar',","        executable='lidar_driver',","        parameters=[{'qos_reliability': 'best_effort'}],","    )","    slam = Node(package='slam_toolbox', executable='async_slam_toolbox_node',","        parameters=[slam_params, {'use_sim_time': use_sim}])"],tok:"best_effort",hlLine:19}});
+  f("E001","error","executor","wb_control","wb_control/src/arm_bridge.cpp",142,"Synchronous service call inside a callback of a single-threaded executor deadlocks",{
+    status:"regressed",first:9,gap:[17,18,19],help:"Call `async_send_request` and handle the response in a callback, or move the client to its own callback group with a MultiThreadedExecutor.",node:"arm_bridge",papers:[P.casini,P.canelas],
+    why:"The executor thread waits inside the callback for a response that only that same thread could deliver, so `/arm_bridge` freezes the first time a goal arrives.",
+    snip:{start:138,lines:["void ArmBridge::on_goal(const Goal::SharedPtr msg)","{","  auto req = std::make_shared<SetMode::Request>();","  req->mode = msg->mode;","  auto fut = mode_client_->async_send_request(req);","  rclcpp::spin_until_future_complete(node_, fut);","  publish_state(fut.get()->ok);","}"],tok:"spin_until_future_complete",hlLine:143}});
+  f("L002","warning","packaging","wb_navigation","wb_navigation/package.xml",14,"`nav2_bringup` is used by `launch/nav.launch.py` but not declared in package.xml",{
+    help:"Add `<exec_depend>nav2_bringup</exec_depend>`.",papers:[P.kolak],first:2,
+    why:"Builds on your machine because Nav2 is installed, but `rosdep install` on a fresh robot or in CI will not install it, and the launch fails there.",
+    snip:{start:10,lines:["  <buildtool_depend>ament_cmake</buildtool_depend>","  <exec_depend>nav2_common</exec_depend>","  <exec_depend>nav2_msgs</exec_depend>","  <exec_depend>slam_toolbox</exec_depend>","","  <test_depend>ament_lint_auto</test_depend>"],tok:"",hlLine:14},
+    fix:{desc:"Declare `nav2_bringup` as an exec dependency",del:null,add:"  <exec_depend>nav2_bringup</exec_depend>",trusted:true}});
+  f("L002","warning","packaging","wb_bringup","wb_bringup/package.xml",17,"`rclcpp_components` is used by `launch/robot.launch.py` but not declared in package.xml",{
+    help:"Add `<exec_depend>rclcpp_components</exec_depend>`.",papers:[P.kolak],first:2,
+    why:"The component container comes from `rclcpp_components`; without the dependency a clean install cannot start the container.",
+    snip:{start:14,lines:["  <exec_depend>robot_state_publisher</exec_depend>","  <exec_depend>xacro</exec_depend>","  <exec_depend>twist_mux</exec_depend>","","  <export>"],tok:"",hlLine:17},
+    fix:{desc:"Declare `rclcpp_components` as an exec dependency",del:null,add:"  <exec_depend>rclcpp_components</exec_depend>",trusted:true}});
+  f("F005","error","tf","wb_bringup","wb_bringup/config/ekf.yaml",9,"`odom` → `base_link` is published by both `/ekf_filter_node` and `/diff_drive_controller`",{
+    help:"Set `publish_tf: false` in ekf.yaml or `enable_odom_tf: false` for the controller.",papers:[P.tf,P.rl],first:5,tfEdge:"odom>base_link",
+    why:"Two publishers of the same transform fight each other; the robot pose jumps between both estimates and Nav2's costmaps smear.",
+    snip:{start:5,lines:["ekf_filter_node:","  ros__parameters:","    frequency: 30.0","    two_d_mode: true","    publish_tf: true","    odom_frame: odom","    base_link_frame: base_link"],tok:"publish_tf: true",hlLine:9},
+    fix:{desc:"Stop the EKF from publishing the transform",del:"    publish_tf: true",add:"    publish_tf: false",trusted:false}});
+  f("F001","error","tf","wb_description","wb_description/urdf/sensors.xacro",31,"Frame `laser_link` has two parents: `base_link` (URDF) and `lidar_mount` (static_transform_publisher)",{
+    help:"Remove one of the two transforms.",papers:[P.tf],first:20,tfEdge:"lidar_mount>laser_link",
+    why:"tf2 requires a tree. With two parents, lookups through `laser_link` alternate between both chains and scans land in the wrong place.",
+    snip:{start:28,lines:['  <joint name="laser_joint" type="fixed">','    <parent link="base_link"/>','    <child link="laser_link"/>','    <origin xyz="0.12 0 0.18" rpy="0 0 0"/>','  </joint>'],tok:'laser_link',hlLine:30}});
+  f("T002","warning","topics","wb_navigation","wb_navigation/launch/nav.launch.py",33,"Remap `/cmd_vel_nav` → `/nav/cmd_vel` matches no topic of `/controller_server`",{
+    help:"`/controller_server` publishes `cmd_vel`; remap `('cmd_vel', '/nav/cmd_vel')`.",node:"controller_server",edge:"controller_server>cmd_vel_nav",papers:[P.rosdiscover],first:6,
+    why:"A remap whose source name the node never uses does nothing, so velocity commands still go to `/cmd_vel` and bypass `twist_mux` priorities.",
+    snip:{start:30,lines:["    controller = Node(","        package='nav2_controller', executable='controller_server',","        parameters=[nav_params],","        remappings=[('/cmd_vel_nav', '/nav/cmd_vel')],","    )"],tok:"'/cmd_vel_nav'",hlLine:33},
+    fix:{desc:"Remap the name the node actually uses",del:"        remappings=[('/cmd_vel_nav', '/nav/cmd_vel')],",add:"        remappings=[('cmd_vel', '/nav/cmd_vel')],",trusted:false}});
+  f("T003","error","topics","wb_perception","wb_perception/src/localizer.cpp",57,"`/odom` has two message types: nav_msgs/Odometry and geometry_msgs/PoseWithCovarianceStamped",{
+    help:"Publish the pose on `/localizer/pose`.",node:"wb_localizer",edge:"wb_localizer>odom",papers:[P.rosdiscover,P.canelas],first:21,
+    why:"Subscribers of one type never see messages of the other; RViz and Nav2 report nothing, they just stop updating.",
+    snip:{start:55,lines:["  pose_pub_ = create_publisher<geometry_msgs::msg::PoseWithCovarianceStamped>(","      \"odom\", 10);"],tok:"\"odom\"",hlLine:56}});
+  f("N002","warning","nav2","wb_navigation","wb_navigation/config/nav2.yaml",88,"Unknown plugin type `nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitControler`",{
+    status:"new",first:23,help:"Did you mean `RegulatedPurePursuitController`?",papers:[P.nav2],
+    why:"pluginlib cannot load the controller and `controller_server` fails to configure, so the robot never leaves the lifecycle `unconfigured` state.",
+    snip:{start:85,lines:["    controller_plugins: [\"FollowPath\"]","    FollowPath:","      plugin: \"nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitControler\"","      desired_linear_vel: 0.5"],tok:"RegulatedPurePursuitControler",hlLine:87},
+    fix:{desc:"Fix the plugin type",del:"      plugin: \"nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitControler\"",add:"      plugin: \"nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController\"",trusted:true}});
+  f("P004","warning","params","wb_control","wb_control/config/controllers.yaml",24,"`linear.x.max_velocity: 1` is an integer; `/diff_drive_controller` declares a double",{
+    help:"Write `1.0`.",papers:[P.canelas],first:4,
+    why:"rclcpp rejects an integer for a double parameter and the controller fails to load at startup.",
+    snip:{start:21,lines:["diff_drive_controller:","  ros__parameters:","    linear.x.has_velocity_limits: true","    linear.x.max_velocity: 1","    angular.z.max_velocity: 1.5"],tok:"1",hlLine:24},
+    fix:{desc:"Write the value as a double",del:"    linear.x.max_velocity: 1",add:"    linear.x.max_velocity: 1.0",trusted:true}});
+  f("E002","warning","executor","wb_perception","wb_perception/src/camera_sync.cpp",88,"`std::this_thread::sleep_for` inside a subscription callback",{
+    help:"Use a timer instead of sleeping.",node:"camera_sync",papers:[P.casini],first:1,
+    why:"While the callback sleeps, every other callback on that executor waits too; images queue up and are dropped.",
+    snip:{start:85,lines:["void CameraSync::on_image(Image::ConstSharedPtr img)","{","  buffer_.push(img);","  std::this_thread::sleep_for(20ms);","  flush();"],tok:"std::this_thread::sleep_for",hlLine:88}});
+  f("C001","warning","control","wb_control","wb_control/config/controllers.yaml",31,"Controller joint `gripper_joint` is not in any `<ros2_control>` block",{
+    help:"Add the joint to `wb_description/urdf/ros2_control.xacro`.",papers:[P.ctl],first:12,
+    why:"The controller manager refuses to activate a controller whose joint has no command interface; the gripper never moves.",
+    snip:{start:29,lines:["gripper_controller:","  ros__parameters:","    joint: gripper_joint","    allow_stalling: true"],tok:"gripper_joint",hlLine:31}});
+  f("P003","warning","params","wb_navigation","wb_navigation/config/nav2.yaml",142,"`inflation_radious` is not declared by plugin `inflation_layer`",{
+    help:"Did you mean `inflation_radius`?",papers:[P.canelas],first:8,
+    why:"The inflation layer keeps its 0.55 m default instead of your 0.35 m, so the robot refuses narrow aisles.",
+    snip:{start:140,lines:["      inflation_layer:","        plugin: \"nav2_costmap_2d::InflationLayer\"","        inflation_radious: 0.35","        cost_scaling_factor: 3.0"],tok:"inflation_radious",hlLine:142},
+    fix:{desc:"Rename `inflation_radious` to `inflation_radius`",del:"        inflation_radious: 0.35",add:"        inflation_radius: 0.35",trusted:true}});
+  f("A001","error","launch","wb_bringup","wb_bringup/launch/robot.launch.py",48,"`$(var robot_name)` is used but never declared",{
+    status:"new",first:23,help:"Add `DeclareLaunchArgument('robot_name', default_value='wb1')`.",papers:[P.rosdiscover],
+    why:"The launch fails at start with a substitution error the first time someone runs it without passing `robot_name`.",
+    snip:{start:46,lines:["    rsp = Node(package='robot_state_publisher', executable='robot_state_publisher',","        namespace=LaunchConfiguration('robot_name'),","        parameters=[{'robot_description': robot_description}])"],tok:"'robot_name'",hlLine:47}});
+  f("Q003","note","qos","wb_perception","wb_perception/config/camera.yaml",12,"`qos_overrides` for `/image_raw` is ignored: the publisher does not accept overrides",{
+    help:"Enable `QosOverridingOptions` in the publisher or drop the block.",papers:[P.qos],first:10,
+    why:"The YAML looks applied but changes nothing; depth stays at the code's value.",
+    snip:{start:10,lines:["    qos_overrides:","      /image_raw:","        publisher:","          depth: 2"],tok:"/image_raw",hlLine:11}});
+  f("A002","note","launch","wb_bringup","wb_bringup/launch/robot.launch.py",19,"Launch argument `use_rviz` is declared but never used",{
+    help:"Remove it or pass it to the RViz node's `condition`.",papers:[P.rosdiscover],first:2,
+    why:"`use_rviz:=false` has no effect, which surprises whoever passes it.",
+    snip:{start:18,lines:["    DeclareLaunchArgument('use_sim_time', default_value='false'),","    DeclareLaunchArgument('use_rviz', default_value='true'),"],tok:"'use_rviz'",hlLine:19}});
+  f("S002","note","simtime","wb_navigation","wb_navigation/launch/sim.launch.py",40,"`/camera_sync` runs beside the simulator without `use_sim_time`",{
+    help:"Pass `use_sim_time: True`.",node:"camera_sync",papers:[P.canelas],first:1,
+    why:"Its timestamps use wall time while everything else uses `/clock`, so tf lookups for its images fail with extrapolation errors.",
+    snip:{start:38,lines:["    sync = Node(package='wb_perception', executable='camera_sync',","        parameters=[sync_params])"],tok:"sync_params",hlLine:39}});
+  // fixed since last scan
+  f("P002","warning","params","wb_control","wb_control/config/arm.yaml",2,"`ros__parameter` should be `ros__parameters`",{status:"fixed",first:14,fixedIn:23,why:"",snip:null});
+  f("L001","error","packaging","wb_teleop","wb_teleop/launch/teleop.launch.py",12,"Executable `teleop_node` is not built by `wb_teleop`",{status:"fixed",first:16,fixedIn:23,why:"",snip:null});
+  f("U003","warning","urdf","wb_description","wb_description/urdf/base.xacro",77,"Mesh `package://wb_description/meshes/base.stl` does not exist",{status:"fixed",first:11,fixedIn:23,why:"",snip:null});
+  for(const x of F){x.uri=root+x.file;}
+
+  // history: 24 scans over 30 days
+  const scans=[];
+  const commits=["9f2c1ab","1e7d044","b3a9f60","77c2e19","c0de5a1","4f1b8d2","e9a07c3","58d2b6f","a1f9c40","3c7e2d8","d46b0a9","0ab8f31","f17c2e6","62e9d04","bb41f7a","7d3c9e2","2e8a5f1","c95d1b7","08f6e3a","e4b2a96","91c7d58","5a0e4c2","d8f31b0","3b6a9e7"];
+  for(let i=0;i<24;i++){
+    const live=F.filter(x=>x.first<=i && (x.fixedIn===undefined||x.fixedIn>i) && !(x.gap||[]).includes(i));
+    const c={error:0,warning:0,note:0}; live.forEach(x=>c[x.sev]++);
+    // older scans carried a few more findings that were fixed back then
+    const extra=Math.max(0,Math.round(9-i*0.45+((i*7)%5)-2));
+    c.warning+=extra; c.note+=Math.round(extra/3);
+    const health=Math.max(0,Math.min(100,Math.round(100-c.error*6-c.warning*1.6-c.note*0.4)));
+    const nw=F.filter(x=>x.first===i).length + (i%4===1?1:0);
+    const fx=F.filter(x=>x.fixedIn===i).length + (i>0?Math.max(0,Math.round(((i*5)%3)+(i<12?1:0))):0);
+    scans.push({i,ts:NOW-7300-(23-i)*1.3*DAY,commit:commits[i],ms:1800+((i*137)%900),...c,health,new:nw,fixed:fx,
+      fixable:live.filter(x=>x.fix).length+Math.round(extra/2)});
+  }
+  const graph={
+    nodes:[
+      {id:"joy_node",kind:"node",ns:"/teleop",col:0,row:0},
+      {id:"joy",kind:"topic",col:1,row:0},
+      {id:"teleop_twist_joy",kind:"node",ns:"/teleop",col:2,row:0},
+      {id:"cmd_vel_teleop",kind:"topic",label:"cmd_vel_teleop",col:3,row:0},
+      {id:"lidar_driver",kind:"node",ns:"/perception",col:0,row:1.4,nosrc:true},
+      {id:"scan",kind:"topic",col:1,row:1.4,state:"warn"},
+      {id:"slam_toolbox",kind:"node",ns:"/mapping",col:2,row:1.4,state:"warn"},
+      {id:"map",kind:"topic",col:3,row:1.4},
+      {id:"bt_navigator",kind:"node",ns:"/navigation",col:4,row:2.2},
+      {id:"controller_server",kind:"node",ns:"/navigation",col:4,row:1.1,state:"warn"},
+      {id:"cmd_vel_nav",kind:"topic",label:"cmd_vel_nav",col:5,row:1.1,state:"warn"},
+      {id:"twist_mux",kind:"node",ns:"/control",col:6,row:0.6},
+      {id:"cmd_vel",kind:"topic",col:7,row:0.6},
+      {id:"diff_drive_controller",kind:"node",ns:"/control",col:8,row:0.6},
+      {id:"odom",kind:"topic",col:7,row:2.2,state:"err"},
+      {id:"ekf_filter_node",kind:"node",ns:"/localization",col:8,row:2.2},
+      {id:"wb_localizer",kind:"node",ns:"/localization",col:6,row:2.9,state:"err"},
+      {id:"camera_driver",kind:"node",ns:"/perception",col:0,row:3.4},
+      {id:"image_raw",kind:"topic",col:1,row:3.4},
+      {id:"camera_sync",kind:"node",ns:"/perception",col:2,row:3.4,state:"warn"},
+      {id:"arm_bridge",kind:"node",ns:"/arm",col:4,row:3.6,state:"err"},
+      {id:"arm_goal",kind:"topic",label:"arm/goal",col:3,row:3.6},
+    ],
+    edges:[
+      ["joy_node","joy"],["joy","teleop_twist_joy"],["teleop_twist_joy","cmd_vel_teleop"],["cmd_vel_teleop","twist_mux"],
+      ["lidar_driver","scan"],["scan","slam_toolbox","qos"],["slam_toolbox","map"],["map","controller_server"],["map","bt_navigator"],
+      ["controller_server","cmd_vel_nav","remap"],["cmd_vel_nav","twist_mux","remap"],["twist_mux","cmd_vel"],["cmd_vel","diff_drive_controller"],
+      ["diff_drive_controller","odom"],["odom","ekf_filter_node"],["wb_localizer","odom","type"],["odom","bt_navigator"],
+      ["camera_driver","image_raw"],["image_raw","camera_sync"],["camera_sync","arm_goal"],["arm_goal","arm_bridge"],
+    ]};
+  const tf={
+    frames:[
+      {id:"map"},{id:"odom",parent:"map",by:"slam_toolbox"},{id:"base_link",parent:"odom",by:"ekf + diff_drive",bad:true},
+      {id:"base_footprint",parent:"base_link",by:"URDF"},{id:"lidar_mount",parent:"base_link",by:"URDF"},
+      {id:"laser_link",parent:"lidar_mount",by:"static_transform_publisher",bad:true},{id:"camera_link",parent:"base_link",by:"URDF"},
+      {id:"camera_optical",parent:"camera_link",ghost:true},{id:"arm_base",parent:"base_link",by:"URDF"},
+      {id:"arm_link1",parent:"arm_base",by:"URDF"},{id:"gripper",parent:"arm_link1",by:"URDF"},
+      {id:"wheel_left",parent:"base_link",by:"URDF"},{id:"wheel_right",parent:"base_link",by:"URDF"},
+    ],
+    extra:[{from:"base_link",to:"laser_link",label:"URDF",bad:true}]};
+  const blind=[
+    {kind:"Dynamic launch code",icon:"code",where:"wb_bringup/launch/fleet.launch.py:40",why:"Nodes are created inside an `OpaqueFunction` from a fleet list read at launch time; rosfix cannot know how many robots or which namespaces exist.",off:["T001 for /wb*/…","A003 for fleet nodes","P001 namespace matching"]},
+    {kind:"Plugin parameters",icon:"plug",where:"/controller_server · FollowPath",why:"The plugin `RegulatedPurePursuitController` declares its parameters at runtime and its package is not installed in this shell, so the declared names are unknown.",off:["P003 for FollowPath.*","P005 ranges for FollowPath.*"]},
+    {kind:"External package",icon:"pkg",where:"vendor_lidar",why:"Not in the workspace and not found under `AMENT_PREFIX_PATH`; its executables and QoS defaults are unknown.",off:["L001 for vendor_lidar","Q001 defaults of /lidar_driver (read from YAML only)"]},
+    {kind:"Environment variable",icon:"dollar",where:"$(env ROBOT_NS) in robot.launch.py:12",why:"Unset when rosfix ran, so the namespace of three nodes could not be resolved.",off:["T001 for 3 nodes","F003 frame prefixes"]},
+  ];
+  return {v:2,rosfix:"0.3.0-dev",sample:true,workspace:ws,distro:"jazzy",failOn:"warning",findings:F,scans,graph,tf,blind,
+    coverage:{nodes:[41,45],params:[318,342],pairs:[42,42]},packages:["wb_bringup","wb_control","wb_description","wb_navigation","wb_perception","wb_teleop"],
+    agents:["params","topics","qos","executor","tf","launch","packaging","control","nav2","simtime","urdf"]};
+})();
+const LAST=DATA.scans.length-1;
+const open=()=>DATA.findings.filter(f=>f.status!=="fixed");
+
+/* ------------------------------------------------------------------ state in URL hash */
+const VIEWS=[["overview","Overview"],["findings","Findings"],["graph","Launch graph"],["tf","TF tree"],["fixes","Fixes"],["blind","Blind spots"],["history","History"]];
+let S={};
+function readHash(){
+  const p=new URLSearchParams(location.hash.slice(1));
+  S={view:p.get("view")||"overview",tab:p.get("tab")||"new",sev:p.get("sev")||"",agent:p.get("agent")||"",pkg:p.get("pkg")||"",
+     rule:p.get("rule")||"",fix:p.get("fix")==="1",isnew:p.get("new")==="1",group:p.get("group")||"",open:p.get("open")||"",
+     period:p.get("period")||"30d",focus:p.get("focus")||"",only:p.get("only")==="1",cmp:p.get("cmp")||"",trusted:p.get("trusted")==="1",
+     sel:+(p.get("sel")||0),pal:p.get("palette")==="1",keys:p.get("keys")==="1",theme:p.get("theme")||"",preset:p.get("preset")||"",side:p.get("side")||"",exp:p.get("exp")||"P003"};
+}
+function writeHash(){
+  const d={view:"overview",tab:"new",period:"30d",sel:0,exp:"P003"};const p=new URLSearchParams();
+  for(const [k,v] of Object.entries({view:S.view,tab:S.tab,sev:S.sev,agent:S.agent,pkg:S.pkg,rule:S.rule,fix:S.fix?"1":"",new:S.isnew?"1":"",group:S.group,open:S.open,period:S.period,focus:S.focus,only:S.only?"1":"",cmp:S.cmp,trusted:S.trusted?"1":"",theme:S.theme,preset:S.preset,side:S.side,exp:S.exp}))
+    if(v!==""&&v!==undefined&&d[k]!==v) p.set(k,v);
+  history.replaceState(null,"","#"+p.toString());
+}
+function set(patch,opts={}){const prevView=S.view;Object.assign(S,patch);writeHash();render(prevView!==S.view||opts.enter);}
+
+/* ------------------------------------------------------------------ helpers */
+const ago=ts=>{const s=NOW-ts;if(s<3600)return Math.round(s/60)+" min ago";if(s<DAY)return Math.round(s/3600)+" h ago";return Math.round(s/DAY)+" d ago";};
+const fmtDate=ts=>new Date(ts*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const fmtTime=ts=>new Date(ts*1000).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"UTC"});
+const periodScans=()=>{const n={"7d":7,"30d":30,"90d":90,"all":1e9}[S.period];return DATA.scans.filter(s=>NOW-s.ts<=n*DAY+1);};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function spark(vals,color,i){
+  const w=200,h=34,mx=Math.max(...vals),mn=Math.min(...vals),r=mx-mn||1;
+  const pts=vals.map((v,k)=>[k/(vals.length-1)*w,h-3-(v-mn)/r*(h-8)]);
+  const d=pts.map((p,k)=>(k?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("");
+  const last=pts[pts.length-1];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="draw" style="--i:${i}" pathLength="1" d="${d}" fill="none" stroke="${color}" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle cx="${last[0]}" cy="${last[1]}" r="2.5" fill="${color}"/></svg>`;
+}
+function sevIcon(s){return `<span class="sev ${s}" title="${s}">${icon(s)}</span>`;}
+function statusPill(s){return `<span class="status st-${s}">${{new:"New",regressed:"Regressed",fixed:"Fixed",open:"Open"}[s]}</span>`;}
+function strip(f){
+  let h='<span class="strip" aria-label="seen in the last 14 scans">';
+  for(let i=LAST-13;i<=LAST;i++){const on=f.first<=i&&(f.fixedIn===undefined||f.fixedIn>i)&&!(f.gap||[]).includes(i);h+=`<i class="${on?"on":""} ${i===LAST?"last":""}"></i>`;}
+  return h+"</span>";
+}
+function fixCmd(f){return f.fix?`rosfix fix --write --rule ${f.rule} ${f.file}`:`rosfix explain ${f.rule}`;}
+function row(f,k){
+  return `<div class="row ${S.open===f.id?"sel":""} rise" style="--i:${k}" data-open="${f.id}" tabindex="0">
+    ${sevIcon(f.sev)}<span class="rule">${f.rule}</span><span class="msg">${md(f.msg)}</span>
+    <span class="loc">${esc(f.file)}:${f.line}</span>${strip(f)}<span class="ag">${f.agent}</span>
+    <span class="zap" title="${f.fix?"Verified fix available":""}">${f.fix?icon("zap"):""}</span>
+    <span class="acts">${f.fix?`<button class="iconbtn" data-copy="${esc(fixCmd(f))}" title="Copy fix command">${icon("copy")}</button>`:""}<button class="iconbtn" data-copy="${esc(f.file+":"+f.line)}" title="Copy file:line">${icon("code")}</button></span>
+  </div>`;
+}
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code class="mono">$1</code>');
+
+/* ------------------------------------------------------------------ shell */
+function renderShell(){
+  const theme=S.theme==="dark"?"dark":"light";
+  document.documentElement.dataset.theme=theme;
+  if(PRESETS[S.preset]&&S.preset!=="default")document.documentElement.dataset.preset=S.preset;else delete document.documentElement.dataset.preset;
+  document.getElementById("app").classList.toggle("collapsed",S.side==="min");
+  const counts={findings:open().length,fixes:open().filter(f=>f.fix).length,blind:DATA.blind.length};
+  document.getElementById("side").innerHTML=`
+    <div class="brand"><span class="logo">rf</span><span class="lbl">rosfix</span></div>
+    ${VIEWS.map(([id,l])=>`<button class="nav ${S.view===id?"on":""}" data-view="${id}" title="${l}">${icon(id==="overview"?"overview":id)}<span class="lbl">${l}</span>${counts[id]?`<span class="n">${counts[id]}</span>`:""}</button>`).join("")}
+    <div class="side-foot">
+      <button class="nav" data-keys="1" title="Keyboard shortcuts">${icon("keyboard")}<span class="lbl">Shortcuts</span><span class="n lbl">?</span></button>
+      <button class="nav" data-side="1" title="Collapse sidebar">${icon("panel")}<span class="lbl">Collapse</span></button>
+    </div>`;
+  const last=DATA.scans[LAST];
+  document.getElementById("top").innerHTML=`
+    <span class="ws">${DATA.workspace}</span><span class="chip">ROS 2 ${DATA.distro}</span>
+    <span class="chip">Last scan ${ago(last.ts)} · <span class="mono">${last.commit}</span></span>
+    ${DATA.sample?'<span class="chip sample" title="This prototype shows invented sample data">Sample data</span>':""}
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Period">${["7d","30d","90d","all"].map(p=>`<button class="${S.period===p?"on":""}" data-period="${p}">${p}</button>`).join("")}</div>
+    <button class="search" data-pal="1">${icon("search")}<span>Search rules, files, nodes</span><span class="spacer"></span><kbd>/</kbd></button>
+    <div class="presets" role="group" aria-label="Theme preset">${Object.entries(PRESETS).map(([k,p])=>`<button class="${(S.preset||"default")===k?"on":""}" data-pz="${k}" title="${p.name}"><i style="--a:${p.sw[0]};--b:${p.sw[1]}"></i></button>`).join("")}</div>
+    <button class="iconbtn" data-theme-toggle="1" title="Toggle theme">${icon(theme==="dark"?"sun":"moon")}</button>`;
+}
+const PRESETS={default:{name:"Default",sw:["#0d0d0d","#2b7fff"]},flexoki:{name:"Flexoki",sw:["#100f0f","#205ea6"]},tokyo:{name:"Tokyo Night",sw:["#1a1b26","#7aa2f7"]},catppuccin:{name:"Catppuccin",sw:["#4c4f69","#8839ef"]}};
+
+/* ------------------------------------------------------------------ overview */
+function vOverview(){
+  const sc=periodScans(), last=DATA.scans[LAST], prev=DATA.scans[LAST-1];
+  const nw=DATA.findings.filter(f=>f.status==="new"), rg=DATA.findings.filter(f=>f.status==="regressed"), fx=DATA.findings.filter(f=>f.status==="fixed");
+  const gateFail=[...nw,...rg].filter(f=>f.sev!=="note");
+  const ne=gateFail.filter(f=>f.sev==="error").length, nwn=gateFail.filter(f=>f.sev==="warning").length;
+  const fixable=open().filter(f=>f.fix).length;
+  const dl=(v,good)=>v===0?`<span class="delta flat">±0</span>`:`<span class="delta ${good(v)?"good":"bad"}">${v>0?"▲":"▼"}${Math.abs(v)}</span>`;
+  const k=[
+    {lab:"Health score",val:last.health,suf:"/100",d:dl(last.health-prev.health,v=>v>0),s:sc.map(s=>s.health),c:"var(--text)",go:{view:"history"}},
+    {lab:"New since last scan",val:nw.length+rg.length,d:`<span class="muted" style="font-size:12px">${nw.length} new · ${rg.length} regressed</span>`,s:sc.map(s=>s.new),c:"var(--info)",go:{view:"overview",tab:"new"}},
+    {lab:"Fixed since last scan",val:fx.length,d:dl(fx.length,v=>v>0),s:sc.map(s=>s.fixed),c:"var(--ok)",go:{tab:"fixed"}},
+    {lab:"Fixable now",val:fixable,d:`<span class="muted" style="font-size:12px">${open().filter(f=>f.fix&&f.fix.trusted).length} trusted</span>`,s:sc.map(s=>s.fixable),c:"var(--warn)",go:{view:"fixes"}},
+  ];
+  const tabs=[["new","New",nw.length],["regressed","Regressed",rg.length],["open","Still open",open().filter(f=>f.status==="open").length],["fixed","Fixed",fx.length]];
+  const list=DATA.findings.filter(f=>f.status===S.tab);
+  return `<div class="view">
+   <div class="gate ${gateFail.length?"":"pass"} rise" style="--i:0">
+     <span class="sev ${gateFail.length?"error":""}" style="color:${gateFail.length?"var(--err)":"var(--ok)"}">${icon(gateFail.length?"error":"shield")}</span>
+     <span><b>Quality gate ${gateFail.length?"failed":"passed"}</b> <span class="muted">·</span> ${ne?`${ne} new error${ne>1?"s":""} and `:""}${nwn} new warning${nwn===1?"":"s"} since last scan <span class="muted">(fail-on: ${DATA.failOn})</span></span>
+     <span class="act"><button class="btn" data-go='{"view":"findings","new":"1"}'>Review ${gateFail.length} findings ${icon("chev")}</button></span>
+   </div>
+   <div class="grid kpis">${k.map((x,i)=>`<button class="card kpi rise" style="--i:${i+1}" data-go='${JSON.stringify(x.go)}'>
+      <div class="lab">${x.lab}</div>
+      <div class="val"><span data-count="${x.val}">${x.val}</span>${x.suf?`<small>${x.suf}</small>`:""} ${x.d}</div>
+      ${spark(x.s,x.c,i+1)}</button>`).join("")}</div>
+   <div class="card rise" style="--i:5">
+     <div class="tabs" role="tablist">${tabs.map(([id,l,n])=>`<button class="tab ${S.tab===id?"on":""}" data-tab="${id}" role="tab">${l}<span class="n">${n}</span></button>`).join("")}
+       <span class="spacer"></span><button class="btn" style="margin:3px 6px 0 0" data-go='{"view":"findings"}'>All findings ${icon("chev")}</button></div>
+     <div class="rows">${list.length?list.map(row).join(""):emptyState("Nothing "+S.tab+" in this scan.")}</div>
+   </div>
+   <div class="grid ov2">
+     <div class="card rise" style="--i:6"><div class="card-h"><h2>Where the problems are</h2><span class="muted" style="font-size:12px">agent × package · open findings · click a cell</span></div>${heatmap()}</div>
+     <div class="grid" style="gap:16px">
+       <div class="card rise" style="--i:7"><div class="card-h"><h2>Health</h2><span class="muted" style="font-size:12px">one dot per scan · ${S.period}</span></div><div class="trend">${trend(sc)}</div></div>
+       <div class="card rise" style="--i:8"><div class="card-h"><h2>Recent scans</h2><span class="spacer"></span><button class="btn" data-go='{"view":"history"}'>History ${icon("chev")}</button></div>
+     <div class="tl">${DATA.scans.slice(-5).reverse().map((s,k)=>{const p=DATA.scans[s.i-1];const dd=p?(s.error+s.warning)-(p.error+p.warning):0;
+       return `<div class="tli"><span class="dot ${s.error?"e":"ok"}"></span><div><div class="t"><span class="mono">${s.commit}</span> · ${s.error} errors, ${s.warning} warnings, ${s.note} notes</div><div class="s">${fmtDate(s.ts)} ${fmtTime(s.ts)} · ${(s.ms/1000).toFixed(2)} s · health ${s.health}</div></div><span class="delta ${dd>0?"bad":dd<0?"good":"flat"}">${dd>0?"+":dd===0?"±":""}${dd}</span></div>`;}).join("")}</div></div>
+     </div>
+   </div>
+  </div>`;
+}
+function heatmap(){
+  const ag=DATA.agents.filter(a=>open().some(f=>f.agent===a)), pk=DATA.packages;
+  const short=p=>p.replace("wb_","");
+  let mx=1;const c={};for(const f of open()){const k=f.agent+"|"+f.pkg;c[k]=(c[k]||0)+1;mx=Math.max(mx,c[k]);}
+  return `<div class="heatwrap"><table class="heat" id="heat"><thead><tr><th></th>${pk.map((p,j)=>`<th data-c="${j}">${short(p)}</th>`).join("")}</tr></thead><tbody>
+   ${ag.map((a,i)=>`<tr class="rise" style="--i:${i+6}"><th data-r="${i}">${a}</th>${pk.map((p,j)=>{const n=c[a+"|"+p]||0;
+      const hasErr=open().some(f=>f.agent===a&&f.pkg===p&&f.sev==="error");const col=hasErr?"var(--err)":"var(--warn)";
+      return n?`<td data-r="${i}" data-c="${j}" data-tip="<b>${a}</b> in ${p}: ${n} finding${n>1?"s":""}" data-go='{"view":"findings","agent":"${a}","pkg":"${p}"}' style="background:color-mix(in srgb,${col} ${18+n/mx*50}%,transparent)">${n}</td>`:`<td class="z" data-r="${i}" data-c="${j}">0</td>`;}).join("")}</tr>`).join("")}
+  </tbody></table></div>`;
+}
+function trend(sc){
+  const W=560,H=190,pl=30,pr=10,pt=10,pb=24;
+  const xs=k=>pl+(sc.length<2?0:k/(sc.length-1))*(W-pl-pr), ys=v=>pt+(1-v/100)*(H-pt-pb);
+  const d=sc.map((s,k)=>(k?"L":"M")+xs(k).toFixed(1)+" "+ys(s.health).toFixed(1)).join("");
+  const area=d+`L${xs(sc.length-1)} ${H-pb}L${xs(0)} ${H-pb}Z`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+   ${[0,50,100].map(v=>`<line class="gridl" x1="${pl}" x2="${W-pr}" y1="${ys(v)}" y2="${ys(v)}"/><text class="axis" x="${pl-6}" y="${ys(v)+4}" text-anchor="end">${v}</text>`).join("")}
+   <path d="${area}" fill="var(--text)" opacity=".05"/>
+   <path class="line draw" style="--i:7" pathLength="1" d="${d}" fill="none" stroke="var(--text)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+   ${sc.map((s,k)=>`<circle cx="${xs(k)}" cy="${ys(s.health)}" r="3" fill="var(--bg)" stroke="${s.error?"var(--err)":"var(--ok)"}" stroke-width="1.5" data-tip="<b>${s.commit}</b> · ${fmtDate(s.ts)}<br>health ${s.health} · ${s.error} E · ${s.warning} W · ${s.note} N"/>`).join("")}
+   ${[0,Math.floor((sc.length-1)/2),sc.length-1].map(k=>sc[k]?`<text class="axis" x="${xs(k)}" y="${H-6}" text-anchor="middle">${fmtDate(sc[k].ts)}</text>`:"").join("")}
+  </svg>`;
+}
+function emptyState(txt){
+  return `<div class="empty"><svg width="80" height="64" viewBox="0 0 80 64" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round">
+    <rect x="18" y="48" width="44" height="10" rx="3"/><circle cx="26" cy="60" r="2.5"/><circle cx="54" cy="60" r="2.5"/>
+    <g class="arm"><path d="M40 48V30l14-10"/><circle cx="40" cy="30" r="2.5"/><path d="M54 20l5-3M54 20l3 5"/></g></svg>${esc(txt)}</div>`;
+}
+
+/* ------------------------------------------------------------------ findings */
+function filtered(){
+  return open().filter(f=>(!S.sev||f.sev===S.sev)&&(!S.agent||f.agent===S.agent)&&(!S.pkg||f.pkg===S.pkg)&&(!S.rule||f.rule===S.rule)&&(!S.fix||f.fix)&&(!S.isnew||f.status==="new"||f.status==="regressed"))
+    .sort((a,b)=>({error:0,warning:1,note:2}[a.sev]-{error:0,warning:1,note:2}[b.sev])||a.rule.localeCompare(b.rule));
+}
+function vFindings(){
+  const L=filtered();
+  const chips=[S.sev&&["sev","Severity: "+S.sev],S.agent&&["agent","Agent: "+S.agent],S.pkg&&["pkg","Package: "+S.pkg],S.rule&&["rule","Rule: "+S.rule],S.fix&&["fix","Has fix"],S.isnew&&["new","New or regressed"]].filter(Boolean);
+  const opt=(arr,cur,name)=>`<select class="sel-in" data-f="${name}" aria-label="${name}"><option value="">${name==="group"?"No grouping":"Any "+name}</option>${arr.map(a=>`<option ${a===cur?"selected":""} value="${a}">${name==="group"?"Group by "+a:a}</option>`).join("")}</select>`;
+  let body="";
+  if(!L.length) body=emptyState(S.agent==="qos"&&S.pkg?`No qos findings in ${S.pkg}: ${DATA.coverage.pairs[0]} publisher/subscriber pairs checked.`:"No findings match these filters.");
+  else if(S.group){
+    const key=S.group==="rule"?"rule":S.group==="file"?"file":"agent";const g={};L.forEach(f=>(g[f[key]]=g[f[key]]||[]).push(f));
+    body=Object.entries(g).map(([k,fs],gi)=>`<div class="grouph open rise" style="--i:${gi}" data-grp="${gi}">${icon("chev")}<b>${esc(k)}</b><span>${fs.length} finding${fs.length>1?"s":""}</span>${fs.some(f=>f.fix)?`<span class="zap">${icon("zap")}</span>`:""}</div><div class="collapse" id="g${gi}"><div>${fs.map(row).join("")}</div></div>`).join("");
+  } else body=L.map(row).join("");
+  const nfix=L.filter(f=>f.fix).length;
+  return `<div class="view">
+   <div class="head"><h1>Findings</h1><span class="muted">${L.length} of ${open().length} open</span></div>
+   <div class="fbar">
+     <div class="seg" role="group" aria-label="Severity">${[["","All"],["error","Errors"],["warning","Warnings"],["note","Notes"]].map(([v,l])=>`<button class="${S.sev===v?"on":""}" data-sev="${v}">${l}</button>`).join("")}</div>
+     ${opt(DATA.agents,S.agent,"agent")}${opt(DATA.packages,S.pkg,"pkg")}
+     <button class="toggle ${S.fix?"on":""}" data-tog="fix">${icon("zap")} Has fix</button>
+     <button class="toggle ${S.isnew?"on":""}" data-tog="isnew">New</button>
+     ${opt(["rule","file","agent"],S.group,"group")}
+     <span class="bulk">${nfix?`<button class="btn" data-copy="${esc(`rosfix fix --write ${[...new Set(L.filter(f=>f.fix).map(f=>"--rule "+f.rule))].join(" ")}`)}">${icon("copy")} Copy fix command for ${nfix}</button>`:""}</span>
+   </div>
+   <div class="chips">${chips.map(([k,l])=>`<span class="fchip">${esc(l)}<button data-clear="${k}" aria-label="Remove filter">${icon("x")}</button></span>`).join("")}</div>
+   <div class="card"><div class="rows">${body}</div></div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ drawer */
+function hl(line,tok,lang){
+  let h=esc(line);
+  if(/\.ya?ml$/.test(lang)) h=h.replace(/^(\s*)([\w.\/-]+)(:)/,'$1<span class="k-key">$2</span>$3').replace(/(: )(\d+(\.\d+)?|true|false)(\s*)$/,'$1<span class="k-num">$2</span>$4').replace(/(&quot;[^&]*&quot;)/g,'<span class="k-str">$1</span>');
+  else if(/\.py$/.test(lang)) h=h.replace(/('[^']*')/g,'<span class="k-str">$1</span>').replace(/\b(def|return|import|from|True|False)\b/g,'<span class="k-kw">$1</span>');
+  else if(/\.(cpp|hpp)$/.test(lang)) h=h.replace(/\b(void|auto|const|return|std)\b/g,'<span class="k-kw">$1</span>').replace(/(&quot;[^&]*&quot;)/g,'<span class="k-str">$1</span>');
+  else if(/\.(xml|xacro)$/.test(lang)) h=h.replace(/(&quot;[^&]*&quot;)/g,'<span class="k-str">$1</span>');
+  if(tok){const t=esc(tok);const i=h.indexOf(t);if(i>=0)h=h.slice(0,i)+'<span class="tok">'+t+"</span>"+h.slice(i+t.length);}
+  return h;
+}
+function renderDrawer(){
+  const d=document.getElementById("drawer");const f=DATA.findings.find(x=>x.id===S.open);
+  d.classList.toggle("open",!!f);if(!f){d.setAttribute("aria-hidden","true");return;}d.removeAttribute("aria-hidden");
+  const sn=f.snip;let code="";
+  if(sn){const hlLine=sn.hlLine||f.line;code=`<div class="code">${sn.lines.map((l,k)=>{const n=sn.start+k;return `<div class="ln ${n===hlLine?"hl":""}"><span>${n}</span><span>${n===hlLine?hl(l,sn.tok,f.file):hl(l,"",f.file)}</span></div>`;}).join("")}</div>`;}
+  let fix="";
+  if(f.fix){fix=`<div class="sect"><h4>Fix</h4><div class="code wipe">${f.fix.del?`<div class="ln del"><span>−</span><span>${esc(f.fix.del)}</span></div>`:""}<div class="ln add"><span>+</span><span>${esc(f.fix.add)}</span></div></div>
+    <div class="badges"><span class="badge v">${icon("shield")} Verified against the whole workspace</span>${f.fix.trusted?`<span class="badge t">${icon("star")} Trusted: you kept this fix 3+ times</span>`:""}</div></div>`;}
+  const same=open().filter(x=>x.rule===f.rule&&x.id!==f.id);
+  const rel=[...same.map(x=>`<div class="rel" data-open="${x.id}">${sevIcon(x.sev)}<span class="mono">${esc(x.file)}:${x.line}</span></div>`),
+    ...(f.node?[`<div class="rel" data-go='{"view":"graph","focus":"${f.node}","open":""}'>${icon("graph")}<span>View <span class="mono">/${f.node}</span> in the launch graph</span><span class="spacer"></span>${icon("chev")}</div>`]:[]),
+    ...(f.tfEdge?[`<div class="rel" data-go='{"view":"tf","open":""}'>${icon("tf")}<span>View in the TF tree</span><span class="spacer"></span>${icon("chev")}</div>`]:[])];
+  d.innerHTML=`<div class="dh"><div class="top1">${sevIcon(f.sev)}<span class="mono" style="font-weight:600">${f.rule}</span><span class="muted">· ${f.agent}</span>${statusPill(f.status)}<span class="spacer"></span><button class="iconbtn" data-close="1" aria-label="Close">${icon("x")}</button></div>
+     <h3>${md(f.msg)}</h3><div class="mono muted" style="margin-top:6px">${esc(f.file)}:${f.line}</div></div>
+   <div class="db">
+     ${code?`<div class="sect"><h4>Code</h4>${code}</div>`:""}
+     ${f.help?`<div class="sect"><h4>Suggestion</h4><div>${md(f.help)}</div></div>`:""}
+     ${fix}
+     ${f.why?`<div class="sect"><h4>Why it matters</h4><div style="color:var(--text)">${md(f.why)}</div></div>`:""}
+     ${f.papers?`<div class="sect"><h4>Research on this class of bug · rosfix explain ${f.rule}</h4>${f.papers.map(p=>`<a class="paper" href="https://doi.org/${p[1]}" target="_blank" rel="noopener">${esc(p[0])}<span class="doi">doi:${p[1]}</span></a>`).join("")}</div>`:""}
+     ${rel.length?`<div class="sect"><h4>Related</h4>${rel.join("")}</div>`:""}
+   </div>
+   <div class="dacts">${f.fix?`<button class="btn primary" data-copy="${esc(fixCmd(f))}">${icon("copy")} Copy fix command <kbd style="margin-left:4px">c</kbd></button>`:""}
+     <button class="btn" data-copy="${esc(f.file+":"+f.line)}">${icon("code")} Copy file:line</button>
+     <a class="btn" href="vscode://file${esc(f.uri)}:${f.line}" style="text-decoration:none;color:inherit">${icon("ext")} Open in VS Code</a></div>`;
+}
+
+/* ------------------------------------------------------------------ launch graph */
+let VB=null;
+function glayout(){
+  const N={};for(const n of DATA.graph.nodes){const x=90+n.col*158,y=110+n.row*104;const w=n.kind==="topic"?Math.max(64,(n.label||n.id).length*7.4+26):36;N[n.id]={...n,x,y,w};}
+  return N;
+}
+function vGraph(){
+  const N=glayout();
+  const bad=new Set();DATA.graph.edges.forEach(e=>{if(e[2]){bad.add(e[0]);bad.add(e[1]);}});Object.values(N).forEach(n=>{if(n.state||n.nosrc)bad.add(n.id);});
+  const shown=n=>!S.only||bad.has(n);
+  const edges=DATA.graph.edges.filter(e=>shown(e[0])&&shown(e[1])).map(([a,b,s])=>{const A=N[a],B=N[b];const x1=A.x+(A.kind==="topic"?A.w/2:18),x2=B.x-(B.kind==="topic"?B.w/2:18);const mx=(x1+x2)/2;
+    return `<path class="edge ${s||""}" data-a="${a}" data-b="${b}" d="M${x1} ${A.y}C${mx} ${A.y} ${mx} ${B.y} ${x2} ${B.y}" marker-end="url(#ar${s?"-"+s:""})"/>`;}).join("");
+  const nodes=Object.values(N).filter(n=>shown(n.id)).map(n=>{
+    const cls=`gnode ${n.state||""} ${n.nosrc?"nosrc":""}`;const fs=open().filter(f=>f.node===n.id);
+    const nb=fs.length?`<circle cx="${n.kind==="topic"?n.w/2-2:14}" cy="-14" r="8" fill="${fs.some(f=>f.sev==="error")?"var(--err)":"var(--warn)"}"/><text class="badge-n" x="${n.kind==="topic"?n.w/2-2:14}" y="-10.5" text-anchor="middle">${fs.length}</text>`:"";
+    const tip=n.kind==="topic"?`<b>/${n.label||n.id}</b> topic`:`<b>${n.ns}/${n.id}</b>${n.nosrc?"<br>launched, source not found":""}${fs.length?"<br>"+fs.length+" finding(s) · click to open":""}`;
+    return n.kind==="topic"
+      ?`<g class="${cls}" data-n="${n.id}" transform="translate(${n.x} ${n.y})" data-tip="${esc(tip)}"><rect class="b" x="${-n.w/2}" y="-13" width="${n.w}" height="26" rx="13"/><text text-anchor="middle" y="4">/${n.label||n.id}</text>${nb}</g>`
+      :`<g class="${cls}" data-n="${n.id}" transform="translate(${n.x} ${n.y})" data-tip="${esc(tip)}"><circle class="b" r="18"/><text class="ns" text-anchor="middle" y="36">${n.ns}</text><text text-anchor="middle" y="50">${n.id}</text>${nb}<circle class="ring" r="20"/></g>`;
+  }).join("");
+  const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="${c}"/></marker>`;
+  const inner=`<defs>${mk("ar","var(--border-2)")}${mk("ar-qos","var(--warn)")}${mk("ar-remap","var(--warn)")}${mk("ar-type","var(--err)")}</defs>${edges}${nodes}`;
+  const stats=`${Object.values(N).filter(n=>n.kind==="node").length} nodes · ${Object.values(N).filter(n=>n.kind==="topic").length} topics · ${DATA.graph.edges.filter(e=>e[2]).length} broken links`;
+  return `<div class="view full"><div class="gwrap" id="gwrap">
+    <div class="gtools"><h1 style="font-size:16px;margin-right:8px">Launch graph</h1>
+      <div class="legend"><span><svg viewBox="0 0 22 8"><path d="M0 4h22" stroke="var(--border-2)" stroke-width="2"/></svg>ok</span>
+        <span><svg viewBox="0 0 22 8"><path d="M0 4h22" stroke="var(--warn)" stroke-width="2"/></svg>QoS mismatch</span>
+        <span><svg viewBox="0 0 22 8"><path d="M0 4h22" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 3"/></svg>remap matches nothing</span>
+        <span><svg viewBox="0 0 22 8"><path d="M0 4h22" stroke="var(--err)" stroke-width="2"/></svg>type conflict</span>
+        <span><svg viewBox="0 0 22 8"><circle cx="11" cy="4" r="3.2" fill="none" stroke="var(--muted)" stroke-dasharray="2 1.5"/></svg>no source</span></div>
+      <span class="spacer"></span>
+      <button class="toggle ${S.only?"on":""}" data-tog="only">Only problems</button>
+      <button class="btn" data-fit="1">${icon("fit")} Fit</button></div>
+    <svg id="gsvg" role="img" aria-label="Launch graph">${inner}</svg>
+    <div class="ginfo">${stats} · drag to pan, scroll to zoom</div>
+    <div class="mini" id="mini"><svg id="minisvg">${inner.replace(/<circle class="ring"[^>]*\/>/g,"")}<rect class="vp" id="vp"/></svg></div>
+  </div></div>`;
+}
+function bounds(){const N=Object.values(glayout());const xs=N.map(n=>n.x),ys=N.map(n=>n.y);return {x:Math.min(...xs)-110,y:Math.min(...ys)-90,w:Math.max(...xs)-Math.min(...xs)+220,h:Math.max(...ys)-Math.min(...ys)+170};}
+function setVB(v){VB=v;const g=document.getElementById("gsvg");if(!g)return;g.setAttribute("viewBox",`${v.x} ${v.y} ${v.w} ${v.h}`);const r=document.getElementById("vp");if(r){r.setAttribute("x",v.x);r.setAttribute("y",v.y);r.setAttribute("width",v.w);r.setAttribute("height",v.h);}}
+function tweenVB(to,ms=500){if(reduce||!VB){setVB(to);return;}const from={...VB},t0=performance.now();const e=t=>1-Math.pow(1-t,4);
+  const step=now=>{const t=Math.min(1,(now-t0)/ms),k=e(t);setVB({x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k,w:from.w+(to.w-from.w)*k,h:from.h+(to.h-from.h)*k});if(t<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+function fitVB(){const g=document.getElementById("gsvg"),b=bounds(),r=g.clientWidth/g.clientHeight;let w=b.w,h=b.h;if(w/h<r)w=h*r;else h=w/r;return {x:b.x+(b.w-w)/2,y:b.y+(b.h-h)/2-30,w,h};}
+function wireGraph(){
+  const g=document.getElementById("gsvg");if(!g)return;
+  const ms=document.getElementById("minisvg"),b=bounds();ms.setAttribute("viewBox",`${b.x} ${b.y} ${b.w} ${b.h}`);
+  const fit=fitVB();setVB(fit);
+  if(S.focus){const N=glayout()[S.focus];if(N){const to={w:fit.w/1.7,h:fit.h/1.7};to.x=N.x-to.w/2;to.y=N.y-to.h/2;setTimeout(()=>{tweenVB(to);setTimeout(()=>{const ring=g.querySelector(`[data-n="${S.focus}"] .ring`);ring&&ring.classList.add("go");hover(S.focus);},420);},60);}}
+  let drag=null;
+  g.addEventListener("pointerdown",e=>{if(e.target.closest(".gnode"))return;drag={x:e.clientX,y:e.clientY,vb:{...VB}};g.classList.add("dragging");g.setPointerCapture(e.pointerId);});
+  g.addEventListener("pointermove",e=>{if(!drag)return;const s=VB.w/g.clientWidth;setVB({...drag.vb,x:drag.vb.x-(e.clientX-drag.x)*s,y:drag.vb.y-(e.clientY-drag.y)*s});});
+  g.addEventListener("pointerup",()=>{drag=null;g.classList.remove("dragging");});
+  g.addEventListener("wheel",e=>{e.preventDefault();const k=e.deltaY>0?1.12:1/1.12,rc=g.getBoundingClientRect();const px=VB.x+(e.clientX-rc.left)/rc.width*VB.w,py=VB.y+(e.clientY-rc.top)/rc.height*VB.h;
+    setVB({x:px-(px-VB.x)*k,y:py-(py-VB.y)*k,w:VB.w*k,h:VB.h*k});},{passive:false});
+  g.addEventListener("mouseover",e=>{const n=e.target.closest(".gnode");if(n)hover(n.dataset.n);});
+  g.addEventListener("mouseout",e=>{const n=e.target.closest(".gnode");if(n&&!n.contains(e.relatedTarget))hover(null);});
+  g.addEventListener("click",e=>{const n=e.target.closest(".gnode");if(!n)return;const f=open().find(x=>x.node===n.dataset.n);if(f)set({open:f.id});});
+  document.getElementById("mini").addEventListener("click",e=>{const rc=e.currentTarget.getBoundingClientRect();const px=b.x+(e.clientX-rc.left)/rc.width*b.w,py=b.y+(e.clientY-rc.top)/rc.height*b.h;tweenVB({...VB,x:px-VB.w/2,y:py-VB.h/2},350);});
+}
+function hover(id){
+  const g=document.getElementById("gsvg");if(!g)return;g.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"));
+  if(!id){g.classList.remove("dim");return;}
+  g.classList.add("dim");const nb=new Set([id]);
+  g.querySelectorAll(".edge").forEach(e=>{if(e.dataset.a===id||e.dataset.b===id){e.classList.add("hl");nb.add(e.dataset.a);nb.add(e.dataset.b);}});
+  nb.forEach(n=>{const el=g.querySelector(`.gnode[data-n="${n}"]`);el&&el.classList.add("hl");});
+}
+
+/* ------------------------------------------------------------------ tf tree */
+function vTF(){
+  const fr=DATA.tf.frames,kids={};fr.forEach(f=>{if(f.parent)(kids[f.parent]=kids[f.parent]||[]).push(f.id);});
+  const pos={};let leaf=0;const W=132,DX=150,DY=96;
+  const place=(id,d)=>{const k=kids[id]||[];if(!k.length){pos[id]={x:leaf++*DX,y:d*DY};return;}k.forEach(c=>place(c,d+1));const xs=k.map(c=>pos[c].x);pos[id]={x:(Math.min(...xs)+Math.max(...xs))/2,y:d*DY};};
+  place("map",0);
+  const byId=Object.fromEntries(fr.map(f=>[f.id,f]));
+  const mx=Math.max(...Object.values(pos).map(p=>p.x))+W, my=Math.max(...Object.values(pos).map(p=>p.y))+60;
+  const ed=fr.filter(f=>f.parent).map(f=>{const a=pos[f.parent],b=pos[f.id];const bad=f.id==="base_link"||f.id==="laser_link";
+    return `<path class="tfedge ${bad?"bad":""} ${f.ghost?"dash":""}" d="M${a.x} ${a.y+16}C${a.x} ${a.y+50} ${b.x} ${b.y-50} ${b.x} ${b.y-16}"/>${f.id==="base_link"?`<text class="tfnote" x="${(a.x+b.x)/2+10}" y="${(a.y+b.y)/2+4}">2 publishers: ekf_filter_node, diff_drive_controller · F005</text>`:""}`;}).join("")
+   +DATA.tf.extra.map(x=>{const a=pos[x.from],b=pos[x.to];return `<path class="tfedge bad" d="M${a.x+8} ${a.y+16}C${a.x+8} ${a.y+90} ${b.x+40} ${b.y-90} ${b.x+40} ${b.y-16}"/><text class="tfnote" x="${b.x+48}" y="${b.y-34}">second parent: base_link (URDF) · F001</text>`;}).join("");
+  const nd=fr.map(f=>{const p=pos[f.id];const bad=f.bad;return `<g class="tfnode ${bad?"bad":""} ${f.ghost?"ghost":""}" transform="translate(${p.x} ${p.y})" data-tip="${esc(`<b>${f.id}</b>${f.parent?"<br>parent: "+f.parent:""}${f.by?"<br>published by "+f.by:""}${f.ghost?"<br>used in lookupTransform, never published":""}`)}"><rect x="${-W/2}" y="-16" width="${W}" height="32" rx="6"/><text text-anchor="middle" y="4">${f.id}</text></g>`;}).join("");
+  return `<div class="view">
+   <div class="head"><h1>TF tree</h1><span class="muted">${fr.length} frames · 2 problems · from URDF, static publishers and launch files</span></div>
+   <div class="card" style="padding:20px;overflow:auto">
+    <div class="legend" style="display:inline-flex;margin-bottom:8px"><span><svg viewBox="0 0 22 8"><path d="M0 4h22" stroke="var(--err)" stroke-width="2"/></svg>conflict</span><span><svg viewBox="0 0 22 8"><rect x="2" y="0.5" width="18" height="7" rx="2" fill="none" stroke="var(--muted)" stroke-dasharray="3 2"/></svg>referenced, never published</span></div>
+    <svg viewBox="${-W/2-10} -30 ${mx+20} ${my+20}" style="width:100%;min-width:900px;height:${my+60}px">${ed}${nd}</svg></div>
+   <div class="card" style="margin-top:16px"><div class="card-h"><h2>TF findings</h2></div><div class="rows">${open().filter(f=>f.agent==="tf").map(row).join("")}</div></div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ fixes */
+function vFixes(){
+  const L=open().filter(f=>f.fix&&(!S.trusted||f.fix.trusted));const g={};L.forEach(f=>(g[f.rule]=g[f.rule]||[]).push(f));
+  const all=open().filter(f=>f.fix);
+  return `<div class="view">
+   <div class="head"><h1>Fixes</h1><span class="muted">${all.length} verified fixes · ${all.filter(f=>f.fix.trusted).length} trusted</span><span class="spacer"></span>
+     <button class="toggle ${S.trusted?"on":""}" data-tog="trusted">${icon("star")} Trusted only</button>
+     <button class="btn primary" data-copy="rosfix fix --write ${S.trusted?"--trusted":""}">${icon("copy")} Copy: apply all ${S.trusted?"trusted ":""}fixes</button></div>
+   ${Object.entries(g).map(([r,fs],gi)=>{const ex=S.exp===r;const tr=fs.every(f=>f.fix.trusted);return `<div class="card fixg rise" style="--i:${gi}">
+     <div class="card-h" data-exp="${r}">${icon("chev",ex?"rot":"")}<span class="mono" style="font-weight:600">${r}</span><span>${fs.length} fix${fs.length>1?"es":""}</span><span class="badge v">${icon("shield")} all verified</span>${tr?`<span class="badge t">${icon("star")} trusted</span>`:""}
+       <span class="spacer"></span><button class="btn" data-copy="rosfix fix --write --rule ${r}">${icon("copy")} rosfix fix --write --rule ${r}</button></div>
+     <div class="collapse ${ex?"":"shut"}"><div>${fs.map(f=>`<div class="fixitem"><div class="loc">${sevIcon(f.sev)}<span>${esc(f.file)}:${f.line}</span><span class="muted" style="font-family:var(--sans)">· ${md(f.fix.desc)}</span></div>
+       <div class="code ${ex?"wipe":""}">${f.fix.del?`<div class="ln del"><span>−</span><span>${esc(f.fix.del)}</span></div>`:""}<div class="ln add"><span>+</span><span>${esc(f.fix.add)}</span></div></div></div>`).join("")}</div></div></div>`;}).join("")}
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ blind spots */
+function vBlind(){
+  const c=DATA.coverage;const pct=a=>Math.round(a[0]/a[1]*100);
+  return `<div class="view">
+   <div class="head"><h1>Blind spots</h1><span class="muted">What rosfix could not resolve, and the checks it turned off instead of guessing</span></div>
+   <div class="cov">${[["Launched nodes resolved",c.nodes],["Parameters matched to a declaration",c.params],["Publisher/subscriber pairs checked",c.pairs]].map(([l,a],k)=>`<div class="card rise" style="--i:${k}"><div class="muted" style="font-size:12px">${l}</div><div style="font:600 22px var(--sans);margin-top:4px">${a[0]} <span class="muted" style="font-size:14px;font-weight:500">of ${a[1]} · ${pct(a)}%</span></div><div class="bar"><i style="width:${pct(a)}%"></i></div></div>`).join("")}</div>
+   <div class="card">${DATA.blind.map((b,k)=>`<div class="blind rise" style="--i:${k+3}"><span class="ic">${icon(b.icon)}</span><div><div><b style="font-weight:600">${b.kind}</b> <span class="mono muted">· ${esc(b.where)}</span></div><div class="why">${md(b.why)}</div><div class="off"><span style="border:0;padding-left:0;font-family:var(--sans)">Turned off:</span>${b.off.map(o=>`<span>${esc(o)}</span>`).join("")}</div></div></div>`).join("")}</div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ history */
+function vHistory(){
+  const sc=periodScans().slice().reverse();const [a,b]=(S.cmp||`${LAST-3},${LAST}`).split(",").map(Number);
+  const A=DATA.scans[Math.min(a,b)],B=DATA.scans[Math.max(a,b)];
+  const intro=DATA.findings.filter(f=>f.first>A.i&&f.first<=B.i), gone=DATA.findings.filter(f=>f.fixedIn>A.i&&f.fixedIn<=B.i);
+  const dd=(x,y,inv)=>{const d=y-x;return d===0?'<span class="delta flat">±0</span>':`<span class="delta ${(d>0)!==!!inv?"bad":"good"}">${d>0?"+":""}${d}</span>`;};
+  return `<div class="view">
+   <div class="head"><h1>History</h1><span class="muted">${DATA.scans.length} scans · pick two to compare</span></div>
+   <div class="cmp">
+    <div class="card rise" style="--i:0;padding:14px 16px"><div class="muted" style="font-size:12px">Comparing <span class="mono">${A.commit}</span> (${fmtDate(A.ts)}) → <span class="mono">${B.commit}</span> (${fmtDate(B.ts)})</div>
+     <div style="display:flex;gap:22px;margin-top:10px;font-size:13px"><span>Errors ${B.error} ${dd(A.error,B.error)}</span><span>Warnings ${B.warning} ${dd(A.warning,B.warning)}</span><span>Notes ${B.note} ${dd(A.note,B.note)}</span><span>Health ${B.health} ${dd(A.health,B.health,true)}</span></div></div>
+    <div class="card rise" style="--i:1;padding:14px 16px;font-size:13px"><div class="muted" style="font-size:12px;margin-bottom:6px">Introduced ${intro.length} · Resolved ${gone.length}</div>
+     ${intro.slice(0,3).map(f=>`<div class="rel" data-open="${f.id}"><span style="color:var(--err);font-family:var(--mono)">+</span>${sevIcon(f.sev)}<span class="mono">${f.rule}</span><span class="muted" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(f.file)}</span></div>`).join("")}
+     ${gone.slice(0,2).map(f=>`<div class="rel"><span style="color:var(--ok);font-family:var(--mono)">−</span>${sevIcon(f.sev)}<span class="mono">${f.rule}</span><span class="muted">${esc(f.file)}</span></div>`).join("")}</div>
+   </div>
+   <div class="card rise" style="--i:2"><table class="hist"><thead><tr><th style="width:56px">Compare</th><th>Commit</th><th>When</th><th>Duration</th><th>Errors</th><th>Warnings</th><th>Notes</th><th>Health</th><th>Change</th></tr></thead><tbody>
+    ${sc.map(s=>{const p=DATA.scans[s.i-1];const d=p?(s.error+s.warning+s.note)-(p.error+p.warning+p.note):0;const on=s.i===A.i||s.i===B.i;
+      return `<tr class="${on?"pick":""}" data-cmp="${s.i}"><td><span class="radio ${on?"on":""}"></span></td><td class="mono">${s.commit}</td><td>${fmtDate(s.ts)} <span class="muted">${fmtTime(s.ts)}</span></td><td class="mono">${(s.ms/1000).toFixed(2)} s</td><td>${s.error}</td><td>${s.warning}</td><td>${s.note}</td><td>${s.health}</td><td><span class="delta ${d>0?"bad":d<0?"good":"flat"}">${d>0?"+":d===0?"±":""}${d}</span></td></tr>`;}).join("")}
+   </tbody></table></div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ palette + keys */
+let palSel=0;
+function palItems(q){
+  q=q.toLowerCase();const it=[];
+  VIEWS.forEach(([id,l])=>it.push({g:"Go to",t:l,k:({overview:"g o",findings:"g f",graph:"g l",tf:"g t"}[id]||""),go:{view:id,open:""}}));
+  [...new Set(open().map(f=>f.rule))].forEach(r=>{const n=open().filter(f=>f.rule===r).length;it.push({g:"Rules",t:r+" · "+n+" finding"+(n>1?"s":""),go:{view:"findings",rule:r}});});
+  open().forEach(f=>it.push({g:"Files",t:f.file+":"+f.line,go:{open:f.id}}));
+  DATA.graph.nodes.filter(n=>n.kind==="node").forEach(n=>it.push({g:"Nodes",t:(n.ns||"")+"/"+n.id,go:{view:"graph",focus:n.id,open:""}}));
+  return it.filter(x=>!q||x.t.toLowerCase().includes(q)).slice(0,40);
+}
+function renderPalette(){
+  const o=document.getElementById("palette");o.classList.toggle("on",S.pal);if(!S.pal){o.innerHTML="";return;}
+  if(!o.innerHTML){o.innerHTML=`<div class="pal" role="dialog" aria-label="Command palette"><input id="palin" placeholder="Jump to a view, rule, file or node…" autocomplete="off"><div class="items" id="palitems"></div></div>`;
+    const inp=document.getElementById("palin");inp.addEventListener("input",()=>{palSel=0;fillPal();});setTimeout(()=>inp.focus(),10);}
+  fillPal();
+}
+function fillPal(){
+  const q=(document.getElementById("palin")||{}).value||(window.__palq||"");const L=palItems(q);let g="",h="";
+  L.forEach((x,k)=>{if(x.g!==g){g=x.g;h+=`<div class="grp">${g}</div>`;}h+=`<div class="it ${k===palSel?"on":""}" data-pi="${k}">${icon(x.g==="Rules"?"findings":x.g==="Files"?"code":x.g==="Nodes"?"graph":"chev")}<span class="${x.g==="Go to"?"":"mono"}">${esc(x.t)}</span>${x.k?`<span class="k"><kbd>${x.k}</kbd></span>`:""}</div>`;});
+  document.getElementById("palitems").innerHTML=h||'<div class="empty">No match</div>';window.__pal=L;
+}
+function renderKeys(){
+  const o=document.getElementById("keys");o.classList.toggle("on",S.keys);
+  o.innerHTML=S.keys?`<div class="sheet"><h2>Keyboard shortcuts</h2><dl>${[["/  or  Ctrl K","Command palette"],["j  /  k","Next / previous finding"],["Enter  /  Esc","Open / close details"],["c","Copy the fix command"],["g o · g f · g l · g t","Overview · Findings · Launch graph · TF tree"],["1  2  3  4","Errors · Warnings · Notes · All"],["?","This sheet"]].map(([a,b])=>`<dt><kbd>${a}</kbd></dt><dd>${b}</dd>`).join("")}</dl></div>`:"";
+}
+
+/* ------------------------------------------------------------------ render */
+function render(enter){
+  renderShell();
+  const m=document.getElementById("main");
+  const html={overview:vOverview,findings:vFindings,graph:vGraph,tf:vTF,fixes:vFixes,blind:vBlind,history:vHistory}[S.view]||vOverview;
+  m.innerHTML=html();m.classList.toggle("enter",!!enter);
+  if(enter&&!reduce&&!document.documentElement.classList.contains("static")) m.querySelectorAll("[data-count]").forEach(el=>{const to=+el.dataset.count,t0=performance.now();const st=n=>{const t=Math.min(1,(n-t0)/600),k=1-Math.pow(2,-10*t);el.textContent=Math.round(to*k);if(t<1)requestAnimationFrame(st);};requestAnimationFrame(st);});
+  if(S.view==="graph")wireGraph();
+  renderDrawer();renderPalette();renderKeys();
+  const sel=m.querySelector(".row.sel");if(sel&&enter)sel.scrollIntoView({block:"nearest"});
+}
+
+/* ------------------------------------------------------------------ events */
+function toast(html){const t=document.getElementById("toast");t.innerHTML=icon("check")+" "+html;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1800);}
+async function copy(text,btn){
+  try{await navigator.clipboard.writeText(text);}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(_){}ta.remove();}
+  if(btn){const old=btn.innerHTML;const sv=btn.querySelector("svg");if(sv)sv.outerHTML=icon("check");btn.style.color="var(--ok)";setTimeout(()=>{btn.innerHTML=old;btn.style.color="";},1200);}
+  toast(`Copied <code>${esc(text)}</code>`);
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-copy],[data-view],[data-open],[data-go],[data-tab],[data-period],[data-theme-toggle],[data-pz],[data-side],[data-keys],[data-pal],[data-close],[data-sev],[data-tog],[data-clear],[data-grp],[data-exp],[data-fit],[data-cmp],[data-pi]");
+  if(!t){if(S.keys)set({keys:false});return;}
+  const d=t.dataset;
+  if(d.copy!==undefined){e.stopPropagation();copy(d.copy,t.classList.contains("iconbtn")?t:null);return;}
+  if(d.view)return set({view:d.view,focus:""});
+  if(d.open!==undefined)return set({open:d.open});
+  if(d.go)return set(JSON.parse(d.go.replace('"new":"1"','"isnew":true')),{enter:true});
+  if(d.tab)return set({tab:d.tab});
+  if(d.period)return set({period:d.period});
+  if(d.themeToggle){return set({theme:document.documentElement.dataset.theme==="dark"?"":"dark"});}
+  if(d.pz){return set({preset:d.pz==="default"?"":d.pz});}
+  if(d.side)return set({side:S.side==="min"?"":"min"});
+  if(d.keys)return set({keys:!S.keys});
+  if(d.pal)return set({pal:true});
+  if(d.close)return set({open:""});
+  if(d.sev!==undefined)return set({sev:d.sev});
+  if(d.tog)return set({[d.tog]:!S[d.tog]});
+  if(d.clear){const k={sev:"sev",agent:"agent",pkg:"pkg",rule:"rule",fix:"fix",new:"isnew"}[d.clear];return set({[k]:typeof S[k]==="boolean"?false:""});}
+  if(d.grp!==undefined){t.classList.toggle("open");document.getElementById("g"+d.grp).classList.toggle("shut");return;}
+  if(d.exp)return set({exp:S.exp===d.exp?"":d.exp});
+  if(d.fit)return tweenVB(fitVB());
+  if(d.cmp!==undefined){const cur=(S.cmp||`${LAST-3},${LAST}`).split(",");return set({cmp:cur[1]+","+d.cmp});}
+  if(d.pi!==undefined){const x=window.__pal[+d.pi];S.pal=false;return set({...x.go},{enter:true});}
+});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.f){set({[t.dataset.f]:t.value});}});
+document.getElementById("palette").addEventListener("click",e=>{if(e.target.id==="palette")set({pal:false});});
+document.getElementById("keys").addEventListener("click",e=>{if(e.target.id==="keys")set({keys:false});});
+const tip=document.getElementById("tip");
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(!t){tip.classList.remove("on");return;}
+  tip.innerHTML=t.dataset.tip;tip.classList.add("on");const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+"px";tip.style.top=(e.clientY+16)+"px";
+  if(t.matches("td[data-r]")){const h=document.getElementById("heat");h.querySelectorAll("th.hl").forEach(x=>x.classList.remove("hl"));h.querySelector(`tbody th[data-r="${t.dataset.r}"]`).classList.add("hl");h.querySelector(`thead th[data-c="${t.dataset.c}"]`).classList.add("hl");}});
+let gPending=false;
+document.addEventListener("keydown",e=>{
+  if(S.pal){const L=window.__pal||[];
+    if(e.key==="Escape"){set({pal:false});}
+    else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();palSel=(palSel+(e.key==="ArrowDown"?1:-1)+L.length)%L.length;fillPal();}
+    else if(e.key==="Enter"&&L[palSel]){S.pal=false;set({...L[palSel].go},{enter:true});}
+    return;}
+  if(e.target.matches("input,select,textarea"))return;
+  if((e.key==="k"&&(e.ctrlKey||e.metaKey))||e.key==="/"){e.preventDefault();return set({pal:true});}
+  if(e.key==="?")return set({keys:!S.keys});
+  if(e.key==="Escape"){if(S.keys)return set({keys:false});if(S.open)return set({open:""});}
+  if(gPending){gPending=false;const v={o:"overview",f:"findings",l:"graph",t:"tf"}[e.key];if(v)return set({view:v,focus:""});}
+  if(e.key==="g"){gPending=true;setTimeout(()=>gPending=false,900);return;}
+  const rows=[...document.querySelectorAll("#main .row")];
+  if((e.key==="j"||e.key==="k")&&rows.length){const ids=rows.map(r=>r.dataset.open);let i=ids.indexOf(S.open);i=e.key==="j"?Math.min(ids.length-1,i+1):Math.max(0,i-1);return set({open:ids[i]});}
+  if(e.key==="Enter"&&document.activeElement&&document.activeElement.dataset.open)return set({open:document.activeElement.dataset.open});
+  if(e.key==="c"&&S.open){const f=DATA.findings.find(x=>x.id===S.open);if(f)copy(fixCmd(f));return;}
+  if("1234".includes(e.key)&&e.key.length===1){return set({view:"findings",sev:["error","warning","note",""][+e.key-1]});}
+});
+addEventListener("hashchange",()=>{const v=S.view;readHash();render(v!==S.view);});
+addEventListener("resize",()=>{if(S.view==="graph"&&document.getElementById("gsvg"))setVB(fitVB());});
+readHash();
+if(new URLSearchParams(location.hash.slice(1)).get("static")==="1")document.documentElement.classList.add("static");
+render(true);
+</script>
+</body>
+</html>

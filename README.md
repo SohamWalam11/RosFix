@@ -1,5 +1,7 @@
 # rosfix
 
+<!-- mcp-name: io.github.SohamWalam11/rosfix -->
+
 [![CI](https://github.com/SohamWalam11/RosFix/actions/workflows/ci.yml/badge.svg)](https://github.com/SohamWalam11/RosFix/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/rosfix.svg)](https://crates.io/crates/rosfix)
 [![PyPI](https://img.shields.io/pypi/v/rosfix.svg)](https://pypi.org/project/rosfix/)

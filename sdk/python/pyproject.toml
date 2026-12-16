@@ -15,6 +15,11 @@ classifiers = [
     "Topic :: Software Development :: Quality Assurance",
 ]
 
+[project.urls]
+Homepage = "https://github.com/SohamWalam11/RosFix"
+Documentation = "https://github.com/SohamWalam11/RosFix/tree/main/sdk/python"
+Issues = "https://github.com/SohamWalam11/RosFix/issues"
+
 [tool.setuptools]
 packages = ["rosfix_plugin"]
 

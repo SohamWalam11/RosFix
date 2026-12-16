@@ -232,6 +232,58 @@ jobs:
         env: { CARGO_REGISTRY_TOKEN: "${{ steps.auth.outputs.token }}" }
         run: cargo publish -p rosfix
 
+  # The plugin SDKs that `rosfix plugin new` projects depend on: rosfix-plugin on crates.io,
+  # npm and PyPI. Trusted publishing only (no token secrets): each registry's settings for
+  # rosfix-plugin must name this repository, release.yml and the `release` environment. A
+  # registry that already has the SDK's version is skipped, so SDK versions are released only
+  # when they change. crates.io and npm need the first version published by hand.
+  sdk:
+    needs: publish
+    runs-on: ubuntu-22.04
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Versions not yet published
+        id: gate
+        run: |
+          set -euo pipefail
+          ua="rosfix-release-workflow"
+          rv=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "rosfix-plugin") | .version')
+          jv=$(jq -r .version sdk/js/package.json)
+          pv=$(python -c "import tomllib;print(tomllib.load(open('sdk/python/pyproject.toml','rb'))['project']['version'])")
+          curl -fsS -o /dev/null -A "$ua" "https://crates.io/api/v1/crates/rosfix-plugin/$rv" || echo "crates=true" >> "$GITHUB_OUTPUT"
+          curl -fsS -o /dev/null "https://registry.npmjs.org/rosfix-plugin/$jv" || echo "npm=true" >> "$GITHUB_OUTPUT"
+          curl -fsS -o /dev/null "https://pypi.org/pypi/rosfix-plugin/$pv/json" || echo "pypi=true" >> "$GITHUB_OUTPUT"
+          echo "::notice::rosfix-plugin: crates.io $rv, npm $jv, PyPI $pv"
+      - uses: rust-lang/crates-io-auth-action@v1
+        if: steps.gate.outputs.crates == 'true'
+        id: auth
+      - name: crates.io
+        if: steps.gate.outputs.crates == 'true'
+        env: { CARGO_REGISTRY_TOKEN: "${{ steps.auth.outputs.token }}" }
+        run: cargo publish -p rosfix-plugin
+      # npm 11.5.1 or later exchanges the workflow's OIDC token itself; provenance is added
+      # automatically for a public repository.
+      - name: npm
+        if: steps.gate.outputs.npm == 'true'
+        working-directory: sdk/js
+        run: |
+          npm install -g npm@latest
+          npm test
+          npm publish --access public
+      - name: Build the Python SDK
+        if: steps.gate.outputs.pypi == 'true'
+        run: python -m pip install --disable-pip-version-check build && python -m build sdk/python --outdir sdkdist
+      - name: PyPI (trusted publishing)
+        if: steps.gate.outputs.pypi == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with: { packages-dir: sdkdist/ }
+
   # Uploads the fix ranker (model repo) and the knowledge packs (dataset repo) to Hugging Face,
   # from the tagged sources, so the published weights and packs match the released binaries.
   # Skipped (not failed) unless the repository has an HF_TOKEN secret with write access.

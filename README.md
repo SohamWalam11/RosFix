@@ -5,6 +5,8 @@
 [![CI](https://github.com/SohamWalam11/RosFix/actions/workflows/ci.yml/badge.svg)](https://github.com/SohamWalam11/RosFix/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/rosfix.svg)](https://crates.io/crates/rosfix)
 [![PyPI](https://img.shields.io/pypi/v/rosfix.svg)](https://pypi.org/project/rosfix/)
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/rosfix.rosfix?label=VS%20Code)](https://marketplace.visualstudio.com/items?itemName=rosfix.rosfix)
+[![Open VSX](https://img.shields.io/open-vsx/v/rosfix/rosfix?label=Open%20VSX)](https://open-vsx.org/extension/rosfix/rosfix)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-rosfix--assist-yellow)](https://huggingface.co/SohamW11/rosfix-assist)
 [![License: MIT/Apache-2.0](https://img.shields.io/badge/License-MIT%2FApache--2.0-blue.svg)](#license)
 
@@ -41,7 +43,7 @@ links every published version.
 | Prebuilt binaries | [GitHub releases](https://github.com/SohamWalam11/RosFix/releases) (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64; about 15 MB) |
 
 There are Docker images for `humble`, `jazzy` and `kilted` (`ghcr.io/sohamwalam11/rosfix:<distro>-lite`,
-or `:v0.3.0-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
+or `:v0.3.1-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
 ranker and knowledge packs built in. See the
 [install guide](https://github.com/SohamWalam11/RosFix/blob/main/crates/ros2-safety-lint/docs/install.md).
 
@@ -160,9 +162,10 @@ and in `rosfix docs`.
 
 `rosfix lsp` is a language server: findings as you type, fixes as quick fixes, the rule's explanation and the symbol on hover,
 go-to-definition and find-references for parameters and topics across the launch graph,
-and launch argument values shown inline. The
-[VS Code extension](https://github.com/SohamWalam11/RosFix/tree/main/editors/vscode)
-starts it for each workspace folder with a package.xml. It also runs the commands from the
+and launch argument values shown inline. The VS Code extension, on the
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=rosfix.rosfix) and on
+[Open VSX](https://open-vsx.org/extension/rosfix/rosfix) for Cursor, VSCodium and Windsurf
+(`code --install-extension rosfix.rosfix`), starts it for each workspace folder with a package.xml. It also runs the commands from the
 palette: fix all with a diff preview, where a parameter comes from (`why`), explain a rule,
 the launch graph, the report, migrate, triage, doctor and init. It adds a status bar count,
 a `rosfix: check` task and a `$rosfix` problem matcher.
@@ -183,7 +186,7 @@ claude mcp add rosfix -- rosfix mcp /path/to/ws
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: SohamWalam11/RosFix@v0.3.0
+- uses: SohamWalam11/RosFix@v0.3.1
   with:
     path: src
     distro: jazzy
@@ -473,6 +476,24 @@ was lost
 ([comparison](https://github.com/SohamWalam11/RosFix/blob/main/research/data/s2_rerun_2026-11-25_fix.md)).
 
 ## Milestones
+
+### 16 December 2026
+- Release 0.3.1. The VS Code extension is on the VS Code Marketplace and Open VSX
+  (`rosfix.rosfix`). `rosfix dashboard` opens the dashboard as an app that runs offline from one
+  page, and `rosfix dashboard --tui` shows it in the terminal. Opt-in telemetry
+  (`rosfix telemetry on`, off by default and in CI) now also counts runs per ROS distribution,
+  verified fixes written and reverted, and runs per hour. The maintainer console is no longer in
+  rosfix. The plugin SDKs (`rosfix-plugin`) are published with each release, so projects from
+  `rosfix plugin new` build from the public registries. rosfix is listed in the MCP Registry as
+  `io.github.SohamWalam11/rosfix`.
+- **55,457 real fix cases.** `rosfix-bench --tier-cases` corrupts real parameter and executable
+  names at their real sites and keeps the cases rosfix reports. Besides the 10,874 rosdistro
+  cases it found 44,583 in 473 of the 1,960 GitHub repositories. On the 38,383 held-out GitHub
+  cases, which the built-in ranker never saw, the built-in ranker is correct 22,676 times with
+  19 wrong edits (lexical ranking: 17,810 and 74). Rankers retrained on real cases alone, or on
+  real and generated cases together, did not beat it: at most 19 wrong edits, the best real-only
+  ranker is correct 18,572 times. 0.3.1 keeps the 8 December ranker.
+- [Release notes](https://github.com/SohamWalam11/RosFix/blob/main/docs/releases/v0.3.1.md).
 
 ### 14 December 2026
 - Release 0.3.0: 136 rules in 23 agents. It adds `rosfix mcp` (17 tools, five prompts, MCP

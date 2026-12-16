@@ -6,7 +6,7 @@ use serde::Deserialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-pub const FORMAT: u32 = 1;
+pub const FORMAT: u32 = 2;
 
 /// Where the data came from: decides the footer's privacy note.
 #[derive(Clone, Copy, PartialEq)]
@@ -89,19 +89,94 @@ pub struct Scan {
     pub rules: BTreeMap<String, u64>,
     pub findings: Vec<Finding>,
     pub findings_total: u64,
+    /// An earlier scan of this workspace recorded its finding keys, so `status` and `fixed`
+    /// are known.
+    pub compared: bool,
+    /// The severity at which `rosfix check` fails (`error`, `warning` or `info`).
+    pub fail_on: Option<String>,
+    /// Findings of the previous scan that this one no longer has.
+    pub fixed: Vec<Gone>,
+    pub rule_info: BTreeMap<String, RuleInfo>,
     pub agents: Vec<Agent>,
 }
 
 #[derive(Deserialize, Clone, Default, PartialEq)]
 #[serde(default)]
+pub struct Gone {
+    pub key: String,
+    pub rule: String,
+}
+
+#[derive(Deserialize, Clone, Default, PartialEq)]
+#[serde(default)]
+pub struct RuleInfo {
+    pub name: String,
+    pub agent: String,
+    pub summary: String,
+    pub explanation: String,
+    pub papers: Vec<Paper>,
+}
+
+#[derive(Deserialize, Clone, Default, PartialEq)]
+#[serde(default)]
+pub struct Paper {
+    pub cite: String,
+    pub doi: String,
+}
+
+#[derive(Deserialize, Clone, Default, PartialEq)]
+#[serde(default)]
 pub struct Finding {
+    pub key: String,
+    /// `new`, `regressed` or `open` against the previous scan; `None` without one.
+    pub status: Option<String>,
     pub file: String,
     pub line: u64,
     pub rule: String,
+    pub agent: Option<String>,
+    pub package: Option<String>,
     pub severity: String,
     pub message: String,
     pub help: Option<String>,
-    pub fix: Option<String>,
+    pub fix: Option<Fix>,
+    /// The code around the finding; only on the first findings, never in a shared URL.
+    pub code: Option<Code>,
+}
+
+#[derive(Deserialize, Clone, Default, PartialEq)]
+#[serde(default)]
+pub struct Fix {
+    pub description: String,
+    pub safe: bool,
+    /// Line hunks of the change; absent in a shared URL.
+    pub diff: Vec<Hunk>,
+}
+
+#[derive(Deserialize, Clone, Default, PartialEq)]
+#[serde(default)]
+pub struct Hunk {
+    pub file: String,
+    pub line: u64,
+    pub removed: Vec<String>,
+    pub added: Vec<String>,
+}
+
+#[derive(Deserialize, Clone, Default, PartialEq)]
+#[serde(default)]
+pub struct Code {
+    /// Number of the first line in `lines`.
+    pub first: u64,
+    pub lines: Vec<String>,
+    pub mark: Mark,
+}
+
+#[derive(Deserialize, Clone, Default, PartialEq)]
+#[serde(default)]
+pub struct Mark {
+    pub line: u64,
+    pub col: u64,
+    pub end_line: u64,
+    pub end_col: u64,
 }
 
 #[derive(Deserialize, Clone, Default)]
@@ -112,6 +187,10 @@ pub struct Agent {
     pub state: String,
     pub findings: BTreeMap<String, u64>,
     pub checked: Vec<String>,
+    pub fixable: u64,
+    pub micros: u64,
+    /// What the agent could not resolve, and which of its checks that limited.
+    pub next: Vec<String>,
 }
 
 #[derive(Deserialize, Clone, Default)]
@@ -147,6 +226,10 @@ pub struct Command {
 #[serde(default)]
 pub struct Run {
     pub ts: u64,
+    /// Findings this run had that the run before it did not, and the reverse; `None` when
+    /// either run did not record finding keys.
+    pub new: Option<u64>,
+    pub fixed: Option<u64>,
     pub command: String,
     pub errors: u64,
     pub warnings: u64,

@@ -15,10 +15,17 @@ use crate::status::{State, Status};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
-/// Version of the payload format, also the `v1=` prefix of the URL fragment.
-pub const PAYLOAD_VERSION: u32 = 1;
+/// Version of the payload format (the `v` field; the URL fragment's `v1=` prefix names its
+/// encoding, zlib and base64url, and does not change with it). Format 2 added
+/// finding keys, status, agent, package, code and fix diffs, rule texts, fixed findings and
+/// what each agent could not resolve.
+pub const PAYLOAD_VERSION: u32 = 2;
 /// Findings listed in the payload; the counts always cover all of them.
-const MAX_FINDINGS: usize = 300;
+const MAX_FINDINGS: usize = 2000;
+/// Findings, most severe first, that carry their code snippet and fix diff.
+const MAX_DETAILED: usize = 300;
+/// Lines of code shown above and below a finding.
+const CONTEXT_LINES: usize = 6;
 /// Runs per workspace in the trend.
 const MAX_RUNS: usize = 100;
 
@@ -26,17 +33,91 @@ const MAX_RUNS: usize = 100;
 /// the caller has already limited to `period` (`7d`, `30d`, `90d` or `all`).
 pub fn payload(a: &Analysis, st: &Status, history: &[Entry], period: &str) -> Value {
     let scan = crate::history::scan_of(a, 0);
+    let mine: Vec<&Scan> = history
+        .iter()
+        .filter_map(|e| e.scan.as_ref())
+        .filter(|s| s.workspace == scan.workspace && !s.keys.is_empty())
+        .collect();
+    let compare = Compare::new(&mine);
     json!({
         "v": PAYLOAD_VERSION,
         "rosfix": env!("CARGO_PKG_VERSION"),
         "generated": crate::history::now(),
         "period": period,
-        "scan": scan_json(a, st, &scan),
+        "scan": scan_json(a, st, &scan, &compare),
         "history": history_json(history, &scan.workspace),
     })
 }
 
-fn scan_json(a: &Analysis, st: &Status, scan: &Scan) -> Value {
+/// The current scan against the recorded ones of the same workspace, by finding key.
+struct Compare<'a> {
+    /// The newest earlier scan that recorded its keys.
+    previous: Option<&'a [String]>,
+    /// Keys seen in any scan before `previous`.
+    older: std::collections::HashSet<&'a str>,
+}
+
+impl<'a> Compare<'a> {
+    fn new(scans: &[&'a Scan]) -> Self {
+        let Some((last, rest)) = scans.split_last() else {
+            return Compare { previous: None, older: Default::default() };
+        };
+        Compare {
+            previous: Some(&last.keys),
+            older: rest.iter().flat_map(|s| s.keys.iter().map(String::as_str)).collect(),
+        }
+    }
+
+    /// `new` (not in the previous scan, nor any earlier one), `regressed` (absent from the
+    /// previous scan but seen before) or `open`; `None` when no earlier scan recorded keys.
+    fn status(&self, key: &str) -> Option<&'static str> {
+        let prev = self.previous?;
+        Some(if prev.binary_search_by(|k| k.as_str().cmp(key)).is_ok() {
+            "open"
+        } else if self.older.contains(key) {
+            "regressed"
+        } else {
+            "new"
+        })
+    }
+}
+
+/// Code around a finding: the lines, the first line's number, and the marked span.
+fn snippet(f: &crate::source::SourceFile, start: usize, end: usize) -> Value {
+    let (line, col) = f.line_col(start);
+    let (end_line, end_col) = f.line_col(end.max(start));
+    let lines: Vec<&str> = f.text.lines().collect();
+    let first = line.saturating_sub(CONTEXT_LINES).max(1);
+    let last = (end_line + CONTEXT_LINES).min(lines.len());
+    json!({
+        "first": first,
+        "lines": lines.get(first - 1..last).unwrap_or_default(),
+        "mark": {"line": line, "col": col, "end_line": end_line, "end_col": end_col},
+    })
+}
+
+/// A fix as line hunks: for each edit, the whole lines it touches before and after.
+fn fix_diff(a: &Analysis, fix: &crate::diag::Fix) -> Vec<Value> {
+    fix.edits
+        .iter()
+        .map(|e| {
+            let f = a.index.file(e.file);
+            let t = &f.text;
+            let (s, end) = (e.start.min(t.len()), e.end.min(t.len()).max(e.start.min(t.len())));
+            let ls = t[..s].rfind('\n').map_or(0, |i| i + 1);
+            let le = t[end..].find('\n').map_or(t.len(), |i| end + i);
+            let after = format!("{}{}{}", &t[ls..s], e.replacement, &t[end..le]);
+            json!({
+                "file": f.rel_path,
+                "line": f.line_col(ls).0,
+                "removed": t[ls..le].lines().collect::<Vec<_>>(),
+                "added": after.lines().collect::<Vec<_>>(),
+            })
+        })
+        .collect()
+}
+
+fn scan_json(a: &Analysis, st: &Status, scan: &Scan, compare: &Compare) -> Value {
     let fixable = a
         .diagnostics
         .iter()
@@ -51,19 +132,61 @@ fn scan_json(a: &Analysis, st: &Status, scan: &Scan) -> Value {
     let findings: Vec<Value> = ds
         .iter()
         .take(MAX_FINDINGS)
-        .map(|d| {
+        .enumerate()
+        .map(|(i, d)| {
             let f = a.index.file(d.loc.file);
-            json!({
+            let key = crate::history::finding_key(d.rule, &d.message);
+            let mut v = json!({
+                "key": key,
+                "status": compare.status(&key),
                 "file": f.rel_path,
                 "line": f.line_col(d.loc.start).0,
                 "rule": d.rule,
+                "agent": crate::rules::find(d.rule).map(|r| r.agent),
+                "package": a.index.package_of(d.loc.file).map(|p| &p.name),
                 "severity": d.severity.as_str(),
                 "message": d.message,
                 "help": d.help,
-                "fix": d.fix.as_ref().map(|x| &x.description),
-            })
+                "fix": d.fix.as_ref().map(|x| json!({
+                    "description": x.description,
+                    "safe": x.safety == crate::diag::FixSafety::Safe,
+                })),
+            });
+            if i < MAX_DETAILED && !f.text.is_empty() {
+                v["code"] = snippet(f, d.loc.start, d.loc.end);
+                if let Some(x) = &d.fix {
+                    v["fix"]["diff"] = Value::Array(fix_diff(a, x));
+                }
+            }
+            v
         })
         .collect();
+    // Rule texts and research, once per rule that has a finding.
+    let rule_info: BTreeMap<&str, Value> = a
+        .diagnostics
+        .iter()
+        .filter_map(|d| crate::rules::find(d.rule))
+        .map(|r| {
+            let papers: Vec<Value> = crate::literature::for_rule(r.id)
+                .iter()
+                .map(|p| json!({"cite": p.cite, "doi": p.doi}))
+                .collect();
+            (r.id, json!({
+                "name": r.name,
+                "agent": r.agent,
+                "summary": r.summary,
+                "explanation": r.explanation,
+                "papers": papers,
+            }))
+        })
+        .collect();
+    // Findings of the previous scan that this one no longer has (keys carry the rule only).
+    let fixed: Vec<Value> = compare.previous.map_or_else(Vec::new, |prev| {
+        prev.iter()
+            .filter(|k| scan.keys.binary_search(k).is_err())
+            .map(|k| json!({"key": k, "rule": k.split(':').next()}))
+            .collect()
+    });
     let agents: Vec<Value> = st
         .agents
         .iter()
@@ -79,6 +202,10 @@ fn scan_json(a: &Analysis, st: &Status, scan: &Scan) -> Value {
                 },
                 "findings": ag.findings,
                 "checked": ag.checked,
+                "fixable": ag.fixable,
+                "micros": ag.micros,
+                // What the agent could not resolve, and which checks were limited by it.
+                "next": ag.next,
             })
         })
         .collect();
@@ -96,6 +223,9 @@ fn scan_json(a: &Analysis, st: &Status, scan: &Scan) -> Value {
         "rules": scan.rules,
         "findings": findings,
         "findings_total": a.diagnostics.len(),
+        "compared": compare.previous.is_some(),
+        "fixed": fixed,
+        "rule_info": rule_info,
         "agents": agents,
     })
 }
@@ -133,11 +263,24 @@ fn history_json(history: &[Entry], workspace: &str) -> Value {
         .iter()
         .filter(|e| e.scan.as_ref().is_some_and(|s| s.workspace == workspace))
         .collect();
-    let runs: Vec<Value> = runs[runs.len().saturating_sub(MAX_RUNS)..]
+    let skip = runs.len().saturating_sub(MAX_RUNS);
+    let runs: Vec<Value> = runs
         .iter()
-        .map(|e| {
+        .enumerate()
+        .skip(skip)
+        .map(|(i, e)| {
             let s = e.scan.as_ref().expect("filtered on scan");
+            // Against the run before it, when both recorded their finding keys.
+            let before = i
+                .checked_sub(1)
+                .and_then(|j| runs[j].scan.as_ref())
+                .filter(|p| !p.keys.is_empty() && !s.keys.is_empty());
+            let delta = |a: &[String], b: &[String]| {
+                a.iter().filter(|k| b.binary_search(k).is_err()).count()
+            };
             json!({
+                "new": before.map(|p| delta(&s.keys, &p.keys)),
+                "fixed": before.map(|p| delta(&p.keys, &s.keys)),
                 "ts": e.ts,
                 "command": e.command,
                 "errors": s.errors,
@@ -252,6 +395,20 @@ fn shell(title: &str, waiting: &str, data: Option<&str>, b: &Bundle) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn status_compares_with_the_previous_and_older_scans() {
+        let scan = |keys: &[&str]| Scan {
+            keys: keys.iter().map(|k| k.to_string()).collect(),
+            ..Default::default()
+        };
+        let (old, prev) = (scan(&["A:1", "B:2"]), scan(&["A:1", "C:3"]));
+        let c = Compare::new(&[&old, &prev]);
+        assert_eq!(c.status("A:1"), Some("open"));
+        assert_eq!(c.status("B:2"), Some("regressed"));
+        assert_eq!(c.status("D:4"), Some("new"));
+        assert_eq!(Compare::new(&[]).status("A:1"), None);
+    }
 
     #[test]
     fn embedded_data_cannot_close_the_script() {

@@ -39,7 +39,15 @@ pub struct Scan {
     /// recorded before rosfix measured it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub duration_ms: Option<u64>,
+    /// Keys ([`finding_key`]) of every finding of this scan, sorted, at most [`MAX_KEYS`]: the
+    /// dashboard compares them between scans to tell new, regressed and fixed findings apart.
+    /// Hashes only, like `fixed`. Absent in runs recorded before rosfix kept them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub keys: Vec<String>,
 }
+
+/// Finding keys kept per scan; a workspace with more findings is compared on the first ones.
+pub const MAX_KEYS: usize = 2000;
 
 /// A short, stable key for a finding: its rule and a hash of rule and message. Only the hash
 /// is stored, so the history carries no file contents or names.
@@ -131,6 +139,14 @@ pub fn scan_of(a: &Analysis, fixes_written: usize) -> Scan {
         }
         *s.rules.entry(d.rule.to_string()).or_default() += 1;
     }
+    s.keys = a
+        .diagnostics
+        .iter()
+        .map(|d| finding_key(d.rule, &d.message))
+        .collect();
+    s.keys.sort();
+    s.keys.dedup();
+    s.keys.truncate(MAX_KEYS);
     s
 }
 

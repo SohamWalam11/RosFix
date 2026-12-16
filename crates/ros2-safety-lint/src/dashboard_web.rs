@@ -81,6 +81,21 @@ pub fn redact(payload: &mut serde_json::Value) {
             .to_string();
         *w = serde_json::Value::String(name);
     }
+    // Source code stays on the machine: no snippets and no fix diffs in a URL.
+    if let Some(list) = payload
+        .get_mut("scan")
+        .and_then(|s| s.get_mut("findings"))
+        .and_then(|f| f.as_array_mut())
+    {
+        for f in list {
+            if let Some(o) = f.as_object_mut() {
+                o.remove("code");
+            }
+            if let Some(o) = f.get_mut("fix").and_then(|x| x.as_object_mut()) {
+                o.remove("diff");
+            }
+        }
+    }
 }
 
 /// Opens `target` (a URL or a file path) in the default browser.
@@ -123,6 +138,24 @@ mod tests {
             out.extend_from_slice(&bytes[..chunk.len() - 1]);
         }
         out
+    }
+
+    #[test]
+    fn redact_keeps_source_code_out_of_the_url() {
+        let mut v = serde_json::json!({"scan": {
+            "workspace": "/home/someone/ws",
+            "findings": [{
+                "rule": "P003",
+                "code": {"first": 1, "lines": ["secret: 1"]},
+                "fix": {"description": "rename", "diff": [{"removed": ["a"], "added": ["b"]}]},
+            }],
+        }});
+        redact(&mut v);
+        let f = &v["scan"]["findings"][0];
+        assert_eq!(v["scan"]["workspace"], "ws");
+        assert!(f.get("code").is_none());
+        assert!(f["fix"].get("diff").is_none());
+        assert_eq!(f["fix"]["description"], "rename");
     }
 
     #[test]

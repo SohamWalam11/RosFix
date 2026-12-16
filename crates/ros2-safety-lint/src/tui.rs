@@ -303,7 +303,7 @@ impl App {
         if let Some(h) = x["help"].as_str() {
             lines.push(Line::from(format!("help: {h}")));
         }
-        if let Some(fix) = x["fix"].as_str() {
+        if let Some(fix) = x["fix"]["description"].as_str() {
             lines.push(Line::from(format!("fix: {fix}")).fg(ACCENT));
         }
         f.render_widget(
@@ -621,7 +621,7 @@ mod tests {
                 "fixable": 1, "packages": 3, "files": 9, "launch_graphs": 1, "node_instances": 4,
                 "rules": {"param-unknown": 2}, "findings_total": 3,
                 "findings": [
-                    {"file": "a.yaml", "line": 3, "rule": "param-unknown", "severity": "error", "message": "unknown parameter max_vel", "help": "did you mean max_vel_x?", "fix": "rename"},
+                    {"file": "a.yaml", "line": 3, "rule": "param-unknown", "severity": "error", "message": "unknown parameter max_vel", "help": "did you mean max_vel_x?", "fix": {"description": "rename", "safe": true}},
                     {"file": "b.py", "line": 7, "rule": "qos-mismatch", "severity": "warning", "message": "QoS differs", "help": null, "fix": null}
                 ],
                 "agents": [{"id": "params", "title": "Parameters", "state": "ran", "findings": 2, "checked": 10}]

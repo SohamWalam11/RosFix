@@ -880,6 +880,19 @@ fn inject_pack(ix: &mut Index) {
                         callback: None,
                         loc,
                     })
+                    // Topics used through unmodelled helpers: one endpoint without a name
+                    // marks the node's endpoints incomplete, as a dynamic name in source does.
+                    .chain(n.endpoints_open.then(|| Endpoint {
+                        kind: EndpointKind::Subscription,
+                        name: None,
+                        msg_type: None,
+                        qos: Default::default(),
+                        qos_overrides_enabled: false,
+                        var: None,
+                        group: None,
+                        callback: None,
+                        loc,
+                    }))
                     .collect(),
                 callbacks: Vec::new(),
                 groups: Vec::new(),

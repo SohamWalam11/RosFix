@@ -46,6 +46,32 @@ pub struct PackNode {
     pub params_open: bool,
     pub params_open_dotted: bool,
     pub endpoints: Vec<PackEndpoint>,
+    /// The source also uses topics through helpers rosfix does not model (image_transport,
+    /// message_filters, …), so `endpoints` may be incomplete.
+    #[serde(default)]
+    pub endpoints_open: bool,
+}
+
+/// Parameter helpers that declare names rosfix cannot enumerate from the node's source.
+/// Transport plugins and filter chains declare dotted names (`image_raw.foxglove.encoder`,
+/// `filter1.params.lower_angle`); wrappers like realsense's `getOrDeclareParameter` declare any name.
+fn helper_params(text: &str) -> (bool, bool) {
+    let dotted = [
+        "image_transport",
+        "point_cloud_transport",
+        "filters::FilterChain",
+    ]
+    .iter()
+    .any(|t| text.contains(t));
+    let any = [
+        "setParam<",
+        "->setParam(",
+        ".setParam(",
+        "getOrDeclareParameter",
+    ]
+    .iter()
+    .any(|t| text.contains(t));
+    (any, dotted)
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -242,6 +268,13 @@ fn pack_node(ix: &Index, linked: &crate::resolve::Linked) -> Option<PackNode> {
         params_open_dotted: *open_dotted,
         ..Default::default()
     };
+    for (f, _) in impls {
+        let text = &ix.file(*f).text;
+        let (any, dotted) = helper_params(text);
+        node.params_open |= any;
+        node.params_open_dotted |= dotted;
+        node.endpoints_open |= crate::agents::topics::uses_topic_helpers(text);
+    }
     let names: Vec<&str> = impls
         .iter()
         .filter_map(|(f, i)| ix.code[f].nodes[*i].default_name.as_deref())
@@ -330,6 +363,22 @@ pub fn build(distro: &str, roots: &[(PathBuf, String, String)]) -> Pack {
                     pp.components.insert(cls.clone(), n);
                 }
             }
+            // A parameter wrapper anywhere in the package opens all of its nodes: the class that
+            // uses it is not always the one an executable links to (realsense2_camera's node is
+            // a component whose wrapper lives in another file).
+            let wrapped = ix.code.keys().any(|f| {
+                ix.package_of(*f).is_some_and(|q| q.name == p.name)
+                    && helper_params(&ix.file(*f).text).0
+            });
+            if wrapped {
+                for n in pp
+                    .executables
+                    .values_mut()
+                    .chain(pp.components.values_mut())
+                {
+                    n.params_open = true;
+                }
+            }
             if !pp.executables.is_empty() || !pp.components.is_empty() {
                 pack.packages.insert(p.name.clone(), pp);
             }
@@ -355,6 +404,38 @@ pub fn bt_registrations(src: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn helper_parameters_open_the_node() {
+        // laser_filters: the chain reads filterN.name / filterN.params.* at runtime.
+        assert_eq!(
+            helper_params("filters::FilterChain<sensor_msgs::msg::LaserScan> chain_;"),
+            (false, true)
+        );
+        // image_transport plugins declare `<topic>.<plugin>.<param>`.
+        assert_eq!(
+            helper_params("#include <image_transport/image_transport.hpp>"),
+            (false, true)
+        );
+        // realsense declares every parameter through its own wrapper.
+        assert_eq!(
+            helper_params("_parameters->getOrDeclareParameter<std::string>(\"serial_no\", \"\");"),
+            (true, false)
+        );
+        assert_eq!(
+            helper_params("this->declare_parameter(\"rate\", 10.0);"),
+            (false, false)
+        );
+    }
+
+    #[test]
+    fn packs_from_before_endpoints_open_still_load() {
+        let n: PackNode = serde_json::from_str(
+            r#"{"default_name":null,"params":[],"params_open":false,"params_open_dotted":false,"endpoints":[]}"#,
+        )
+        .unwrap();
+        assert!(!n.endpoints_open);
+    }
 
     #[test]
     fn roundtrip() {

@@ -477,6 +477,22 @@ was lost
 
 ## Milestones
 
+### 0.3.2 (in development)
+- **Knowledge packs grown from 9 to 36 upstream repositories.** The added repositories are the
+  ROS 2 packages launched or configured most often in the 1,960 GitHub repositories outside
+  rosdistro: rviz, rclcpp components, ros_gz, image_pipeline, MoveIt 2, rtabmap_ros,
+  cartographer, topic_tools, joystick drivers, realsense, the Universal Robots driver, mavros,
+  diagnostics, imu_tools, laser_filters, usb_cam and 20 more. The Jazzy pack now describes 99
+  packages (was 44), 262 executables (96), 123 components (38), 11,337 parameter declarations
+  (3,051) and 849 plugins (281); Humble and Kilted grew alike.
+- Upstream nodes whose topics or parameters come from helpers rosfix does not model
+  (image_transport, message_filters, filter chains, parameter wrappers) are marked open in the
+  pack, so their remaps and plugin parameters are not reported. On the 826 cached Jazzy
+  repositories this keeps every hand-checked true positive. The new packs add 12 P003 findings:
+  6 real mistakes (ROS 1 parameter names on `joy_node` and `teleop_twist_keyboard`, `world_frame`
+  on the complementary filter, which reads `fixed_frame`, and `type` and `reliability` on
+  topic_tools' relay) and 6 intentional (one parameter set shared by several nodes).
+
 ### 16 December 2026
 - Release 0.3.1. The VS Code extension is on the VS Code Marketplace and Open VSX
   (`rosfix.rosfix`). `rosfix dashboard` opens the dashboard as an app that runs offline from one

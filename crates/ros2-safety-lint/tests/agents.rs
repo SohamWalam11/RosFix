@@ -795,3 +795,46 @@ fn incremental_reanalysis_equals_full_analysis() {
         "{checked} edits: incremental == full; {reused_files} file parses and {reused_agents} agent runs skipped"
     );
 }
+
+/// Upstream nodes from the knowledge pack that use topics through image_transport (image_view)
+/// must not get T002 for remaps of those topics, and image_transport's plugin parameters must not
+/// get P003. The pack marks such nodes as open (0.3.2).
+#[test]
+fn pack_nodes_with_image_transport_are_not_reported() {
+    let t = tempfile::tempdir().unwrap();
+    write(
+        t.path(),
+        &[
+            (
+                "cam/package.xml",
+                "<package format=\"3\"><name>cam</name><exec_depend>image_view</exec_depend>\
+                 <exec_depend>usb_cam</exec_depend><export><build_type>ament_python</build_type></export></package>"
+                    .to_string(),
+            ),
+            (
+                "cam/launch/cam.launch.py",
+                format!(
+                    "{LAUNCH_PY_HEAD}def generate_launch_description():\n    return LaunchDescription([\n        \
+                     Node(package='usb_cam', executable='usb_cam_node_exe', name='usb_cam',\n             \
+                     parameters=[{{'image_raw.foxglove.encoder': 'libx264', 'video_devic': '/dev/video0'}}],\n             \
+                     remappings=[('image_raw', '/camera1/image_raw')]),\n        \
+                     Node(package='image_view', executable='image_view', remappings=[('image', '/camera1/image_raw')]),\n    ])\n"
+                ),
+            ),
+        ],
+    );
+    let opts = Options {
+        distro: Some("jazzy".into()),
+        ..Default::default()
+    };
+    let a = analyze(t.path(), &Config::default(), &opts);
+    let bad: Vec<String> = a
+        .diagnostics
+        .iter()
+        .filter(|d| d.rule == "T002" || d.rule == "P003")
+        .map(|d| format!("{}: {}", d.rule, d.message))
+        .collect();
+    // The pack is used: a misspelt plain parameter is still reported, and nothing else is.
+    assert_eq!(bad.len(), 1, "{bad:#?}");
+    assert!(bad[0].starts_with("P003: `video_devic`"), "{bad:#?}");
+}

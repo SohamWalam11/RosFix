@@ -114,11 +114,18 @@ fn invalid_names(cx: &Context, out: &mut Vec<Diagnostic>) {
 
 /// Files that create endpoints through helpers rosfix does not model.
 fn uses_unmodelled_helpers(text: &str) -> bool {
+    uses_topic_helpers(text)
+        || ["TransformListener", "TransformBroadcaster"]
+            .iter()
+            .any(|t| text.contains(t))
+}
+
+/// Helpers that create endpoints on names the node's code chooses. TF helpers are not among
+/// them: they only use `/tf` and `/tf_static`, so the node's other endpoints stay complete.
+pub(crate) fn uses_topic_helpers(text: &str) -> bool {
     [
         "message_filters",
         "image_transport",
-        "TransformListener",
-        "TransformBroadcaster",
         "create_generic_",
         "camera_info_manager",
         "point_cloud_transport",

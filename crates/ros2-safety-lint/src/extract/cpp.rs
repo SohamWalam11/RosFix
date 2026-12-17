@@ -1614,9 +1614,11 @@ pub fn extract(file: FileId, src: &str) -> Result<CodeFacts, String> {
             .collect();
     }
     // Drop impls that have nothing ROS-related (e.g. a free impl created only for a callback group).
+    // A declaration whose name rosfix cannot read counts: it opens the node's parameters.
     facts.nodes.retain(|n| {
         n.default_name.is_some()
             || !n.params.is_empty()
+            || n.params_open
             || !n.endpoints.is_empty()
             || !n.callbacks.is_empty()
             || n.class_name.is_some()

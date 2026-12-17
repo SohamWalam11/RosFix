@@ -366,9 +366,18 @@ pub fn build(distro: &str, roots: &[(PathBuf, String, String)]) -> Pack {
             // A parameter wrapper anywhere in the package opens all of its nodes: the class that
             // uses it is not always the one an executable links to (realsense2_camera's node is
             // a component whose wrapper lives in another file).
-            let wrapped = ix.code.keys().any(|f| {
+            // So does a declaration outside any node class whose name rosfix cannot read:
+            // foxglove_bridge declares every parameter in a free function, through constants
+            // (`node->declare_parameter(PARAM_PORT, …)` in param_utils.cpp).
+            let wrapped = ix.code.iter().any(|(f, c)| {
                 ix.package_of(*f).is_some_and(|q| q.name == p.name)
-                    && helper_params(&ix.file(*f).text).0
+                    && (helper_params(&ix.file(*f).text).0
+                        || c.nodes
+                            .iter()
+                            .any(|n| n.class_name.is_none() && n.params_open)
+                        || c.class_params
+                            .iter()
+                            .any(|(cls, d)| cls.is_none() && d.is_none()))
             });
             if wrapped {
                 for n in pp
@@ -426,6 +435,48 @@ mod tests {
             helper_params("this->declare_parameter(\"rate\", 10.0);"),
             (false, false)
         );
+    }
+
+    #[test]
+    fn free_function_declarations_with_constant_names_open_the_node() {
+        // foxglove_bridge: `declareParameters(this)` declares through constants in a free
+        // function, so the node's parameter list is not complete.
+        let t = tempfile::tempdir().unwrap();
+        let pkg = t.path().join("bridge");
+        std::fs::create_dir_all(pkg.join("src")).unwrap();
+        std::fs::write(
+            pkg.join("package.xml"),
+            "<package format=\"3\"><name>bridge</name><depend>rclcpp</depend>\
+             <export><build_type>ament_cmake</build_type></export></package>",
+        )
+        .unwrap();
+        std::fs::write(
+            pkg.join("CMakeLists.txt"),
+            "cmake_minimum_required(VERSION 3.8)\nproject(bridge)\n\
+             add_executable(bridge src/bridge.cpp src/params.cpp)\n\
+             install(TARGETS bridge DESTINATION lib/${PROJECT_NAME})\nament_package()\n",
+        )
+        .unwrap();
+        std::fs::write(
+            pkg.join("src/params.cpp"),
+            "constexpr char PARAM_PORT[] = \"port\";\n\
+             void declareParameters(rclcpp::Node* node) {\n  node->declare_parameter(PARAM_PORT, 8765);\n}\n",
+        )
+        .unwrap();
+        std::fs::write(
+            pkg.join("src/bridge.cpp"),
+            "class Bridge : public rclcpp::Node {\npublic:\n  Bridge() : Node(\"bridge\") {\n    \
+             declareParameters(this);\n    declare_parameter(\"auto\", true);\n  }\n};\n\
+             int main(int argc, char** argv) { rclcpp::init(argc, argv); \
+             rclcpp::spin(std::make_shared<Bridge>()); }\n",
+        )
+        .unwrap();
+        let p = build(
+            "jazzy",
+            &[(t.path().to_path_buf(), "test".into(), "0".into())],
+        );
+        let n = &p.packages["bridge"].executables["bridge"];
+        assert!(n.params_open, "{n:?}");
     }
 
     #[test]

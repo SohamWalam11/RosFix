@@ -16,12 +16,14 @@ pub struct Manifest {
     pub deps: Vec<Dependency>,
     pub build_type: Option<BuildType>,
     pub plugin_xmls: Vec<String>,
-    /// Dependencies conditional on `$ROS_VERSION == 1`: the package also builds for ROS 1.
+    /// Dependencies conditional on `$ROS_VERSION == 1` or `$ROS_PYTHON_VERSION == 2`: the
+    /// package also builds for ROS 1.
     pub ros1_deps: Vec<String>,
 }
 
-/// Whether a REP 149 `condition` holds on ROS 2. Only comparisons of `$ROS_VERSION` are
-/// evaluated; anything else (distribution conditions, and/or) counts as true.
+/// Whether a REP 149 `condition` holds on ROS 2. Only comparisons of `$ROS_VERSION` (2) and
+/// `$ROS_PYTHON_VERSION` (3 on every ROS 2 distribution) are evaluated; anything else
+/// (distribution conditions, and/or) counts as true.
 fn condition_holds_on_ros2(cond: &str) -> bool {
     let c: String = cond
         .chars()
@@ -30,16 +32,20 @@ fn condition_holds_on_ros2(cond: &str) -> bool {
     if c.contains("and") || c.contains("or") {
         return true;
     }
-    match (
-        c.strip_prefix("$ROS_VERSION==")
-            .or_else(|| c.strip_suffix("==$ROS_VERSION")),
-        c.strip_prefix("$ROS_VERSION!=")
-            .or_else(|| c.strip_suffix("!=$ROS_VERSION")),
-    ) {
-        (Some(v), _) => v == "2",
-        (_, Some(v)) => v != "2",
-        _ => true,
+    for (var, value) in [("$ROS_VERSION", "2"), ("$ROS_PYTHON_VERSION", "3")] {
+        let eq = c
+            .strip_prefix(&format!("{var}=="))
+            .or_else(|| c.strip_suffix(&format!("=={var}")));
+        let ne = c
+            .strip_prefix(&format!("{var}!="))
+            .or_else(|| c.strip_suffix(&format!("!={var}")));
+        match (eq, ne) {
+            (Some(v), _) => return v == value,
+            (_, Some(v)) => return v != value,
+            _ => {}
+        }
     }
+    true
 }
 
 pub fn parse_manifest(file: FileId, text: &str) -> Result<Manifest, String> {
@@ -606,11 +612,17 @@ mod tests {
 <buildtool_depend condition="$ROS_VERSION == 1">catkin</buildtool_depend>
 <buildtool_depend condition="$ROS_VERSION == 2">ament_cmake</buildtool_depend>
 <depend condition="$ROS_VERSION != 1">rclcpp</depend>
-<depend condition="$ROS_DISTRO == humble">foo</depend></package>"#,
+<depend condition="$ROS_DISTRO == humble">foo</depend>
+<exec_depend condition="$ROS_PYTHON_VERSION == 2">python-rospkg-modules</exec_depend>
+<exec_depend condition="$ROS_PYTHON_VERSION == 3">python3-rospkg-modules</exec_depend></package>"#,
         )
         .unwrap();
         let names: Vec<&str> = m.deps.iter().map(|d| d.name.as_str()).collect();
-        assert_eq!(names, ["ament_cmake", "rclcpp", "foo"]);
+        assert_eq!(
+            names,
+            ["ament_cmake", "rclcpp", "foo", "python3-rospkg-modules"]
+        );
+        assert!(m.ros1_deps.contains(&"python-rospkg-modules".to_string()));
         assert!(!m.ros1_deps.is_empty());
         assert!(
             parse_manifest(

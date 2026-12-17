@@ -122,7 +122,31 @@
   --color-info-foreground: var(--info-foreground);
   --color-info-light: var(--info-light);
   --color-info-dark: var(--info-dark);
+  --color-sidenav: var(--sidenav);
+  --color-sidenav-foreground: var(--sidenav-foreground);
+  --color-sidenav-accent: var(--sidenav-accent);
+  --color-sidenav-accent-foreground: var(--sidenav-accent-foreground);
+  --color-sidenav-border: var(--border);
+  --color-sidenav-ring: var(--ring);
 }
+
+/* rust-ui's sidenav tokens: the sidebar sits one step off the page background. */
+:root {
+  --sidenav: oklch(0.97 0 0);
+  --sidenav-foreground: oklch(0.205 0 0);
+  --sidenav-accent: oklch(0.92 0 0);
+  --sidenav-accent-foreground: oklch(0.145 0 0);
+}
+.dark {
+  --sidenav: oklch(0.18 0 0);
+  --sidenav-foreground: oklch(0.92 0 0);
+  --sidenav-accent: oklch(0.26 0 0);
+  --sidenav-accent-foreground: oklch(0.98 0 0);
+}
+
+/* Toast entry: transform and opacity only, once. */
+@keyframes toast-in { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+.toast-in { animation: toast-in 180ms cubic-bezier(.16,1,.3,1); }
 
 @layer base {
   * { @apply border-border outline-ring/50; }

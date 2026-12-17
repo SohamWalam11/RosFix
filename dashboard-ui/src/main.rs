@@ -4,6 +4,8 @@
 mod charts;
 mod data;
 mod fmt;
+mod hooks;
+mod parts;
 mod shell;
 mod ui;
 mod user;

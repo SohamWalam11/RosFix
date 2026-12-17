@@ -50,3 +50,9 @@ cargo build --release -p rosfix -p ros2-safety-mutate
 git submodule update --init --depth 1        # real-world datasets
 ./target/release/rosfix-bench crates/ros2-safety-mutate/tests/fixtures/real_world_datasets/* --out bench_results.md
 ```
+
+## Releases
+
+The examples in `action.yml`, `.pre-commit-hooks.yaml`, `crates/ros2-safety-lint/docs/ci.md` and
+the README name a real tag (`vX.Y.Z`): there is no floating `v1` tag. `rosfix init` pins the
+version of the binary that runs it. Update the examples with each release.

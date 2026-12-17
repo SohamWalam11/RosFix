@@ -79,7 +79,7 @@ writes a .pre-commit-config.yaml with this entry, or prints it if the file alrea
 exists:
 
     - repo: https://github.com/SohamWalam11/RosFix
-      rev: v0.2.6
+      rev: v0.3.1
       hooks:
         - id: rosfix
 

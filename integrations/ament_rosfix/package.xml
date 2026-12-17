@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ament_rosfix</name>
+  <version>0.2.10</version>
+  <description>
+    The ability to check ROS 2 packages with rosfix (cross-file static analysis of launch,
+    parameter, C++/Python node, manifest and robot description files) and generate xUnit
+    test result files.
+  </description>
+  <maintainer email="soham.walam2005@gmail.com">Soham Kishor Walam</maintainer>
+  <license>Apache-2.0</license>
+  <license>MIT</license>
+  <url type="website">https://sohamwalam11.github.io/RosFix/</url>
+  <url type="repository">https://github.com/SohamWalam11/RosFix</url>
+  <url type="bugtracker">https://github.com/SohamWalam11/RosFix/issues</url>
+  <author email="soham.walam2005@gmail.com">Soham Kishor Walam</author>
+  <author>Dhruvin Shah</author>
+  <author>Joel D'Souza</author>
+
+  <exec_depend>python3-rosfix-pip</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

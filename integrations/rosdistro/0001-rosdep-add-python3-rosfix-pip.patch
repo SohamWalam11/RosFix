@@ -1,0 +1,15 @@
+diff --git a/rosdep/python.yaml b/rosdep/python.yaml
+index b0b8263..c42d92f 100644
+--- a/rosdep/python.yaml
++++ b/rosdep/python.yaml
+@@ -6129,6 +6129,10 @@ python3-rosdistro-modules:
+   openembedded: [python3-rosdistro@meta-ros-common]
+   rhel: ['python%{python3_pkgversion}-rosdistro']
+   ubuntu: [python3-rosdistro-modules]
++python3-rosfix-pip:
++  '*':
++    pip:
++      packages: [rosfix]
+ python3-rosinstall-generator:
+   fedora: [python3-rosinstall_generator]
+   rhel: [python3-rosinstall_generator]

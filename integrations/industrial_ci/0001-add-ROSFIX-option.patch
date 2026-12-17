@@ -1,0 +1,69 @@
+diff --git a/doc/index.rst b/doc/index.rst
+index 2a97a7a..38e3628 100644
+--- a/doc/index.rst
++++ b/doc/index.rst
+@@ -211,6 +211,8 @@ Note that some of these currently tied only to a single option, but we still lea
+ * **PRERELEASE_DOWNSTREAM_DEPTH** (default: ``0``): Number of the levels of the package dependencies the Prerelease Test targets at. Range of the level is defined by ROS buildfarm (`<http://prerelease.ros.org>`__). NOTE: a job can run exponentially longer for the values greater than ``0`` depending on how many packages depend on your package (and remember a job on Travis CI can only run for up to 50 minutes).
+ * **PRERELEASE_EXCLUDE_PKG** (default: not set): Space-separated list of names of released 'packages' from the distribution file which should be excluded from the overlay workspace.
+ * **PRERELEASE_REPONAME** (default: ``$TARGET_REPO_NAME``): The name of the target of Prerelease Test in rosdistro (that you select at `<http://prerelease.ros.org>`__). You can specify this if your repository name differs from the corresponding rosdisto entry. See `here <https://github.com/ros-industrial/industrial_ci/pull/145/files#r108062114>`__ for more usage.
++* **ROSFIX** (default: not set. Value range: [true|pedantic]): ROS 2 only. If ``true``, run `rosfix <https://github.com/SohamWalam11/RosFix>`__ on the target workspace after the build, with the workspace sourced so installed packages are known, and fail the job on any error (e.g. a parameter set in YAML or a launch file that the node never declares, a launched executable that does not exist, or a QoS mismatch between publisher and subscriber). If ``pedantic``, warnings fail the job as well. The latest version from `PyPI <https://pypi.org/project/rosfix/>`__ is used.
++* **ROSFIX_ARGS** (default: not set): Additional arguments for ``rosfix``, e.g. ``--format sarif -o rosfix.sarif``. Options can be delimited by space if passing multiple.
+ * **ROS_REPO** (default: ``testing``): ``ROS_REPO`` can be used to set ``ROS_REPOSITORY_PATH`` based on known aliases: ``ros``/``main``, ``ros-shadow-fixed``/``testing`` or ``building``. ``ROS_REPO=false`` disables the repository set-up.
+ * **ROS_REPOSITORY_KEY** (default: not set): Location of ROS' binary repository key; either as URL, file path or fingerprint.
+ * **ROS_REPOSITORY_PATH**: Location of ROS' binary repositories where depended packages get installed from (typically both standard repo (``http://packages.ros.org/ros/ubuntu``) and `"Shadow-Fixed" repository <http://wiki.ros.org/ShadowRepository>`__ (``http://packages.ros.org/ros-shadow-fixed/ubuntu``)). Since version 0.3.4, ``ROS_REPO`` is recommended, and ``ROS_REPOSITORY_PATH`` is for more intermediate usage only (e.g. to specify your own binary repository (non-standard / in house)). Backward compatibility is preserved.
+diff --git a/industrial_ci/src/env.sh b/industrial_ci/src/env.sh
+index 81fe7f2..6ec778f 100644
+--- a/industrial_ci/src/env.sh
++++ b/industrial_ci/src/env.sh
+@@ -48,6 +48,9 @@ export PYLINT_ARGS=${PYLINT_ARGS:-}
+ export PYLINT_CHECK=${PYLINT_CHECK:-false}
+ export PYLINT_EXCLUDE=${PYLINT_EXCLUDE:-}
+ 
++export ROSFIX=${ROSFIX:-false}
++export ROSFIX_ARGS=${ROSFIX_ARGS:-}
++
+ export CLANG_FORMAT_CHECK=${CLANG_FORMAT_CHECK:-}
+ export CLANG_FORMAT_VERSION=${CLANG_FORMAT_VERSION:-}
+ 
+diff --git a/industrial_ci/src/tests/source_tests.sh b/industrial_ci/src/tests/source_tests.sh
+index 840395f..0b9bd99 100644
+--- a/industrial_ci/src/tests/source_tests.sh
++++ b/industrial_ci/src/tests/source_tests.sh
+@@ -30,6 +30,27 @@ function install_catkin_lint {
+     ici_install_pypi_pkgs_for_command catkin_lint "$catkin_lint_pkg"
+ }
+ 
++function install_rosfix {
++    ici_install_pypi_pkgs_for_command rosfix rosfix
++}
++
++function run_rosfix {
++    local extend=$1; shift
++    local ws=$1; shift
++    if [ "$ROS_VERSION" != "2" ]; then
++        ici_warn "rosfix checks ROS 2 workspaces only; skipped for ROS $ROS_VERSION"
++        return 0
++    fi
++    ici_step "install_rosfix" install_rosfix
++    local rosfix_args=()
++    ici_parse_env_array rosfix_args ROSFIX_ARGS
++    local fail_on=error
++    if [ "$ROSFIX" == "pedantic" ]; then
++        fail_on=warning
++    fi
++    ici_with_ws "$ws" ici_step "rosfix" ici_cmd ici_exec_in_workspace "$extend" "$ws" rosfix src --fail-on "$fail_on" "${rosfix_args[@]}"
++}
++
+ function run_clang_tidy {
+     local regex="$1/.*"
+     local -n _run_clang_tidy_warnings=$2
+@@ -206,6 +227,9 @@ function run_source_tests {
+         ici_with_ws "$target_ws" ici_step "catkin_lint" ici_cmd ici_exec_in_workspace "$extend" "$target_ws" catkin_lint --explain "${catkin_lint_args[@]}" src
+ 
+     fi
++    if [ "$ROSFIX" == "true" ] || [ "$ROSFIX" == "pedantic" ]; then
++        run_rosfix "$extend" "$target_ws"
++    fi
+     if [ "${CLANG_TIDY:-false}" != false ]; then
+         run_clang_tidy_check "$target_ws"
+     fi

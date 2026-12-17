@@ -1,6 +1,6 @@
 # pre-commit hooks for rosfix.
 #   - repo: https://github.com/SohamWalam11/RosFix
-#     rev: v0.2.10
+#     rev: v0.3.1
 #     hooks:
 #       - id: rosfix          # builds rosfix on first use (needs Rust 1.88+)
 #       - id: rosfix-system   # or: a rosfix already on PATH, no build

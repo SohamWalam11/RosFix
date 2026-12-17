@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ament_cmake_rosfix</name>
+  <version>0.2.10</version>
+  <description>
+    The CMake API for ament_rosfix: runs rosfix's cross-file ROS 2 static checks as a test,
+    alone or through ament_lint_auto.
+  </description>
+  <maintainer email="soham.walam2005@gmail.com">Soham Kishor Walam</maintainer>
+  <license>Apache-2.0</license>
+  <license>MIT</license>
+  <url type="website">https://sohamwalam11.github.io/RosFix/</url>
+  <url type="repository">https://github.com/SohamWalam11/RosFix</url>
+  <url type="bugtracker">https://github.com/SohamWalam11/RosFix/issues</url>
+  <author email="soham.walam2005@gmail.com">Soham Kishor Walam</author>
+  <author>Dhruvin Shah</author>
+  <author>Joel D'Souza</author>
+
+  <buildtool_depend>ament_cmake_core</buildtool_depend>
+  <buildtool_depend>ament_cmake_export_dependencies</buildtool_depend>
+
+  <buildtool_export_depend>ament_cmake_test</buildtool_export_depend>
+  <buildtool_export_depend>ament_rosfix</buildtool_export_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

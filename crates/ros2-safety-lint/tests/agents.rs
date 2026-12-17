@@ -838,3 +838,45 @@ fn pack_nodes_with_image_transport_are_not_reported() {
     assert_eq!(bad.len(), 1, "{bad:#?}");
     assert!(bad[0].starts_with("P003: `video_devic`"), "{bad:#?}");
 }
+
+#[test]
+fn pack_executable_lists_do_not_judge_launched_executables() {
+    // The pack misses executables registered through CMake macros (ros_gz_bridge's
+    // `parameter_bridge`, controller_manager's `spawner`): without an installed ROS, a
+    // launched executable of an external package is not reported (measured on the corpus,
+    // where a pack-based check gave 111 false L001).
+    let t = tempfile::tempdir().unwrap();
+    write(
+        t.path(),
+        &[
+            (
+                "sim/package.xml",
+                "<package format=\"3\"><name>sim</name><exec_depend>ros_gz_bridge</exec_depend>\
+                 <exec_depend>controller_manager</exec_depend><exec_depend>rviz2</exec_depend>\
+                 <export><build_type>ament_python</build_type></export></package>"
+                    .to_string(),
+            ),
+            (
+                "sim/launch/sim.launch.py",
+                format!(
+                    "{LAUNCH_PY_HEAD}def generate_launch_description():\n    return LaunchDescription([\n        \
+                     Node(package='ros_gz_bridge', executable='parameter_bridge', arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock']),\n        \
+                     Node(package='controller_manager', executable='spawner', arguments=['joint_state_broadcaster']),\n        \
+                     Node(package='rviz2', executable='rviz2', parameters=[{{'any_name': 1}}]),\n    ])\n"
+                ),
+            ),
+        ],
+    );
+    let opts = Options {
+        distro: Some("jazzy".into()),
+        ..Default::default()
+    };
+    let a = analyze(t.path(), &Config::default(), &opts);
+    let found: Vec<String> = a
+        .diagnostics
+        .iter()
+        .filter(|d| ["L001", "P003", "T002"].contains(&d.rule))
+        .map(|d| format!("{}: {}", d.rule, d.message))
+        .collect();
+    assert!(found.is_empty(), "{found:#?}");
+}

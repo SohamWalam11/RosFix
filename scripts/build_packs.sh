@@ -51,6 +51,31 @@ REPOS=(
   "ros-drivers/ros2_ouster_drivers humble        ros2          ros2"
   "ros/ros_tutorials               humble        jazzy         kilted"
   "ros-navigation/nav2_minimal_turtlebot_simulation - jazzy   kilted"
+  # Drivers, bridges and simulators most often launched by the corpus (s10).
+  "SICKAG/sick_scan_xd             master        master        master"
+  "orbbec/OrbbecSDK_ROS2           v2-main       v2-main       v2-main"
+  "orbbec/ros2_astra_camera        master        master        master"
+  "ros-teleop/teleop_tools         humble        master        master"
+  "ros2/teleop_twist_joy           humble        rolling       rolling"
+  "Slamtec/rplidar_ros             ros2          ros2          ros2"
+  # The ROS 2 bridge moved into the SDK repository (ros/src/foxglove_bridge);
+  # foxglove/ros-foxglove-bridge now holds only the ROS 1 bridge.
+  "foxglove/foxglove-sdk           main          main          main"
+  "RobotWebTools/rosbridge_suite   humble        jazzy         kilted"
+  "christianrauch/apriltag_ros     master        master        master"
+  "ouster-lidar/ouster-ros         humble-devel  jazzy-devel   kilted-devel"
+  "ros-perception/depthimage_to_laserscan ros2   ros2          ros2"
+  "ros-controls/mujoco_ros2_control -            main          main"
+  "luxonis/depthai-ros             humble        jazzy         kilted"
+  "MRPT/mvsim                      develop       develop       develop"
+  "ros-visualization/interactive_marker_twist_server humble-devel rolling rolling"
+  "ros-industrial/ros2_canopen     humble        master        master"
+  "ROBOTIS-GIT/turtlebot3          humble        jazzy         main"
+  "ROBOTIS-GIT/turtlebot3_simulations humble     jazzy         main"
+  "stereolabs/zed-ros2-wrapper     master        master        master"
+  "frankaemika/franka_ros2         humble        jazzy         jazzy"
+  "xArm-Developer/xarm_ros2        humble        jazzy         jazzy"
+  "PepperlFuchs/pf_lidar_ros2_driver main        main          main"
 )
 
 for idx in 1 2 3; do

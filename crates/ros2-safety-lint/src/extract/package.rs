@@ -67,7 +67,11 @@ pub fn parse_manifest(file: FileId, text: &str) -> Result<Manifest, String> {
             "buildtool_depend" => Some(DepKind::BuildTool),
             "export" => {
                 for e in n.children().filter(|c| c.is_element()) {
-                    if e.has_tag_name("build_type") {
+                    // REP 149: `<build_type condition="$ROS_VERSION == 1">catkin</build_type>`
+                    // says nothing about the ROS 2 build (foxglove_bridge's package.xml).
+                    if e.has_tag_name("build_type")
+                        && e.attribute("condition").is_none_or(condition_holds_on_ros2)
+                    {
                         m.build_type = Some(match e.text().unwrap_or("").trim() {
                             "ament_cmake" => BuildType::AmentCmake,
                             "ament_python" => BuildType::AmentPython,
@@ -573,6 +577,25 @@ mod tests {
         assert_eq!(m.deps.len(), 2);
         assert_eq!(m.build_type, Some(BuildType::AmentPython));
         assert_eq!(m.plugin_xmls, vec!["plugins.xml"]);
+    }
+
+    #[test]
+    fn ros1_only_build_type_is_ignored() {
+        let m = parse_manifest(
+            0,
+            r#"<package format="3"><name>p</name><export>
+<build_type condition="$ROS_VERSION == 2">ament_cmake</build_type>
+<build_type condition="$ROS_VERSION == 1">catkin</build_type></export></package>"#,
+        )
+        .unwrap();
+        assert_eq!(m.build_type, Some(BuildType::AmentCmake));
+        let m = parse_manifest(
+            0,
+            r#"<package format="3"><name>p</name><export>
+<build_type condition="$ROS_VERSION == 1">catkin</build_type></export></package>"#,
+        )
+        .unwrap();
+        assert_eq!(m.build_type, None);
     }
 
     #[test]

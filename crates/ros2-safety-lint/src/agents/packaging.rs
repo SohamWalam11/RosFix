@@ -465,7 +465,11 @@ fn installed_executable(
 ) {
     let env = &cx.ix.installed;
     if env.is_empty() {
-        return; // no ROS installation visible: nothing to compare against
+        // No ROS installation visible: nothing to compare against. The knowledge pack is no
+        // substitute: its executable lists miss names registered through CMake macros
+        // (`rclcpp_components_register_node(... EXECUTABLE)`, ros_gz_bridge's
+        // `parameter_bridge`, controller_manager's `spawner`), measured on the corpus.
+        return;
     }
     let Some(ip) = env.get(pkg) else {
         let mut d = Diagnostic::new(

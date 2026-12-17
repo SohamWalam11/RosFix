@@ -152,10 +152,24 @@ permissive real cases. The numbers in the rosfix paper were measured on all 10,8
 (27,330 merged), so results on the published files differ slightly.
 
 **Corpus lists.** `corpus_{jazzy,humble,kilted,rolling,iron,extra}.json` list the repositories of
-each rosdistro snapshot (with the rosdistro commit); `corpus_github.json` lists 600 ROS 2
-repositories found by GitHub topic search that are not in rosdistro.
+each rosdistro snapshot (with the rosdistro commit); `corpus_github.json` lists 1,960 ROS 2
+repositories found by GitHub topic search that are not in rosdistro (searched 12 December 2026).
 
 ```python
 from datasets import load_dataset
 real = load_dataset("SohamW11/rosfix-knowledge-packs", "real_cases", revision="v0.2.9")
 ```
+
+### In Databricks
+
+A notebook reads the cases straight from this repository; no Databricks listing or account on
+the data side is involved.
+
+```python
+%pip install datasets
+from datasets import load_dataset
+real = load_dataset("SohamW11/rosfix-knowledge-packs", "real_cases", revision="v0.2.9", split="train")
+df = spark.createDataFrame(real.to_pandas())
+```
+
+To keep a copy, write `df` to a Unity Catalog table (`df.write.saveAsTable(...)`).

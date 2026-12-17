@@ -1432,7 +1432,10 @@ fn dashboard_shows_the_recorded_history_and_the_current_scan() {
     let start = page.find("id=\"rosfix-data\">").unwrap() + "id=\"rosfix-data\">".len();
     let end = start + page[start..].find("</script>").unwrap();
     let data: serde_json::Value = serde_json::from_str(&page[start..end]).unwrap();
-    assert_eq!(data["v"], 1);
+    assert_eq!(
+        data["v"], 2,
+        "payload format 2: finding keys, status, code and fix diffs"
+    );
     // The check and this dashboard are the workspace's two runs; `rules` scanned nothing.
     assert_eq!(data["history"]["runs"].as_array().unwrap().len(), 2);
     assert_eq!(data["history"]["runs_total"], 3);

@@ -7,13 +7,15 @@
 
 use crate::charts::{Point, Ranked, Stack, StackedBars, Trace};
 use crate::data::{Agent, Dashboard, Finding, RuleInfo, Source};
-use crate::parts::{CodeBlock, DiffView, Heatmap, Spark};
 use crate::fmt::{self, cap, count, num};
 use crate::hooks;
+use crate::parts::{CodeBlock, DiffView, Heatmap, Spark};
 use crate::shell::{Change, Figure, Good, Icon, SectionHead, ThemeToggle};
 use crate::ui::accordion::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};
 use crate::ui::badge::{Badge, BadgeSize, BadgeVariant};
-use crate::ui::breadcrumb::{Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator};
+use crate::ui::breadcrumb::{
+    Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
+};
 use crate::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::ui::button_group::ButtonGroup;
 use crate::ui::callout::{Callout, CalloutVariant};
@@ -22,13 +24,15 @@ use crate::ui::command::{CommandItem, CommandPalette};
 use crate::ui::empty::{Empty, EmptyDescription, EmptyHeader, EmptyTitle};
 use crate::ui::item::{Item, ItemContent, ItemDescription, ItemSize, ItemTitle, ItemVariant};
 use crate::ui::kbd::{Kbd, KbdGroup};
-use crate::ui::sheet::{Sheet, SheetBody, SheetDescription, SheetFooter, SheetHeader, SheetSide, SheetTitle};
+use crate::ui::sheet::{
+    Sheet, SheetBody, SheetDescription, SheetFooter, SheetHeader, SheetSide, SheetTitle,
+};
 use crate::ui::sidenav::{NavItem, Sidenav, SidenavItems};
 use crate::ui::status::{StatusDot, StatusVariant};
 use crate::ui::table::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
+use crate::ui::tabs::{Tabs, TabsContent, TabsList, TabsTrigger, TabsVariant};
 use crate::ui::toast::{use_toast, Toaster, Toasts};
 use crate::ui::toggle_group::{ToggleGroup, ToggleGroupItem};
-use crate::ui::tabs::{Tabs, TabsContent, TabsList, TabsTrigger, TabsVariant};
 use crate::ui::tooltip::{Tooltip, TooltipContent, TooltipPosition};
 use leptos::html;
 use leptos::prelude::*;
@@ -287,8 +291,12 @@ fn Dashboard(d: Dashboard, source: Source) -> impl IntoView {
 fn url_state(f: Filter) {
     let hash = window().location().hash().unwrap_or_default();
     for pair in hash.trim_start_matches('#').split('&') {
-        let Some((k, v)) = pair.split_once('=') else { continue };
-        let v: String = js_sys::decode_uri_component(v).map(String::from).unwrap_or_default();
+        let Some((k, v)) = pair.split_once('=') else {
+            continue;
+        };
+        let v: String = js_sys::decode_uri_component(v)
+            .map(String::from)
+            .unwrap_or_default();
         match k {
             "view" if VIEWS.iter().any(|x| x.0 == v) => f.view.set(v),
             "q" => f.query.set(v),
@@ -297,8 +305,15 @@ fn url_state(f: Filter) {
             "pkg" => f.package.set(v),
             "fix" => f.fix_only.set(v == "1"),
             "new" => f.new_only.set(v == "1"),
-            "sev" => f.sev.set([v.contains('e'), v.contains('w'), v.contains('n')]),
-            "group" => f.group.set(match v.as_str() { "file" => "file", "rule" => "rule", "agent" => "agent", _ => "none" }),
+            "sev" => f
+                .sev
+                .set([v.contains('e'), v.contains('w'), v.contains('n')]),
+            "group" => f.group.set(match v.as_str() {
+                "file" => "file",
+                "rule" => "rule",
+                "agent" => "agent",
+                _ => "none",
+            }),
             _ => {}
         }
     }
@@ -307,19 +322,38 @@ fn url_state(f: Filter) {
         let mut parts = vec![format!("view={}", f.view.get())];
         let sev = f.sev.get();
         if sev != [true; 3] {
-            let s: String = [('e', sev[0]), ('w', sev[1]), ('n', sev[2])].iter().filter(|x| x.1).map(|x| x.0).collect();
+            let s: String = [('e', sev[0]), ('w', sev[1]), ('n', sev[2])]
+                .iter()
+                .filter(|x| x.1)
+                .map(|x| x.0)
+                .collect();
             parts.push(format!("sev={s}"));
         }
-        for (k, v) in [("q", f.query.get()), ("rule", f.rule.get()), ("agent", f.agent.get()), ("pkg", f.package.get())] {
+        for (k, v) in [
+            ("q", f.query.get()),
+            ("rule", f.rule.get()),
+            ("agent", f.agent.get()),
+            ("pkg", f.package.get()),
+        ] {
             if !v.is_empty() {
                 parts.push(format!("{k}={}", enc(&v)));
             }
         }
-        if f.fix_only.get() { parts.push("fix=1".into()); }
-        if f.new_only.get() { parts.push("new=1".into()); }
-        if f.group.get() != "none" { parts.push(format!("group={}", f.group.get())); }
+        if f.fix_only.get() {
+            parts.push("fix=1".into());
+        }
+        if f.new_only.get() {
+            parts.push("new=1".into());
+        }
+        if f.group.get() != "none" {
+            parts.push(format!("group={}", f.group.get()));
+        }
         if let Ok(h) = window().history() {
-            let _ = h.replace_state_with_url(&wasm_bindgen::JsValue::NULL, "", Some(&format!("#{}", parts.join("&"))));
+            let _ = h.replace_state_with_url(
+                &wasm_bindgen::JsValue::NULL,
+                "",
+                Some(&format!("#{}", parts.join("&"))),
+            );
         }
     });
 }
@@ -335,7 +369,12 @@ fn keys(p: Page, shown: Memo<Vec<Finding>>) {
             p.palette.update(|o| *o = !*o);
             return;
         }
-        if p.palette.get_untracked() || hooks::typing() || e.ctrl_key() || e.meta_key() || e.alt_key() {
+        if p.palette.get_untracked()
+            || hooks::typing()
+            || e.ctrl_key()
+            || e.meta_key()
+            || e.alt_key()
+        {
             return;
         }
         if g_pending.get_untracked() {
@@ -366,7 +405,10 @@ fn keys(p: Page, shown: Memo<Vec<Finding>>) {
             }
             "g" => {
                 g_pending.set(true);
-                set_timeout(move || g_pending.set(false), std::time::Duration::from_millis(1200));
+                set_timeout(
+                    move || g_pending.set(false),
+                    std::time::Duration::from_millis(1200),
+                );
             }
             "j" | "k" | "ArrowDown" | "ArrowUp" if on_findings => {
                 let n = shown.with_untracked(|s| s.len());
@@ -375,7 +417,13 @@ fn keys(p: Page, shown: Memo<Vec<Finding>>) {
                 }
                 e.prevent_default();
                 let down = k == "j" || k == "ArrowDown";
-                p.cursor.update(|c| *c = if down { (*c + 1).min(n - 1) } else { c.saturating_sub(1) });
+                p.cursor.update(|c| {
+                    *c = if down {
+                        (*c + 1).min(n - 1)
+                    } else {
+                        c.saturating_sub(1)
+                    }
+                });
                 let i = p.cursor.get_untracked();
                 if p.drawer.get_untracked() {
                     if let Some(x) = shown.with_untracked(|s| s.get(i).cloned()) {
@@ -385,13 +433,18 @@ fn keys(p: Page, shown: Memo<Vec<Finding>>) {
                 scroll_row(i);
             }
             "Enter" if on_findings && !p.drawer.get_untracked() => {
-                if let Some(x) = shown.with_untracked(|s| s.get(p.cursor.get_untracked()).cloned()) {
+                if let Some(x) = shown.with_untracked(|s| s.get(p.cursor.get_untracked()).cloned())
+                {
                     e.prevent_default();
                     p.open(x);
                 }
             }
             "c" => {
-                if let Some(x) = p.selected.get_untracked().filter(|_| p.drawer.get_untracked()) {
+                if let Some(x) = p
+                    .selected
+                    .get_untracked()
+                    .filter(|_| p.drawer.get_untracked())
+                {
                     p.copy(&format!("{}:{}", x.file, x.line), "the location");
                 }
             }
@@ -496,7 +549,8 @@ fn Shortcuts() -> impl IntoView {
 #[component]
 fn TopBar(p: Page, d: StoredValue<Dashboard>, ws: String) -> impl IntoView {
     let f = p.f;
-    let (distro, generated, period) = d.with_value(|d| (d.scan.distro.clone(), d.generated, d.period.clone()));
+    let (distro, generated, period) =
+        d.with_value(|d| (d.scan.distro.clone(), d.generated, d.period.clone()));
     view! {
         <header class="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur sm:px-8">
             <Button variant=ButtonVariant::Ghost size=ButtonSize::IconSm class="md:hidden -ml-1.5" attr:aria-label="Views" on:click=move |_| p.mobile_nav.set(true)>
@@ -545,8 +599,14 @@ fn overview(d: Dashboard, p: Page) -> AnyView {
 
     // Quality gate: what `rosfix check` fails on here.
     let gate = s.fail_on.clone().unwrap_or_else(|| "error".into());
-    let gate_i = match gate.as_str() { "warning" => 1, "info" => 2, _ => 0 };
-    let failing = [s.errors, s.warnings, s.notes][..=gate_i].iter().sum::<u64>();
+    let gate_i = match gate.as_str() {
+        "warning" => 1,
+        "info" => 2,
+        _ => 0,
+    };
+    let failing = [s.errors, s.warnings, s.notes][..=gate_i]
+        .iter()
+        .sum::<u64>();
     let gate_words = ["errors", "warnings or errors", "findings"][gate_i];
     let gate_view = if failing > 0 {
         view! {
@@ -574,15 +634,28 @@ fn overview(d: Dashboard, p: Page) -> AnyView {
     };
 
     // The four figures, each with its trend over the recorded runs.
-    let new_n = s.findings.iter().filter(|x| matches!(x.status.as_deref(), Some("new" | "regressed"))).count() as u64;
-    let regressed_n = s.findings.iter().filter(|x| x.status.as_deref() == Some("regressed")).count() as u64;
+    let new_n = s
+        .findings
+        .iter()
+        .filter(|x| matches!(x.status.as_deref(), Some("new" | "regressed")))
+        .count() as u64;
+    let regressed_n = s
+        .findings
+        .iter()
+        .filter(|x| x.status.as_deref() == Some("regressed"))
+        .count() as u64;
     let fixed_n = s.fixed.len() as u64;
     let compared = s.compared;
     let totals: Vec<u64> = runs.iter().map(|r| r.total()).collect();
     let news: Vec<u64> = runs.iter().filter_map(|r| r.new).collect();
     let fixeds: Vec<u64> = runs.iter().filter_map(|r| r.fixed).collect();
     let fixable = s.fixable;
-    let sev_line = format!("{} errors · {} warnings · {} notes", num(s.errors), num(s.warnings), num(s.notes));
+    let sev_line = format!(
+        "{} errors · {} warnings · {} notes",
+        num(s.errors),
+        num(s.warnings),
+        num(s.notes)
+    );
     let figures = view! {
         <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <Figure label="Open findings" value=num(total) on_pick=Callback::new(move |_| { f.clear(); f.view.set("findings".into()); })>
@@ -615,7 +688,11 @@ fn overview(d: Dashboard, p: Page) -> AnyView {
 
     // Since the last scan: new, came back, still open, fixed.
     let pick_list = |status: &'static str| -> Vec<Finding> {
-        s.findings.iter().filter(|x| x.status.as_deref() == Some(status)).cloned().collect()
+        s.findings
+            .iter()
+            .filter(|x| x.status.as_deref() == Some(status))
+            .cloned()
+            .collect()
     };
     let (l_new, l_reg, l_open) = (pick_list("new"), pick_list("regressed"), pick_list("open"));
     let mut fixed_by_rule: BTreeMap<String, u64> = BTreeMap::new();
@@ -623,12 +700,28 @@ fn overview(d: Dashboard, p: Page) -> AnyView {
         *fixed_by_rule.entry(g.rule.clone()).or_default() += 1;
     }
     let rule_names = d.scan.rule_info.clone();
-    let tab = RwSignal::new(if !l_new.is_empty() { "new" } else if !l_reg.is_empty() { "regressed" } else { "open" }.to_string());
-    let trigger = |value: &'static str, label: &'static str, n: usize| view! {
-        <TabsTrigger value=value class="px-3">{label}<span class="num ml-1 rounded-full bg-muted px-1.5 text-[11px] text-muted-foreground">{n}</span></TabsTrigger>
+    let tab = RwSignal::new(
+        if !l_new.is_empty() {
+            "new"
+        } else if !l_reg.is_empty() {
+            "regressed"
+        } else {
+            "open"
+        }
+        .to_string(),
+    );
+    let trigger = |value: &'static str, label: &'static str, n: usize| {
+        view! {
+            <TabsTrigger value=value class="px-3">{label}<span class="num ml-1 rounded-full bg-muted px-1.5 text-[11px] text-muted-foreground">{n}</span></TabsTrigger>
+        }
     };
     let since = if compared {
-        let (n1, n2, n3, n4) = (l_new.len(), l_reg.len(), l_open.len(), fixed_by_rule.values().sum::<u64>() as usize);
+        let (n1, n2, n3, n4) = (
+            l_new.len(),
+            l_reg.len(),
+            l_open.len(),
+            fixed_by_rule.values().sum::<u64>() as usize,
+        );
         view! {
             <Card class="gap-0 py-0">
                 <Tabs value=tab class="gap-0">
@@ -682,7 +775,9 @@ fn overview(d: Dashboard, p: Page) -> AnyView {
     let mut by_agent: BTreeMap<String, u64> = BTreeMap::new();
     for x in &s.findings {
         *by_pkg.entry(pkg_label(x)).or_default() += 1;
-        *by_agent.entry(x.agent.clone().unwrap_or_default()).or_default() += 1;
+        *by_agent
+            .entry(x.agent.clone().unwrap_or_default())
+            .or_default() += 1;
     }
     let mut cols: Vec<(String, u64)> = by_pkg.into_iter().collect();
     cols.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
@@ -693,7 +788,16 @@ fn overview(d: Dashboard, p: Page) -> AnyView {
     let rows: Vec<String> = rows.into_iter().map(|r| r.0).collect();
     let counts: Vec<Vec<u64>> = rows
         .iter()
-        .map(|r| cols.iter().map(|c| s.findings.iter().filter(|x| x.agent.as_deref().unwrap_or("") == r && &pkg_label(x) == c).count() as u64).collect())
+        .map(|r| {
+            cols.iter()
+                .map(|c| {
+                    s.findings
+                        .iter()
+                        .filter(|x| x.agent.as_deref().unwrap_or("") == r && &pkg_label(x) == c)
+                        .count() as u64
+                })
+                .collect()
+        })
         .collect();
     let grid = if rows.is_empty() {
         view! { <EmptyBox text="No findings to place" /> }.into_any()
@@ -711,8 +815,14 @@ fn overview(d: Dashboard, p: Page) -> AnyView {
             title: format!("{}, rosfix {}", fmt::when(r.ts), r.command),
             lines: [
                 Some(count(r.total(), "finding", "findings")),
-                Some(format!("{} errors, {} warnings, {} notes", num(r.errors), num(r.warnings), num(r.notes))),
-                r.new.map(|n| format!("{} new, {} fixed", num(n), num(r.fixed.unwrap_or(0)))),
+                Some(format!(
+                    "{} errors, {} warnings, {} notes",
+                    num(r.errors),
+                    num(r.warnings),
+                    num(r.notes)
+                )),
+                r.new
+                    .map(|n| format!("{} new, {} fixed", num(n), num(r.fixed.unwrap_or(0)))),
                 r.ms.map(|m| format!("analysed in {}", fmt::ms(m))),
             ]
             .into_iter()
@@ -872,7 +982,10 @@ fn filtered(all: &StoredValue<Vec<Finding>>, f: Filter) -> Vec<Finding> {
                             x.rule,
                             x.message,
                             x.help.clone().unwrap_or_default(),
-                            x.fix.as_ref().map(|f| f.description.clone()).unwrap_or_default()
+                            x.fix
+                                .as_ref()
+                                .map(|f| f.description.clone())
+                                .unwrap_or_default()
                         )
                         .to_lowercase()
                         .contains(&q))
@@ -882,8 +995,18 @@ fn filtered(all: &StoredValue<Vec<Finding>>, f: Filter) -> Vec<Finding> {
     });
     match group {
         "file" => v.sort_by(|a, b| a.file.cmp(&b.file).then(a.line.cmp(&b.line))),
-        "rule" => v.sort_by(|a, b| a.rule.cmp(&b.rule).then(a.file.cmp(&b.file)).then(a.line.cmp(&b.line))),
-        "agent" => v.sort_by(|a, b| a.agent.cmp(&b.agent).then(sev_rank(&a.severity).cmp(&sev_rank(&b.severity))).then(a.file.cmp(&b.file))),
+        "rule" => v.sort_by(|a, b| {
+            a.rule
+                .cmp(&b.rule)
+                .then(a.file.cmp(&b.file))
+                .then(a.line.cmp(&b.line))
+        }),
+        "agent" => v.sort_by(|a, b| {
+            a.agent
+                .cmp(&b.agent)
+                .then(sev_rank(&a.severity).cmp(&sev_rank(&b.severity)))
+                .then(a.file.cmp(&b.file))
+        }),
         _ => v.sort_by(|a, b| {
             sev_rank(&a.severity)
                 .cmp(&sev_rank(&b.severity))
@@ -905,19 +1028,29 @@ fn findings(d: Dashboard, p: Page, shown: Memo<Vec<Finding>>) -> AnyView {
     let mut rule_ids: Vec<String> = d.scan.findings.iter().map(|x| x.rule.clone()).collect();
     rule_ids.sort();
     rule_ids.dedup();
-    let mut agent_ids: Vec<String> = d.scan.findings.iter().filter_map(|x| x.agent.clone()).collect();
+    let mut agent_ids: Vec<String> = d
+        .scan
+        .findings
+        .iter()
+        .filter_map(|x| x.agent.clone())
+        .collect();
     agent_ids.sort();
     agent_ids.dedup();
     let mut packages: Vec<String> = d.scan.findings.iter().map(pkg_label).collect();
     packages.sort();
     packages.dedup();
     let compared = d.scan.compared;
-    let select = |label: &'static str, all: &'static str, sig: RwSignal<String>, items: Vec<String>| view! {
-        <select aria-label=label class="h-8 max-w-44 rounded-md border border-input bg-background px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            prop:value=move || sig.get() on:change=move |ev| sig.set(event_target_value(&ev))>
-            <option value="">{all}</option>
-            {items.into_iter().map(|r| view! { <option value=r.clone()>{r.clone()}</option> }).collect_view()}
-        </select>
+    let select = |label: &'static str,
+                  all: &'static str,
+                  sig: RwSignal<String>,
+                  items: Vec<String>| {
+        view! {
+            <select aria-label=label class="h-8 max-w-44 rounded-md border border-input bg-background px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                prop:value=move || sig.get() on:change=move |ev| sig.set(event_target_value(&ev))>
+                <option value="">{all}</option>
+                {items.into_iter().map(|r| view! { <option value=r.clone()>{r.clone()}</option> }).collect_view()}
+            </select>
+        }
     };
     let sev_items = SEVS
         .iter()
@@ -1010,31 +1143,58 @@ fn ActiveFilters(p: Page, shown: Memo<Vec<Finding>>, listed: u64) -> impl IntoVi
         let mut chips = Vec::new();
         let q = f.query.get();
         if !q.is_empty() {
-            chips.push(chip(format!("“{q}”"), Callback::new(move |_| f.query.set(String::new()))));
+            chips.push(chip(
+                format!("“{q}”"),
+                Callback::new(move |_| f.query.set(String::new())),
+            ));
         }
         let sev = f.sev.get();
         if sev != [true; 3] {
-            let on: Vec<&str> = SEVS.iter().enumerate().filter(|(i, _)| sev[*i]).map(|(_, s)| s.2).collect();
-            let label = if on.is_empty() { "no severity".to_string() } else { on.join(" + ") };
+            let on: Vec<&str> = SEVS
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| sev[*i])
+                .map(|(_, s)| s.2)
+                .collect();
+            let label = if on.is_empty() {
+                "no severity".to_string()
+            } else {
+                on.join(" + ")
+            };
             chips.push(chip(label, Callback::new(move |_| f.sev.set([true; 3]))));
         }
         let rule = f.rule.get();
         if !rule.is_empty() {
-            chips.push(chip(format!("rule {rule}"), Callback::new(move |_| f.rule.set(String::new()))));
+            chips.push(chip(
+                format!("rule {rule}"),
+                Callback::new(move |_| f.rule.set(String::new())),
+            ));
         }
         if f.fix_only.get() {
-            chips.push(chip("has fix".into(), Callback::new(move |_| f.fix_only.set(false))));
+            chips.push(chip(
+                "has fix".into(),
+                Callback::new(move |_| f.fix_only.set(false)),
+            ));
         }
         if f.new_only.get() {
-            chips.push(chip("new since last scan".into(), Callback::new(move |_| f.new_only.set(false))));
+            chips.push(chip(
+                "new since last scan".into(),
+                Callback::new(move |_| f.new_only.set(false)),
+            ));
         }
         let agent = f.agent.get();
         if !agent.is_empty() {
-            chips.push(chip(format!("agent {agent}"), Callback::new(move |_| f.agent.set(String::new()))));
+            chips.push(chip(
+                format!("agent {agent}"),
+                Callback::new(move |_| f.agent.set(String::new())),
+            ));
         }
         let pkg = f.package.get();
         if !pkg.is_empty() {
-            chips.push(chip(format!("package {pkg}"), Callback::new(move |_| f.package.set(String::new()))));
+            chips.push(chip(
+                format!("package {pkg}"),
+                Callback::new(move |_| f.package.set(String::new())),
+            ));
         }
         let n = shown.with(|s| s.len()) as u64;
         (!chips.is_empty()).then(|| view! {
@@ -1154,7 +1314,10 @@ fn FindingsTable(list: Vec<Finding>, p: Page) -> impl IntoView {
 fn status_badge(status: Option<&str>) -> Option<AnyView> {
     let (label, title) = match status? {
         "new" => ("New", "Not in the previous scan"),
-        "regressed" => ("Came back", "Not in the previous scan, but in an earlier one"),
+        "regressed" => (
+            "Came back",
+            "Not in the previous scan, but in an earlier one",
+        ),
         _ => return None,
     };
     Some(view! {
@@ -1168,24 +1331,48 @@ fn status_badge(status: Option<&str>) -> Option<AnyView> {
 fn Detail(x: Finding, p: Page) -> impl IntoView {
     let f = p.f;
     let loc = format!("{}:{}", x.file, x.line);
-    let vscode = p
-        .root
-        .get_value()
-        .map(|root| format!("vscode://file/{root}/{}:{}", x.file.replace('\\', "/"), x.line));
-    let info = p.rules.with_value(|r| r.get(&x.rule).cloned()).unwrap_or_default();
-    let RuleInfo { name: rule_name, explanation, papers, .. } = info;
+    let vscode = p.root.get_value().map(|root| {
+        format!(
+            "vscode://file/{root}/{}:{}",
+            x.file.replace('\\', "/"),
+            x.line
+        )
+    });
+    let info = p
+        .rules
+        .with_value(|r| r.get(&x.rule).cloned())
+        .unwrap_or_default();
+    let RuleInfo {
+        name: rule_name,
+        explanation,
+        papers,
+        ..
+    } = info;
     let rule = x.rule.clone();
     let (rule2, rule3, file2) = (rule.clone(), rule.clone(), x.file.clone());
     let loc2 = loc.clone();
     let fix_cmd = "rosfix fix --write";
     let has_fix = x.fix.is_some();
     let section = |title: &'static str| view! { <h3 class="mb-2 text-xs font-medium tracking-wide text-muted-foreground">{title}</h3> };
-    let Finding { severity: sev, message, help, fix, code, status, agent, package, .. } = x;
-    let context = [agent.map(|a| format!("agent {a}")), package.map(|p| format!("package {p}"))]
-        .into_iter()
-        .flatten()
-        .collect::<Vec<_>>()
-        .join(" · ");
+    let Finding {
+        severity: sev,
+        message,
+        help,
+        fix,
+        code,
+        status,
+        agent,
+        package,
+        ..
+    } = x;
+    let context = [
+        agent.map(|a| format!("agent {a}")),
+        package.map(|p| format!("package {p}")),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(" · ");
     view! {
         <SheetHeader>
             <div class="flex flex-wrap items-center gap-2">
@@ -1282,7 +1469,12 @@ fn fixes_view(d: Dashboard, p: Page) -> AnyView {
         by_rule.entry(x.rule.clone()).or_default().push(x.clone());
     }
     let n: usize = by_rule.values().map(Vec::len).sum();
-    let safe = d.scan.findings.iter().filter(|x| x.fix.as_ref().is_some_and(|f| f.safe)).count() as u64;
+    let safe = d
+        .scan
+        .findings
+        .iter()
+        .filter(|x| x.fix.as_ref().is_some_and(|f| f.safe))
+        .count() as u64;
     let mut groups: Vec<(String, Vec<Finding>)> = by_rule.into_iter().collect();
     groups.sort_by(|a, b| b.1.len().cmp(&a.1.len()).then(a.0.cmp(&b.0)));
     if n == 0 {
@@ -1371,7 +1563,10 @@ fn blind_spots(d: Dashboard, f: Filter) -> AnyView {
         .scan
         .agents
         .iter()
-        .map(|a| Agent { next: gaps(a), ..a.clone() })
+        .map(|a| Agent {
+            next: gaps(a),
+            ..a.clone()
+        })
         .filter(|a| !a.next.is_empty())
         .collect();
     limited.sort_by(|a, b| b.next.len().cmp(&a.next.len()).then(a.id.cmp(&b.id)));
@@ -1415,7 +1610,10 @@ fn blind_spots(d: Dashboard, f: Filter) -> AnyView {
     let note = if notes == 0 {
         "What the analysis could not follow".to_string()
     } else {
-        format!("{} the analysis could not follow", count(notes, "thing", "things"))
+        format!(
+            "{} the analysis could not follow",
+            count(notes, "thing", "things")
+        )
     };
     view! {
         <section class="flex flex-col gap-8">
@@ -1435,8 +1633,14 @@ fn blind_spots(d: Dashboard, f: Filter) -> AnyView {
 fn agents(list: Vec<Agent>, f: Filter) -> AnyView {
     let mut busy: Vec<&Agent> = list.iter().filter(|a| !a.findings.is_empty()).collect();
     busy.sort_by(|a, b| a.id.cmp(&b.id));
-    let ran: Vec<&Agent> = list.iter().filter(|a| a.findings.is_empty() && a.state == "ran").collect();
-    let idle: Vec<&Agent> = list.iter().filter(|a| a.findings.is_empty() && a.state != "ran").collect();
+    let ran: Vec<&Agent> = list
+        .iter()
+        .filter(|a| a.findings.is_empty() && a.state == "ran")
+        .collect();
+    let idle: Vec<&Agent> = list
+        .iter()
+        .filter(|a| a.findings.is_empty() && a.state != "ran")
+        .collect();
     let card = move |a: Agent| {
         let state = a.state.clone();
         let total: u64 = a.findings.values().sum();
@@ -1448,7 +1652,11 @@ fn agents(list: Vec<Agent>, f: Filter) -> AnyView {
         } else {
             StatusVariant::Default
         };
-        let badge = if ran { BadgeVariant::Success } else { BadgeVariant::Muted };
+        let badge = if ran {
+            BadgeVariant::Success
+        } else {
+            BadgeVariant::Muted
+        };
         let meta = [
             (a.micros > 0).then(|| fmt::ms(a.micros.div_ceil(1000))),
             (a.fixable > 0).then(|| format!("{} fixable", num(a.fixable))),
@@ -1514,7 +1722,12 @@ fn history_view(d: Dashboard, f: Filter) -> AnyView {
             label: fmt::when(r.ts),
             parts: [r.errors, r.warnings, r.notes],
             lines: vec![
-                format!("{} errors, {} warnings, {} notes", num(r.errors), num(r.warnings), num(r.notes)),
+                format!(
+                    "{} errors, {} warnings, {} notes",
+                    num(r.errors),
+                    num(r.warnings),
+                    num(r.notes)
+                ),
                 format!("rosfix {}", r.command),
             ],
         })
@@ -1535,7 +1748,13 @@ fn history_view(d: Dashboard, f: Filter) -> AnyView {
         ids.dedup();
         let mut rows: Vec<(String, u64, u64)> = ids
             .iter()
-            .map(|r| (r.clone(), *first.rules.get(r).unwrap_or(&0), *now.get(r).unwrap_or(&0)))
+            .map(|r| {
+                (
+                    r.clone(),
+                    *first.rules.get(r).unwrap_or(&0),
+                    *now.get(r).unwrap_or(&0),
+                )
+            })
             .filter(|(_, a, b)| a != b || *b > 0)
             .collect();
         rows.sort_by(|p, q| {
@@ -1639,9 +1858,19 @@ fn history_view(d: Dashboard, f: Filter) -> AnyView {
 
 fn usage(d: Dashboard) -> AnyView {
     let h = &d.history;
-    let mut cmds: Vec<(String, u64)> = h.commands.iter().map(|c| (c.name.clone(), c.count)).collect();
+    let mut cmds: Vec<(String, u64)> = h
+        .commands
+        .iter()
+        .map(|c| (c.name.clone(), c.count))
+        .collect();
     cmds.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-    let with_fixes: Vec<_> = h.runs.iter().rev().filter(|r| r.fixes > 0).cloned().collect();
+    let with_fixes: Vec<_> = h
+        .runs
+        .iter()
+        .rev()
+        .filter(|r| r.fixes > 0)
+        .cloned()
+        .collect();
     view! {
         <section class="flex flex-col gap-4">
             <SectionHead title="Your use of rosfix" note=format!("{}, recorded on this computer only", cap(&fmt::period(&d.period))) />

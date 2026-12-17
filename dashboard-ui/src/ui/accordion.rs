@@ -16,7 +16,10 @@ mod components {
 pub use components::*;
 
 #[component]
-pub fn AccordionContent(#[prop(into, optional)] class: String, children: Children) -> impl IntoView {
+pub fn AccordionContent(
+    #[prop(into, optional)] class: String,
+    children: Children,
+) -> impl IntoView {
     let merged_class = tw_merge!("px-4 pb-4", class);
     view! {
         <RootContent>

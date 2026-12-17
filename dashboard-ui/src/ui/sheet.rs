@@ -41,8 +41,14 @@ pub fn Sheet(
         }
     });
     let (place, closed) = match side {
-        SheetSide::Right => ("top-0 right-0 h-full w-full sm:w-[480px] border-l", "translate-x-full"),
-        SheetSide::Left => ("top-0 left-0 h-full w-[264px] border-r", "-translate-x-full"),
+        SheetSide::Right => (
+            "top-0 right-0 h-full w-full sm:w-[480px] border-l",
+            "translate-x-full",
+        ),
+        SheetSide::Left => (
+            "top-0 left-0 h-full w-[264px] border-r",
+            "-translate-x-full",
+        ),
     };
     let panel = tw_merge!(
         "fixed z-[60] flex flex-col bg-card text-card-foreground shadow-xl dark:shadow-none transition-transform duration-[220ms] ease-[cubic-bezier(.16,1,.3,1)]",

@@ -65,11 +65,17 @@ struct Compare<'a> {
 impl<'a> Compare<'a> {
     fn new(scans: &[&'a Scan]) -> Self {
         let Some((last, rest)) = scans.split_last() else {
-            return Compare { previous: None, older: Default::default() };
+            return Compare {
+                previous: None,
+                older: Default::default(),
+            };
         };
         Compare {
             previous: Some(&last.keys),
-            older: rest.iter().flat_map(|s| s.keys.iter().map(String::as_str)).collect(),
+            older: rest
+                .iter()
+                .flat_map(|s| s.keys.iter().map(String::as_str))
+                .collect(),
         }
     }
 
@@ -108,7 +114,10 @@ fn fix_diff(a: &Analysis, fix: &crate::diag::Fix) -> Vec<Value> {
         .map(|e| {
             let f = a.index.file(e.file);
             let t = &f.text;
-            let (s, end) = (e.start.min(t.len()), e.end.min(t.len()).max(e.start.min(t.len())));
+            let (s, end) = (
+                e.start.min(t.len()),
+                e.end.min(t.len()).max(e.start.min(t.len())),
+            );
             let ls = t[..s].rfind('\n').map_or(0, |i| i + 1);
             let le = t[end..].find('\n').map_or(t.len(), |i| end + i);
             let after = format!("{}{}{}", &t[ls..s], e.replacement, &t[end..le]);
@@ -176,13 +185,16 @@ fn scan_json(a: &Analysis, st: &Status, scan: &Scan, compare: &Compare) -> Value
                 .iter()
                 .map(|p| json!({"cite": p.cite, "doi": p.doi}))
                 .collect();
-            (r.id, json!({
-                "name": r.name,
-                "agent": r.agent,
-                "summary": r.summary,
-                "explanation": r.explanation,
-                "papers": papers,
-            }))
+            (
+                r.id,
+                json!({
+                    "name": r.name,
+                    "agent": r.agent,
+                    "summary": r.summary,
+                    "explanation": r.explanation,
+                    "papers": papers,
+                }),
+            )
         })
         .collect();
     // Findings of the previous scan that this one no longer has (keys carry the rule only).

@@ -18,9 +18,18 @@ pub fn Spark(values: Vec<u64>, #[prop(into, optional)] class: String) -> impl In
     let pts: Vec<(f64, f64)> = values
         .iter()
         .enumerate()
-        .map(|(i, v)| (pad + i as f64 * step, h - pad - (*v as f64 / max) * (h - 2.0 * pad)))
+        .map(|(i, v)| {
+            (
+                pad + i as f64 * step,
+                h - pad - (*v as f64 / max) * (h - 2.0 * pad),
+            )
+        })
         .collect();
-    let line = pts.iter().map(|(x, y)| format!("{x:.1},{y:.1}")).collect::<Vec<_>>().join(" ");
+    let line = pts
+        .iter()
+        .map(|(x, y)| format!("{x:.1},{y:.1}"))
+        .collect::<Vec<_>>()
+        .join(" ");
     let (lx, ly) = *pts.last().unwrap_or(&(0.0, 0.0));
     view! {
         <svg viewBox=format!("0 0 {w} {h}") class=format!("h-7 w-full overflow-visible {class}") preserveAspectRatio="none" aria-hidden="true">

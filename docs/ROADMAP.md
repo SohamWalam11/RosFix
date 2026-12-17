@@ -49,7 +49,7 @@ from the upstream examples plus the corpus repositories that use the library.
 
 Admin console removed; VS Code extension on Marketplace and Open VSX; telemetry counters;
 offline dashboard and `dashboard --tui`; `rosfix-plugin` SDKs published to crates.io, npm and
-PyPI; MCP Registry listing. Branch `release-0.3.1`, waiting for the go-ahead to publish.
+PyPI; MCP Registry listing. Released on 17 December 2026.
 
 ## 0.3.2: bigger knowledge packs
 
@@ -64,6 +64,10 @@ ros_tutorials and the Nav2 TurtleBot simulation.
 
 **Done when:** the findings on the cached corpus are compared before and after, every new
 finding kind is checked by hand on a sample, and no true positive is lost.
+
+Done: 58 upstream repositories, 4,424 findings before and after on the corpus, every changed
+finding checked by hand (`research/data/s10_packs2_rerun.md`). Also in 0.3.2: the dashboard
+redesign and the ecosystem integrations (`integrations/`).
 
 ## 0.3.3: the existing roadmap
 
@@ -140,7 +144,7 @@ test/JUnit and learning from fixes (`docs/ROADMAP-0.3.3.md`).
 - `import rosfix; rosfix.check(path)` returning typed findings, through PyO3 in the existing
   wheel, instead of running the binary.
 
-## 0.5
+## 0.4
 
 Live read-only MCP tools (read `/rosgraph` and a bag and compare them with the static graph) and
 the MCP 2026-07-28 features (`server/discover`, stateless Streamable HTTP, resources).

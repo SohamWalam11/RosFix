@@ -7,7 +7,7 @@
 writes .github/workflows/rosfix.yml, which runs on every push and pull request:
 
     - uses: actions/checkout@v4
-    - uses: SohamWalam11/RosFix@v0.3.1
+    - uses: SohamWalam11/RosFix@v0.3.2
       with:
         path: .
         fail-on: error
@@ -79,7 +79,7 @@ writes a .pre-commit-config.yaml with this entry, or prints it if the file alrea
 exists:
 
     - repo: https://github.com/SohamWalam11/RosFix
-      rev: v0.3.1
+      rev: v0.3.2
       hooks:
         - id: rosfix
 

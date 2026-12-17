@@ -434,7 +434,7 @@ What is sent, once a day is over:
 | field | example |
 |---|---|
 | `id` | a random install id, made by `on` and deleted by `off` |
-| `version`, `os` | `0.3.1`, `linux` |
+| `version`, `os` | `0.3.2`, `linux` |
 | per day: `commands` | `{"check": 12, "fix": 1}`: runs of each rosfix command |
 | per day: `rules` | `{"P004": 3}`: findings of each built-in rule |
 | per day: `distros` | `{"jazzy": 12}`: runs per `ROS_DISTRO`, only for released distributions |

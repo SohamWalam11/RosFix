@@ -43,7 +43,7 @@ links every published version.
 | Prebuilt binaries | [GitHub releases](https://github.com/SohamWalam11/RosFix/releases) (Linux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64; about 15 MB) |
 
 There are Docker images for `humble`, `jazzy` and `kilted` (`ghcr.io/sohamwalam11/rosfix:<distro>-lite`,
-or `:v0.3.1-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
+or `:v0.3.2-<distro>-lite` for a fixed version). Every channel ships the same binary, with the fix
 ranker and knowledge packs built in. See the
 [install guide](https://github.com/SohamWalam11/RosFix/blob/main/crates/ros2-safety-lint/docs/install.md).
 
@@ -109,9 +109,9 @@ In a sourced ROS 2 shell, rosfix reads the installed environment (`AMENT_PREFIX_
 packages, their executables, pluginlib plugins and rclcpp components, and the launch and parameter
 files of packages your launch files include.
 
-For nodes from installed packages (Nav2, ros2_controllers, robot_state_publisher, slam_toolbox,
-robot_localization, …) it uses a built-in knowledge pack per distribution (Humble, Jazzy,
-Kilted; Rolling uses the newest), extracted from their source. For example,
+For nodes from installed packages (Nav2, ros2_controllers, MoveIt 2, rviz, ros_gz, camera and
+lidar drivers, … from 58 upstream repositories) it uses a built-in knowledge pack per
+distribution (Humble, Jazzy, Kilted; Rolling uses the newest), extracted from their source. For example,
 `controller_frequency: 20` for Nav2's controller server is reported as a startup crash even
 though Nav2's source is not on your machine.
 
@@ -186,7 +186,7 @@ claude mcp add rosfix -- rosfix mcp /path/to/ws
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: SohamWalam11/RosFix@v0.3.1
+- uses: SohamWalam11/RosFix@v0.3.2
   with:
     path: src
     distro: jazzy
@@ -480,21 +480,34 @@ was lost
 
 ## Milestones
 
-### 0.3.2 (in development)
-- **Knowledge packs grown from 9 to 36 upstream repositories.** The added repositories are the
-  ROS 2 packages launched or configured most often in the 1,960 GitHub repositories outside
-  rosdistro: rviz, rclcpp components, ros_gz, image_pipeline, MoveIt 2, rtabmap_ros,
-  cartographer, topic_tools, joystick drivers, realsense, the Universal Robots driver, mavros,
-  diagnostics, imu_tools, laser_filters, usb_cam and 20 more. The Jazzy pack now describes 99
-  packages (was 44), 262 executables (96), 123 components (38), 11,337 parameter declarations
-  (3,051) and 849 plugins (281); Humble and Kilted grew alike.
+### 17 December 2026
+- Release 0.3.2. **Knowledge packs from 58 upstream repositories (0.3.1: 9).** They cover the
+  ROS 2 packages that the 1,960 GitHub repositories outside rosdistro launch or configure most
+  often: rviz, rclcpp components, ros_gz, image_pipeline, MoveIt 2, rtabmap_ros, cartographer,
+  topic_tools, joystick and teleop drivers, realsense, Orbbec, ZED, Ouster, SICK and RPLIDAR
+  drivers, the Universal Robots, Franka and xArm drivers, mavros, foxglove_bridge,
+  rosbridge_suite, apriltag_ros, TurtleBot3, mvsim, ros2_canopen and more. The Jazzy pack
+  describes 136 packages (0.3.1: 44), 315 executables (96), 169 components (38), 12,999
+  parameter declarations (3,051) and 973 plugins (281); Humble and Kilted grew alike.
 - Upstream nodes whose topics or parameters come from helpers rosfix does not model
-  (image_transport, message_filters, filter chains, parameter wrappers) are marked open in the
-  pack, so their remaps and plugin parameters are not reported. On the 826 cached Jazzy
-  repositories this keeps every hand-checked true positive. The new packs add 12 P003 findings:
-  6 real mistakes (ROS 1 parameter names on `joy_node` and `teleop_twist_keyboard`, `world_frame`
-  on the complementary filter, which reads `fixed_frame`, and `type` and `reliability` on
-  topic_tools' relay) and 6 intentional (one parameter set shared by several nodes).
+  (image_transport, message_filters, filter chains, parameter wrappers, and declarations in
+  free functions through constants, as foxglove_bridge does) are marked open in the pack, so
+  their remaps and parameters are not reported. Dependencies under
+  `condition="$ROS_PYTHON_VERSION == 2"` count as ROS 1 dependencies, like `$ROS_VERSION == 1`.
+- On the 826 cached Jazzy repositories, against 0.3.1: 4,424 findings before and after, and no
+  hand-checked true positive lost. 15 new P003, all checked by hand: 9 real (ROS 1 parameter
+  names on `joy_node`, `teleop_twist_keyboard`, apriltag_ros and mvsim, `world_frame` on the
+  complementary filter, which reads `fixed_frame`, and `type` and `reliability` on topic_tools'
+  relay) and 6 intentional or harmless. 16 false L009 for Python 2 dependencies are gone.
+  [Review](https://github.com/SohamWalam11/RosFix/blob/main/research/data/s10_packs2_rerun.md).
+- `rosfix dashboard` redesigned: a quality gate and "since the last scan" (new, came back,
+  still open, fixed) on the overview, a finding sheet with the code, the fix as a diff and the
+  rule's research, fixes grouped with their diffs, blind spots, and history that compares two
+  runs. The page still runs offline from one file.
+- ROS 2 ecosystem integrations, ready to submit (`integrations/`): an ament linter
+  (`ament_rosfix`, xUnit for `colcon test-result`) and its CMake hook (`ament_cmake_rosfix`), the
+  rosdep key `python3-rosfix-pip`, and a `ROSFIX` option for industrial_ci.
+- [Release notes](https://github.com/SohamWalam11/RosFix/blob/main/docs/releases/v0.3.2.md).
 
 ### 16 December 2026
 - Release 0.3.1. The VS Code extension is on the VS Code Marketplace and Open VSX

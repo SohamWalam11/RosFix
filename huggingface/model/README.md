@@ -112,7 +112,7 @@ ratios, and the option's rank and margin under lexical similarity.
   ros2_controllers, ros2_control, slam_toolbox, robot_localization, …; Humble, Jazzy and Kilted
   branches). They're corrupted the way people get them wrong: typos, double typos,
   abbreviations, abbreviation+typo, dropped or swapped words, camelCase, plurals (16,456 cases).
-- **Real context:** 10,874 names in the launch and parameter files of 1,462 public ROS 2
+- **Real context:** 10,874 names in the launch and parameter files of 135 of 1,052 public ROS 2
   repositories, corrupted the same way and offered the options rosfix gives at that place
   (P003: 7,572, L001: 3,302). The mistakes are generated, not collected from users.
 - **"Answer absent" cases:** the same corruptions with the intended name removed from the

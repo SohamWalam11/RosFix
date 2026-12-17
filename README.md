@@ -304,7 +304,7 @@ network. It has 289 weights and 32 normalisation constants (about 1.3 KB), compi
 binary, and needs no model files, ML runtime, GPU or network. It scores a finding in microseconds.
 
 It is trained on 16,456 misspellings of names from the knowledge packs and 10,874
-real-context cases: names in launch and parameter files of 1,462 public ROS 2 repositories,
+real-context cases: names in launch and parameter files of 135 of 1,052 public ROS 2 repositories,
 misspelled the same way, with the options rosfix offers at that place. The mistakes are
 generated, not collected from users. Evaluation uses held-out packages and names. A test case
 is dropped if its name also occurs in training, because packages share many names. The ranker
@@ -360,7 +360,10 @@ installing the file. While nothing is released, `pull` says so and downloads not
 
 The first trained tier does not pass that bar. Over the 3,005 held-out cases of all five
 folds, nano trained as a correction on top of the built-in ranker is correct 1,302 times against
-1,298, with 48 wrong edits against 48; no fold passes the release gate. Trained alone it learns
+1,298, with 48 wrong edits against 48; no fold passes the release gate. Weighting the
+answer-absent cases four times (4 Dec) gave 1,305 against 1,298 with 50 wrong edits against 48
+(fold 1 worse, the others equal), and mini as a correction on fold 0 was correct 637 times
+against 738 with 6 wrong edits against 7, so neither is released. Trained alone it learns
 the training names instead of comparing strings (fold 0: 9 correct and 25 wrong edits, against
 738 and 7). Its training data: an 8,192-token byte-level BPE tokenizer learned from the config
 files of 830 public ROS 2 repositories (2.71 bytes per token on 74 held-out repositories), and the
@@ -559,7 +562,7 @@ was lost
   32-unit hidden layer (best 6,694 correct but 53 wrong, with 6 times the weights).
 
 ### 4 December 2026
-- Fix ranker retrained with real context: 10,874 names from 1,462 public ROS 2 repositories
+- Fix ranker retrained with real context: 10,874 names from 135 of 1,052 public ROS 2 repositories
   join the 16,456 synthetic cases. Calibrated with a safety margin (`--calib-ratio 0.6`), it passes
   the release gate over 9,547 held-out cases: 5,429 correct picks against 4,172 for lexical
   ranking, with 52 wrong picks against 54. Without the margin it was right more often (6,923) but

@@ -59,7 +59,7 @@ shipped model.
    cases as wrong). `--force` overrides.
 
 Current model (8 Dec 2026): trained with the real-context cases of
-`research/data/tiers/real_cases.jsonl` (10,874 names in 1,462 repositories, misspelled with the
+`research/data/tiers/real_cases.jsonl` (10,874 names in 135 of 1,052 repositories, misspelled with the
 same corruptions and offered the options rosfix gives at that place; written by
 `rosfix-bench --tier-cases`; 23 MB, not in the repository yet) besides the synthetic ones, with
 "answer absent" cases weighted 4 times in the loss:

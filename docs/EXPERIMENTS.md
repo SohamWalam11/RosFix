@@ -108,17 +108,22 @@ anyway). The per-commit JSONL is the input for labelling which misses are in sco
 
 ## 4. Fix assistant: learned ranker vs lexical ranker (`rosfix-train`)
 
-Held-out packages (never seen in training), same abstention rule as at runtime:
+Trained on real data only (since 15 December 2026): 10,874 names at their real sites in
+135 ROS 2 repositories (`research/data/tiers/real_cases.jsonl`). Evaluated over 5
+repository folds; a held-out case is dropped when its name occurs in training. Same
+abstention rule as at runtime. All 10,121 held-out cases:
 
-| | correct | abstained | wrong |
+| ranker | correct | abstained | wrong |
 |---|---:|---:|---:|
-| answer offered — lexical | 2213 | 2167 | 19 |
-| answer offered — learned | **3816** | 555 | 28 |
-| answer absent — lexical | — | 2829 | 123 |
-| answer absent — learned | — | **2848** | **104** |
+| lexical | 5120 | 4985 | 16 |
+| previous built-in (trained on generated cases from the knowledge packs) | 6900 | 3216 | 5 |
+| built-in, real data only | **6517** | 3598 | 6 |
 
-Total wrong edits: lexical 142, learned 132. Model: 321 parameters (1.3 KB), pure Rust,
-compiled into the binary (replaces a 469 MB quantised LLM).
+The abstention offset is calibrated until the ranker makes no more wrong edits than the
+lexical ranker or the previous built-in. Calibrated only against the lexical ranker, the same
+model is right 7566 times with 15 wrong edits. Removing the generated cases costs 383 correct
+fixes at the same wrong-edit rate (about 1 in 1,700 findings). Model: 321 parameters
+(1.3 KB), pure Rust, compiled into the binary.
 
 ## 5. Incremental re-analysis
 

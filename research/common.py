@@ -7,6 +7,7 @@ public data (rosdistro, GitHub). Clones live in research/.cache (git-ignored).
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -41,16 +42,42 @@ def slug(url):
     return f"{m.group(1)}/{m.group(2)}" if m else None
 
 
+# Clones stop while the cache's drive has less than this free: other work shares the drive.
+MIN_FREE = 5_000_000_000
+
+# Files rosfix never reads (meshes, images, media, recordings, models, archives): left out of
+# the checkout so a clone holds the configuration and source, not the assets.
+BINARY = ["stl", "STL", "dae", "DAE", "obj", "ply", "pcd", "fbx", "blend", "glb", "gltf", "3ds",
+          "png", "PNG", "jpg", "JPG", "jpeg", "gif", "bmp", "tif", "tiff", "svg", "ico", "pgm",
+          "mp4", "avi", "mov", "mkv", "webm", "wav", "mp3", "bag", "db3", "mcap", "pdf",
+          "onnx", "pt", "pth", "ckpt", "h5", "tflite", "engine", "bin", "npy", "npz", "pkl",
+          "zip", "tar", "gz", "tgz", "xz", "7z", "so", "a", "dll", "exe", "jar", "deb"]
+
+
+def checkout_without_assets(dest):
+    """Check out a --no-checkout partial clone without BINARY files. The sparse pattern stays
+    set, so later checkouts of other commits leave the assets out too."""
+    r = run(["git", "sparse-checkout", "set", "--no-cone", "/*", *(f"!*.{e}" for e in BINARY)],
+            cwd=dest)
+    return r.returncode == 0 and run(["git", "checkout", "--quiet"], cwd=dest, timeout=900).returncode == 0
+
+
 def clone(full_name, history=True):
     """Clone (or reuse) a repository. history=True: full history, blobs fetched lazily."""
     dest = CACHE / ("hist" if history else "head") / full_name.replace("/", "__")
     if (dest / ".git").exists() or (dest / "HEAD").exists():
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
-    args = ["git", "clone", "--quiet", "--no-tags"]
-    args += ["--filter=blob:none"] if history else ["--depth", "1", "--recurse-submodules=no"]
+    if shutil.disk_usage(dest.parent).free < MIN_FREE:
+        print(f"clone skipped {full_name}: drive below 5 GB free", file=sys.stderr)
+        return None
+    args = ["git", "clone", "--quiet", "--no-tags", "--filter=blob:none", "--no-checkout"]
+    args += [] if history else ["--depth", "1"]
     r = run(args + [f"https://github.com/{full_name}.git", str(dest)], timeout=900)
+    if r.returncode == 0 and not checkout_without_assets(dest):
+        r = subprocess.CompletedProcess(args, 1, "", "checkout failed")
     if r.returncode:
+        shutil.rmtree(dest, ignore_errors=True)
         print(f"clone failed {full_name}: {r.stderr.strip()[:200]}", file=sys.stderr)
         return None
     return dest

@@ -56,6 +56,13 @@ memory, and prints the verified fixes as a unified diff. Nothing is written.
                        temporary copy, and refuse fixes that break a working build
     --assist           include the fix assistant's choices in the diff
     --accept-assist    with --write, also write the assistant's choices
+    --trusted          with --write, write only fixes of rules you trust (see below)
+
+`fix` learns from what you keep. Each `fix --write` records which findings it fixed (as a
+rule ID and a hash, in the local history), and each later scan of the same workspace records
+which of them came back. A rule whose fixes were written at least 3 times and never came back
+is trusted; `fix --write --trusted` writes only those and leaves the rest for review. The end
+of `fix` lists your record for each rule that has fixes in this run.
 
 All options of check are accepted as well. With `--format json` or `sarif` the diff goes
 to stderr. Findings fixed on disk no longer count for the exit code. See
@@ -245,7 +252,7 @@ accepts any name.
 
 ## why
 
-    rosfix why NODE [PATH] [-p PARAM] [--format text|json]
+    rosfix why NODE [PATH] [-p PARAM] [--set PARAM=VALUE]... [--format text|json]
 
 Shows where a launched node's parameters come from. For each launch graph that starts the
 node, every parameter is listed with its layers in order: the declaration in the node's
@@ -257,6 +264,14 @@ marked as ignored, and parameters set in more than one place are noted.
 NODE is a fully qualified name (/ns/name) or the node's name. In Git Bash, write
 `MSYS_NO_PATHCONV=1 rosfix why /ns/name`, or drop the leading slash, because the shell rewrites
 arguments that start with `/` into Windows paths. Exits with 1 when no launched node matches.
+
+What if: `--set PARAM=VALUE` (repeatable) gives the node's parameter a different value in
+memory, at the place whose value is effective now, re-analyses the workspace and prints the
+new chain and the findings that would appear (+) or disappear (-). Nothing is written. A
+parameter that is only declared, never set in a file, is refused. Exits with 1 when a finding
+would appear.
+
+    rosfix why talker --set rate=5          # + P004: rate is declared as double ...
 
 ## diff
 
@@ -275,6 +290,38 @@ lists:
 Each value comes with the file and line that sets it. Values both sides agree on are not
 shown. If part of either launch graph could not be interpreted, a note says differences may be
 missing.
+
+## bisect
+
+    rosfix bisect RULE [PATH] [--file TEXT] [--good REV] [--bad REV] [--format text|json]
+
+Finds the commit that introduced a rule's finding. Walks the first-parent history from
+`--good` (default: the start of history) to `--bad` (default: HEAD) in a temporary, detached
+git worktree, analysing each step, and binary-searches for the first commit at which RULE
+reports something (only findings whose location contains `--file`, when given). Your checkout
+is not touched and the worktree is removed afterwards. It prints that commit, the last clean
+one, and the findings it introduced. Each step is a full analysis, so about log2(commits)
+analyses run.
+
+## confirm
+
+    rosfix confirm [PATH] [--launch FILE] [--image IMG] [--seconds N] [--deps] [--dry-run]
+
+Confirms findings at runtime. Needs Docker. The workspace is mounted read-only into a
+`ros:<distro>` container (default `ros:jazzy`), copied, built with colcon and launched for N
+seconds (default 15). Without `--launch` the workspace's only top-level launch file (one no
+other launch file includes) is used; with several, rosfix lists them and asks for one. Then the running nodes, every node's parameters
+(`ros2 param dump`) and the topics are compared with the static findings:
+
+- P003 is confirmed when the running node has no such parameter (the value was ignored),
+  and not reproduced when it has;
+- errors that name a node are confirmed when that node is not running;
+- launched nodes that are not running are listed, with the end of the launch log.
+
+The container has no network (`--network none`) unless `--deps` runs `rosdep install`
+first. `--dry-run` prints the docker command and the script instead. Without Docker,
+`rosfix doctor` shows how to install or start it. Exits with 1 when a
+finding is confirmed, the build fails, or a launched node is not running.
 
 ## baseline
 
@@ -510,7 +557,7 @@ The manual is compiled into the binary and needs no network.
     rosfix model list
     rosfix model pull TIER [--show-queries]
 
-`model list` shows the assist models (built-in, nano, mini, base): their size, whether they are
+`model list` shows the assist models (built-in, nano, mini, base, large, xl): their size, whether they are
 released and whether they are installed. `model pull` downloads a released tier from the rosfix
 model repository through the network helper, checks its size, SHA-256, format and tier against
 the release list compiled into rosfix, and installs it. Unreleased tiers are refused. See

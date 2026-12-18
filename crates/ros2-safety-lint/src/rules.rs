@@ -525,6 +525,33 @@ pub static RULES: &[Rule] = &[
         "An ament_python package does not install its ament index marker, so `ros2 run`, `ros2 launch` and `FindPackageShare` cannot find it.",
         "An ament_python package registers itself by installing `resource/<package>` to `share/ament_index/resource_index/packages` through `data_files` in setup.py. Without that entry the package installs, but ROS 2 tools report it as not found. Add `('share/ament_index/resource_index/packages', ['resource/' + package_name])` to `data_files`, with an empty file `resource/<package>`."
     ),
+    rule!(
+        "L018",
+        "cmake-project-name-mismatch",
+        "packaging",
+        Error,
+        true,
+        "The CMake `project()` name of an ament_cmake package differs from its package.xml `<name>`.",
+        "`ament_package()` registers the package under `PROJECT_NAME` and installs to `share/${PROJECT_NAME}`, so `ros2 run`, `ros2 launch` and `get_package_share_directory()` look for a package that is not there. catkin_lint reports the same mismatch for ROS 1."
+    ),
+    rule!(
+        "L019",
+        "build-file-missing",
+        "packaging",
+        Error,
+        true,
+        "The package.xml build type has no build file: ament_cmake or cmake without CMakeLists.txt, ament_python without setup.py.",
+        "colcon picks the build tool from `<build_type>` and fails on the package when its build file is missing."
+    ),
+    rule!(
+        "L020",
+        "unconfigured-build-depend",
+        "packaging",
+        Info,
+        true,
+        "A `<build_depend>` on a ROS package that CMakeLists.txt never finds with `find_package()`.",
+        "The dependency is installed before the build but nothing uses it: either the `find_package()` is missing (and headers come in by accident through another package), or the dependency is stale. catkin_lint calls this an unconfigured build_depend."
+    ),
     // ---------------------------------------------------------------- sim time
     rule!(
         "S001",

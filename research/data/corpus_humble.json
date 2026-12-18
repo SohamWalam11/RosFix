@@ -1,0 +1,5226 @@
+{
+ "distro": "humble",
+ "rosdistro_commit": "9703d8afe91a981e6e3fe5d8cce27bd37328546a",
+ "repos": [
+  {
+   "name": "myactuator_rmd",
+   "repo": "2b-t/myactuator_rmd",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "foros",
+   "repo": "42dot/foros",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "cob_common",
+   "repo": "4am-robotics/cob_common",
+   "branch": "foxy",
+   "status": "maintained"
+  },
+  {
+   "name": "nicla_vision_ros2",
+   "repo": "ADVRHumanoids/nicla_vision_ros2",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "aerostack2",
+   "repo": "aerostack2/aerostack2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "as2_platform_crazyflie",
+   "repo": "aerostack2/as2_platform_crazyflie",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "as2_platform_dji_osdk",
+   "repo": "aerostack2/as2_platform_dji_osdk",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "as2_platform_dji_psdk",
+   "repo": "aerostack2/as2_platform_dji_psdk",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "as2_platform_mavlink",
+   "repo": "aerostack2/as2_platform_mavlink",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "as2_platform_pixhawk",
+   "repo": "aerostack2/as2_platform_pixhawk",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "as2_platform_tello",
+   "repo": "aerostack2/as2_platform_tello",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ih2_azzurra_hand_driver",
+   "repo": "af-a/ih2_azzurra_hand_driver",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ih2_azzurra_hand_driver_interfaces",
+   "repo": "af-a/ih2_azzurra_hand_driver_interfaces",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "rot_conv_lib",
+   "repo": "AIS-Bonn/rot_conv_lib",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "laser_segmentation",
+   "repo": "ajtudela/laser_segmentation",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "sicks300_ros2",
+   "repo": "ajtudela/sicks300_ros2",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "slg_msgs",
+   "repo": "ajtudela/slg_msgs",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "scan_2d_merger",
+   "repo": "ali-pahlevani/2D_Scan_Merger_ROS2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "vimbax_ros2_driver",
+   "repo": "alliedvision/vimbax_ros2_driver",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "vrpn_mocap",
+   "repo": "alvinsunyixiao/vrpn_mocap",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "ament_cmake",
+   "repo": "ament/ament_cmake",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ament_index",
+   "repo": "ament/ament_index",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ament_lint",
+   "repo": "ament/ament_lint",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ament_package",
+   "repo": "ament/ament_package",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "google_benchmark_vendor",
+   "repo": "ament/google_benchmark_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "googletest",
+   "repo": "ament/googletest",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "uncrustify_vendor",
+   "repo": "ament/uncrustify_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "adi_3dtof_adtf31xx",
+   "repo": "analogdevicesinc/adi_3dtof_adtf31xx",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "adi_3dtof_image_stitching",
+   "repo": "analogdevicesinc/adi_3dtof_image_stitching",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "adi_tmc_coe",
+   "repo": "analogdevicesinc/adi_tmc_coe_ros2",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "adi_iio",
+   "repo": "analogdevicesinc/iio_ros2",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "adi_imu",
+   "repo": "analogdevicesinc/imu_ros2",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "libaditof",
+   "repo": "analogdevicesinc/libaditof",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "adi_tmcl",
+   "repo": "analogdevicesinc/tmcl_ros2",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "pymoveit2",
+   "repo": "AndrejOrsula/pymoveit2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "grid_map",
+   "repo": "ANYbotics/grid_map",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "marine_msgs",
+   "repo": "apl-ocean-engineering/marine_msgs",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "apriltag",
+   "repo": "AprilRobotics/apriltag",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "astuff_sensor_msgs",
+   "repo": "astuff/astuff_sensor_msgs",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "automotive_autonomy_msgs",
+   "repo": "astuff/automotive_autonomy_msgs",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "avt_vimba_camera",
+   "repo": "astuff/avt_vimba_camera",
+   "branch": "ros2_master",
+   "status": "maintained"
+  },
+  {
+   "name": "network_interface",
+   "repo": "astuff/network_interface",
+   "branch": "ros2_master",
+   "status": "unknown"
+  },
+  {
+   "name": "ublox_dgnss",
+   "repo": "aussierobots/ublox_dgnss",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "kompass",
+   "repo": "automatika-robotics/kompass",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "automatika_embodied_agents",
+   "repo": "automatika-robotics/ros-agents",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "automatika_ros_sugar",
+   "repo": "automatika-robotics/ros-sugar",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "lsc_ros2_driver",
+   "repo": "AutonicsLiDAR/lsc_ros2_driver",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "create_robot",
+   "repo": "AutonomyLab/create_robot",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "libcreate",
+   "repo": "AutonomyLab/libcreate",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "qpoases_vendor",
+   "repo": "Autoware-AI/qpoases_vendor",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "agnocast",
+   "repo": "autowarefoundation/agnocast",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "autoware_adapi_msgs",
+   "repo": "autowarefoundation/autoware_adapi_msgs",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "autoware_cmake",
+   "repo": "autowarefoundation/autoware_cmake",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "autoware_core",
+   "repo": "autowarefoundation/autoware_core",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "autoware_internal_msgs",
+   "repo": "autowarefoundation/autoware_internal_msgs",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "autoware_lanelet2_extension",
+   "repo": "autowarefoundation/autoware_lanelet2_extension",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "autoware_msgs",
+   "repo": "autowarefoundation/autoware_msgs",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "autoware_rviz_plugins",
+   "repo": "autowarefoundation/autoware_rviz_plugins",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "autoware_utils",
+   "repo": "autowarefoundation/autoware_utils",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ros2_socketcan",
+   "repo": "autowarefoundation/ros2_socketcan",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "tvm_vendor",
+   "repo": "autowarefoundation/tvm_vendor",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "zmqpp_vendor",
+   "repo": "autowarefoundation/zmqpp_vendor",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "aws-robomaker-small-warehouse-world",
+   "repo": "aws-robotics/aws-robomaker-small-warehouse-world",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "behaviortree_cpp_v3",
+   "repo": "BehaviorTree/BehaviorTree.CPP",
+   "branch": "v3.8",
+   "status": "developed"
+  },
+  {
+   "name": "fogros2",
+   "repo": "BerkeleyAutomation/FogROS2",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "bcr_arm",
+   "repo": "blackcoffeerobotics/bcr_arm",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "bcr_bot",
+   "repo": "blackcoffeerobotics/bcr_bot",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "vector_pursuit_controller",
+   "repo": "blackcoffeerobotics/vector_pursuit_controller",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "bno08x_driver",
+   "repo": "bnbhat/bno08x_ros2_driver",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "bob_launch",
+   "repo": "bob-ros2/bob_launch",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "bob_llm",
+   "repo": "bob-ros2/bob_llm",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "gazebo_model_attachment_plugin",
+   "repo": "Boeing/gazebo_model_attachment_plugin",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "gazebo_no_physics_plugin",
+   "repo": "Boeing/gazebo_no_physics_plugin",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "gazebo_planar_move_plugin",
+   "repo": "Boeing/gazebo_planar_move_plugin",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "gazebo_set_joint_positions_plugin",
+   "repo": "Boeing/gazebo_set_joint_positions_plugin",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "gtsam",
+   "repo": "borglab/gtsam",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "off_highway_sensor_drivers",
+   "repo": "bosch-engineering/off_highway_sensor_drivers",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "locator_ros_bridge",
+   "repo": "boschglobal/locator_ros_bridge",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "fmi_adapter",
+   "repo": "boschresearch/fmi_adapter",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "fmilibrary_vendor",
+   "repo": "boschresearch/fmilibrary_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ament_black",
+   "repo": "botsandus/ament_black",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "network_bridge",
+   "repo": "brow1633/network_bridge",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "decision-node-ros2",
+   "repo": "Bynn-Intelligence/decision-node-ros2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ros_snapd_interfaces",
+   "repo": "canonical/ros_snapd_interfaces",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "clips_vendor",
+   "repo": "carologistics/clips_vendor",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "imu_tools",
+   "repo": "CCNYRoboticsLab/imu_tools",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "dolly",
+   "repo": "chapulina/dolly",
+   "branch": "galactic",
+   "status": "developed"
+  },
+  {
+   "name": "apriltag_msgs",
+   "repo": "christianrauch/apriltag_msgs",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "apriltag_ros",
+   "repo": "christianrauch/apriltag_ros",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "camera_ros",
+   "repo": "christianrauch/camera_ros",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "namoros",
+   "repo": "Chroma-CITI/namoros",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "namosim",
+   "repo": "Chroma-CITI/namosim",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "sophus",
+   "repo": "clalancette/sophus",
+   "branch": "release/1.22.x",
+   "status": "maintained"
+  },
+  {
+   "name": "clearpath_common",
+   "repo": "clearpathrobotics/clearpath_common",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "clearpath_config",
+   "repo": "clearpathrobotics/clearpath_config",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "clearpath_desktop",
+   "repo": "clearpathrobotics/clearpath_desktop",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "clearpath_msgs",
+   "repo": "clearpathrobotics/clearpath_msgs",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "clearpath_nav2_demos",
+   "repo": "clearpathrobotics/clearpath_nav2_demos",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "clearpath_ros2_socketcan_interface",
+   "repo": "clearpathrobotics/clearpath_ros2_socketcan_interface",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "clearpath_simulator",
+   "repo": "clearpathrobotics/clearpath_simulator",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ewellix_lift_common",
+   "repo": "clearpathrobotics/ewellix_lift_common",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "lms1xx",
+   "repo": "clearpathrobotics/LMS1xx",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "ptz_action_server",
+   "repo": "clearpathrobotics/ptz_action_server",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "puma_motor_driver",
+   "repo": "clearpathrobotics/puma_motor_driver",
+   "branch": "foxy-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "robot_upstart",
+   "repo": "clearpathrobotics/robot_upstart",
+   "branch": "foxy-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "simple_term_menu_vendor",
+   "repo": "clearpathrobotics/simple-term-menu",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "wireless",
+   "repo": "clearpathrobotics/wireless",
+   "branch": "foxy-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "coal",
+   "repo": "coal-library/coal",
+   "branch": "devel",
+   "status": "developed"
+  },
+  {
+   "name": "robot_localization",
+   "repo": "cra-ros-pkg/robot_localization",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "ess_imu_driver2",
+   "repo": "cubicleguy/ess_imu_driver2",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "webots_ros2",
+   "repo": "cyberbotics/webots_ros2",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "heightmap_spawner",
+   "repo": "damanikjosh/heightmap_spawner",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "crx_kinematics",
+   "repo": "danielcranston/crx_kinematics",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "mir_robot",
+   "repo": "DFKI-NI/mir_robot",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rospy_message_converter",
+   "repo": "DFKI-NI/rospy_message_converter",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "better_launch",
+   "repo": "dfki-ric/better_launch",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "mono_depth_viewer",
+   "repo": "divagarn/mono_depth_ros2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "simple_actions",
+   "repo": "DLu/simple_actions",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "tf_transformations",
+   "repo": "DLu/tf_transformations",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "dynamixel_hardware",
+   "repo": "dynamixel-community/dynamixel_hardware",
+   "branch": "humble",
+   "status": "end-of-life"
+  },
+  {
+   "name": "easynav_nav2_bridge",
+   "repo": "EasyNavigation/easynav_nav2_bridge",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "easynav_plugins",
+   "repo": "EasyNavigation/easynav_plugins",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "easynav",
+   "repo": "EasyNavigation/EasyNavigation",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "NavMap",
+   "repo": "EasyNavigation/NavMap",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "cyclonedds",
+   "repo": "eclipse-cyclonedds/cyclonedds",
+   "branch": "releases/0.10.x",
+   "status": "maintained"
+  },
+  {
+   "name": "ecal",
+   "repo": "eclipse-ecal/ecal",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "iceoryx",
+   "repo": "eclipse-iceoryx/iceoryx",
+   "branch": "release_2.0",
+   "status": "developed"
+  },
+  {
+   "name": "zenoh_bridge_dds",
+   "repo": "eclipse-zenoh/zenoh-plugin-dds",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "andino",
+   "repo": "Ekumen-OS/andino",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "andino_gz",
+   "repo": "Ekumen-OS/andino_gz",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "beluga",
+   "repo": "Ekumen-OS/beluga",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "elite_robots_description",
+   "repo": "EliteRobots/Elite_Robots_CS_ROS2_Description",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "elite_robots",
+   "repo": "EliteRobots/Elite_Robots_CS_ROS2_Driver",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "elite_robots_simulation_gz",
+   "repo": "EliteRobots/Elite_Robots_CS_ROS2_GZ_Simulation",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "elite_cs_series_sdk",
+   "repo": "EliteRobots/Elite_Robots_CS_SDK",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "fastcdr",
+   "repo": "eProsima/Fast-CDR",
+   "branch": "1.0.x",
+   "status": "maintained"
+  },
+  {
+   "name": "fastrtps",
+   "repo": "eProsima/Fast-DDS",
+   "branch": "2.6.x",
+   "status": "maintained"
+  },
+  {
+   "name": "foonathan_memory_vendor",
+   "repo": "eProsima/foonathan_memory_vendor",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "grid_map_geo",
+   "repo": "ethz-asl/grid_map_geo",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "libnabo",
+   "repo": "ethz-asl/libnabo",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "fadecandy_ros",
+   "repo": "eurogroep/fadecandy_ros",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "cloudini",
+   "repo": "facontidavide/cloudini",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "plotjuggler_msgs",
+   "repo": "facontidavide/plotjuggler_msgs",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "rosx_introspection",
+   "repo": "facontidavide/rosx_introspection",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "protobuf_comm",
+   "repo": "fawkesrobotics/protobuf_comm",
+   "branch": "main",
+   "status": "unknown"
+  },
+  {
+   "name": "robot_controllers",
+   "repo": "fetchrobotics/robot_controllers",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "aruco_opencv",
+   "repo": "fictionlab/ros_aruco_opencv",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rosbag2_to_video",
+   "repo": "fictionlab/rosbag2_to_video",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "fields2cover",
+   "repo": "Fields2Cover/fields2cover",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ortools_vendor",
+   "repo": "Fields2Cover/ortools_vendor",
+   "branch": "main",
+   "status": "unknown"
+  },
+  {
+   "name": "async_web_server_cpp",
+   "repo": "fkie/async_web_server_cpp",
+   "branch": "ros2-develop",
+   "status": "maintained"
+  },
+  {
+   "name": "fkie_message_filters",
+   "repo": "fkie/message_filters",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "fkie_potree_rviz_plugin",
+   "repo": "fkie/potree_rviz_plugin",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "flexbe_app",
+   "repo": "flexbe/flexbe_app",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "flexbe_behavior_engine",
+   "repo": "flexbe/flexbe_behavior_engine",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "bno055",
+   "repo": "flynneva/bno055",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "grbl_msgs",
+   "repo": "flynneva/grbl_msgs",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "grbl_ros",
+   "repo": "flynneva/grbl_ros",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "udp_msgs",
+   "repo": "flynneva/udp_msgs",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "cascade_lifecycle",
+   "repo": "fmrico/cascade_lifecycle",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "popf",
+   "repo": "fmrico/popf",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "yaets",
+   "repo": "fmrico/yaets",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "fluent_rviz",
+   "repo": "ForteFibre/FluentRviz",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "parameter_expression",
+   "repo": "ForteFibre/parameter_expression",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "foxglove-sdk",
+   "repo": "foxglove/foxglove-sdk",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "franka_description",
+   "repo": "frankaemika/franka_description",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "franka_ros2",
+   "repo": "frankaemika/franka_ros2",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "libfranka",
+   "repo": "frankaemika/libfranka",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "camera_aravis2",
+   "repo": "FraunhoferIOSB/camera_aravis2",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "rplidar_driver",
+   "repo": "frozenreboot/rplidar_driver",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "rcl_logging_syslog",
+   "repo": "fujitatomoya/rcl_logging_syslog",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "persist_parameter_server",
+   "repo": "fujitatomoya/ros2_persist_parameter_server",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ros2ai",
+   "repo": "fujitatomoya/ros2ai",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "lanelet2",
+   "repo": "fzi-forschungszentrum-informatik/lanelet2",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "ros_gz",
+   "repo": "gazebosim/ros_gz",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "example_robot_descriptions",
+   "repo": "gepetto/example-robot-descriptions",
+   "branch": "devel",
+   "status": "maintained"
+  },
+  {
+   "name": "numpy_ndarray_msgs",
+   "repo": "Geson-anko/numpy_ndarray_msgs",
+   "branch": "stable",
+   "status": "maintained"
+  },
+  {
+   "name": "doom_ros",
+   "repo": "gstavrinos/doom_ros",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "odom_to_tf_ros2",
+   "repo": "gstavrinos/odom_to_tf_ros2",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "video_to_image_msg_publisher",
+   "repo": "gstavrinos/video_to_image_msg_publisher",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "hatchbed_common",
+   "repo": "hatchbed/hatchbed_common",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "log_view",
+   "repo": "hatchbed/log_view",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "trackdlo_perception",
+   "repo": "HayatoShimada/trackdlo_perception",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "hebi_cpp_api",
+   "repo": "HebiRobotics/hebi_cpp_api_ros",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "hebi_hardware",
+   "repo": "HebiRobotics/hebi_hardware",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "hebi_msgs",
+   "repo": "HebiRobotics/hebi_msgs",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "miti_sdk",
+   "repo": "hiran-t/MITI-sdk",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "hpp-fcl",
+   "repo": "humanoid-path-planner/hpp-fcl",
+   "branch": "devel",
+   "status": "developed"
+  },
+  {
+   "name": "toppra",
+   "repo": "hungpham2511/toppra",
+   "branch": "develop",
+   "status": "maintained"
+  },
+  {
+   "name": "husarion_components_description",
+   "repo": "husarion/husarion_components_description",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "husarion_ugv_ros",
+   "repo": "husarion/husarion_ugv_ros",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rosbot_ros",
+   "repo": "husarion/rosbot_ros",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ignition_cmake2_vendor",
+   "repo": "ignition-release/ignition_cmake2_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ignition_math6_vendor",
+   "repo": "ignition-release/ignition_math6_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ign_rviz",
+   "repo": "ignitionrobotics/ign-rviz",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "nao_button_sim",
+   "repo": "ijnek/nao_button_sim",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "nao_interfaces",
+   "repo": "ijnek/nao_interfaces",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "soccer_object_msgs",
+   "repo": "ijnek/soccer_object_msgs",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "soccer_visualization",
+   "repo": "ijnek/soccer_visualization",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "etsi_its_messages",
+   "repo": "ika-rwth-aachen/etsi_its_messages",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "message_tf_frame_transformer",
+   "repo": "ika-rwth-aachen/message_tf_frame_transformer",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "mqtt_client",
+   "repo": "ika-rwth-aachen/mqtt_client",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "unbag",
+   "repo": "ika-rwth-aachen/ros2_unbag",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "extrinsic_calibrator",
+   "repo": "Ikerlan-KER/extrinsic_calibrator",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "crazyswarm2",
+   "repo": "IMRCLab/crazyswarm2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "motion_capture_tracking",
+   "repo": "IMRCLab/motion_capture_tracking",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "scenario_execution",
+   "repo": "IntelLabs/scenario_execution",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rmw_int2dds",
+   "repo": "IntellectusCorp/rmw_int2dds",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "librealsense2",
+   "repo": "IntelRealSense/librealsense",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "realsense2_camera",
+   "repo": "IntelRealSense/realsense-ros",
+   "branch": "ros2-master",
+   "status": "developed"
+  },
+  {
+   "name": "find_object_2d",
+   "repo": "introlab/find-object",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "rtabmap",
+   "repo": "introlab/rtabmap",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "rtabmap_ros",
+   "repo": "introlab/rtabmap_ros",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "create3_examples",
+   "repo": "iRobotEducation/create3_examples",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "create3_sim",
+   "repo": "iRobotEducation/create3_sim",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "irobot_create_msgs",
+   "repo": "iRobotEducation/irobot_create_msgs",
+   "branch": "humble",
+   "status": "unknown"
+  },
+  {
+   "name": "ros2tree",
+   "repo": "ishaanbhimwal/ros2tree",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "jacro",
+   "repo": "JafarAbdi/jacro",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "turtle_nest",
+   "repo": "Jannkar/turtle_nest",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "nanoflann_vendor",
+   "repo": "jlblancoc/nanoflann",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "joy_tester",
+   "repo": "joshnewans/joy_tester",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "twist_stamper",
+   "repo": "joshnewans/twist_stamper",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "jrl_cmakemodules",
+   "repo": "jrl-umi3218/jrl-cmakemodules",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "kinematics_interface_pinocchio",
+   "repo": "justagist/kinematics_interface_pinocchio",
+   "branch": "ros-humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ros2_kortex",
+   "repo": "Kinovarobotics/ros2_kortex",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "mrt_cmake_modules",
+   "repo": "KIT-MRT/mrt_cmake_modules",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "kobuki_core",
+   "repo": "kobuki-base/kobuki_core",
+   "branch": "release/1.4.x",
+   "status": "unknown"
+  },
+  {
+   "name": "kobuki_ros",
+   "repo": "kobuki-base/kobuki_ros",
+   "branch": "release/1.2.x",
+   "status": "maintained"
+  },
+  {
+   "name": "kobuki_ros_interfaces",
+   "repo": "kobuki-base/kobuki_ros_interfaces",
+   "branch": "release/1.0.x",
+   "status": "maintained"
+  },
+  {
+   "name": "kobuki_velocity_smoother",
+   "repo": "kobuki-base/kobuki_velocity_smoother",
+   "branch": "release/0.15.x",
+   "status": "maintained"
+  },
+  {
+   "name": "ndt_omp",
+   "repo": "koide3/ndt_omp",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "kroshu_external_control_sdk",
+   "repo": "kroshu/kuka-external-control-sdk",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "kroshu_drivers",
+   "repo": "kroshu/kuka_drivers",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "connection_inspector",
+   "repo": "ksatyaki/ros2_node_inspector",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "kuka_drivers",
+   "repo": "kuka-ros/kuka_drivers",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "kuka_external_control_sdk",
+   "repo": "kuka-ros/kuka_external_control_sdk",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "kuka_robot_descriptions",
+   "repo": "kuka-ros/kuka_robot_descriptions",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ublox",
+   "repo": "KumarRobotics/ublox",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "visp",
+   "repo": "lagadic/visp",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "libbno055_linux",
+   "repo": "lazytatzv/libbno055-linux",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "leo_common",
+   "repo": "LeoRover/leo_common-ros2",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "leo_desktop",
+   "repo": "LeoRover/leo_desktop-ros2",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "leo_robot",
+   "repo": "LeoRover/leo_robot-ros2",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "leo_simulator",
+   "repo": "LeoRover/leo_simulator-ros2",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "lgsvl_msgs",
+   "repo": "lgsvl/lgsvl_msgs",
+   "branch": "foxy-devel",
+   "status": "unknown"
+  },
+  {
+   "name": "hitch_estimation_apriltag_array",
+   "repo": "li9i/hitch-estimation-apriltag-array",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "pointcloud_conversions",
+   "repo": "li9i/pointcloud-conversions",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "pointcloud_to_ply",
+   "repo": "li9i/pointcloud-to-ply",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "crocoddyl",
+   "repo": "loco-3d/crocoddyl",
+   "branch": "devel",
+   "status": "developed"
+  },
+  {
+   "name": "linear_feedback_controller",
+   "repo": "loco-3d/linear-feedback-controller",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "linear_feedback_controller_msgs",
+   "repo": "loco-3d/linear-feedback-controller-msgs",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ndcurves",
+   "repo": "loco-3d/ndcurves",
+   "branch": "devel",
+   "status": "maintained"
+  },
+  {
+   "name": "ros_babel_fish",
+   "repo": "LOEWE-emergenCITY/ros2_babel_fish",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "microstrain_inertial",
+   "repo": "LORD-MicroStrain/microstrain_inertial",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "ntrip_client",
+   "repo": "LORD-MicroStrain/ntrip_client",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "depthai",
+   "repo": "luxonis/depthai-core",
+   "branch": "ros-release",
+   "status": "developed"
+  },
+  {
+   "name": "depthai-ros",
+   "repo": "luxonis/depthai-ros",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "at_sonde_ros_driver",
+   "repo": "ma-shangao/at_sonde_ros_driver",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "fusioncore",
+   "repo": "manankharwar/fusioncore",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "hokuyo_node2",
+   "repo": "marcosvcr/hokuyo_node2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "marvelmind_ros2_release",
+   "repo": "MarvelmindRobotics/marvelmind_ros2_upstream",
+   "branch": "main",
+   "status": "unknown"
+  },
+  {
+   "name": "mavros",
+   "repo": "mavlink/mavros",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "classic_bags",
+   "repo": "MetroRobots/classic_bags",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "color_util",
+   "repo": "MetroRobots/color_util",
+   "branch": "pre_kilted",
+   "status": "developed"
+  },
+  {
+   "name": "metrics_msgs",
+   "repo": "MetroRobots/metrics_msgs",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "metro_gazebo_plugins",
+   "repo": "MetroRobots/metro_gazebo_plugins",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "metro_nav",
+   "repo": "MetroRobots/metro_nav",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "polygon_ros",
+   "repo": "MetroRobots/polygon_ros",
+   "branch": "kilted_and_prior",
+   "status": "developed"
+  },
+  {
+   "name": "system_fingerprint",
+   "repo": "MetroRobots/ros_system_fingerprint",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "social_nav_ros",
+   "repo": "MetroRobots/social_nav_ros",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "the_navigation_gauntlet",
+   "repo": "MetroRobots/the_navigation_gauntlet",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "micro_ros_diagnostics",
+   "repo": "micro-ROS/micro_ros_diagnostics",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "micro_ros_msgs",
+   "repo": "micro-ROS/micro_ros_msgs",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "system_modes",
+   "repo": "micro-ROS/system_modes",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "grasping_msgs",
+   "repo": "mikeferguson/grasping_msgs",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "robot_calibration",
+   "repo": "mikeferguson/robot_calibration",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "simple_grasping",
+   "repo": "mikeferguson/simple_grasping",
+   "branch": "jazzy",
+   "status": "developed"
+  },
+  {
+   "name": "fluent_bit_vendor",
+   "repo": "minipada/fluent_bit_vendor",
+   "branch": "humble",
+   "status": "unknown"
+  },
+  {
+   "name": "ros2_gst_video_bridge",
+   "repo": "mkassimi98/ros2_gst_video_bridge",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "mocap4r2",
+   "repo": "MOCAP4ROS2-Project/mocap4r2",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "mocap4r2_interfaces",
+   "repo": "MOCAP4ROS2-Project/mocap4r2_interfaces",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "mocap4ros2_optitrack",
+   "repo": "MOCAP4ROS2-Project/mocap4ros2_optitrack",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "mocap4ros2_qualisys",
+   "repo": "MOCAP4ROS2-Project/mocap4ros2_qualisys",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "mocap4ros2_vicon",
+   "repo": "MOCAP4ROS2-Project/mocap4ros2_vicon",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "wrapyfi_ros2_interfaces",
+   "repo": "modular-ml/wrapyfi_ros2_interfaces",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "vizanti",
+   "repo": "MoffKalast/vizanti",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "mola",
+   "repo": "MOLAorg/mola",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mola_academic_datasets",
+   "repo": "MOLAorg/mola_academic_datasets",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mola_common",
+   "repo": "MOLAorg/mola_common",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mola_gnss_to_markers",
+   "repo": "MOLAorg/mola_gnss_to_markers",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mola_imu_preintegration",
+   "repo": "MOLAorg/mola_imu_preintegration",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mola_input_ouster",
+   "repo": "MOLAorg/mola_input_ouster",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mola_input_rosbag1",
+   "repo": "MOLAorg/mola_input_rosbag1",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mola_lidar_odometry",
+   "repo": "MOLAorg/mola_lidar_odometry",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mola_mapper",
+   "repo": "MOLAorg/mola_mapper",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mola_mapper_2d",
+   "repo": "MOLAorg/mola_mapper_2d",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mola_sm_loop_closure",
+   "repo": "MOLAorg/mola_sm_loop_closure",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mola_state_estimation",
+   "repo": "MOLAorg/mola_state_estimation",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mola_test_datasets",
+   "repo": "MOLAorg/mola_test_datasets",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mp2p_icp",
+   "repo": "MOLAorg/mp2p_icp",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "rosbag_timing_inspector",
+   "repo": "MOLAorg/rosbag_timing_inspector",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "moveit_task_constructor",
+   "repo": "moveit/moveit_task_constructor",
+   "branch": "humble",
+   "status": "unknown"
+  },
+  {
+   "name": "osqp_vendor",
+   "repo": "moveit/osqp_vendor",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "mrpt_msgs",
+   "repo": "mrpt-ros-pkg/mrpt_msgs",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "mrpt_navigation",
+   "repo": "mrpt-ros-pkg/mrpt_navigation",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "mrpt_sensors",
+   "repo": "mrpt-ros-pkg/mrpt_sensors",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "pose_cov_ops",
+   "repo": "mrpt-ros-pkg/pose_cov_ops",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "gtsam2mrpt_serial",
+   "repo": "MRPT/gtsam2mrpt_serial",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mrpt3",
+   "repo": "MRPT/mrpt",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mrpt_path_planning",
+   "repo": "MRPT/mrpt_path_planning",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "mrpt_ros",
+   "repo": "MRPT/mrpt_ros",
+   "branch": "main",
+   "status": "end-of-life"
+  },
+  {
+   "name": "mrpt_ros_bridge",
+   "repo": "MRPT/mrpt_ros_bridge",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "mvsim",
+   "repo": "MRPT/mvsim",
+   "branch": "develop",
+   "status": "developed"
+  },
+  {
+   "name": "python_mrpt_ros",
+   "repo": "MRPT/python_mrpt_ros",
+   "branch": "main",
+   "status": "end-of-life"
+  },
+  {
+   "name": "aruco_markers",
+   "repo": "namo-robotics/aruco_markers",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "system_webview",
+   "repo": "namo-robotics/ros2_system_webview",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "imu_calib",
+   "repo": "Nathan85001/imu_calib",
+   "branch": "ros2",
+   "status": "unknown"
+  },
+  {
+   "name": "mesh_tools",
+   "repo": "naturerobots/mesh_tools",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "move_base_flex",
+   "repo": "naturerobots/move_base_flex",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "magic_enum",
+   "repo": "Neargye/magic_enum",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "neo_nav2_bringup",
+   "repo": "neobotix/neo_nav2_bringup",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "pcam_driver",
+   "repo": "neoma-pcam/pcam_driver",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "nerian_stereo_ros2",
+   "repo": "nerian-vision/nerian_stereo_ros2",
+   "branch": "default",
+   "status": "developed"
+  },
+  {
+   "name": "catch_ros2",
+   "repo": "ngmor/catch_ros2",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "jig",
+   "repo": "nineyards-robotics/jig",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_dotgraph",
+   "repo": "niwcpac/rqt_dotgraph",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "gazebo_video_monitors",
+   "repo": "nlamprian/gazebo_video_monitors",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "mobile_robot_simulator",
+   "repo": "nobleo/mobile_robot_simulator",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "nobleo_socketcan_bridge",
+   "repo": "nobleo/nobleo_socketcan_bridge",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "ros2_fmt_logger",
+   "repo": "nobleo/ros2_fmt_logger",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "rviz_satellite",
+   "repo": "nobleo/rviz_satellite",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "libpointmatcher",
+   "repo": "norlab-ulaval/libpointmatcher",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "novatel_oem7_driver",
+   "repo": "novatel/novatel_oem7_driver",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "greenwave_monitor",
+   "repo": "NVIDIA-ISAAC-ROS/greenwave_monitor",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "octomap",
+   "repo": "octomap/octomap",
+   "branch": "devel",
+   "status": "maintained"
+  },
+  {
+   "name": "octomap_mapping",
+   "repo": "OctoMap/octomap_mapping",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "octomap_msgs",
+   "repo": "octomap/octomap_msgs",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "octomap_ros",
+   "repo": "OctoMap/octomap_ros",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "octomap_rviz_plugins",
+   "repo": "OctoMap/octomap_rviz_plugins",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "simple_launch",
+   "repo": "oKermorgant/simple_launch",
+   "branch": "devel",
+   "status": "maintained"
+  },
+  {
+   "name": "slider_publisher",
+   "repo": "oKermorgant/slider_publisher",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "olive-openrmf-fleet-adapter",
+   "repo": "olive-robotics/olive-openrmf-fleet-adapter",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "olive-interfaces",
+   "repo": "olive-robotics/olive-ros2-interfaces",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "opennav_docking",
+   "repo": "open-navigation/opennav_docking",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ament_cmake_catch2",
+   "repo": "open-rmf/ament_cmake_catch2",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "menge_vendor",
+   "repo": "open-rmf/menge_vendor",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "nlohmann_json_schema_validator_vendor",
+   "repo": "open-rmf/nlohmann_json_schema_validator_vendor",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "pybind11_json_vendor",
+   "repo": "open-rmf/pybind11_json_vendor",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_api_msgs",
+   "repo": "open-rmf/rmf_api_msgs",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_battery",
+   "repo": "open-rmf/rmf_battery",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_building_map_msgs",
+   "repo": "open-rmf/rmf_building_map_msgs",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_cmake_uncrustify",
+   "repo": "open-rmf/rmf_cmake_uncrustify",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_demos",
+   "repo": "open-rmf/rmf_demos",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_internal_msgs",
+   "repo": "open-rmf/rmf_internal_msgs",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_ros2",
+   "repo": "open-rmf/rmf_ros2",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_simulation",
+   "repo": "open-rmf/rmf_simulation",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_task",
+   "repo": "open-rmf/rmf_task",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_traffic",
+   "repo": "open-rmf/rmf_traffic",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_traffic_editor",
+   "repo": "open-rmf/rmf_traffic_editor",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_utils",
+   "repo": "open-rmf/rmf_utils",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_variants",
+   "repo": "open-rmf/rmf_variants",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_visualization",
+   "repo": "open-rmf/rmf_visualization",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmf_visualization_msgs",
+   "repo": "open-rmf/rmf_visualization_msgs",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "stubborn_buddies",
+   "repo": "open-rmf/stubborn_buddies",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "orbbec_camera_v2",
+   "repo": "orbbec/OrbbecSDK_ROS2",
+   "branch": "v2-main",
+   "status": "maintained"
+  },
+  {
+   "name": "mod",
+   "repo": "OrebroUniversity/mod",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "oscp_ros2_driver",
+   "repo": "OSCPS/oscp_ros2_driver",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "stcamera_ros2",
+   "repo": "ose-support-ros/stcamera_ros2",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "dynamic_message_introspection",
+   "repo": "osrf/dynamic_message_introspection",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "nodl_to_policy",
+   "repo": "osrf/nodl_to_policy",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "osrf_pycommon",
+   "repo": "osrf/osrf_pycommon",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "osrf_testing_tools_cpp",
+   "repo": "osrf/osrf_testing_tools_cpp",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ros2launch_security",
+   "repo": "osrf/ros2launch_security",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "ouster-ros",
+   "repo": "ouster-lidar/ouster-ros",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "boost_geometry_util",
+   "repo": "OUXT-Polaris/boost_geometry_util",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "color_names",
+   "repo": "OUXT-Polaris/color_names-release",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "nmea_hardware_interface",
+   "repo": "OUXT-Polaris/nmea_hardware_interface",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "ouxt_common",
+   "repo": "OUXT-Polaris/ouxt_common",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "quaternion_operation",
+   "repo": "OUXT-Polaris/quaternion_operation",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "sol_vendor",
+   "repo": "OUXT-Polaris/sol_vendor",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "aruco_ros",
+   "repo": "pal-robotics/aruco_ros",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "backward_ros",
+   "repo": "pal-robotics/backward_ros",
+   "branch": "foxy-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "hey5_description",
+   "repo": "pal-robotics/hey5_description",
+   "branch": "humble-devel",
+   "status": "end-of-life"
+  },
+  {
+   "name": "kangaroo_moveit_config",
+   "repo": "pal-robotics/kangaroo_moveit_config",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "kangaroo_robot",
+   "repo": "pal-robotics/kangaroo_robot",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "kangaroo_simulation",
+   "repo": "pal-robotics/kangaroo_simulation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "launch_pal",
+   "repo": "pal-robotics/launch_pal",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "mujoco_vendor",
+   "repo": "pal-robotics/mujoco_vendor",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "omni_base_navigation",
+   "repo": "pal-robotics/omni_base_navigation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "omni_base_robot",
+   "repo": "pal-robotics/omni_base_robot",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "omni_base_simulation",
+   "repo": "pal-robotics/omni_base_simulation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "pal_gazebo_plugins",
+   "repo": "pal-robotics/pal_gazebo_plugins",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "pal_gazebo_worlds",
+   "repo": "pal-robotics/pal_gazebo_worlds",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "pal_gripper",
+   "repo": "pal-robotics/pal_gripper",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "pal_hey5",
+   "repo": "pal-robotics/pal_hey5",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "pal_maps",
+   "repo": "pal-robotics/pal_maps",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "pal_navigation_cfg_public",
+   "repo": "pal-robotics/pal_navigation_cfg_public",
+   "branch": "humble-devel",
+   "status": "end-of-life"
+  },
+  {
+   "name": "pal_pro_gripper",
+   "repo": "pal-robotics/pal_pro_gripper",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "pal_robotiq_gripper",
+   "repo": "pal-robotics/pal_robotiq_gripper",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "pal_sea_arm",
+   "repo": "pal-robotics/pal_sea_arm",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "pal_sea_arm_moveit_config",
+   "repo": "pal-robotics/pal_sea_arm_moveit_config",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "pal_sea_arm_simulation",
+   "repo": "pal-robotics/pal_sea_arm_simulation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "pal_statistics",
+   "repo": "pal-robotics/pal_statistics",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "pal_urdf_utils",
+   "repo": "pal-robotics/pal_urdf_utils",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "play_motion2",
+   "repo": "pal-robotics/play_motion2",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "play_motion_builder",
+   "repo": "pal-robotics/play_motion_builder",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "pmb2_navigation",
+   "repo": "pal-robotics/pmb2_navigation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "pmb2_robot",
+   "repo": "pal-robotics/pmb2_robot",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "pmb2_simulation",
+   "repo": "pal-robotics/pmb2_simulation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "talos_moveit_config",
+   "repo": "pal-robotics/talos_moveit_config",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "talos_robot",
+   "repo": "pal-robotics/talos_robot",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "talos_simulation",
+   "repo": "pal-robotics/talos_simulation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_dual_moveit_config",
+   "repo": "pal-robotics/tiago_dual_moveit_config",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_dual_navigation",
+   "repo": "pal-robotics/tiago_dual_navigation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_dual_robot",
+   "repo": "pal-robotics/tiago_dual_robot",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_dual_simulation",
+   "repo": "pal-robotics/tiago_dual_simulation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_moveit_config",
+   "repo": "pal-robotics/tiago_moveit_config",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_navigation",
+   "repo": "pal-robotics/tiago_navigation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_pro_head_robot",
+   "repo": "pal-robotics/tiago_pro_head_robot",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "tiago_pro_head_simulation",
+   "repo": "pal-robotics/tiago_pro_head_simulation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_pro_moveit_config",
+   "repo": "pal-robotics/tiago_pro_moveit_config",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_pro_navigation",
+   "repo": "pal-robotics/tiago_pro_navigation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_pro_robot",
+   "repo": "pal-robotics/tiago_pro_robot",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_pro_simulation",
+   "repo": "pal-robotics/tiago_pro_simulation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_robot",
+   "repo": "pal-robotics/tiago_robot",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "tiago_simulation",
+   "repo": "pal-robotics/tiago_simulation",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "urdf_test",
+   "repo": "pal-robotics/urdf_test",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "polka",
+   "repo": "Pana1v/polka",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ruckig",
+   "repo": "pantor/ruckig",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "cpp_polyfills",
+   "repo": "PickNikRobotics/cpp_polyfills",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "data_tamer",
+   "repo": "PickNikRobotics/data_tamer",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "graph_msgs",
+   "repo": "PickNikRobotics/graph_msgs",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "launch_param_builder",
+   "repo": "PickNikRobotics/launch_param_builder",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "pick_ik",
+   "repo": "PickNikRobotics/pick_ik",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "picknik_controllers",
+   "repo": "PickNikRobotics/picknik_controllers",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ros2_robotiq_gripper",
+   "repo": "PickNikRobotics/ros2_robotiq_gripper",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "rsl",
+   "repo": "PickNikRobotics/RSL",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "rviz_visual_tools",
+   "repo": "PickNikRobotics/rviz_visual_tools",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "snowbot_operating_system",
+   "repo": "PickNikRobotics/snowbot_operating_system",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "kairos",
+   "repo": "PlanSys2/kairos",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ros2_planning_system",
+   "repo": "PlanSys2/ros2_planning_system",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "plotjuggler",
+   "repo": "PlotJuggler/PlotJuggler",
+   "branch": "main-3.x",
+   "status": "developed"
+  },
+  {
+   "name": "plotjuggler_ros",
+   "repo": "PlotJuggler/plotjuggler-ros-plugins",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "behaviortree_cpp_pluginlib",
+   "repo": "polymathrobotics/behaviortree_cpp_pluginlib",
+   "branch": "main",
+   "status": "unknown"
+  },
+  {
+   "name": "replay_testing",
+   "repo": "polymathrobotics/replay_testing",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "socketcan_adapter",
+   "repo": "polymathrobotics/socketcan_adapter",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "ros2_eventdispatch",
+   "repo": "pontlabsai/ros2_eventdispatch",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "dual_laser_merger",
+   "repo": "pradyum/dual_laser_merger",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rko_lio",
+   "repo": "PRBonn/rko_lio",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "px4_msgs",
+   "repo": "PX4/px4_msgs",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "kinematic_pose_msgs",
+   "repo": "qleonardolp/kinematic_pose_msgs",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "proto2ros",
+   "repo": "rai-opensource/proto2ros",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "synchros2",
+   "repo": "rai-opensource/synchros2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "rbq_ros2",
+   "repo": "RainbowRobotics/rbq_ros2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "openarm",
+   "repo": "reazon-research/openarm_ros2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "reduct_bridge",
+   "repo": "reductstore/reduct-bridge",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "wall_follower_ros2",
+   "repo": "rfzeg/wall_follower_ros2",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "rc_common_msgs",
+   "repo": "roboception/rc_common_msgs_ros2",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "rc_dynamics_api",
+   "repo": "roboception/rc_dynamics_api",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "rc_genicam_api",
+   "repo": "roboception/rc_genicam_api",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "rc_genicam_driver",
+   "repo": "roboception/rc_genicam_driver_ros2",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "rc_reason_clients",
+   "repo": "roboception/rc_reason_clients_ros2",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "rcdiscover",
+   "repo": "roboception/rcdiscover",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "ai_prompt_msgs",
+   "repo": "robosoft-ai/ai_prompt_msgs",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "robosoft_openai",
+   "repo": "robosoft-ai/robosoft_openai",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "smacc2",
+   "repo": "robosoft-ai/SMACC2",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rai_interfaces",
+   "repo": "RobotecAI/rai_interfaces",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "canboat_vendor",
+   "repo": "robotic-esp/canboat_vendor",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "robotiq-ros",
+   "repo": "robotiq/robotiq-ros",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "coin_d4_driver",
+   "repo": "ROBOTIS-GIT/coin_d4_driver",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "dynamixel_workbench",
+   "repo": "ROBOTIS-GIT/dynamixel-workbench",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "dynamixel_workbench_msgs",
+   "repo": "ROBOTIS-GIT/dynamixel-workbench-msgs",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "dynamixel_hardware_interface",
+   "repo": "ROBOTIS-GIT/dynamixel_hardware_interface",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "dynamixel_interfaces",
+   "repo": "ROBOTIS-GIT/dynamixel_interfaces",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "dynamixel_sdk",
+   "repo": "ROBOTIS-GIT/DynamixelSDK",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "hls_lfcd_lds_driver",
+   "repo": "ROBOTIS-GIT/hls_lfcd_lds_driver",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ld08_driver",
+   "repo": "ROBOTIS-GIT/ld08_driver",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "open_manipulator",
+   "repo": "ROBOTIS-GIT/open_manipulator",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot3",
+   "repo": "ROBOTIS-GIT/turtlebot3",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot3_applications",
+   "repo": "ROBOTIS-GIT/turtlebot3_applications",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot3_applications_msgs",
+   "repo": "ROBOTIS-GIT/turtlebot3_applications_msgs",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot3_autorace",
+   "repo": "ROBOTIS-GIT/turtlebot3_autorace",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot3_home_service_challenge",
+   "repo": "ROBOTIS-GIT/turtlebot3_home_service_challenge",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot3_machine_learning",
+   "repo": "ROBOTIS-GIT/turtlebot3_machine_learning",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot3_manipulation",
+   "repo": "ROBOTIS-GIT/turtlebot3_manipulation",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot3_msgs",
+   "repo": "ROBOTIS-GIT/turtlebot3_msgs",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot3_simulations",
+   "repo": "ROBOTIS-GIT/turtlebot3_simulations",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "robotmem",
+   "repo": "robotmem/robotmem",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "osqp_eigen",
+   "repo": "robotology/osqp-eigen",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "robotont_driver",
+   "repo": "robotont/robotont_driver",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "robotraconteur",
+   "repo": "robotraconteur/robotraconteur",
+   "branch": "ros",
+   "status": "maintained"
+  },
+  {
+   "name": "robotraconteur_companion",
+   "repo": "robotraconteur/robotraconteur_companion",
+   "branch": "ros",
+   "status": "maintained"
+  },
+  {
+   "name": "rosbridge_suite",
+   "repo": "RobotWebTools/rosbridge_suite",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "tf2_web_republisher",
+   "repo": "RobotWebTools/tf2_web_republisher",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "web_video_server",
+   "repo": "RobotWebTools/web_video_server",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "adaptive_component",
+   "repo": "ros-acceleration/adaptive_component",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "ament_acceleration",
+   "repo": "ros-acceleration/ament_acceleration",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "ament_vitis",
+   "repo": "ros-acceleration/ament_vitis",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "ros2acceleration",
+   "repo": "ros-acceleration/ros2acceleration",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "tracetools_acceleration",
+   "repo": "ros-acceleration/tracetools_acceleration",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "vitis_common",
+   "repo": "ros-acceleration/vitis_common",
+   "branch": "rolling",
+   "status": "developed"
+  },
+  {
+   "name": "control_msgs",
+   "repo": "ros-controls/control_msgs",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "control_toolbox",
+   "repo": "ros-controls/control_toolbox",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ign_ros2_control",
+   "repo": "ros-controls/gz_ros2_control",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "kinematics_interface",
+   "repo": "ros-controls/kinematics_interface",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "mujoco_ros2_control",
+   "repo": "ros-controls/mujoco_ros2_control",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "onnxruntime_vendor",
+   "repo": "ros-controls/onnxruntime_vendor",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "realtime_tools",
+   "repo": "ros-controls/realtime_tools",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ros2_control",
+   "repo": "ros-controls/ros2_control",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ros2_control_cmake",
+   "repo": "ros-controls/ros2_control_cmake",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "ros2_controllers",
+   "repo": "ros-controls/ros2_controllers",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ackermann_msgs",
+   "repo": "ros-drivers/ackermann_msgs",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "audio_common",
+   "repo": "ros-drivers/audio_common",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "axis_camera",
+   "repo": "ros-drivers/axis_camera",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "flir_camera_driver",
+   "repo": "ros-drivers/flir_camera_driver",
+   "branch": "ros2-release",
+   "status": "maintained"
+  },
+  {
+   "name": "flir_ptu",
+   "repo": "ros-drivers/flir_ptu",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "four_wheel_steering_msgs",
+   "repo": "ros-drivers/four_wheel_steering_msgs",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "gscam",
+   "repo": "ros-drivers/gscam",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "joystick_drivers",
+   "repo": "ros-drivers/joystick_drivers",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "mocap_optitrack",
+   "repo": "ros-drivers/mocap_optitrack",
+   "branch": "foxy-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "nmea_msgs",
+   "repo": "ros-drivers/nmea_msgs",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "nmea_navsat_driver",
+   "repo": "ros-drivers/nmea_navsat_driver",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "openni2_camera",
+   "repo": "ros-drivers/openni2_camera",
+   "branch": "iron",
+   "status": "maintained"
+  },
+  {
+   "name": "phidgets_drivers",
+   "repo": "ros-drivers/phidgets_drivers",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "transport_drivers",
+   "repo": "ros-drivers/transport_drivers",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "urg_c",
+   "repo": "ros-drivers/urg_c",
+   "branch": "ros2-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "urg_node",
+   "repo": "ros-drivers/urg_node",
+   "branch": "jazzy",
+   "status": "maintained"
+  },
+  {
+   "name": "urg_node_msgs",
+   "repo": "ros-drivers/urg_node_msgs",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "usb_cam",
+   "repo": "ros-drivers/usb_cam",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "velodyne",
+   "repo": "ros-drivers/velodyne",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "zbar_ros",
+   "repo": "ros-drivers/zbar_ros",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "event_camera_codecs",
+   "repo": "ros-event-camera/event_camera_codecs",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "event_camera_msgs",
+   "repo": "ros-event-camera/event_camera_msgs",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "event_camera_py",
+   "repo": "ros-event-camera/event_camera_py",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "event_camera_renderer",
+   "repo": "ros-event-camera/event_camera_renderer",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "event_camera_tools",
+   "repo": "ros-event-camera/event_camera_tools",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "event_image_reconstruction_fibar",
+   "repo": "ros-event-camera/event_image_reconstruction_fibar",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "fibar_lib",
+   "repo": "ros-event-camera/fibar_lib",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "frequency_cam",
+   "repo": "ros-event-camera/frequency_cam",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "libcaer_driver",
+   "repo": "ros-event-camera/libcaer_driver",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "libcaer_vendor",
+   "repo": "ros-event-camera/libcaer_vendor",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "metavision_driver",
+   "repo": "ros-event-camera/metavision_driver",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "openeb_vendor",
+   "repo": "ros-event-camera/openeb_vendor",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "geographic_info",
+   "repo": "ros-geographic-info/geographic_info",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "reach",
+   "repo": "ros-industrial/reach",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "reach_ros",
+   "repo": "ros-industrial/reach_ros2",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "ros2_canopen",
+   "repo": "ros-industrial/ros2_canopen",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ros_canopen",
+   "repo": "ros-industrial/ros_canopen",
+   "branch": "dashing-devel",
+   "status": "developed"
+  },
+  {
+   "name": "ros_industrial_cmake_boilerplate",
+   "repo": "ros-industrial/ros_industrial_cmake_boilerplate",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "stomp",
+   "repo": "ros-industrial/stomp",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "ur_msgs",
+   "repo": "ros-industrial/ur_msgs",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "apriltag_detector",
+   "repo": "ros-misc-utilities/apriltag_detector",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "apriltag_mit",
+   "repo": "ros-misc-utilities/apriltag_mit",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "ffmpeg_encoder_decoder",
+   "repo": "ros-misc-utilities/ffmpeg_encoder_decoder",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "ffmpeg_image_transport",
+   "repo": "ros-misc-utilities/ffmpeg_image_transport",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "ffmpeg_image_transport_msgs",
+   "repo": "ros-misc-utilities/ffmpeg_image_transport_msgs",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "ffmpeg_image_transport_tools",
+   "repo": "ros-misc-utilities/ffmpeg_image_transport_tools",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "flex_sync",
+   "repo": "ros-misc-utilities/flex_sync",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "foxglove_compressed_video_transport",
+   "repo": "ros-misc-utilities/foxglove_compressed_video_transport",
+   "branch": "release",
+   "status": "developed"
+  },
+  {
+   "name": "naoqi_libqi",
+   "repo": "ros-naoqi/libqi",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "naoqi_libqicore",
+   "repo": "ros-naoqi/libqicore",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "nao_meshes",
+   "repo": "ros-naoqi/nao_meshes2",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "naoqi_bridge_msgs2",
+   "repo": "ros-naoqi/naoqi_bridge_msgs2",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "naoqi_driver",
+   "repo": "ros-naoqi/naoqi_driver2",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "pepper_meshes",
+   "repo": "ros-naoqi/pepper_meshes2",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "depthimage_to_laserscan",
+   "repo": "ros-perception/depthimage_to_laserscan",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "image_common",
+   "repo": "ros-perception/image_common",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "image_pipeline",
+   "repo": "ros-perception/image_pipeline",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "image_transport_plugins",
+   "repo": "ros-perception/image_transport_plugins",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "imu_pipeline",
+   "repo": "ros-perception/imu_pipeline",
+   "branch": "jazzy",
+   "status": "maintained"
+  },
+  {
+   "name": "laser_filters",
+   "repo": "ros-perception/laser_filters",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "laser_geometry",
+   "repo": "ros-perception/laser_geometry",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "laser_proc",
+   "repo": "ros-perception/laser_proc",
+   "branch": "ros2-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "pcl_msgs",
+   "repo": "ros-perception/pcl_msgs",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "perception_open3d",
+   "repo": "ros-perception/perception_open3d",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "perception_pcl",
+   "repo": "ros-perception/perception_pcl",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "point_cloud_transport",
+   "repo": "ros-perception/point_cloud_transport",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "point_cloud_transport_plugins",
+   "repo": "ros-perception/point_cloud_transport_plugins",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "pointcloud_to_laserscan",
+   "repo": "ros-perception/pointcloud_to_laserscan",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "vision_msgs",
+   "repo": "ros-perception/vision_msgs",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "vision_opencv",
+   "repo": "ros-perception/vision_opencv",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "feetech_ros2_driver",
+   "repo": "ros-physical-ai/feetech_ros2_driver",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "geometric_shapes",
+   "repo": "ros-planning/geometric_shapes",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "moveit",
+   "repo": "ros-planning/moveit2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "moveit_msgs",
+   "repo": "ros-planning/moveit_msgs",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "moveit_resources",
+   "repo": "ros-planning/moveit_resources",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "moveit_visual_tools",
+   "repo": "ros-planning/moveit_visual_tools",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "navigation2",
+   "repo": "ros-planning/navigation2",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "navigation_msgs",
+   "repo": "ros-planning/navigation_msgs",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "py_binding_tools",
+   "repo": "ros-planning/py_binding_tools",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "random_numbers",
+   "repo": "ros-planning/random_numbers",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "srdfdom",
+   "repo": "ros-planning/srdfdom",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "warehouse_ros",
+   "repo": "ros-planning/warehouse_ros",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "warehouse_ros_mongo",
+   "repo": "ros-planning/warehouse_ros_mongo",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "warehouse_ros_sqlite",
+   "repo": "ros-planning/warehouse_ros_sqlite",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "gazebo_ros2_control",
+   "repo": "ros-simulation/gazebo_ros2_control",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "gazebo_ros_pkgs",
+   "repo": "ros-simulation/gazebo_ros_pkgs",
+   "branch": "ros2",
+   "status": "end-of-life"
+  },
+  {
+   "name": "simulation_interfaces",
+   "repo": "ros-simulation/simulation_interfaces",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "game_controller_spl",
+   "repo": "ros-sports/game_controller_spl",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "nao_lola",
+   "repo": "ros-sports/nao_lola",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "r2r_spl",
+   "repo": "ros-sports/r2r_spl",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rcss3d_agent",
+   "repo": "ros-sports/rcss3d_agent",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ros_image_to_qimage",
+   "repo": "ros-sports/ros_image_to_qimage",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rqt_image_overlay",
+   "repo": "ros-sports/rqt_image_overlay",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "soccer_interfaces",
+   "repo": "ros-sports/soccer_interfaces",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "vision_msgs_layers",
+   "repo": "ros-sports/vision_msgs_layers",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "teleop_tools",
+   "repo": "ros-teleop/teleop_tools",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "twist_mux",
+   "repo": "ros-teleop/twist_mux",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "twist_mux_msgs",
+   "repo": "ros-teleop/twist_mux_msgs",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "generate_parameter_library",
+   "repo": "ros-tooling/generate_parameter_library",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "graph_monitor",
+   "repo": "ros-tooling/graph-monitor",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "keyboard_handler",
+   "repo": "ros-tooling/keyboard_handler",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "launch_frontend_py",
+   "repo": "ros-tooling/launch_frontend_py",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "libstatistics_collector",
+   "repo": "ros-tooling/libstatistics_collector",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "nodl",
+   "repo": "ros-tooling/nodl",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "rosbag2_broll",
+   "repo": "ros-tooling/rosbag2_broll",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "topic_tools",
+   "repo": "ros-tooling/topic_tools",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "tracetools_analysis",
+   "repo": "ros-tracing/tracetools_analysis",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "interactive_marker_twist_server",
+   "repo": "ros-visualization/interactive_marker_twist_server",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "interactive_markers",
+   "repo": "ros-visualization/interactive_markers",
+   "branch": "humble",
+   "status": "unknown"
+  },
+  {
+   "name": "python_qt_binding",
+   "repo": "ros-visualization/python_qt_binding",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "qt_gui_core",
+   "repo": "ros-visualization/qt_gui_core",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt",
+   "repo": "ros-visualization/rqt",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_action",
+   "repo": "ros-visualization/rqt_action",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_bag",
+   "repo": "ros-visualization/rqt_bag",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_common_plugins",
+   "repo": "ros-visualization/rqt_common_plugins",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_console",
+   "repo": "ros-visualization/rqt_console",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_graph",
+   "repo": "ros-visualization/rqt_graph",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_image_view",
+   "repo": "ros-visualization/rqt_image_view",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_moveit",
+   "repo": "ros-visualization/rqt_moveit",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_msg",
+   "repo": "ros-visualization/rqt_msg",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_plot",
+   "repo": "ros-visualization/rqt_plot",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_publisher",
+   "repo": "ros-visualization/rqt_publisher",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_py_console",
+   "repo": "ros-visualization/rqt_py_console",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_reconfigure",
+   "repo": "ros-visualization/rqt_reconfigure",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_robot_dashboard",
+   "repo": "ros-visualization/rqt_robot_dashboard",
+   "branch": "ROS2",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_robot_monitor",
+   "repo": "ros-visualization/rqt_robot_monitor",
+   "branch": "dashing-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_robot_steering",
+   "repo": "ros-visualization/rqt_robot_steering",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_runtime_monitor",
+   "repo": "ros-visualization/rqt_runtime_monitor",
+   "branch": "rolling",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_service_caller",
+   "repo": "ros-visualization/rqt_service_caller",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_shell",
+   "repo": "ros-visualization/rqt_shell",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_srv",
+   "repo": "ros-visualization/rqt_srv",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_tf_tree",
+   "repo": "ros-visualization/rqt_tf_tree",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_topic",
+   "repo": "ros-visualization/rqt_topic",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "tango_icons_vendor",
+   "repo": "ros-visualization/tango_icons_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "angles",
+   "repo": "ros/angles",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "bond_core",
+   "repo": "ros/bond_core",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "class_loader",
+   "repo": "ros/class_loader",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "diagnostics",
+   "repo": "ros/diagnostics",
+   "branch": "ros2-humble",
+   "status": "maintained"
+  },
+  {
+   "name": "eigen_stl_containers",
+   "repo": "ros/eigen_stl_containers",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "smach",
+   "repo": "ros/executive_smach",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "filters",
+   "repo": "ros/filters",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "geometry_tutorials",
+   "repo": "ros/geometry_tutorials",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "joint_state_publisher",
+   "repo": "ros/joint_state_publisher",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "kdl_parser",
+   "repo": "ros/kdl_parser",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "pluginlib",
+   "repo": "ros/pluginlib",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "resource_retriever",
+   "repo": "ros/resource_retriever",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "robot_state_publisher",
+   "repo": "ros/robot_state_publisher",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ros_environment",
+   "repo": "ros/ros_environment",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ros_tutorials",
+   "repo": "ros/ros_tutorials",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "sdformat_urdf",
+   "repo": "ros/sdformat_urdf",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "urdf_launch",
+   "repo": "ros/urdf_launch",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "urdf_parser_py",
+   "repo": "ros/urdf_parser_py",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "urdf_sim_tutorial",
+   "repo": "ros/urdf_sim_tutorial",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "urdf_tutorial",
+   "repo": "ros/urdf_tutorial",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "urdfdom",
+   "repo": "ros/urdfdom",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "urdfdom_headers",
+   "repo": "ros/urdfdom_headers",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "xacro",
+   "repo": "ros/xacro",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "mavlink",
+   "repo": "ros2-gbp/mavlink-gbp-release",
+   "branch": "release/humble/mavlink",
+   "status": "developed"
+  },
+  {
+   "name": "rosidl_rust",
+   "repo": "ros2-rust/rosidl_rust",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ament_cmake_ros",
+   "repo": "ros2/ament_cmake_ros",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "cartographer",
+   "repo": "ros2/cartographer",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "cartographer_ros",
+   "repo": "ros2/cartographer_ros",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "common_interfaces",
+   "repo": "ros2/common_interfaces",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "console_bridge_vendor",
+   "repo": "ros2/console_bridge_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "demos",
+   "repo": "ros2/demos",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "domain_bridge",
+   "repo": "ros2/domain_bridge",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "eigen3_cmake_module",
+   "repo": "ros2/eigen3_cmake_module",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "example_interfaces",
+   "repo": "ros2/example_interfaces",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "examples",
+   "repo": "ros2/examples",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "geometry2",
+   "repo": "ros2/geometry2",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "launch",
+   "repo": "ros2/launch",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "launch_ros",
+   "repo": "ros2/launch_ros",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "libyaml_vendor",
+   "repo": "ros2/libyaml_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "message_filters",
+   "repo": "ros2/message_filters",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "mimick_vendor",
+   "repo": "ros2/mimick_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "orocos_kdl_vendor",
+   "repo": "ros2/orocos_kdl_vendor",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "performance_test_fixture",
+   "repo": "ros2/performance_test_fixture",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "pybind11_vendor",
+   "repo": "ros2/pybind11_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "python_cmake_module",
+   "repo": "ros2/python_cmake_module",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rcl",
+   "repo": "ros2/rcl",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rcl_interfaces",
+   "repo": "ros2/rcl_interfaces",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rcl_logging",
+   "repo": "ros2/rcl_logging",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rclc",
+   "repo": "ros2/rclc",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rclcpp",
+   "repo": "ros2/rclcpp",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rclpy",
+   "repo": "ros2/rclpy",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rcpputils",
+   "repo": "ros2/rcpputils",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rcutils",
+   "repo": "ros2/rcutils",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "realtime_support",
+   "repo": "ros2/realtime_support",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rmw",
+   "repo": "ros2/rmw",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rmw_connextdds",
+   "repo": "ros2/rmw_connextdds",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmw_cyclonedds",
+   "repo": "ros2/rmw_cyclonedds",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmw_dds_common",
+   "repo": "ros2/rmw_dds_common",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rmw_fastrtps",
+   "repo": "ros2/rmw_fastrtps",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmw_gurumdds",
+   "repo": "ros2/rmw_gurumdds",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmw_implementation",
+   "repo": "ros2/rmw_implementation",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rmw_zenoh",
+   "repo": "ros2/rmw_zenoh",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ros1_bridge",
+   "repo": "ros2/ros1_bridge",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "ros2_tracing",
+   "repo": "ros2/ros2_tracing",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ros2cli",
+   "repo": "ros2/ros2cli",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ros2cli_common_extensions",
+   "repo": "ros2/ros2cli_common_extensions",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ros_testing",
+   "repo": "ros2/ros_testing",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "ros_workspace",
+   "repo": "ros2/ros_workspace",
+   "branch": "latest",
+   "status": "maintained"
+  },
+  {
+   "name": "rosbag2",
+   "repo": "ros2/rosbag2",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rosbag2_bag_v2",
+   "repo": "ros2/rosbag2_bag_v2",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "rosidl",
+   "repo": "ros2/rosidl",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rosidl_dds",
+   "repo": "ros2/rosidl_dds",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rosidl_defaults",
+   "repo": "ros2/rosidl_defaults",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rosidl_python",
+   "repo": "ros2/rosidl_python",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rosidl_runtime_py",
+   "repo": "ros2/rosidl_runtime_py",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rosidl_typesupport",
+   "repo": "ros2/rosidl_typesupport",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "rosidl_typesupport_fastrtps",
+   "repo": "ros2/rosidl_typesupport_fastrtps",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rpyutils",
+   "repo": "ros2/rpyutils",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "rviz",
+   "repo": "ros2/rviz",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "spdlog_vendor",
+   "repo": "ros2/spdlog_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "sros2",
+   "repo": "ros2/sros2",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "system_tests",
+   "repo": "ros2/system_tests",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "teleop_twist_joy",
+   "repo": "ros2/teleop_twist_joy",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "teleop_twist_keyboard",
+   "repo": "ros2/teleop_twist_keyboard",
+   "branch": "dashing",
+   "status": "maintained"
+  },
+  {
+   "name": "test_interface_files",
+   "repo": "ros2/test_interface_files",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "tinyxml2_vendor",
+   "repo": "ros2/tinyxml2_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "tinyxml_vendor",
+   "repo": "ros2/tinyxml_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "tlsf",
+   "repo": "ros2/tlsf",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "unique_identifier_msgs",
+   "repo": "ros2/unique_identifier_msgs",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "urdf",
+   "repo": "ros2/urdf",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "variants",
+   "repo": "ros2/variants",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "yaml_cpp_vendor",
+   "repo": "ros2/yaml_cpp_vendor",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "hri_actions_msgs",
+   "repo": "ros4hri/hri_actions_msgs",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "hri_face_body_matcher",
+   "repo": "ros4hri/hri_face_body_matcher",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "hri_face_detect",
+   "repo": "ros4hri/hri_face_detect",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "hri_msgs",
+   "repo": "ros4hri/hri_msgs",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "hri_privacy_msgs",
+   "repo": "ros4hri/hri_privacy_msgs",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "hri_rviz",
+   "repo": "ros4hri/hri_rviz",
+   "branch": "humble-devel",
+   "status": "unknown"
+  },
+  {
+   "name": "human_description",
+   "repo": "ros4hri/human_description",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "hri",
+   "repo": "ros4hri/libhri",
+   "branch": "humble-devel",
+   "status": "developed"
+  },
+  {
+   "name": "control_box_rst",
+   "repo": "rst-tu-dortmund/control_box_rst",
+   "branch": "foxy-devel",
+   "status": "developed"
+  },
+  {
+   "name": "crane_plus",
+   "repo": "rt-net/crane_plus",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "raspimouse2",
+   "repo": "rt-net/raspimouse2",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "raspimouse_description",
+   "repo": "rt-net/raspimouse_description",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "raspimouse_ros2_examples",
+   "repo": "rt-net/raspimouse_ros2_examples",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "raspimouse_sim",
+   "repo": "rt-net/raspimouse_sim",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "raspimouse_slam_navigation_ros2",
+   "repo": "rt-net/raspimouse_slam_navigation_ros2",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "rt_manipulators_cpp",
+   "repo": "rt-net/rt_manipulators_cpp",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "rt_usb_9axisimu_driver",
+   "repo": "rt-net/rt_usb_9axisimu_driver",
+   "branch": "humble-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "actuator_msgs",
+   "repo": "rudislabs/actuator_msgs",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "robstride_ros2",
+   "repo": "s2015-turtle/robstride_ros2",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "ament_download",
+   "repo": "samsung-ros/ament_download",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "sbg_driver",
+   "repo": "SBG-Systems/sbg_ros2",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "schunk_svh_library",
+   "repo": "SCHUNK-GmbH-Co-KG/schunk_svh_library",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "schunk_svh_ros_driver",
+   "repo": "SCHUNK-GmbH-Co-KG/schunk_svh_ros_driver",
+   "branch": "ros2-humble",
+   "status": "developed"
+  },
+  {
+   "name": "ros2_medkit",
+   "repo": "selfpatch/ros2_medkit",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "septentrio_gnss_driver",
+   "repo": "septentrio-gnss/septentrio_gnss_driver",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "mapoi",
+   "repo": "shimz-robotics/mapoi",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "fastswarmsim",
+   "repo": "shupx/FastSwarmSim",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "sick_safetyscanners2",
+   "repo": "SICKAG/sick_safetyscanners2",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "sick_safetyscanners2_interfaces",
+   "repo": "SICKAG/sick_safetyscanners2_interfaces",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "sick_safetyscanners_base",
+   "repo": "SICKAG/sick_safetyscanners_base",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "sick_safevisionary_base",
+   "repo": "SICKAG/sick_safevisionary_base",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "sick_safevisionary_ros2",
+   "repo": "SICKAG/sick_safevisionary_ros2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "sick_scan_xd",
+   "repo": "SICKAG/sick_scan_xd",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "rmw_desert",
+   "repo": "signetlabdei/rmw_desert",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "nanoeigenpy",
+   "repo": "Simple-Robotics/nanoeigenpy",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "proxsuite",
+   "repo": "Simple-Robotics/proxsuite",
+   "branch": "devel",
+   "status": "developed"
+  },
+  {
+   "name": "rplidar_ros",
+   "repo": "Slamtec/rplidar_ros",
+   "branch": "ros2",
+   "status": "developed"
+  },
+  {
+   "name": "fast_gicp",
+   "repo": "SMRT-AIST/fast_gicp",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "lidar_situational_graphs",
+   "repo": "snt-arg/lidar_situational_graphs",
+   "branch": "feature/ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "situational_graphs_datasets",
+   "repo": "snt-arg/situational_graphs_datasets",
+   "branch": "develop",
+   "status": "maintained"
+  },
+  {
+   "name": "situational_graphs_msgs",
+   "repo": "snt-arg/situational_graphs_msgs",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "situational_graphs_reasoning",
+   "repo": "snt-arg/situational_graphs_reasoning",
+   "branch": "develop",
+   "status": "maintained"
+  },
+  {
+   "name": "situational_graphs_reasoning_msgs",
+   "repo": "snt-arg/situational_graphs_reasoning_msgs",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "situational_graphs_wrapper",
+   "repo": "snt-arg/situational_graphs_wrapper",
+   "branch": "develop",
+   "status": "maintained"
+  },
+  {
+   "name": "unitree_ros",
+   "repo": "snt-arg/unitree_ros",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "py_trees",
+   "repo": "splintered-reality/py_trees",
+   "branch": "release/2.2.x",
+   "status": "maintained"
+  },
+  {
+   "name": "py_trees_js",
+   "repo": "splintered-reality/py_trees_js",
+   "branch": "release/0.6.x",
+   "status": "maintained"
+  },
+  {
+   "name": "py_trees_ros",
+   "repo": "splintered-reality/py_trees_ros",
+   "branch": "release/2.2.x",
+   "status": "developed"
+  },
+  {
+   "name": "py_trees_ros_interfaces",
+   "repo": "splintered-reality/py_trees_ros_interfaces",
+   "branch": "release/2.1.x",
+   "status": "maintained"
+  },
+  {
+   "name": "py_trees_ros_tutorials",
+   "repo": "splintered-reality/py_trees_ros_tutorials",
+   "branch": "devel",
+   "status": "developed"
+  },
+  {
+   "name": "py_trees_ros_viewer",
+   "repo": "splintered-reality/py_trees_ros_viewer",
+   "branch": "devel",
+   "status": "maintained"
+  },
+  {
+   "name": "eigenpy",
+   "repo": "stack-of-tasks/eigenpy",
+   "branch": "devel",
+   "status": "maintained"
+  },
+  {
+   "name": "eiquadprog",
+   "repo": "stack-of-tasks/eiquadprog",
+   "branch": "devel",
+   "status": "maintained"
+  },
+  {
+   "name": "pinocchio",
+   "repo": "stack-of-tasks/pinocchio",
+   "branch": "devel",
+   "status": "developed"
+  },
+  {
+   "name": "tsid",
+   "repo": "stack-of-tasks/tsid",
+   "branch": "devel",
+   "status": "maintained"
+  },
+  {
+   "name": "qml6_ros2_plugin",
+   "repo": "StefanFabian/qml6_ros2_plugin",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "qml_ros2_plugin",
+   "repo": "StefanFabian/qml_ros2_plugin",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "zed-ros2-description",
+   "repo": "stereolabs/zed-ros2-description",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "zed-ros2-interfaces",
+   "repo": "stereolabs/zed-ros2-interfaces",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "ros2_ouster_drivers",
+   "repo": "SteveMacenski/ros2_ouster_drivers",
+   "branch": "foxy-devel",
+   "status": "maintained"
+  },
+  {
+   "name": "slam_toolbox",
+   "repo": "SteveMacenski/slam_toolbox",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "spatio_temporal_voxel_layer",
+   "repo": "SteveMacenski/spatio_temporal_voxel_layer",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "pangolin",
+   "repo": "stevenlovegrove/Pangolin",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "ecl_core",
+   "repo": "stonier/ecl_core",
+   "branch": "release/1.2.x",
+   "status": "unknown"
+  },
+  {
+   "name": "ecl_lite",
+   "repo": "stonier/ecl_lite",
+   "branch": "release/1.2.x",
+   "status": "unknown"
+  },
+  {
+   "name": "ecl_tools",
+   "repo": "stonier/ecl_tools",
+   "branch": "devel",
+   "status": "maintained"
+  },
+  {
+   "name": "styri",
+   "repo": "styri-dev/styri",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "roadmap_explorer",
+   "repo": "suchetanrs/roadmap-explorer",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "gps_umd",
+   "repo": "swri-robotics/gps_umd",
+   "branch": "ros2-devel",
+   "status": "developed"
+  },
+  {
+   "name": "mapviz",
+   "repo": "swri-robotics/mapviz",
+   "branch": "ros2-devel",
+   "status": "developed"
+  },
+  {
+   "name": "marti_common",
+   "repo": "swri-robotics/marti_common",
+   "branch": "ros2-devel",
+   "status": "developed"
+  },
+  {
+   "name": "marti_messages",
+   "repo": "swri-robotics/marti_messages",
+   "branch": "ros2-devel",
+   "status": "developed"
+  },
+  {
+   "name": "novatel_gps_driver",
+   "repo": "swri-robotics/novatel_gps_driver",
+   "branch": "ros2-devel",
+   "status": "developed"
+  },
+  {
+   "name": "swri_console",
+   "repo": "swri-robotics/swri_console",
+   "branch": "jazzy",
+   "status": "developed"
+  },
+  {
+   "name": "synapticon_ros2_control",
+   "repo": "synapticon/synapticon_ros2_control",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "sync_parameter_server",
+   "repo": "Tacha-S/sync_parameter_server",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ros2_pulse",
+   "repo": "TanayK07/ros2_pulse",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "tf_tree_terminal",
+   "repo": "Tanneguydv/tf_tree_terminal",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "rig_reconfigure",
+   "repo": "teamspatzenhirn/rig_reconfigure",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "rviz_2d_overlay_plugins",
+   "repo": "teamspatzenhirn/rviz_2d_overlay_plugins",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "tecgihan_driver",
+   "repo": "tecgihan/tecgihan_driver",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "aandd_ekew_driver_py",
+   "repo": "TechMagicKK/aandd_ekew_driver_py",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "weight_scale_interfaces",
+   "repo": "TechMagicKK/weight_scale_interfaces",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "boost_plugin_loader",
+   "repo": "tesseract-robotics/boost_plugin_loader",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "callback_isolated_executor",
+   "repo": "tier4/callback_isolated_executor",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "caret_analyze",
+   "repo": "tier4/caret_analyze",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "caret_analyze_cpp_impl",
+   "repo": "tier4/caret_analyze_cpp_impl",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "caret_trace",
+   "repo": "tier4/caret_trace",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "cudnn_cmake_module",
+   "repo": "tier4/cudnn_cmake_module",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "digestible",
+   "repo": "tier4/digestible",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "hash_library_vendor",
+   "repo": "tier4/hash_library_vendor",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "heaphook",
+   "repo": "tier4/heaphook",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "nebula",
+   "repo": "tier4/nebula",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ros2caret",
+   "repo": "tier4/ros2caret",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "sync_tooling_msgs",
+   "repo": "tier4/sync_tooling_msgs",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "tensorrt_cmake_module",
+   "repo": "tier4/tensorrt_cmake_module",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "rtcm_msgs",
+   "repo": "tilk/rtcm_msgs",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "rqt_gauges",
+   "repo": "ToyotaResearchInstitute/gauges2",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "turtlebot4",
+   "repo": "turtlebot/turtlebot4",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot4_desktop",
+   "repo": "turtlebot/turtlebot4_desktop",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot4_robot",
+   "repo": "turtlebot/turtlebot4_robot",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot4_setup",
+   "repo": "turtlebot/turtlebot4_setup",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot4_simulator",
+   "repo": "turtlebot/turtlebot4_simulator",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "turtlebot4_tutorials",
+   "repo": "turtlebot/turtlebot4_tutorials",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "marker_msgs",
+   "repo": "tuw-robotics/marker_msgs",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "tuw_geometry",
+   "repo": "tuw-robotics/tuw_geometry",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "tuw_msgs",
+   "repo": "tuw-robotics/tuw_msgs",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "agni_tf_tools",
+   "repo": "ubi-agni/agni_tf_tools",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "yasmin",
+   "repo": "uleroboticsgroup/yasmin",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "psdk_ros2",
+   "repo": "umdlife/psdk_ros2",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "inverse_dynamics_solver",
+   "repo": "unisa-acg/inverse-dynamics-solver",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ur_client_library",
+   "repo": "UniversalRobots/Universal_Robots_Client_Library",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "ur_description",
+   "repo": "UniversalRobots/Universal_Robots_ROS2_Description",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ur_robot_driver",
+   "repo": "UniversalRobots/Universal_Robots_ROS2_Driver",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "ur_simulation_gz",
+   "repo": "UniversalRobots/Universal_Robots_ROS2_GZ_Simulation",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "urinterfaces",
+   "repo": "UniversalRobots/urinterfaces",
+   "branch": "master",
+   "status": "developed"
+  },
+  {
+   "name": "lvr2",
+   "repo": "uos/lvr2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "ntpd_driver",
+   "repo": "vooon/ntpd_driver",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "vrpn",
+   "repo": "vrpn/vrpn",
+   "branch": "master",
+   "status": "maintained"
+  },
+  {
+   "name": "ardrone_ros",
+   "repo": "vtalpaert/ardrone-ros2",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "phone_sensors_bridge",
+   "repo": "vtalpaert/ros2-phone-sensors",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "aws_sdk_cpp_vendor",
+   "repo": "wep21/aws_sdk_cpp_vendor",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "bag2_to_image",
+   "repo": "wep21/bag2_to_image",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "tinyspline_vendor",
+   "repo": "wep21/tinyspline_vendor",
+   "branch": "main",
+   "status": "maintained"
+  },
+  {
+   "name": "turbojpeg_compressed_image_transport",
+   "repo": "wep21/turbojpeg_compressed_image_transport",
+   "branch": "humble",
+   "status": "maintained"
+  },
+  {
+   "name": "object_recognition_msgs",
+   "repo": "wg-perception/object_recognition_msgs",
+   "branch": "ros2",
+   "status": "maintained"
+  },
+  {
+   "name": "whill",
+   "repo": "whill-labs/ros2_whill",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "whill_msgs",
+   "repo": "whill-labs/ros2_whill_interfaces",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "wirestead",
+   "repo": "wirestead/wirestead",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "wirestead_ros",
+   "repo": "wirestead/wirestead-ros",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "yashar_turtle_chase",
+   "repo": "yaswhar/yashar_turtle_chase",
+   "branch": "main",
+   "status": "developed"
+  },
+  {
+   "name": "multiple_topic_monitor",
+   "repo": "yukkysaito/multiple_topic_monitor",
+   "branch": "humble",
+   "status": "developed"
+  },
+  {
+   "name": "homing_local_planner",
+   "repo": "zengxiaolei/homing_local_planner",
+   "branch": "humble-devel",
+   "status": "developed"
+  }
+ ]
+}

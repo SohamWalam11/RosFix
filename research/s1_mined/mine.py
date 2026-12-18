@@ -8,12 +8,17 @@ Replay: rosfix runs on the parent tree and on the commit tree. Findings are matc
 fingerprint (rule|file|message, no line numbers). Per candidate we store the findings that
 disappeared, the findings that appeared, and the commit diff (for blind labelling).
 
-Usage: python s1_mined/mine.py --repos-from data/s1_repos.txt [--per-repo 40] [--workers 6]
+Usage: python s1_mined/mine.py --repos-from data/s1_repos.txt [--per-repo 40] [--workers 6] [--drop-clones]
 Output: data/s1_candidates.jsonl (one line per candidate, resumable: finished repos are skipped)
+`--out FILE` writes elsewhere (its done-list is FILE with `.done.txt`), so a new mining set
+does not change Study 1's data.
 """
 
 import argparse
+import os
 import re
+import shutil
+import stat
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -77,10 +82,26 @@ def checkout(wt, rev):
     return r.returncode == 0
 
 
-def mine_repo(full, per_repo):
+def drop_clone(path):
+    """Delete a clone. Git marks pack files read-only, which Windows refuses to delete."""
+    def writable(func, p, _exc):
+        os.chmod(p, stat.S_IWRITE)
+        func(p)
+    shutil.rmtree(path, onexc=writable)
+
+
+def mine_repo(full, per_repo, drop=False):
     repo = clone(full, history=True)
     if not repo:
         return full, [], "clone failed"
+    try:
+        return mine_clone(full, repo, per_repo)
+    finally:
+        if drop:
+            drop_clone(repo)
+
+
+def mine_clone(full, repo, per_repo):
     cands = candidates(repo, per_repo)
     rows = []
     for c in cands:
@@ -111,14 +132,19 @@ def main():
     ap.add_argument("--repos-from", required=True)
     ap.add_argument("--per-repo", type=int, default=40)
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--out", help="candidates file (default data/s1_candidates.jsonl)")
+    ap.add_argument("--drop-clones", action="store_true",
+                    help="delete each history clone once its repository is mined (for a full drive)")
     a = ap.parse_args()
+    out = Path(a.out) if a.out else OUT
+    done_file = out.with_suffix(".done.txt") if a.out else DONE
     repos = [l.strip() for l in Path(a.repos_from).read_text().splitlines()
              if l.strip() and not l.startswith("#")]
-    done = set(DONE.read_text().split()) if DONE.exists() else set()
+    done = set(done_file.read_text().split()) if done_file.exists() else set()
     todo = [r for r in repos if r not in done]
     print(f"{len(todo)} repos to mine ({len(done)} done)", file=sys.stderr)
     with ProcessPoolExecutor(a.workers) as ex:
-        futs = {ex.submit(mine_repo, r, a.per_repo): r for r in todo}
+        futs = {ex.submit(mine_repo, r, a.per_repo, a.drop_clones): r for r in todo}
         for i, f in enumerate(as_completed(futs), 1):
             r = futs[f]
             try:
@@ -126,11 +152,12 @@ def main():
             except Exception as e:  # keep going; record nothing for this repo
                 print(f"[{i}/{len(todo)}] {r}: crashed {e}", file=sys.stderr)
                 continue
-            append_jsonl(OUT, rows)
-            with open(DONE, "a") as d:
-                d.write(full + "\n")
+            append_jsonl(out, rows)
+            if err != "clone failed":  # a failed clone (network, disk) is retried on the next run
+                with open(done_file, "a") as d:
+                    d.write(full + "\n")
             print(f"[{i}/{len(todo)}] {full}: {len(rows)} candidates {err or ''}", file=sys.stderr)
-    print(f"total candidates: {len(load_jsonl(OUT))}", file=sys.stderr)
+    print(f"total candidates: {len(load_jsonl(out))}", file=sys.stderr)
 
 
 if __name__ == "__main__":

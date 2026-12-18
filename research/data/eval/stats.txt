@@ -1,0 +1,5 @@
+robust: 221 entries
+issta24: 181 entries
+rosdiscover: 29 entries
+robust: 76 fixes touch a file rosfix reads; classes [('Missing Dependency (no CWE)', 16), ('run-time dependency issue (no CWE)\ninternal classification (cause):\ninternal classification (effect):\n', 6), ('CWE-704: Incorrect Type Conversion or Cast', 5), ('CWE-477: Use of Obsolete Functions #EVOLUTION', 5), ('CWE-628: Function Call with Incorrectly Specified Arguments', 5), ('Missing Installation Dependencies (no CWE)', 4), ("CWE-362: Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition') #RESOURCE", 4), ('CWE-682: Incorrect Calculation #PHYSICAL', 4)]
+issta24: 179 with the question text; top categories [('PARAMETER', 83), ('DSL', 58), ('CONTEXTUAL', 51), ('NAME', 49), ('TF', 39), ('TIME', 21), ('TYPES', 19), ('NODE', 18), ('LAUNCH', 18), ('OTHER', 17), ('MESSAGE', 14), ('CALIBRATION', 11), ('BUG', 10)]

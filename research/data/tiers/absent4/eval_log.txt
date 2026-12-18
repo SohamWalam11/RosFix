@@ -1,0 +1,17 @@
+﻿rosfix-tier.exe : fold 0: deferring [738, 1046, 7] builtin [738, 1046, 7] (correct/abstained/wrong), shift 0.0, 0 
+base/decision mismatches, not worse
+At line:1 char:702
++ ... fold4.txt"; & $exe eval @common --models $n --tier nano > "$n\nano_de ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fold 0: deferri...ches, not worse:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+fold 1: deferring [292, 415, 23] builtin [285, 424, 21] (correct/abstained/wrong), shift 0.4, 0 base/decision 
+mismatches, WORSE
+fold 2: deferring [74, 58, 8] builtin [74, 58, 8] (correct/abstained/wrong), shift 0.0, 0 base/decision mismatches, 
+not worse
+fold 3: deferring [22, 14, 2] builtin [22, 14, 2] (correct/abstained/wrong), shift 0.0, 0 base/decision mismatches, 
+not worse
+fold 4: deferring [179, 117, 10] builtin [179, 117, 10] (correct/abstained/wrong), shift 1.7, 0 base/decision 
+mismatches, not worse
+all folds: deferring [1305, 1650, 50] builtin [1298, 1659, 48]

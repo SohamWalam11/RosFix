@@ -10,8 +10,10 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub mod agents;
 pub mod assist;
+pub mod bisect;
 pub mod catalog;
 pub mod config;
+pub mod confirm;
 pub mod dashboard;
 pub mod dashboard_web;
 pub mod diag;
@@ -28,6 +30,7 @@ pub mod history;
 pub mod html;
 pub mod init;
 pub mod installed;
+pub mod learn;
 pub mod literature;
 pub mod live;
 pub mod lsp_nav;

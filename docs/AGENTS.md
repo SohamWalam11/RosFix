@@ -1,6 +1,6 @@
 # rosfix agents
 
-rosfix has **23 agents** (136 rules): 20, one per problem area, plus `core`, which reports files
+rosfix has **23 agents** (139 rules): 20, one per problem area, plus `core`, which reports files
 it could not parse, `custom`, which checks the `[[custom_rules]]` written in rosfix.toml, and
 `plugins`, which runs WebAssembly rule plugins configured in rosfix.toml (both in
 [PLUGINS.md](PLUGINS.md)). `rosfix rules` lists the rules. Not every agent is described in detail below. This page explains how they are triggered, what each one reads and reports, and how
@@ -139,6 +139,12 @@ Order is the execution order. "Trigger" is the agent's `relevant()` condition.
   - `L003`: Python package without `install_scripts` in `setup.cfg`.
   - `L004`: `launch/` or `config/` used at runtime but never installed.
   - `L005`: a referenced parameter or launch file does not exist.
+  - `L018`–`L020` (catkin_lint's manifest/CMake checks, for ROS 2, next to `L014`–`L017`; only
+    packages that declare `<build_type>`): `project()` name differs from package.xml (suggested
+    rename; silent with several `project()` calls); build type without CMakeLists.txt, or
+    without setup.py, setup.cfg or pyproject.toml; `<build_depend>` never found with
+    `find_package()` (silent with ament_cmake_auto, `*_cmake` wrapper packages and
+    `ament_export_dependencies`).
 
 ### 7. `simtime`: clocks (`src/agents/simtime.rs`)
 - **Trigger:** some launch graph has more than one node, or starts a simulator.

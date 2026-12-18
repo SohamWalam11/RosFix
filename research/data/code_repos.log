@@ -1,0 +1,557 @@
+ament_cmake filename:package.xml size:0..312: 23 files, 21 repositories so far
+gh api failed: error connecting to api.github.com
+check your internet connection or https://githubstatus.com
+Traceback (most recent call last):
+  File "D:\Rust OSS\research\code_repos.py", line 22, in <module>
+    from common import DATA
+ModuleNotFoundError: No module named 'common'
+ament_cmake filename:package.xml size:313..391: 420 files, 384 repositories so far
+ament_cmake filename:package.xml size:392..430: 449 files, 661 repositories so far
+ament_cmake filename:package.xml size:431..469: 707 files, 1118 repositories so far
+ament_cmake filename:package.xml size:470..489: 650 files, 1507 repositories so far
+ament_cmake filename:package.xml size:490..508: 633 files, 1875 repositories so far
+ament_cmake filename:package.xml size:509..518: 518 files, 2242 repositories so far
+ament_cmake filename:package.xml size:519..528: 566 files, 2615 repositories so far
+ament_cmake filename:package.xml size:529..538: 547 files, 2996 repositories so far
+ament_cmake filename:package.xml size:539..547: 560 files, 3308 repositories so far
+ament_cmake filename:package.xml size:548..557: 577 files, 3626 repositories so far
+ament_cmake filename:package.xml size:558..567: 608 files, 3946 repositories so far
+ament_cmake filename:package.xml size:568..577: 846 files, 4322 repositories so far
+ament_cmake filename:package.xml size:578..582: 631 files, 4613 repositories so far
+ament_cmake filename:package.xml size:583..586: 647 files, 4961 repositories so far
+ament_cmake filename:package.xml size:587..591: 976 files, 5404 repositories so far
+ament_cmake filename:package.xml size:592..594: 948 files, 5846 repositories so far
+ament_cmake filename:package.xml size:595..596: 667 files, 6214 repositories so far
+ament_cmake filename:package.xml size:597..598: 794 files, 6670 repositories so far
+ament_cmake filename:package.xml size:599..599: 352 files, 6904 repositories so far
+ament_cmake filename:package.xml size:600..601: 900 files, 7305 repositories so far
+ament_cmake filename:package.xml size:602..602: 460 files, 7578 repositories so far
+ament_cmake filename:package.xml size:603..603: 461 files, 7820 repositories so far
+ament_cmake filename:package.xml size:604..604: 460 files, 8072 repositories so far
+ament_cmake filename:package.xml size:605..605: 592 files, 8328 repositories so far
+ament_cmake filename:package.xml size:606..606: 529 files, 8637 repositories so far
+ament_cmake filename:package.xml size:607..607: 499 files, 8864 repositories so far
+ament_cmake filename:package.xml size:608..608: 618 files, 9145 repositories so far
+ament_cmake filename:package.xml size:609..609: 496 files, 9405 repositories so far
+ament_cmake filename:package.xml size:610..610: 474 files, 9656 repositories so far
+ament_cmake filename:package.xml size:611..611: 522 files, 9907 repositories so far
+ament_cmake filename:package.xml size:612..613: 844 files, 10284 repositories so far
+ament_cmake filename:package.xml size:614..614: 359 files, 10462 repositories so far
+ament_cmake filename:package.xml size:615..616: 703 files, 10748 repositories so far
+ament_cmake filename:package.xml size:617..619: 922 files, 11064 repositories so far
+ament_cmake filename:package.xml size:620..621: 680 files, 11343 repositories so far
+ament_cmake filename:package.xml size:622..623: 611 files, 11649 repositories so far
+ament_cmake filename:package.xml size:624..625: 462 files, 11863 repositories so far
+ament_cmake filename:package.xml size:626..628: 773 files, 12135 repositories so far
+ament_cmake filename:package.xml size:629..630: 682 files, 12420 repositories so far
+ament_cmake filename:package.xml size:631..633: 810 files, 12609 repositories so far
+ament_cmake filename:package.xml size:634..635: 478 files, 12797 repositories so far
+ament_cmake filename:package.xml size:636..638: 676 files, 13045 repositories so far
+ament_cmake filename:package.xml size:639..640: 444 files, 13215 repositories so far
+ament_cmake filename:package.xml size:641..643: 724 files, 13482 repositories so far
+ament_cmake filename:package.xml size:644..645: 407 files, 13665 repositories so far
+ament_cmake filename:package.xml size:646..648: 823 files, 13943 repositories so far
+ament_cmake filename:package.xml size:649..650: 565 files, 14183 repositories so far
+ament_cmake filename:package.xml size:651..652: 635 files, 14423 repositories so far
+ament_cmake filename:package.xml size:653..653: 343 files, 14556 repositories so far
+ament_cmake filename:package.xml size:654..655: 670 files, 14783 repositories so far
+ament_cmake filename:package.xml size:656..658: 880 files, 15114 repositories so far
+ament_cmake filename:package.xml size:659..660: 498 files, 15245 repositories so far
+ament_cmake filename:package.xml size:661..663: 810 files, 15532 repositories so far
+ament_cmake filename:package.xml size:664..665: 598 files, 15747 repositories so far
+ament_cmake filename:package.xml size:666..668: 705 files, 15989 repositories so far
+ament_cmake filename:package.xml size:669..670: 501 files, 16216 repositories so far
+ament_cmake filename:package.xml size:671..673: 870 files, 16509 repositories so far
+ament_cmake filename:package.xml size:674..675: 651 files, 16734 repositories so far
+ament_cmake filename:package.xml size:676..678: 812 files, 16989 repositories so far
+ament_cmake filename:package.xml size:679..680: 630 files, 17214 repositories so far
+ament_cmake filename:package.xml size:681..683: 880 files, 17527 repositories so far
+ament_cmake filename:package.xml size:684..685: 856 files, 17778 repositories so far
+ament_cmake filename:package.xml size:686..688: 929 files, 18013 repositories so far
+ament_cmake filename:package.xml size:689..690: 987 files, 18247 repositories so far
+ament_cmake filename:package.xml size:691..693: 916 files, 18463 repositories so far
+ament_cmake filename:package.xml size:694..695: 634 files, 18657 repositories so far
+ament_cmake filename:package.xml size:696..697: 690 files, 18867 repositories so far
+ament_cmake filename:package.xml size:698..698: 455 files, 18943 repositories so far
+ament_cmake filename:package.xml size:699..700: 830 files, 19150 repositories so far
+ament_cmake filename:package.xml size:701..702: 636 files, 19333 repositories so far
+ament_cmake filename:package.xml size:703..704: 684 files, 19539 repositories so far
+ament_cmake filename:package.xml size:705..706: 722 files, 19722 repositories so far
+ament_cmake filename:package.xml size:707..707: 322 files, 19826 repositories so far
+ament_cmake filename:package.xml size:708..709: 641 files, 20016 repositories so far
+ament_cmake filename:package.xml size:710..712: 754 files, 20219 repositories so far
+ament_cmake filename:package.xml size:713..714: 511 files, 20403 repositories so far
+ament_cmake filename:package.xml size:715..717: 877 files, 20673 repositories so far
+ament_cmake filename:package.xml size:718..719: 643 files, 20891 repositories so far
+ament_cmake filename:package.xml size:720..722: 802 files, 21113 repositories so far
+ament_cmake filename:package.xml size:723..724: 596 files, 21316 repositories so far
+ament_cmake filename:package.xml size:725..727: 848 files, 21510 repositories so far
+ament_cmake filename:package.xml size:728..729: 656 files, 21696 repositories so far
+ament_cmake filename:package.xml size:730..732: 951 files, 21958 repositories so far
+ament_cmake filename:package.xml size:733..734: 591 files, 22100 repositories so far
+ament_cmake filename:package.xml size:735..737: 844 files, 22308 repositories so far
+ament_cmake filename:package.xml size:738..739: 725 files, 22469 repositories so far
+ament_cmake filename:package.xml size:740..741: 583 files, 22636 repositories so far
+ament_cmake filename:package.xml size:742..743: 559 files, 22797 repositories so far
+ament_cmake filename:package.xml size:744..746: 920 files, 23011 repositories so far
+ament_cmake filename:package.xml size:747..748: 610 files, 23164 repositories so far
+ament_cmake filename:package.xml size:749..751: 972 files, 23395 repositories so far
+ament_cmake filename:package.xml size:752..753: 625 files, 23560 repositories so far
+ament_cmake filename:package.xml size:754..756: 928 files, 23764 repositories so far
+ament_cmake filename:package.xml size:757..758: 642 files, 23936 repositories so far
+ament_cmake filename:package.xml size:759..761: 953 files, 24180 repositories so far
+ament_cmake filename:package.xml size:762..763: 572 files, 24344 repositories so far
+ament_cmake filename:package.xml size:764..765: 818 files, 24540 repositories so far
+ament_cmake filename:package.xml size:766..766: 398 files, 24629 repositories so far
+ament_cmake filename:package.xml size:767..768: 617 files, 24819 repositories so far
+ament_cmake filename:package.xml size:769..770: 758 files, 25037 repositories so far
+ament_cmake filename:package.xml size:771..771: 382 files, 25151 repositories so far
+ament_cmake filename:package.xml size:772..773: 834 files, 25371 repositories so far
+ament_cmake filename:package.xml size:774..775: 769 files, 25541 repositories so far
+ament_cmake filename:package.xml size:776..776: 409 files, 25652 repositories so far
+ament_cmake filename:package.xml size:777..778: 789 files, 25879 repositories so far
+ament_cmake filename:package.xml size:779..780: 739 files, 26051 repositories so far
+ament_cmake filename:package.xml size:781..782: 772 files, 26244 repositories so far
+ament_cmake filename:package.xml size:783..784: 947 files, 26485 repositories so far
+ament_cmake filename:package.xml size:785..785: 542 files, 26609 repositories so far
+ament_cmake filename:package.xml size:786..787: 858 files, 26866 repositories so far
+ament_cmake filename:package.xml size:788..789: 929 files, 27084 repositories so far
+ament_cmake filename:package.xml size:790..790: 310 files, 27180 repositories so far
+ament_cmake filename:package.xml size:791..792: 840 files, 27386 repositories so far
+ament_cmake filename:package.xml size:793..795: 944 files, 27606 repositories so far
+ament_cmake filename:package.xml size:796..797: 751 files, 27814 repositories so far
+ament_cmake filename:package.xml size:798..799: 826 files, 27979 repositories so far
+ament_cmake filename:package.xml size:800..800: 361 files, 28071 repositories so far
+ament_cmake filename:package.xml size:801..802: 782 files, 28237 repositories so far
+ament_cmake filename:package.xml size:803..804: 654 files, 28430 repositories so far
+ament_cmake filename:package.xml size:805..805: 369 files, 28521 repositories so far
+ament_cmake filename:package.xml size:806..807: 737 files, 28696 repositories so far
+ament_cmake filename:package.xml size:808..810: 886 files, 28909 repositories so far
+ament_cmake filename:package.xml size:811..812: 759 files, 29074 repositories so far
+ament_cmake filename:package.xml size:813..815: 962 files, 29267 repositories so far
+ament_cmake filename:package.xml size:816..817: 678 files, 29439 repositories so far
+ament_cmake filename:package.xml size:818..819: 820 files, 29597 repositories so far
+ament_cmake filename:package.xml size:820..821: 752 files, 29741 repositories so far
+ament_cmake filename:package.xml size:822..823: 722 files, 29906 repositories so far
+ament_cmake filename:package.xml size:824..824: 341 files, 30005 repositories so far
+ament_cmake filename:package.xml size:825..826: 532 files, 30131 repositories so far
+ament_cmake filename:package.xml size:827..828: 569 files, 30308 repositories so far
+ament_cmake filename:package.xml size:829..829: 395 files, 30392 repositories so far
+ament_cmake filename:package.xml size:830..831: 670 files, 30526 repositories so far
+ament_cmake filename:package.xml size:832..834: 948 files, 30728 repositories so far
+ament_cmake filename:package.xml size:835..836: 930 files, 30886 repositories so far
+ament_cmake filename:package.xml size:837..838: 667 files, 31041 repositories so far
+ament_cmake filename:package.xml size:839..839: 370 files, 31119 repositories so far
+ament_cmake filename:package.xml size:840..841: 651 files, 31258 repositories so far
+ament_cmake filename:package.xml size:842..844: 898 files, 31442 repositories so far
+ament_cmake filename:package.xml size:845..846: 504 files, 31575 repositories so far
+ament_cmake filename:package.xml size:847..849: 800 files, 31742 repositories so far
+ament_cmake filename:package.xml size:850..851: 535 files, 31855 repositories so far
+ament_cmake filename:package.xml size:852..854: 720 files, 31998 repositories so far
+ament_cmake filename:package.xml size:855..856: 534 files, 32122 repositories so far
+ament_cmake filename:package.xml size:857..858: 542 files, 32240 repositories so far
+ament_cmake filename:package.xml size:859..860: 520 files, 32375 repositories so far
+ament_cmake filename:package.xml size:861..863: 818 files, 32543 repositories so far
+ament_cmake filename:package.xml size:864..865: 544 files, 32651 repositories so far
+ament_cmake filename:package.xml size:866..868: 823 files, 32822 repositories so far
+ament_cmake filename:package.xml size:869..870: 670 files, 32952 repositories so far
+ament_cmake filename:package.xml size:871..873: 811 files, 33123 repositories so far
+ament_cmake filename:package.xml size:874..875: 571 files, 33198 repositories so far
+ament_cmake filename:package.xml size:876..877: 743 files, 33321 repositories so far
+ament_cmake filename:package.xml size:878..878: 282 files, 33370 repositories so far
+ament_cmake filename:package.xml size:879..880: 635 files, 33486 repositories so far
+gh api failed: error connecting to api.github.com
+check your internet connection or https://githubstatus.com
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Rust OSS\research\code_repos.py", line 136, in <module>
+    main()
+    ~~~~^^
+  File "D:\Rust OSS\research\code_repos.py", line 110, in main
+    search(q, 0, MAX_SIZE, found, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 59, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 59, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 59, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [Previous line repeated 1 more time]
+  File "D:\Rust OSS\research\code_repos.py", line 60, in search
+    search(base, mid + 1, hi, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 60, in search
+    search(base, mid + 1, hi, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 59, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 60, in search
+    search(base, mid + 1, hi, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 59, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 59, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 59, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [Previous line repeated 1 more time]
+  File "D:\Rust OSS\research\code_repos.py", line 71, in search
+    with open(PROGRESS, "a", encoding="utf-8") as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 28] No space left on device
+Exception ignored while flushing sys.stdout:
+OSError: [Errno 28] No space left on device
+=== restart 2026-12-16T11:42:57+05:30
+ament_cmake filename:package.xml size:1017..1021: 908 files, 38206 repositories so far
+ament_cmake filename:package.xml size:1022..1024: 648 files, 38265 repositories so far
+ament_cmake filename:package.xml size:1025..1026: 282 files, 38308 repositories so far
+ament_cmake filename:package.xml size:1027..1031: 635 files, 38396 repositories so far
+ament_cmake filename:package.xml size:1032..1036: 978 files, 38532 repositories so far
+ament_cmake filename:package.xml size:1037..1041: 674 files, 38650 repositories so far
+ament_cmake filename:package.xml size:1042..1046: 904 files, 38728 repositories so far
+ament_cmake filename:package.xml size:1047..1051: 971 files, 38886 repositories so far
+ament_cmake filename:package.xml size:1052..1055: 767 files, 38978 repositories so far
+ament_cmake filename:package.xml size:1056..1060: 702 files, 39083 repositories so far
+ament_cmake filename:package.xml size:1061..1065: 815 files, 39184 repositories so far
+ament_cmake filename:package.xml size:1066..1070: 826 files, 39300 repositories so far
+ament_cmake filename:package.xml size:1071..1075: 742 files, 39389 repositories so far
+ament_cmake filename:package.xml size:1076..1080: 758 files, 39462 repositories so far
+ament_cmake filename:package.xml size:1081..1085: 870 files, 39578 repositories so far
+ament_cmake filename:package.xml size:1086..1090: 884 files, 39671 repositories so far
+ament_cmake filename:package.xml size:1091..1094: 487 files, 39736 repositories so far
+ament_cmake filename:package.xml size:1095..1099: 759 files, 39822 repositories so far
+ament_cmake filename:package.xml size:1100..1104: 646 files, 39907 repositories so far
+ament_cmake filename:package.xml size:1105..1109: 780 files, 39968 repositories so far
+ament_cmake filename:package.xml size:1110..1114: 541 files, 40046 repositories so far
+ament_cmake filename:package.xml size:1115..1119: 520 files, 40127 repositories so far
+ament_cmake filename:package.xml size:1120..1122: 400 files, 40175 repositories so far
+ament_cmake filename:package.xml size:1123..1124: 527 files, 40213 repositories so far
+ament_cmake filename:package.xml size:1125..1129: 584 files, 40291 repositories so far
+ament_cmake filename:package.xml size:1130..1133: 491 files, 40341 repositories so far
+ament_cmake filename:package.xml size:1134..1138: 528 files, 40401 repositories so far
+ament_cmake filename:package.xml size:1139..1143: 841 files, 40467 repositories so far
+ament_cmake filename:package.xml size:1144..1148: 724 files, 40544 repositories so far
+ament_cmake filename:package.xml size:1149..1153: 695 files, 40618 repositories so far
+ament_cmake filename:package.xml size:1154..1158: 619 files, 40696 repositories so far
+ament_cmake filename:package.xml size:1159..1163: 545 files, 40759 repositories so far
+ament_cmake filename:package.xml size:1164..1168: 553 files, 40814 repositories so far
+ament_cmake filename:package.xml size:1169..1172: 418 files, 40869 repositories so far
+ament_cmake filename:package.xml size:1173..1177: 589 files, 40948 repositories so far
+ament_cmake filename:package.xml size:1178..1182: 681 files, 41013 repositories so far
+ament_cmake filename:package.xml size:1183..1187: 633 files, 41086 repositories so far
+ament_cmake filename:package.xml size:1188..1192: 452 files, 41131 repositories so far
+ament_cmake filename:package.xml size:1193..1197: 555 files, 41192 repositories so far
+ament_cmake filename:package.xml size:1198..1202: 551 files, 41261 repositories so far
+ament_cmake filename:package.xml size:1203..1207: 545 files, 41335 repositories so far
+ament_cmake filename:package.xml size:1208..1211: 614 files, 41372 repositories so far
+ament_cmake filename:package.xml size:1212..1216: 613 files, 41436 repositories so far
+ament_cmake filename:package.xml size:1217..1221: 577 files, 41511 repositories so far
+ament_cmake filename:package.xml size:1222..1231: 962 files, 41585 repositories so far
+ament_cmake filename:package.xml size:1232..1241: 786 files, 41663 repositories so far
+ament_cmake filename:package.xml size:1242..1250: 842 files, 41745 repositories so far
+ament_cmake filename:package.xml size:1251..1255: 603 files, 41829 repositories so far
+ament_cmake filename:package.xml size:1256..1260: 426 files, 41885 repositories so far
+ament_cmake filename:package.xml size:1261..1270: 664 files, 41975 repositories so far
+ament_cmake filename:package.xml size:1271..1280: 698 files, 42055 repositories so far
+ament_cmake filename:package.xml size:1281..1290: 896 files, 42147 repositories so far
+ament_cmake filename:package.xml size:1291..1300: 844 files, 42242 repositories so far
+ament_cmake filename:package.xml size:1301..1310: 931 files, 42346 repositories so far
+ament_cmake filename:package.xml size:1311..1320: 636 files, 42412 repositories so far
+ament_cmake filename:package.xml size:1321..1329: 704 files, 42489 repositories so far
+ament_cmake filename:package.xml size:1330..1339: 741 files, 42550 repositories so far
+ament_cmake filename:package.xml size:1340..1349: 574 files, 42610 repositories so far
+ament_cmake filename:package.xml size:1350..1359: 702 files, 42683 repositories so far
+ament_cmake filename:package.xml size:1360..1368: 638 files, 42743 repositories so far
+ament_cmake filename:package.xml size:1369..1378: 725 files, 42820 repositories so far
+ament_cmake filename:package.xml size:1379..1388: 722 files, 42905 repositories so far
+ament_cmake filename:package.xml size:1389..1407: 944 files, 42997 repositories so far
+ament_cmake filename:package.xml size:1408..1417: 527 files, 43064 repositories so far
+ament_cmake filename:package.xml size:1418..1427: 537 files, 43133 repositories so far
+ament_cmake filename:package.xml size:1428..1437: 570 files, 43185 repositories so far
+ament_cmake filename:package.xml size:1438..1446: 513 files, 43252 repositories so far
+ament_cmake filename:package.xml size:1447..1466: 857 files, 43370 repositories so far
+ament_cmake filename:package.xml size:1467..1485: 744 files, 43434 repositories so far
+gh api failed: Get "https://api.github.com/search/code?page=1&per_page=100&q=ament_cmake+filename%3Apackage.xml+size%3A1486..1524": read tcp 192.168.1.247:52504->20.207.73.85:443: wsarecv: An existing connection was forcibly closed by the remote host.
+ament_cmake filename:package.xml size:1486..1505: 798 files, 43505 repositories so far
+ament_cmake filename:package.xml size:1506..1524: 688 files, 43578 repositories so far
+gh api failed: read tcp 192.168.1.192:57988->20.207.73.85:443: wsarecv: An existing connection was forcibly closed by the remote host.
+ament_cmake filename:package.xml size:1525..1544: 845 files, 43662 repositories so far
+ament_cmake filename:package.xml size:1545..1563: 760 files, 43733 repositories so far
+ament_cmake filename:package.xml size:1564..1583: 664 files, 43795 repositories so far
+ament_cmake filename:package.xml size:1584..1602: 764 files, 43892 repositories so far
+ament_cmake filename:package.xml size:1603..1622: 826 files, 43999 repositories so far
+ament_cmake filename:package.xml size:1623..1641: 756 files, 44056 repositories so far
+ament_cmake filename:package.xml size:1642..1680: 922 files, 44124 repositories so far
+ament_cmake filename:package.xml size:1681..1700: 548 files, 44162 repositories so far
+ament_cmake filename:package.xml size:1701..1719: 583 files, 44202 repositories so far
+gh api failed: Get "https://api.github.com/search/code?page=1&per_page=100&q=ament_cmake+filename%3Apackage.xml+size%3A1720..1758": dial tcp 20.207.73.85:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because
+ament_cmake filename:package.xml size:1740..1758: 617 files, 44312 repositories so far
+ament_cmake filename:package.xml size:1759..1778: 481 files, 44362 repositories so far
+ament_cmake filename:package.xml size:1779..1797: 515 files, 44413 repositories so far
+ament_cmake filename:package.xml size:1798..1836: 921 files, 44458 repositories so far
+ament_cmake filename:package.xml size:1837..1875: 862 files, 44527 repositories so far
+ament_cmake filename:package.xml size:1876..1915: 689 files, 44580 repositories so far
+ament_cmake filename:package.xml size:1916..1954: 574 files, 44631 repositories so far
+ament_cmake filename:package.xml size:1955..1993: 576 files, 44681 repositories so far
+ament_cmake filename:package.xml size:1994..2032: 554 files, 44718 repositories so far
+ament_cmake filename:package.xml size:2033..2110: 890 files, 44811 repositories so far
+ament_cmake filename:package.xml size:2111..2149: 374 files, 44844 repositories so far
+ament_cmake filename:package.xml size:2150..2188: 848 files, 44902 repositories so far
+ament_cmake filename:package.xml size:2189..2208: 768 files, 44944 repositories so far
+ament_cmake filename:package.xml size:2209..2227: 682 files, 44999 repositories so far
+ament_cmake filename:package.xml size:2228..2266: 878 files, 45051 repositories so far
+ament_cmake filename:package.xml size:2267..2344: 699 files, 45098 repositories so far
+ament_cmake filename:package.xml size:2345..2500: 735 files, 45180 repositories so far
+ament_cmake filename:package.xml size:2501..2813: 920 files, 45242 repositories so far
+ament_cmake filename:package.xml size:2814..3125: 502 files, 45299 repositories so far
+ament_cmake filename:package.xml size:3126..3750: 515 files, 45367 repositories so far
+ament_cmake filename:package.xml size:3751..5000: 228 files, 45401 repositories so far
+ament_cmake filename:package.xml size:5001..10000: 41 files, 45407 repositories so far
+ament_cmake filename:package.xml size:10001..20000: 5 files, 45408 repositories so far
+ament_cmake filename:package.xml size:>=20001: 0 files, 45408 repositories so far
+ament_python filename:package.xml size:0..312: 7 files, 45411 repositories so far
+ament_python filename:package.xml size:313..469: 799 files, 45589 repositories so far
+ament_python filename:package.xml size:470..508: 766 files, 45746 repositories so far
+ament_python filename:package.xml size:509..528: 619 files, 45859 repositories so far
+ament_python filename:package.xml size:529..547: 522 files, 45968 repositories so far
+ament_python filename:package.xml size:548..567: 642 files, 46095 repositories so far
+ament_python filename:package.xml size:568..586: 606 files, 46245 repositories so far
+ament_python filename:package.xml size:587..606: 831 files, 46423 repositories so far
+ament_python filename:package.xml size:607..611: 483 files, 46501 repositories so far
+ament_python filename:package.xml size:612..616: 725 files, 46673 repositories so far
+ament_python filename:package.xml size:617..619: 553 files, 46794 repositories so far
+ament_python filename:package.xml size:620..621: 512 files, 46903 repositories so far
+ament_python filename:package.xml size:622..623: 638 files, 47041 repositories so far
+ament_python filename:package.xml size:624..625: 626 files, 47174 repositories so far
+ament_python filename:package.xml size:626..627: 802 files, 47338 repositories so far
+ament_python filename:package.xml size:628..628: 552 files, 47450 repositories so far
+ament_python filename:package.xml size:629..629: 501 files, 47563 repositories so far
+ament_python filename:package.xml size:630..630: 522 files, 47645 repositories so far
+ament_python filename:package.xml size:631..631: 598 files, 47774 repositories so far
+ament_python filename:package.xml size:632..632: 564 files, 47890 repositories so far
+ament_python filename:package.xml size:633..633: 611 files, 48000 repositories so far
+ament_python filename:package.xml size:634..634: 605 files, 48150 repositories so far
+gh api failed: fatal error: runtime: cannot allocate memory
+
+runtime stack:
+runtime.throw({0x7ff69ea09a83?, 0xffffffffffffee00?})
+	C:/hostedtoolcache/windows/go/1.27.1/x64/src/runtime/panic.go:1243 +0x4d fp=0xf6c43ffb98 sp=0xf6c43ffb68 pc=0x7ff69d8f764d
+runtime.persistentalloc1(0x800, 0x3634bf95c000?, 0x7ff6a00d3e
+ament_python filename:package.xml size:635..635: 534 files, 48270 repositories so far
+ament_python filename:package.xml size:636..636: 507 files, 48358 repositories so far
+ament_python filename:package.xml size:637..637: 511 files, 48468 repositories so far
+ament_python filename:package.xml size:638..638: 489 files, 48567 repositories so far
+ament_python filename:package.xml size:639..640: 946 files, 48743 repositories so far
+ament_python filename:package.xml size:641..642: 841 files, 48903 repositories so far
+Traceback (most recent call last):
+  File "D:\Rust OSS\research\code_repos.py", line 164, in <module>
+    main()
+    ~~~~^^
+  File "D:\Rust OSS\research\code_repos.py", line 138, in main
+    search(q, 0, MAX_SIZE, found, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 80, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 80, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 80, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [Previous line repeated 1 more time]
+  File "D:\Rust OSS\research\code_repos.py", line 81, in search
+    search(base, mid + 1, hi, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 80, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 80, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 80, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [Previous line repeated 2 more times]
+  File "D:\Rust OSS\research\code_repos.py", line 81, in search
+    search(base, mid + 1, hi, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 88, in search
+    search(base, mid + 1, hi, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 87, in search
+    search(base, lo, mid, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 88, in search
+    search(base, mid + 1, hi, out, done)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 93, in search
+    got = code_page(f"{base} {size}", page)["items"]
+          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 48, in code_page
+    return gh(["-X", "GET", "search/code", "-f", f"q={q}", "-f", "per_page=100", "-f", f"page={page}"])
+  File "D:\Rust OSS\research\code_repos.py", line 31, in gh
+    r = subprocess.run(["gh", "api", *args], capture_output=True, text=True, encoding="utf-8")
+  File "C:\Python314\Lib\subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1553, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                             # no special security
+                             ^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                             cwd,
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+OSError: [WinError 1455] The paging file is too small for this operation to complete
+ament_python filename:package.xml size:643..643: 415 files, 48991 repositories so far
+ament_python filename:package.xml size:644..645: 696 files, 49114 repositories so far
+ament_python filename:package.xml size:646..648: 954 files, 49318 repositories so far
+ament_python filename:package.xml size:649..650: 535 files, 49418 repositories so far
+ament_python filename:package.xml size:651..653: 797 files, 49566 repositories so far
+ament_python filename:package.xml size:654..655: 565 files, 49656 repositories so far
+ament_python filename:package.xml size:656..658: 802 files, 49790 repositories so far
+ament_python filename:package.xml size:659..660: 515 files, 49872 repositories so far
+ament_python filename:package.xml size:661..663: 735 files, 49998 repositories so far
+ament_python filename:package.xml size:664..665: 410 files, 50054 repositories so far
+ament_python filename:package.xml size:666..668: 794 files, 50158 repositories so far
+ament_python filename:package.xml size:669..670: 410 files, 50221 repositories so far
+ament_python filename:package.xml size:671..673: 580 files, 50326 repositories so far
+ament_python filename:package.xml size:674..675: 500 files, 50393 repositories so far
+ament_python filename:package.xml size:676..678: 598 files, 50491 repositories so far
+ament_python filename:package.xml size:679..680: 445 files, 50574 repositories so far
+ament_python filename:package.xml size:681..683: 846 files, 50707 repositories so far
+ament_python filename:package.xml size:684..685: 589 files, 50781 repositories so far
+ament_python filename:package.xml size:686..688: 876 files, 50915 repositories so far
+ament_python filename:package.xml size:689..690: 558 files, 50994 repositories so far
+ament_python filename:package.xml size:691..693: 829 files, 51102 repositories so far
+ament_python filename:package.xml size:694..695: 503 files, 51195 repositories so far
+ament_python filename:package.xml size:696..698: 900 files, 51322 repositories so far
+ament_python filename:package.xml size:699..700: 497 files, 51402 repositories so far
+ament_python filename:package.xml size:701..704: 872 files, 51545 repositories so far
+ament_python filename:package.xml size:705..707: 631 files, 51642 repositories so far
+ament_python filename:package.xml size:708..709: 459 files, 51733 repositories so far
+ament_python filename:package.xml size:710..712: 677 files, 51845 repositories so far
+ament_python filename:package.xml size:713..714: 499 files, 51917 repositories so far
+ament_python filename:package.xml size:715..717: 795 files, 52026 repositories so far
+ament_python filename:package.xml size:718..719: 534 files, 52113 repositories so far
+ament_python filename:package.xml size:720..722: 850 files, 52251 repositories so far
+ament_python filename:package.xml size:723..724: 438 files, 52341 repositories so far
+ament_python filename:package.xml size:725..727: 763 files, 52457 repositories so far
+ament_python filename:package.xml size:728..729: 476 files, 52552 repositories so far
+ament_python filename:package.xml size:730..732: 678 files, 52631 repositories so far
+ament_python filename:package.xml size:733..734: 567 files, 52706 repositories so far
+ament_python filename:package.xml size:735..737: 628 files, 52808 repositories so far
+ament_python filename:package.xml size:738..739: 500 files, 52874 repositories so far
+ament_python filename:package.xml size:740..743: 938 files, 53003 repositories so far
+ament_python filename:package.xml size:744..746: 864 files, 53157 repositories so far
+ament_python filename:package.xml size:747..748: 456 files, 53237 repositories so far
+ament_python filename:package.xml size:749..751: 656 files, 53343 repositories so far
+ament_python filename:package.xml size:752..753: 431 files, 53417 repositories so far
+ament_python filename:package.xml size:754..756: 736 files, 53558 repositories so far
+ament_python filename:package.xml size:757..758: 451 files, 53625 repositories so far
+ament_python filename:package.xml size:759..763: 921 files, 53769 repositories so far
+ament_python filename:package.xml size:764..768: 888 files, 53890 repositories so far
+ament_python filename:package.xml size:769..773: 887 files, 54055 repositories so far
+ament_python filename:package.xml size:774..778: 862 files, 54194 repositories so far
+ament_python filename:package.xml size:779..782: 806 files, 54336 repositories so far
+ament_python filename:package.xml size:783..787: 824 files, 54488 repositories so far
+ament_python filename:package.xml size:788..792: 815 files, 54616 repositories so far
+ament_python filename:package.xml size:793..797: 688 files, 54724 repositories so far
+ament_python filename:package.xml size:798..802: 816 files, 54854 repositories so far
+ament_python filename:package.xml size:803..807: 753 files, 54978 repositories so far
+ament_python filename:package.xml size:808..812: 658 files, 55081 repositories so far
+ament_python filename:package.xml size:813..817: 964 files, 55216 repositories so far
+ament_python filename:package.xml size:818..821: 512 files, 55323 repositories so far
+ament_python filename:package.xml size:822..826: 685 files, 55439 repositories so far
+ament_python filename:package.xml size:827..831: 662 files, 55559 repositories so far
+ament_python filename:package.xml size:832..836: 657 files, 55659 repositories so far
+ament_python filename:package.xml size:837..841: 524 files, 55763 repositories so far
+ament_python filename:package.xml size:842..846: 646 files, 55865 repositories so far
+ament_python filename:package.xml size:847..851: 577 files, 55970 repositories so far
+ament_python filename:package.xml size:852..856: 637 files, 56073 repositories so far
+ament_python filename:package.xml size:857..860: 375 files, 56154 repositories so far
+ament_python filename:package.xml size:861..865: 579 files, 56233 repositories so far
+ament_python filename:package.xml size:866..870: 517 files, 56338 repositories so far
+ament_python filename:package.xml size:871..875: 550 files, 56421 repositories so far
+ament_python filename:package.xml size:876..880: 532 files, 56480 repositories so far
+ament_python filename:package.xml size:881..890: 836 files, 56609 repositories so far
+ament_python filename:package.xml size:891..899: 809 files, 56735 repositories so far
+ament_python filename:package.xml size:900..909: 888 files, 56853 repositories so far
+ament_python filename:package.xml size:910..919: 806 files, 56975 repositories so far
+ament_python filename:package.xml size:920..929: 812 files, 57052 repositories so far
+ament_python filename:package.xml size:930..938: 733 files, 57167 repositories so far
+ament_python filename:package.xml size:939..948: 771 files, 57256 repositories so far
+ament_python filename:package.xml size:949..958: 809 files, 57350 repositories so far
+ament_python filename:package.xml size:959..968: 715 files, 57448 repositories so far
+ament_python filename:package.xml size:969..977: 661 files, 57548 repositories so far
+ament_python filename:package.xml size:978..987: 559 files, 57635 repositories so far
+ament_python filename:package.xml size:988..997: 698 files, 57735 repositories so far
+ament_python filename:package.xml size:998..1016: 862 files, 57856 repositories so far
+ament_python filename:package.xml size:1017..1026: 563 files, 57922 repositories so far
+ament_python filename:package.xml size:1027..1036: 503 files, 57998 repositories so far
+ament_python filename:package.xml size:1037..1055: 849 files, 58126 repositories so far
+ament_python filename:package.xml size:1056..1065: 427 files, 58186 repositories so far
+ament_python filename:package.xml size:1066..1075: 584 files, 58252 repositories so far
+ament_python filename:package.xml size:1076..1094: 843 files, 58360 repositories so far
+ament_python filename:package.xml size:1095..1114: 813 files, 58472 repositories so far
+ament_python filename:package.xml size:1115..1133: 664 files, 58544 repositories so far
+ament_python filename:package.xml size:1134..1153: 639 files, 58634 repositories so far
+ament_python filename:package.xml size:1154..1172: 540 files, 58723 repositories so far
+ament_python filename:package.xml size:1173..1192: 641 files, 58802 repositories so far
+ament_python filename:package.xml size:1193..1211: 453 files, 58863 repositories so far
+ament_python filename:package.xml size:1212..1250: 948 files, 59003 repositories so far
+ament_python filename:package.xml size:1251..1290: 767 files, 59116 repositories so far
+ament_python filename:package.xml size:1291..1329: 586 files, 59181 repositories so far
+ament_python filename:package.xml size:1330..1368: 671 files, 59248 repositories so far
+ament_python filename:package.xml size:1369..1407: 467 files, 59304 repositories so far
+ament_python filename:package.xml size:1408..1485: 772 files, 59403 repositories so far
+ament_python filename:package.xml size:1486..1563: 489 files, 59478 repositories so far
+ament_python filename:package.xml size:1564..1719: 748 files, 59591 repositories so far
+ament_python filename:package.xml size:1720..1875: 496 files, 59637 repositories so far
+ament_python filename:package.xml size:1876..2500: 534 files, 59714 repositories so far
+ament_python filename:package.xml size:2501..5000: 181 files, 59735 repositories so far
+ament_python filename:package.xml size:5001..10000: 10 files, 59736 repositories so far
+ament_python filename:package.xml size:10001..20000: 1 files, 59737 repositories so far
+ament_python filename:package.xml size:>=20001: 0 files, 59737 repositories so far
+Traceback (most recent call last):
+  File "D:\Rust OSS\research\code_repos.py", line 180, in <module>
+    found = set()
+    ^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 160, in main
+    return {n.lower(): cache[n.lower()] for n in names if cache.get(n.lower())}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Rust OSS\research\code_repos.py", line 133, in details
+    raise SystemExit(f"gh api graphql: no answer for a batch starting {batch[0]}")
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Python314\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)

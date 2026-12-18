@@ -33,6 +33,14 @@ The website, [sohamwalam11.github.io/RosFix](https://sohamwalam11.github.io/RosF
 rosfix in the browser (your files stay in the tab), lists every rule, holds the manual, and
 links every published version.
 
+## Prerequisites
+
+- One of: Python 3 with `pip` (PyPI), Rust 1.88 or newer (crates.io), Docker, or nothing at all
+  for the prebuilt binaries.
+- Optional: a sourced ROS 2 shell (Humble, Jazzy, Kilted or Rolling), so rosfix also reads the
+  installed packages.
+- Optional: Docker, for `--verify-build` and `rosfix confirm`.
+
 ## Install
 
 | Channel | Command |
@@ -68,7 +76,7 @@ error.
 
 ## What it checks
 
-136 rules in 23 agents: 20 domain agents, `plugins` and `custom` (rule plugins and team rules
+139 rules in 23 agents: 20 domain agents, `plugins` and `custom` (rule plugins and team rules
 in `rosfix.toml`), plus `core`, which reports files it could not parse:
 
 | Agent | Rules | Example |
@@ -77,7 +85,7 @@ in `rosfix.toml`), plus `core`, which reports files it could not parse:
 | `topics` | T001–T006 | Subscriber on `/scan` while the publisher is on `/robot1/scan`; remap of a name the node never uses; one topic with two message types; a name rcl rejects at startup (`2d_scan`, `cmd-vel`). |
 | `executor` | E001–E004 | Synchronous service call / future wait / spin inside a callback that shares the callback group (or a single-threaded executor) with the response, which deadlocks; sleep in a callback; subscription, timer or parameter callback whose returned handle is discarded, so its callback never runs; two launched nodes whose callbacks call each other's services synchronously, so both wait forever. |
 | `control` | C001–C013 | Controller joint not in any `<ros2_control>` block; velocity controller on a position-only joint; controller type typo; `<ros2_control>` joint missing from the URDF; spawned controller never defined; `update_rate` the controller manager cannot run; spawner `-c` naming no manager; `robot_description` parameter the Jazzy manager ignores; old `mimic` parameter. |
-| `packaging` | L001–L017 | Launch file starts an executable the package does not build/install; dependency used but not in `package.xml`; `setup.cfg` without `install_scripts`; `launch/` never installed; dependency `rosdep` cannot resolve; `install()` of a path that does not exist; Python subpackage missing from `setup.py`; `camera_info_url` without a scheme or with a missing file; no `ament_package()`, or an ament_python `setup.py` without the ament index marker, so ROS 2 tools cannot find the package; a test-only dependency required outside `if(BUILD_TESTING)`, or no build tool declared (both info). |
+| `packaging` | L001–L020 | Launch file starts an executable the package does not build/install; dependency used but not in `package.xml`; `setup.cfg` without `install_scripts`; `launch/` never installed; dependency `rosdep` cannot resolve; `install()` of a path that does not exist; Python subpackage missing from `setup.py`; `camera_info_url` without a scheme or with a missing file; no `ament_package()`, or an ament_python `setup.py` without the ament index marker, so ROS 2 tools cannot find the package; a test-only dependency required outside `if(BUILD_TESTING)`, or no build tool declared (both info). |
 | `launch` | A001–A007 | `$(var x)` never declared; declared argument never used; two nodes with the same fully qualified name; xacro `robot_description` without `ParameterValue(..., value_type=str)`, parsed as YAML; `LoadComposableNodes` into a container that does not exist; `ExecuteProcess(cmd=['ros2 run a b'])`; `Command(['xacro', path])` without a space. |
 | `simtime` | S001–S005 | Some nodes on simulated time, others on wall time; simulator launched but a node not using `/clock`; a sim-time node stamping messages with `rclcpp::Clock().now()` or `time.time()`, or storing `now()` (still 0) in its constructor. |
 | `qos` | Q001–Q006 | RELIABLE subscription on a BEST_EFFORT publisher (incl. RViz displays); TRANSIENT_LOCAL subscription on a VOLATILE publisher; `qos_overrides` in YAML for an endpoint that does not accept overrides (silently ignored); KEEP_ALL or depth-0 QoS in a node with intra-process communication. |
@@ -140,8 +148,12 @@ rosfix sarif merge rosfix.sarif clang-tidy=ct.txt -o all.sarif   # one SARIF fil
 rosfix schema -o schemas                       # JSON Schema per node, so editors check parameter YAML
 rosfix drift --params dump.yaml                 # files vs a running system (ros2 param dump)
 rosfix why amcl -p laser_max_range             # where a node's parameter comes from, and which value wins
+rosfix why amcl --set laser_max_range=100      # what if: findings that appear or disappear with that value
+rosfix bisect P003                             # the commit that introduced a finding (temporary worktree)
+rosfix confirm --launch bringup.launch.py      # build and launch in Docker; confirm findings at runtime
 rosfix diff sim.launch.py robot.launch.py      # nodes, parameters and remaps that differ between two setups
 rosfix fix --patch-dir patches/                # one patch + commit message per package, for upstream PRs
+rosfix fix --write --trusted                   # write only fixes of rules whose fixes you kept before
 rosfix migrate --to kilted                     # what breaks on another ROS distribution
 rosfix doctor                                  # version, packs, Docker/colcon/rosdep, and this shell's ROS 2 setup
 rosfix doctor --online                         # ... and whether a newer rosfix is out
@@ -149,6 +161,8 @@ rosfix triage launch.log                       # explain errors in a failed laun
 rosfix init                                    # write rosfix.toml and a GitHub workflow
 rosfix status                                  # what each agent checked, found, and what limits it
 rosfix report -o report.html                   # one HTML page: findings, agents, launch graph
+rosfix dashboard                               # open your findings over time, fixes and usage in the browser
+rosfix dashboard --web                         # the same page on the project website; your data stays in the URL after #
 rosfix shell src                               # interactive, with history and Tab completion
 rosfix docs                                    # the full manual, built into the binary
 ```
@@ -193,6 +207,7 @@ claude mcp add rosfix -- rosfix mcp /path/to/ws
     fail-on: error
     pr-suggestions: "true"   # verified fixes as one-click suggestions on pull requests
     plugins: "true"          # fetch `extends`, install the Python runtime, cache plugin results
+    pr-dashboard: "true"     # one PR comment with the counts and a dashboard link for the run
 ```
 
 The action downloads the checksum-verified release binary and uploads SARIF to code scanning.
@@ -200,6 +215,10 @@ Each rule links to its section of [docs/RULES.md](docs/RULES.md). Each plugin ru
 its own code scanning rule, with the link the plugin gives. To install from crates.io instead,
 copy the
 [workflow template](https://github.com/SohamWalam11/RosFix/blob/main/.github/workflows/ros2-safety-lint-template.yml).
+
+With `pr-dashboard`, the action keeps one comment per pull request, updated on every push,
+with the finding counts and a link that opens the dashboard for that run. The data is in the
+link after `#`, so the website never receives it (needs `pull-requests: write`).
 
 ### Configuration (`rosfix.toml`)
 
@@ -345,8 +364,13 @@ Python, and give bit-identical results on every machine.
 | nano | 1.46 M | 1.6 MB | 5 ms |
 | mini | 5.32 M | 5.5 MB | 25 ms |
 | base | 23.3 M | 23.6 MB | 85 ms |
+| large | 311 M | 313 MB | 0.75 s |
+| xl | 1.02 B | 1.03 GB | 1.9–2.1 s |
 
-\* Median of 5 trials, one thread, on a 15 W laptop CPU (Intel Core 5 120U).
+\* Median of 5 trials, one thread, on a 15 W laptop CPU (Intel Core 5 120U). Large and xl
+are sized for training on a GPU and have not been trained; on the CPU they split their big
+matrices and attention heads over up to 8 threads (`ROSFIX_MODEL_THREADS`), with the same
+bits as on one thread. They were timed on a busy laptop, so their times vary.
 
 No tier has been released yet. A tier name only loads a checksum-verified released file. Until
 a tier beats the built-in ranker with no more wrong picks in every evaluation fold, rosfix uses
@@ -381,11 +405,13 @@ stopped in its first fold; base has not been trained.
 
 ## Online references (`--online`)
 
-Off by default. With `--online` (or `online = true`), rosfix attaches links to related Robotics
-Stack Exchange questions, GitHub issues of the ROS organisations and ROS Discourse threads (and
-your own SearXNG instance, if `searxng_url` is set). It also attaches up to two research papers on
-the finding's class of problem, from journals, conference proceedings and arXiv through OpenAlex,
-each with its venue, year and DOI. Every rule has both kinds of query.
+Off by default. With `--online` (or `online = true`), rosfix attaches links to related questions
+on Robotics Stack Exchange and Stack Overflow, GitHub issues of the ROS organisations and ROS
+Discourse threads (and your own SearXNG instance, if `searxng_url` is set). It also attaches up to
+four research works on the finding's class of problem: papers from OpenAlex, Crossref and
+OpenReview, arXiv preprints (Robotics, Software Engineering) and Zenodo replication packages,
+each with its venue, year and DOI, with duplicates across sources removed. Security findings also
+get the newest NVD vulnerabilities in ROS. Every rule has both kinds of query.
 
 Queries are built only from the rule that fired: no file content, path, node or package name
 leaves your machine (`--show-queries` prints them). The lookup runs in a separate helper process
@@ -525,6 +551,50 @@ was lost
   19 wrong edits (lexical ranking: 17,810 and 74). Rankers retrained on real cases alone, or on
   real and generated cases together, did not beat it: at most 19 wrong edits, the best real-only
   ranker is correct 18,572 times. 0.3.1 keeps the 8 December ranker.
+- **Benchmark report for the assist tiers.** `rosfix-tier report` computes the release metrics
+  from the held-out scores of every trained fold (name-disjoint cross-validation, int8 models as
+  they would ship). Tiers decide only where the built-in ranker abstains. Top-1, top-3 and MRR
+  rank the options of cases whose answer is offered. Precision and selective risk are over
+  applied edits; false repair rate and abstention are over all cases. ECE uses 10 bins.
+
+  | Metric | Built-in (321 numbers), 5 folds | Nano, 5 folds | Built-in, fold 0 | Nano, fold 0 | Mini, fold 0 |
+  |---|---:|---:|---:|---:|---:|
+  | Held-out cases | 3,005 | 3,005 | 1,791 | 1,791 | 1,791 |
+  | Top-1 accuracy | 95.1% | 94.8% | 95.6% | 96.5% | 96.1% |
+  | Top-3 accuracy | 98.7% | 98.8% | 99.3% | 99.6% | 99.6% |
+  | MRR | 0.971 | 0.970 | 0.976 | 0.981 | 0.978 |
+  | Correct / abstained / wrong | 1,298 / 1,659 / 48 | 1,305 / 1,650 / 50 | 738 / 1,046 / 7 | 738 / 1,046 / 7 | 738 / 1,046 / 7 |
+  | Precision | 96.4% | 96.3% | 99.1% | 99.1% | 99.1% |
+  | Recall | 72.0% | 72.4% | 69.5% | 69.5% | 69.5% |
+  | False repair rate | 1.60% | 1.66% | 0.39% | 0.39% | 0.39% |
+  | Selective risk | 3.57% | 3.69% | 0.94% | 0.94% | 0.94% |
+  | Abstention rate | 55.2% | 54.9% | 58.4% | 58.4% | 58.4% |
+  | Abstained when no option is right | 97.3% | 97.2% | 99.3% | 99.3% | 99.3% |
+  | ECE | 0.079 | 0.107 | 0.089 | 0.124 | 0.126 |
+  | Release gate | baseline | fails (fold 1 worse; no fold better) | baseline | equal, not better | equal, not better |
+
+  Nano and mini rank better than the built-in ranker on fold 0 but change none of its
+  decisions there, and their confidence is less well calibrated (higher ECE). No tier is
+  released.
+
+  Cost per candidate with the context full (the worst case), one laptop, `rosfix-model-bench`;
+  peak RAM is loading and scoring alone (`--dir`):
+
+  | Tier | Numbers | File | Load | CPU p50 / p95 | Tokens | Peak RAM |
+  |---|---:|---:|---:|---:|---:|---:|
+  | nano | 1.46 M | 1.6 MB | 16 ms | 22 / 41 ms | 128 | 9 MB |
+  | mini | 5.32 M | 5.5 MB | 47 ms | 137 / 220 ms | 256 | 20 MB |
+  | base | 23.3 M | 23.6 MB | 129 ms | 0.73 / 1.41 s | 384 | 72 MB |
+  | large | 311 M | 313 MB | 1.7 s | 8.5 / 9.3 s | 512 | 900 MB |
+  | xl | 1.02 B | 1.03 GB | 7.8 s | 16.6 / 18.6 s | 512 | 2,945 MB |
+
+  Training on the CPU (no GPU): nano took 2,982–6,020 s per fold (5.7–9.0 cases/s; fold 4 ran
+  alongside other jobs and took 67,944 s), mini 14,459 s for fold 0 (1.2 cases/s). Base, large
+  and xl are not trained, so they have cost numbers only.
+
+  Not measured yet: cross-file and cross-distro accuracy (each case has one source file and no
+  distro label), INT8 degradation (only the int8 export of each trained fold was kept), and GPU
+  training time.
 - [Release notes](https://github.com/SohamWalam11/RosFix/blob/main/docs/releases/v0.3.1.md).
 
 ### 14 December 2026
@@ -546,6 +616,23 @@ was lost
   [SohamW11/rosfix-knowledge-packs](https://huggingface.co/datasets/SohamW11/rosfix-knowledge-packs).
   These repositories have not been analysed or mined for repair cases yet.
 
+### 10 December 2026
+- **Two larger assist tiers for GPU training**, not trained yet:
+  - `large`: 311 M numbers (24 layers × 1024 wide, 16 heads, context 512), a 313 MB file.
+  - `xl`: 1.02 B numbers (20 layers × 2048 wide, 16 heads, context 512), a 1.03 GB file.
+  - Where the numbers go: the feed-forward blocks hold about 65% and attention about 33%;
+    the vocabulary is under 3%, against 72% in nano.
+- **Threads for the big tiers**: large and xl split each matrix of 2 M weights or more by
+  rows, and attention by heads, over up to 8 threads. Every value is computed as on one
+  thread, so the scores are bit-identical. Nano, mini and base stay on one thread. Measured
+  back to back on the same busy laptop, one thread against threads:
+
+  | Tier, input | One thread | Threads |
+  |---|---:|---:|
+  | large, 64 tokens | 1.10 s | 0.75 s |
+  | large, 512 tokens | 14.6 s | 6.1 s |
+  | xl, 64 tokens | 4.2–5.2 s | 1.9–2.1 s |
+
 ### 9 December 2026
 - `rosfix dashboard --period 7d|30d|90d|all` limits the history to a period, and
   `--export json|csv` writes your recorded runs without scanning. Each run now records its
@@ -560,6 +647,80 @@ was lost
     published.
   - The merged training set with the permissive cases (24,605), the built-in ranker's scores,
     the BPE tokenizer merges, and the repository lists of the corpus.
+- **Nano with an abstain option**: nano as a correction on top of the built-in ranker, trained
+  on 29,424 weighted synthetic and real-context cases. It is correct more often than the
+  built-in ranker in folds 0–2, but makes more wrong edits in folds 0 and 2, so it fails the
+  release gate:
+
+  | Fold | Correct (nano / built-in) | Wrong edits (nano / built-in) |
+  |---|---|---|
+  | 0 | 1,415 / 1,332 | 116 / 115 |
+  | 1 | 513 / 512 | 23 / 24 |
+  | 2 | 416 / 359 | 38 / 17 |
+
+**8 December 2026** (in development, not yet released)
+- **Analysis speed**: recovering endpoint names from parameters made 0.3 slower than 0.2.10.
+  Its regular expressions are now compiled once, and each file's parameter bindings are built
+  once. Median of three runs, before and after the fix, with 0.2.10 for comparison:
+
+  | Repository | Before | After | 0.2.10 |
+  |---|---|---|---|
+  | navigation2 | 13.7 s | 9.8 s | 10.7 s |
+  | SMACC2 | 2.2 s | 1.4 s | 1.6 s |
+  | aerostack2 | 3.2 s | 2.5 s | 2.4 s |
+  | Self-Driving-and-ROS-2-Learn-by-Doing-Plan-Navigation | 5.2 s | 3.1 s | 2.2 s |
+
+  The findings are identical before and after the fix. The last repository is still 0.9 s
+  slower than with 0.2.10.
+- **Pretrained nano**: nano's encoder was pretrained by masked-token prediction on ROS 2
+  sources, then trained as a correction on top of the built-in ranker on 27,330 merged cases.
+  On fold 0 it was correct 1,856 times against 1,838 for the built-in ranker, but made 13 wrong
+  edits against 11, so it fails the release gate and is not released.
+
+**2 December 2026**
+- **135 rules**: `L018`–`L020` add three more catkin_lint-style checks next to `L014`–`L017`:
+  a CMake `project()` name that differs from package.xml, a build type without its build file,
+  and a `<build_depend>` CMake never finds (info). On the 830 field-study repositories they
+  first reported 24 findings; 3 came from a superbuild with two `project()` calls and a package
+  built from `pyproject.toml` alone, now accepted. The remaining 21 are L020 in 19 repositories
+  (navigation2, rclcpp, demos among them), each a declared dependency that is stale or reached
+  through another package. Earlier versions also skipped ROS 1 metapackages, wrapper macros
+  that find dependencies, and `ament_export_dependencies`.
+- **`rosfix why --set PARAM=VALUE`**: a what-if that changes the effective value in memory and
+  lists the findings that would appear or disappear. Setting a `double` parameter to `5`
+  reports the startup type error (P004) before anything runs.
+- **`rosfix bisect RULE`**: the commit that introduced a finding, found by binary search in a
+  temporary worktree (at most 4 analyses for 5 candidate commits in the test).
+- **`rosfix fix --write --trusted`**: fixes are remembered as rule IDs with a hash; a rule whose
+  fixes were written at least 3 times and never came back is trusted, and `--trusted` writes
+  only those.
+- **`rosfix confirm`**: builds and launches the workspace in a `ros:<distro>` Docker container
+  with no network, then marks each finding confirmed or not reproduced from the running nodes
+  and their parameter dumps. Checked against recorded output; not yet run against Docker.
+- **GitHub Action `pr-dashboard`**: one pull-request comment with the counts and a dashboard
+  link for the run. A weekly workflow publishes the ecosystem counts for the website.
+
+**1 December 2026**
+- **`rosfix dashboard`**: one page with the current scan, findings over time, fixes written
+  and commands used, opened in the browser. Every command appends one line (about 230 bytes)
+  to `history.jsonl` in the cache directory: the time and command, and for scans the
+  workspace path, counts per severity and per rule, and fixes written. No file contents or
+  finding messages are recorded, and nothing is sent anywhere; `ROSFIX_NO_HISTORY=1` turns it
+  off. The page makes no network requests.
+- **`--web`** opens the same page on the project website. The workspace path is cut to its
+  folder name, and the data travels compressed in the URL fragment, which browsers never send
+  to the server. Measured on five of the benchmark repositories:
+
+  | Repository | Findings | Local page | `--web` URL |
+  |---|---:|---:|---:|
+  | autoware | 0 | 46 KB | 1,422 chars |
+  | demos | 9 | 49 KB | 2,110 chars |
+  | turtlebot3 | 11 | 49 KB | 2,291 chars |
+  | moveit2 | 60 | 67 KB | 4,398 chars |
+  | navigation2 | 65 | 70 KB | 4,158 chars |
+
+  The page without data is 42 KB. It lists up to 300 findings and 100 runs per workspace, and
+  `--web` falls back to the local file above 1.5 million fragment characters.
 
 ### 8 December 2026
 - Rule plugins (W001–W003) and team rules in `rosfix.toml` (W004) count as two agents.
@@ -736,9 +897,43 @@ To cite rosfix in research:
 }
 ```
 
-## License
+## Run tests
 
+```sh
+cargo test --workspace
+```
+
+Linting as in CI:
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+## Author
+
+👤 **Soham Kishor Walam**
+
+* Github: [@SohamWalam11](https://github.com/SohamWalam11)
+* Hugging Face: [@SohamW11](https://huggingface.co/SohamW11)
+
+## 🤝 Contributing
+
+Contributions, issues and feature requests are welcome!<br />Feel free to check the
+[issues page](https://github.com/SohamWalam11/ros2-safety-lint/issues). Architecture and how to
+add a rule are in [CONTRIBUTING.md](https://github.com/SohamWalam11/ros2-safety-lint/blob/main/CONTRIBUTING.md).
+
+## Show your support
+
+Give a ⭐️ if this project helped you!
+
+## 📝 License
+
+Copyright © 2026 [Soham Kishor Walam](https://github.com/SohamWalam11).<br />
 Licensed under either of
 [Apache License, Version 2.0](https://github.com/SohamWalam11/RosFix/blob/main/LICENSE-APACHE)
 or [MIT License](https://github.com/SohamWalam11/RosFix/blob/main/LICENSE-MIT) at your
 option.
+
+***
+_This README was generated with ❤️ by [readme-md-generator](https://github.com/kefranabg/readme-md-generator)_

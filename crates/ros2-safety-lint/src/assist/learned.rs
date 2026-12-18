@@ -281,6 +281,11 @@ mod tests {
             current,
             candidates: &c,
             context: "",
+            distro: "",
+            package: "",
+            deps: "",
+            severity: "",
+            message: "",
         };
         let s = LearnedRanker::new().score(&q).unwrap();
         super::super::decide(&s).map(|(i, _)| c[i].clone())

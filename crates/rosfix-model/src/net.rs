@@ -140,6 +140,36 @@ fn dot_fn() -> fn(&[i8], &[i8]) -> i32 {
     dot_scalar
 }
 
+/// Matrices with at least this many weights (only in the large and xl tiers) split their rows
+/// over threads; smaller tiers stay on one thread.
+pub const PARALLEL_MIN_WEIGHTS: usize = 1 << 21;
+
+/// Threads for one matrix: 1 below [`PARALLEL_MIN_WEIGHTS`], otherwise the available cores
+/// (at most 8, and at least 64 rows each). `ROSFIX_MODEL_THREADS` sets the limit (1 turns
+/// threading off). The thread count never changes a result.
+fn threads_for(weights: usize, rows: usize) -> usize {
+    if weights < PARALLEL_MIN_WEIGHTS {
+        return 1;
+    }
+    thread_limit().min(rows / 64).max(1)
+}
+
+fn thread_limit() -> usize {
+    static LIMIT: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    *LIMIT.get_or_init(|| {
+        std::env::var("ROSFIX_MODEL_THREADS")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or_else(|| {
+                std::thread::available_parallelism()
+                    .map(|n| n.get())
+                    .unwrap_or(1)
+                    .min(8)
+            })
+            .max(1)
+    })
+}
+
 impl Q8 {
     /// `matvec` for many inputs at once, bit-identical to calling it per input: each input is
     /// quantised the same way and each output uses the same integer dot product and the same
@@ -161,15 +191,43 @@ impl Q8 {
                 })
             })
             .collect();
-        let mut out: Vec<Vec<f32>> = vec![vec![0.0; self.rows]; xs.len()];
+        let n = xs.len();
         let dot = dot_fn();
-        for r in 0..self.rows {
-            let row = &self.data[r * self.cols..(r + 1) * self.cols];
-            for (t, q) in quant.iter().enumerate() {
-                out[t][r] = match q {
-                    Some((q, sx)) => dot(row, q) as f32 * (self.scale[r] * sx) + bias[r],
-                    None => bias[r],
-                };
+        // Rows `start..end`, laid out row-major ([r][t]). Every value depends only on its own
+        // row and input, so how the rows are split over threads never changes a bit.
+        let rows = |start: usize, end: usize| -> Vec<f32> {
+            let mut block = Vec::with_capacity((end - start) * n);
+            for r in start..end {
+                let row = &self.data[r * self.cols..(r + 1) * self.cols];
+                for q in &quant {
+                    block.push(match q {
+                        Some((q, sx)) => dot(row, q) as f32 * (self.scale[r] * sx) + bias[r],
+                        None => bias[r],
+                    });
+                }
+            }
+            block
+        };
+        let threads = threads_for(self.rows * self.cols, self.rows);
+        let blocks: Vec<(usize, Vec<f32>)> = if threads <= 1 {
+            vec![(0, rows(0, self.rows))]
+        } else {
+            let per = self.rows.div_ceil(threads);
+            std::thread::scope(|s| {
+                let handles: Vec<_> = (0..self.rows)
+                    .step_by(per)
+                    .map(|start| {
+                        let end = (start + per).min(self.rows);
+                        s.spawn(move || (start, rows(start, end)))
+                    })
+                    .collect();
+                handles.into_iter().map(|h| h.join().unwrap()).collect()
+            })
+        };
+        let mut out: Vec<Vec<f32>> = vec![vec![0.0; self.rows]; n];
+        for (start, block) in blocks {
+            for (i, v) in block.into_iter().enumerate() {
+                out[i % n.max(1)][start + i / n.max(1)] = v;
             }
         }
         out
@@ -267,9 +325,9 @@ impl Model {
         let qkv = l.qkv.matmul(&normed, &l.qkv_b);
         let inv = 1.0 / (hd as f32).sqrt();
         let n = h.len();
-        let mut ctxs = vec![vec![0.0f32; d]; n];
-        let mut scores = vec![0.0f32; n];
-        for head in 0..nh {
+        // One head's context vectors (n × hd). Heads are independent, so computing them on
+        // several threads gives the same bits as one after the other.
+        let head_ctx = |head: usize| -> Vec<f32> {
             // Contiguous per-head K and V (n × hd) so the inner loops stream memory.
             let k: Vec<f32> = qkv
                 .iter()
@@ -284,17 +342,46 @@ impl Model {
                 })
                 .collect();
             let attend = attend_fn();
-            for (i, ctx) in ctxs.iter_mut().enumerate() {
+            let mut scores = vec![0.0f32; n];
+            let mut out = vec![0.0f32; n * hd];
+            for (i, o) in out.chunks_mut(hd).enumerate() {
                 let q = &qkv[i][head * hd..(head + 1) * hd];
-                attend(
-                    q,
-                    &k,
-                    &v,
-                    hd,
-                    inv,
-                    &mut scores,
-                    &mut ctx[head * hd..(head + 1) * hd],
-                );
+                attend(q, &k, &v, hd, inv, &mut scores, o);
+            }
+            out
+        };
+        // Threads only in tiers whose projections are threaded too (large and xl).
+        let threads = if 3 * d * d >= PARALLEL_MIN_WEIGHTS {
+            thread_limit().min(nh)
+        } else {
+            1
+        };
+        let per_head: Vec<Vec<f32>> = if threads <= 1 {
+            (0..nh).map(head_ctx).collect()
+        } else {
+            let per = nh.div_ceil(threads);
+            std::thread::scope(|s| {
+                let handles: Vec<_> = (0..nh)
+                    .step_by(per)
+                    .map(|start| {
+                        let head_ctx = &head_ctx;
+                        s.spawn(move || {
+                            (start..(start + per).min(nh))
+                                .map(head_ctx)
+                                .collect::<Vec<_>>()
+                        })
+                    })
+                    .collect();
+                handles
+                    .into_iter()
+                    .flat_map(|h| h.join().unwrap())
+                    .collect()
+            })
+        };
+        let mut ctxs = vec![vec![0.0f32; d]; n];
+        for (head, block) in per_head.iter().enumerate() {
+            for (ctx, o) in ctxs.iter_mut().zip(block.chunks(hd)) {
+                ctx[head * hd..(head + 1) * hd].copy_from_slice(o);
             }
         }
         let attn = l.out.matmul(&ctxs, &l.out_b);
@@ -665,6 +752,38 @@ mod tests {
                     .collect()
             })
             .collect(); // xs[0] is all zeros: the bias-only path
+        let batched = m.matmul(&xs, &bias);
+        for (x, y) in xs.iter().zip(&batched) {
+            let single = m.matvec(x, &bias);
+            assert_eq!(
+                single.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                y.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+            );
+        }
+    }
+
+    #[test]
+    fn threaded_matmul_is_bit_identical_to_matvec() {
+        // 2050 x 1025 reaches PARALLEL_MIN_WEIGHTS, so on a machine with more than one core the
+        // rows are split over threads, with an uneven last block.
+        let (rows, cols) = (2050, 1025);
+        assert!(rows * cols >= PARALLEL_MIN_WEIGHTS);
+        let m = Q8 {
+            rows,
+            cols,
+            data: (0..rows * cols)
+                .map(|i| (((i * 37 + i / 7) % 255) as i32 - 127) as i8)
+                .collect(),
+            scale: (0..rows).map(|r| 0.0001 * (r % 13 + 1) as f32).collect(),
+        };
+        let bias: Vec<f32> = (0..m.rows).map(|r| (r % 5) as f32 * 0.01).collect();
+        let xs: Vec<Vec<f32>> = (0..3)
+            .map(|t| {
+                (0..cols)
+                    .map(|c| ((t * cols + c) as f32 * 0.13).cos() * t as f32)
+                    .collect()
+            })
+            .collect();
         let batched = m.matmul(&xs, &bias);
         for (x, y) in xs.iter().zip(&batched) {
             let single = m.matvec(x, &bias);

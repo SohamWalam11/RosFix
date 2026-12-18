@@ -100,6 +100,12 @@ enum Cmd {
     /// Compare two launch files of the workspace: nodes, effective parameters and remappings
     /// that differ (for example simulation vs. hardware)
     Diff(DiffArgs),
+    /// Find the commit that introduced a rule's finding (binary search over git history, in a
+    /// temporary worktree; your checkout is not touched)
+    Bisect(BisectArgs),
+    /// Confirm findings at runtime: build and launch in a throwaway Docker container (ros:<distro>)
+    /// and check which findings the running system shows
+    Confirm(ConfirmArgs),
     /// List every rule
     Rules,
     /// Explain one rule
@@ -180,7 +186,7 @@ enum TelemetryCmd {
 enum ModelCmd {
     /// Show each model, whether it is released and whether it is installed
     List,
-    /// Download a released tier (nano, mini, base), check its SHA-256 and install it
+    /// Download a released tier (nano, mini, base, large, xl), check its SHA-256 and install it
     Pull {
         /// Tier to download
         tier: String,
@@ -235,7 +241,7 @@ struct ReportArgs {
     /// Let the fix assistant choose repairs among each finding's valid options (offline)
     #[arg(long)]
     assist: bool,
-    /// Model for --assist: builtin (default), a tier (nano, mini, base) or a path to a .rfm file
+    /// Model for --assist: builtin (default), a tier (nano, mini, base, large, xl) or a path to a .rfm file
     #[arg(long, value_name = "MODEL")]
     model: Option<String>,
     /// Look up background references on allowlisted public sources (queries contain only the rule that fired), and build local packs for launched packages no pack covers (public rosdistro repositories only)
@@ -281,6 +287,10 @@ struct FixArgs {
     /// With --write: also write the fix assistant's choices (needs --assist)
     #[arg(long, requires = "write")]
     accept_assist: bool,
+    /// With --write: write only fixes of rules you trust from experience (fixes of that rule
+    /// written at least 3 times before and none undone; see the list at the end of `fix`)
+    #[arg(long, requires = "write")]
+    trusted: bool,
     /// Write the verified fixes as one patch and commit message per ROS package into DIR,
     /// for proposing them upstream (`git apply PKG.patch && git commit -F PKG.msg`); the
     /// workspace itself is not changed
@@ -366,12 +376,61 @@ struct DiffArgs {
 }
 
 #[derive(Args)]
+struct ConfirmArgs {
+    /// Launch file to run (its path in the workspace, or the end of it, e.g.
+    /// bringup.launch.py) [default: the only top-level launch file]
+    #[arg(long, short = 'l')]
+    launch: Option<String>,
+    #[command(flatten)]
+    target: TargetArgs,
+    /// Docker image [default: ros:<distro>, else ros:jazzy]
+    #[arg(long)]
+    image: Option<String>,
+    /// Seconds to let the launch run before inspecting it
+    #[arg(long, default_value_t = 15)]
+    seconds: u32,
+    /// Install dependencies with rosdep first (gives the container network access)
+    #[arg(long)]
+    deps: bool,
+    /// Print the docker command and script instead of running them
+    #[arg(long)]
+    dry_run: bool,
+    /// Output format
+    #[arg(long, value_enum, default_value_t = TriageFormat::Text)]
+    format: TriageFormat,
+}
+
+#[derive(Args)]
+struct BisectArgs {
+    /// Rule ID, for example P003
+    rule: String,
+    /// Only findings whose location contains this text (a file name or path)
+    #[arg(long)]
+    file: Option<String>,
+    /// A revision where the finding is absent [default: the start of history]
+    #[arg(long, value_name = "REV")]
+    good: Option<String>,
+    /// A revision where the finding is present
+    #[arg(long, value_name = "REV", default_value = "HEAD")]
+    bad: String,
+    #[command(flatten)]
+    target: TargetArgs,
+    /// Output format
+    #[arg(long, value_enum, default_value_t = TriageFormat::Text)]
+    format: TriageFormat,
+}
+
+#[derive(Args)]
 struct WhyArgs {
     /// Node: fully qualified name (/ns/name) or its name
     node: String,
     /// Only this parameter; without it, every parameter the node declares or is given
     #[arg(long, short = 'p')]
     param: Option<String>,
+    /// What if: give PARAM this value (in memory; nothing is written) and show the findings
+    /// that appear or disappear. Repeatable
+    #[arg(long, value_name = "PARAM=VALUE")]
+    set: Vec<String>,
     #[command(flatten)]
     target: TargetArgs,
     /// Output format
@@ -672,7 +731,7 @@ struct Run {
     #[arg(long)]
     assist: bool,
 
-    /// Model for --assist: builtin (default), a tier (nano, mini, base) or a path to a
+    /// Model for --assist: builtin (default), a tier (nano, mini, base, large, xl) or a path to a
     /// .rfm file. Tier names load only released, checksum-verified files.
     #[arg(long, value_name = "MODEL")]
     model: Option<String>,
@@ -698,6 +757,10 @@ struct Run {
     /// With --fix --write: also write assisted fixes (they are always verified first).
     #[arg(long, requires = "write")]
     accept_assist: bool,
+
+    /// With --fix --write: write only fixes of rules trusted from the local history.
+    #[arg(long, requires = "write")]
+    trusted: bool,
 
     /// Installed ROS prefix to read (repeatable). Default: AMENT_PREFIX_PATH of the current shell.
     #[arg(long)]
@@ -872,6 +935,7 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
             r.write = a.write;
             r.verify_build = a.verify_build;
             r.accept_assist = a.accept_assist;
+            r.trusted = a.trusted;
             r.patch_dir = a.patch_dir;
             run(r)
         }
@@ -952,6 +1016,8 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
             Ok(ExitCode::SUCCESS)
         }
         Cmd::Diff(a) => diff(a),
+        Cmd::Bisect(a) => bisect(a),
+        Cmd::Confirm(a) => confirm(a),
         Cmd::Report(a) => html_report(a),
         Cmd::Dashboard(a) => dashboard(a),
         Cmd::Telemetry { action } => {
@@ -1564,9 +1630,175 @@ fn diff(a: DiffArgs) -> Result<ExitCode, String> {
     Ok(ExitCode::SUCCESS)
 }
 
+fn confirm(a: ConfirmArgs) -> Result<ExitCode, String> {
+    let (root, config, opts) = prepare(&Run::new(&a.target))?;
+    let analysis = engine::analyze(&root, &config, &opts);
+    let r = match &a.launch {
+        Some(l) => rosfix::diff::find_root(&analysis, l)?,
+        None => rosfix::confirm::pick_launch(&analysis)?,
+    };
+    let root_file = analysis.graph.roots[r].root;
+    let pkg = analysis
+        .index
+        .file_pkg
+        .get(root_file)
+        .copied()
+        .flatten()
+        .map(|p| analysis.index.packages[p].name.clone())
+        .ok_or("the launch file is not inside a ROS package")?;
+    let file_name = analysis
+        .index
+        .file(root_file)
+        .rel_path
+        .rsplit('/')
+        .next()
+        .unwrap_or_default()
+        .to_string();
+    let image = a.image.clone().unwrap_or_else(|| {
+        format!(
+            "ros:{}",
+            opts.distro.clone().unwrap_or_else(|| "jazzy".into())
+        )
+    });
+    let script = rosfix::confirm::script(&pkg, &file_name, a.seconds, a.deps);
+    let ws = std::fs::canonicalize(&root).unwrap_or(root.clone());
+    let ws = ws.display().to_string();
+    let ws = ws.strip_prefix(r"\\?\").unwrap_or(&ws).to_string();
+    let mut args: Vec<String> = vec!["run".into(), "--rm".into()];
+    if !a.deps {
+        args.extend(["--network".into(), "none".into()]);
+    }
+    args.extend([
+        "-v".into(),
+        format!("{ws}:/ws:ro"),
+        image.clone(),
+        "bash".into(),
+        "-c".into(),
+        script.clone(),
+    ]);
+    if a.dry_run {
+        println!(
+            "docker run --rm {}-v {ws}:/ws:ro {image} bash -c SCRIPT\n\nSCRIPT:\n{script}",
+            if a.deps { "" } else { "--network none " }
+        );
+        return Ok(ExitCode::SUCCESS);
+    }
+    eprintln!("rosfix: building and launching {pkg} {file_name} in {image} (this takes a while)");
+    let out = std::process::Command::new("docker")
+        .args(&args)
+        .output()
+        .map_err(|e| {
+            format!("`rosfix confirm` needs Docker ({e}); run `rosfix doctor` to see how to install or start it, or use --dry-run")
+        })?;
+    if !out.status.success() {
+        return Err(format!(
+            "docker run failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
+    }
+    let rt = rosfix::confirm::parse(&String::from_utf8_lossy(&out.stdout));
+    let vs = rosfix::confirm::verdicts(&analysis, &rt);
+    let missing = rosfix::confirm::missing_nodes(&analysis, root_file, &rt);
+    match a.format {
+        TriageFormat::Text => print!("{}", rosfix::confirm::text(&rt, &missing, &vs)),
+        TriageFormat::Json => println!(
+            "{}",
+            serde_json::to_string_pretty(&serde_json::json!({
+                "runtime": rt, "missing_nodes": missing, "verdicts": vs
+            }))
+            .unwrap_or_default()
+        ),
+    }
+    let confirmed = vs
+        .iter()
+        .any(|v| v.status == rosfix::confirm::Status::Confirmed);
+    Ok(
+        if confirmed || rt.build_failed.is_some() || !missing.is_empty() {
+            ExitCode::from(1)
+        } else {
+            ExitCode::SUCCESS
+        },
+    )
+}
+
+fn bisect(a: BisectArgs) -> Result<ExitCode, String> {
+    if !RULES.iter().any(|r| r.id.eq_ignore_ascii_case(&a.rule)) {
+        return Err(format!("unknown rule `{}` (see `rosfix rules`)", a.rule));
+    }
+    let (root, config, opts) = prepare(&Run::new(&a.target))?;
+    let mut steps = 0;
+    let b = rosfix::bisect::bisect(
+        &root,
+        &a.rule,
+        a.file.as_deref(),
+        a.good.as_deref(),
+        &a.bad,
+        |ws| {
+            steps += 1;
+            eprintln!("rosfix: bisect step {steps}");
+            // Each revision's own rosfix.toml, as a check at that commit would use.
+            let config = load_config(ws, None).unwrap_or_else(|_| config.clone());
+            engine::analyze(ws, &config, &opts)
+        },
+    )?;
+    match a.format {
+        TriageFormat::Text => print!("{}", rosfix::bisect::text(&b)),
+        TriageFormat::Json => println!("{}", serde_json::to_string_pretty(&b).unwrap_or_default()),
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+/// `why NODE --set P=V`: re-analyse with the value replaced in memory; report the new chain of
+/// each changed parameter and the findings that appear or disappear.
+fn what_if(
+    a: &WhyArgs,
+    root: &Path,
+    config: &Config,
+    mut opts: Options,
+    before: &Analysis,
+) -> Result<ExitCode, String> {
+    let sets: Vec<(String, String)> = a
+        .set
+        .iter()
+        .map(|s| {
+            s.split_once('=')
+                .map(|(p, v)| (p.trim().to_string(), v.trim().to_string()))
+                .filter(|(p, _)| !p.is_empty())
+                .ok_or_else(|| format!("--set wants PARAM=VALUE, got `{s}`"))
+        })
+        .collect::<Result<_, _>>()?;
+    let (overrides, changes) = rosfix::why::what_if_overrides(before, &a.node, &sets)?;
+    opts.overrides = overrides;
+    let after = engine::analyze(root, config, &opts);
+    let (appeared, disappeared) = rosfix::why::finding_delta(before, &after);
+    let w = rosfix::why::WhatIf {
+        changes,
+        appeared,
+        disappeared,
+    };
+    match a.format {
+        TriageFormat::Text => {
+            for (p, _) in &sets {
+                let r = rosfix::why::why(&after, &a.node, Some(p));
+                print!("{}", rosfix::why::text(&r, &a.node));
+            }
+            print!("{}", rosfix::why::what_if_text(&w));
+        }
+        TriageFormat::Json => println!("{}", serde_json::to_string_pretty(&w).unwrap_or_default()),
+    }
+    Ok(if w.appeared.is_empty() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    })
+}
+
 fn why(a: WhyArgs) -> Result<ExitCode, String> {
     let (root, config, opts) = prepare(&Run::new(&a.target))?;
     let analysis = engine::analyze(&root, &config, &opts);
+    if !a.set.is_empty() {
+        return what_if(&a, &root, &config, opts, &analysis);
+    }
     let reports = rosfix::why::why(&analysis, &a.node, a.param.as_deref());
     match a.format {
         TriageFormat::Text => print!("{}", rosfix::why::text(&reports, &a.node)),
@@ -2038,6 +2270,21 @@ fn run(cli: Run) -> Result<ExitCode, String> {
     let history = rosfix::history::load();
     let mut fixed = Vec::new();
     if cli.fix {
+        let learned = rosfix::learn::records(&history);
+        let mut analysis = analysis;
+        if cli.trusted {
+            let trusted = rosfix::learn::trusted_rules(&history);
+            let mut held = 0;
+            for d in analysis.diagnostics.iter_mut() {
+                if d.fix.is_some() && !trusted.contains(d.rule) {
+                    d.fix = None;
+                    held += 1;
+                }
+            }
+            eprintln!(
+                "rosfix: --trusted: {held} fix(es) of rules not trusted yet are left for review"
+            );
+        }
         let req = FixRequest {
             write: cli.write,
             verify_build: cli.verify_build,
@@ -2047,6 +2294,10 @@ fn run(cli: Run) -> Result<ExitCode, String> {
             patch_dir: cli.patch_dir.clone(),
         };
         fixed = apply_fixes(&root, &config, &opts, &analysis, &req)?;
+        let now: std::collections::HashSet<&str> =
+            analysis.diagnostics.iter().map(|d| d.rule).collect();
+        eprint!("{}", rosfix::learn::text(&learned, &now));
+        return Ok(finish(&analysis, &cli, &config, &fixed, &history));
     }
     Ok(finish(&analysis, &cli, &config, &fixed, &history))
 }

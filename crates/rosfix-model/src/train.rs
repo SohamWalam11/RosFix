@@ -13,6 +13,8 @@
 
 use crate::net::{Config, dot_f32, exp, gelu, tanh};
 
+pub mod pretrain;
+
 /// One trainable tensor with its gradient and Adam moments.
 #[derive(Debug, Clone)]
 pub struct Param {
@@ -465,13 +467,16 @@ impl TrainModel {
     /// Listwise ranking loss for one finding: candidates' scores and a fixed "none" score of
     /// 0 go through a softmax; the target is `answer` (None = "none of these"). `base`, if
     /// not empty, is added to the candidates' scores first (a tier trained as a residual on
-    /// another ranker's scores). Adds the gradients to `g` and returns the loss.
+    /// another ranker's scores). The loss and its gradients are multiplied by `weight` (how
+    /// much this finding counts). Adds the gradients to `g` and returns the weighted loss.
+    #[allow(clippy::too_many_arguments)]
     pub fn rank_loss_into(
         &self,
         head: usize,
         inputs: &[Vec<u32>],
         base: &[f32],
         answer: Option<usize>,
+        weight: f32,
         g: &mut Grads,
     ) -> f32 {
         let fwd: Vec<(Vec<f32>, Cache)> = inputs.iter().map(|ids| self.forward(ids)).collect();
@@ -484,10 +489,10 @@ impl TrainModel {
         let mut probs = scores.clone();
         softmax(&mut probs);
         let target = answer.unwrap_or(inputs.len());
-        let loss = -probs[target].max(1e-12).ln();
+        let loss = -weight * probs[target].max(1e-12).ln();
         let hs = slot_head(self.layers.len(), head);
         for (j, (pooled, cache)) in fwd.iter().enumerate() {
-            let ds = probs[j] - if j == target { 1.0 } else { 0.0 };
+            let ds = weight * (probs[j] - if j == target { 1.0 } else { 0.0 });
             if ds == 0.0 {
                 continue;
             }
@@ -505,7 +510,7 @@ impl TrainModel {
     /// [`TrainModel::rank_loss_into`] accumulating into the parameters' own gradients.
     pub fn rank_loss(&mut self, head: usize, inputs: &[Vec<u32>], answer: Option<usize>) -> f32 {
         let mut g = Grads::zeros_like(self);
-        let loss = self.rank_loss_into(head, inputs, &[], answer, &mut g);
+        let loss = self.rank_loss_into(head, inputs, &[], answer, 1.0, &mut g);
         g.add_to(self);
         loss
     }
@@ -528,8 +533,9 @@ impl TrainModel {
                         let mut g = Grads::zeros_like(model);
                         let mut loss = 0.0f32;
                         for e in chunk {
-                            loss +=
-                                model.rank_loss_into(head, &e.inputs, &e.base, e.answer, &mut g);
+                            loss += model.rank_loss_into(
+                                head, &e.inputs, &e.base, e.answer, e.weight, &mut g,
+                            );
                         }
                         (g, loss)
                     })
@@ -550,12 +556,14 @@ impl TrainModel {
 }
 
 /// One training finding: the candidates' token ids, optional base scores (see
-/// [`TrainModel::rank_loss_into`]) and the answer (None = "none of these").
+/// [`TrainModel::rank_loss_into`]), the answer (None = "none of these") and how much the
+/// finding counts in the loss (1 normally).
 #[derive(Debug, Clone)]
 pub struct Example {
     pub inputs: Vec<Vec<u32>>,
     pub base: Vec<f32>,
     pub answer: Option<usize>,
+    pub weight: f32,
 }
 
 /// Number of gradient shards (and threads) per training step. Fixed, so that results do not
@@ -1046,6 +1054,7 @@ mod tests {
                 } else {
                     Some((i % 3) as usize)
                 },
+                weight: if i % 2 == 0 { 1.0 } else { 2.5 },
             })
             .collect();
         let opt = Adam::default();
@@ -1056,7 +1065,7 @@ mod tests {
             for chunk in batch.chunks(batch.len().div_ceil(SHARDS)) {
                 let mut g = Grads::zeros_like(&b);
                 for e in chunk {
-                    b.rank_loss_into(0, &e.inputs, &e.base, e.answer, &mut g);
+                    b.rank_loss_into(0, &e.inputs, &e.base, e.answer, e.weight, &mut g);
                 }
                 g.add_to(&mut b);
             }

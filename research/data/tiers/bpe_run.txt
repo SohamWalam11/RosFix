@@ -1,0 +1,8 @@
+﻿rosfix-model-bpe.exe : training on 11049 files (29.2 MB) from 756 repositories; 807 files (1.5 MB) from 74 held out
+At line:1 char:635
++ ... e-Command { & "d:\Rust OSS\research\.cache\target\release\rosfix-mode ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (training on 110...rom 74 held out:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+merges 7935 (vocab 8192), trained in 10.9 s, held-out bytes/token 2.71, sha256 cabc5e3d7419d255c2a1deb3eedd6a165a86f533c6c1853870101158328eec20, written d:\Rust OSS\research\data\tiers\merges_8192.txt

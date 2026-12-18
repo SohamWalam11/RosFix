@@ -1,0 +1,23 @@
+﻿rosfix-tier.exe : fold 4: 7862 train / 999 calibration / 306 test cases; 738 steps of 32
+At line:1 char:603
++ ... i_absent4"; & $exe train @common --out $n --tier nano --absent-weight ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fold 4: 7862 tr...738 steps of 32:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  fold 4 epoch 0 step 50/738: loss 0.3982, 4.18 s/step, 209 s
+  fold 4 epoch 0 step 100/738: loss 0.3458, 4.85 s/step, 485 s
+  fold 4 epoch 0 step 150/738: loss 0.3249, 4.40 s/step, 659 s
+  fold 4 epoch 0 step 200/738: loss 0.3137, 3.94 s/step, 788 s
+  fold 4 epoch 1 step 250/738: loss 0.3037, 3.70 s/step, 926 s
+  fold 4 epoch 1 step 300/738: loss 0.3242, 3.97 s/step, 1191 s
+  fold 4 epoch 1 step 350/738: loss 0.3060, 4.14 s/step, 1447 s
+  fold 4 epoch 1 step 400/738: loss 0.3069, 4.57 s/step, 1827 s
+  fold 4 epoch 1 step 450/738: loss 0.2927, 5.03 s/step, 2264 s
+  fold 4 epoch 2 step 500/738: loss 0.2855, 8.50 s/step, 4248 s
+  fold 4 epoch 2 step 550/738: loss 0.2923, 12.66 s/step, 6963 s
+  fold 4 epoch 2 step 600/738: loss 0.2688, 14.69 s/step, 8813 s
+  fold 4 epoch 2 step 650/738: loss 0.2670, 16.24 s/step, 10555 s
+  fold 4 epoch 2 step 700/738: loss 0.2664, 93.23 s/step, 65261 s
+  fold 4 epoch 2 step 738/738: loss 0.2668, 92.07 s/step, 67944 s
+fold 4: tier [159, 142, 5] builtin [179, 117, 10] lexical [71, 226, 9] (correct/abstained/wrong), shift 0.0, 67944 s

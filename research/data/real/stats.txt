@@ -1,0 +1,8 @@
+commits read: 14406 (unique, not truncated, replayed without error)
+repairs: 2022 from 1085 commits, 536 projects
+negatives: 495 from 293 projects (2 reverted by a later commit)
+with issue/PR link: 263 repairs, 44 negatives
+dropped: {'no finding changed': 12692, 'empty diff': 91, 'duplicate negative': 3, 'duplicate repair': 153, 'repository gone': 32, 'repair reverted (now a negative)': 1}
+repairs per fold: {0: 371, 1: 403, 2: 374, 3: 497, 4: 377}
+projects per fold: {0: 121, 1: 115, 2: 116, 3: 144, 4: 131}
+rules: {'L002': 759, 'L009': 513, 'P003': 168, 'R001': 57, 'L011': 47, 'O001': 39, 'S002': 36, 'P005': 34, 'L001': 32, 'T001': 31, 'U003': 29, 'O003': 26, 'P001': 26, 'L007': 25, 'A001': 25, 'L004': 23, 'L005': 21, 'T002': 14, 'A002': 13, 'A004': 8, 'L019': 7, 'L003': 6, 'U001': 6, 'S001': 6, 'L012': 6, 'L020': 5, 'A003': 5, 'N008': 5, 'U005': 4, 'C008': 4, 'C005': 4, 'L018': 4, 'P002': 4, 'N006': 3, 'N003': 3, 'C012': 3, 'P007': 3, 'V003': 2, 'P004': 2, 'Q004': 2, 'O002': 1, 'L010': 1, 'N004': 1, 'H001': 1, 'F002': 1, 'S005': 1, 'C004': 1, 'C002': 1, 'G003': 1, 'L008': 1, 'N005': 1, 'N011': 1}

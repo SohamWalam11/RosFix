@@ -1,0 +1,1137 @@
+376 repos to mine (0 done)
+clone skipped IntelLabs/scenario_execution: drive below 5 GB free
+[1/376] IntelLabs/scenario_execution: 0 candidates clone failed
+clone skipped locusrobotics/tf2_2d: drive below 5 GB free
+[2/376] locusrobotics/tf2_2d: 0 candidates clone failed
+clone skipped LOEWE-emergenCITY/ros2_babel_fish: drive below 5 GB free
+clone skipped LORD-MicroStrain/ntrip_client: drive below 5 GB free
+[3/376] LOEWE-emergenCITY/ros2_babel_fish: 0 candidates clone failed
+[4/376] LORD-MicroStrain/ntrip_client: 0 candidates clone failed
+clone skipped ma-shangao/at_sonde_ros_driver: drive below 5 GB free
+[5/376] ma-shangao/at_sonde_ros_driver: 0 candidates clone failed
+clone skipped marcosvcr/hokuyo_node2: drive below 5 GB free
+clone skipped MarvelmindRobotics/marvelmind_ros2_upstream: drive below 5 GB free
+[6/376] marcosvcr/hokuyo_node2: 0 candidates clone failed
+[7/376] MarvelmindRobotics/marvelmind_ros2_upstream: 0 candidates clone failed
+clone skipped mavlink/mavlink-gbp-release: drive below 5 GB free
+clone skipped MetroRobots/classic_bags: drive below 5 GB free
+clone skipped MetroRobots/color_util: drive below 5 GB free
+[8/376] mavlink/mavlink-gbp-release: 0 candidates clone failed
+clone skipped MetroRobots/metrics_msgs: drive below 5 GB free
+[9/376] MetroRobots/classic_bags: 0 candidates clone failed
+clone skipped MetroRobots/metro_gazebo_plugins: drive below 5 GB free
+clone skipped MetroRobots/ros_system_fingerprint: drive below 5 GB free
+[10/376] MetroRobots/color_util: 0 candidates clone failed
+clone skipped MetroRobots/social_nav_ros: drive below 5 GB free
+[11/376] MetroRobots/metrics_msgs: 0 candidates clone failed
+[12/376] MetroRobots/metro_gazebo_plugins: 0 candidates clone failed
+clone skipped MetroRobots/the_navigation_gauntlet: drive below 5 GB free
+[13/376] MetroRobots/ros_system_fingerprint: 0 candidates clone failed
+[14/376] MetroRobots/social_nav_ros: 0 candidates clone failed
+clone skipped micro-ROS/micro_ros_msgs: drive below 5 GB free
+[15/376] MetroRobots/the_navigation_gauntlet: 0 candidates clone failed
+clone skipped mikeferguson/grasping_msgs: drive below 5 GB free
+clone skipped mikeferguson/simple_grasping: drive below 5 GB free
+[16/376] micro-ROS/micro_ros_msgs: 0 candidates clone failed
+[17/376] mikeferguson/grasping_msgs: 0 candidates clone failed
+[18/376] mikeferguson/simple_grasping: 0 candidates clone failed
+clone skipped minipada/fluent_bit_vendor: drive below 5 GB free
+[19/376] minipada/fluent_bit_vendor: 0 candidates clone failed
+clone skipped MOCAP4ROS2-Project/mocap4r2_interfaces: drive below 5 GB free
+clone skipped MOCAP4ROS2-Project/mocap4ros2_optitrack: drive below 5 GB free
+[20/376] MOCAP4ROS2-Project/mocap4r2_interfaces: 0 candidates clone failed
+[21/376] MOCAP4ROS2-Project/mocap4ros2_optitrack: 0 candidates clone failed
+clone skipped MOCAP4ROS2-Project/mocap4ros2_qualisys: drive below 5 GB free
+[22/376] MOCAP4ROS2-Project/mocap4ros2_qualisys: 0 candidates clone failed
+clone skipped MOCAP4ROS2-Project/mocap4ros2_vicon: drive below 5 GB free
+[23/376] MOCAP4ROS2-Project/mocap4ros2_vicon: 0 candidates clone failed
+clone skipped modular-ml/wrapyfi_ros2_interfaces: drive below 5 GB free
+[24/376] modular-ml/wrapyfi_ros2_interfaces: 0 candidates clone failed
+clone skipped MOLAorg/mola_common: drive below 5 GB free
+[25/376] MOLAorg/mola_common: 0 candidates clone failed
+clone skipped MOLAorg/mola_gnss_to_markers: drive below 5 GB free
+[26/376] MOLAorg/mola_gnss_to_markers: 0 candidates clone failed
+clone skipped MOLAorg/mola_imu_preintegration: drive below 5 GB free
+[27/376] MOLAorg/mola_imu_preintegration: 0 candidates clone failed
+clone skipped MOLAorg/mola_input_ouster: drive below 5 GB free
+[28/376] MOLAorg/mola_input_ouster: 0 candidates clone failed
+clone skipped MOLAorg/mola_mapper_2d: drive below 5 GB free
+[29/376] MOLAorg/mola_mapper_2d: 0 candidates clone failed
+clone skipped MOLAorg/mola_sm_loop_closure: drive below 5 GB free
+[30/376] MOLAorg/mola_sm_loop_closure: 0 candidates clone failed
+clone skipped MOLAorg/rosbag_timing_inspector: drive below 5 GB free
+clone skipped moveit/osqp_vendor: drive below 5 GB free
+clone skipped mrpt-ros-pkg/mrpt_msgs: drive below 5 GB free
+clone skipped mrpt-ros-pkg/pose_cov_ops: drive below 5 GB free
+clone skipped MRPT/gtsam2mrpt_serial: drive below 5 GB free
+clone skipped MRPT/mrpt_ros_bridge: drive below 5 GB free
+clone skipped MRPT/python_mrpt_ros: drive below 5 GB free
+[31/376] MOLAorg/rosbag_timing_inspector: 0 candidates clone failed
+clone skipped namo-robotics/aruco_markers: drive below 5 GB free
+clone skipped namo-robotics/ros2_system_webview: drive below 5 GB free
+[32/376] moveit/osqp_vendor: 0 candidates clone failed
+[33/376] mrpt-ros-pkg/mrpt_msgs: 0 candidates clone failed
+[34/376] mrpt-ros-pkg/pose_cov_ops: 0 candidates clone failed
+[35/376] MRPT/gtsam2mrpt_serial: 0 candidates clone failed
+[36/376] MRPT/mrpt_ros_bridge: 0 candidates clone failed
+[37/376] MRPT/python_mrpt_ros: 0 candidates clone failed
+[38/376] namo-robotics/aruco_markers: 0 candidates clone failed
+[39/376] namo-robotics/ros2_system_webview: 0 candidates clone failed
+clone skipped Nathan85001/imu_calib: drive below 5 GB free
+[40/376] Nathan85001/imu_calib: 0 candidates clone failed
+clone skipped neobotix/neo_nav2_bringup: drive below 5 GB free
+[41/376] neobotix/neo_nav2_bringup: 0 candidates clone failed
+clone skipped neoma-pcam/pcam_driver: drive below 5 GB free
+[42/376] neoma-pcam/pcam_driver: 0 candidates clone failed
+clone skipped nerian-vision/nerian_stereo_ros2: drive below 5 GB free
+[43/376] nerian-vision/nerian_stereo_ros2: 0 candidates clone failed
+clone skipped ngmor/catch_ros2: drive below 5 GB free
+[44/376] ngmor/catch_ros2: 0 candidates clone failed
+clone skipped niwcpac/rqt_dotgraph: drive below 5 GB free
+[45/376] niwcpac/rqt_dotgraph: 0 candidates clone failed
+clone skipped nobleo/boost_sml_vendor: drive below 5 GB free
+[46/376] nobleo/boost_sml_vendor: 0 candidates clone failed
+clone skipped nobleo/mobile_robot_simulator: drive below 5 GB free
+[47/376] nobleo/mobile_robot_simulator: 0 candidates clone failed
+clone skipped nobleo/mp_units_vendor: drive below 5 GB free
+[48/376] nobleo/mp_units_vendor: 0 candidates clone failed
+clone skipped nobleo/nobleo_socketcan_bridge: drive below 5 GB free
+[49/376] nobleo/nobleo_socketcan_bridge: 0 candidates clone failed
+clone skipped nobleo/ros2_fmt_logger: drive below 5 GB free
+[50/376] nobleo/ros2_fmt_logger: 0 candidates clone failed
+clone skipped octomap/octomap_msgs: drive below 5 GB free
+[51/376] octomap/octomap_msgs: 0 candidates clone failed
+clone skipped OctoMap/octomap_ros: drive below 5 GB free
+[52/376] OctoMap/octomap_ros: 0 candidates clone failed
+clone skipped OctoMap/octomap_rviz_plugins: drive below 5 GB free
+[53/376] OctoMap/octomap_rviz_plugins: 0 candidates clone failed
+clone skipped oKermorgant/localization_msgs_tools: drive below 5 GB free
+[54/376] oKermorgant/localization_msgs_tools: 0 candidates clone failed
+clone skipped olive-robotics/olive-openrmf-fleet-adapter: drive below 5 GB free
+[55/376] olive-robotics/olive-openrmf-fleet-adapter: 0 candidates clone failed
+clone skipped olive-robotics/olive-ros2-interfaces: drive below 5 GB free
+[56/376] olive-robotics/olive-ros2-interfaces: 0 candidates clone failed
+clone skipped open-rmf/ament_cmake_catch2: drive below 5 GB free
+[57/376] open-rmf/ament_cmake_catch2: 0 candidates clone failed
+clone skipped open-rmf/menge_vendor: drive below 5 GB free
+[58/376] open-rmf/menge_vendor: 0 candidates clone failed
+clone skipped open-rmf/nlohmann_json_schema_validator_vendor: drive below 5 GB free
+[59/376] open-rmf/nlohmann_json_schema_validator_vendor: 0 candidates clone failed
+clone skipped open-rmf/pybind11_json_vendor: drive below 5 GB free
+[60/376] open-rmf/pybind11_json_vendor: 0 candidates clone failed
+clone skipped open-rmf/rmf_api_msgs: drive below 5 GB free
+[61/376] open-rmf/rmf_api_msgs: 0 candidates clone failed
+clone skipped open-rmf/rmf_battery: drive below 5 GB free
+clone skipped open-rmf/rmf_building_map_msgs: drive below 5 GB free
+[62/376] open-rmf/rmf_battery: 0 candidates clone failed
+clone skipped open-rmf/rmf_cmake_uncrustify: drive below 5 GB free
+clone skipped open-rmf/rmf_simulation: drive below 5 GB free
+clone skipped open-rmf/rmf_task: drive below 5 GB free
+clone skipped open-rmf/rmf_utils: drive below 5 GB free
+[63/376] open-rmf/rmf_building_map_msgs: 0 candidates clone failed
+clone skipped open-rmf/rmf_variants: drive below 5 GB free
+clone skipped open-rmf/rmf_visualization_msgs: drive below 5 GB free
+clone skipped open-rmf/stubborn_buddies: drive below 5 GB free
+clone skipped OrebroUniversity/mod: drive below 5 GB free
+clone skipped ose-support-ros/stcamera_ros2: drive below 5 GB free
+clone skipped osrf/dynamic_message_introspection: drive below 5 GB free
+clone skipped osrf/nodl_to_policy: drive below 5 GB free
+[64/376] open-rmf/rmf_cmake_uncrustify: 0 candidates clone failed
+clone skipped osrf/osrf_pycommon: drive below 5 GB free
+clone skipped osrf/ros2launch_security: drive below 5 GB free
+[65/376] open-rmf/rmf_simulation: 0 candidates clone failed
+[66/376] open-rmf/rmf_task: 0 candidates clone failed
+clone skipped OUXT-Polaris/boost_geometry_util: drive below 5 GB free
+[67/376] open-rmf/rmf_utils: 0 candidates clone failed
+clone skipped OUXT-Polaris/color_names-release: drive below 5 GB free
+[68/376] open-rmf/rmf_variants: 0 candidates clone failed
+clone skipped OUXT-Polaris/nmea_hardware_interface: drive below 5 GB free
+[69/376] open-rmf/rmf_visualization_msgs: 0 candidates clone failed
+[70/376] open-rmf/stubborn_buddies: 0 candidates clone failed
+clone skipped OUXT-Polaris/ouxt_common: drive below 5 GB free
+[71/376] OrebroUniversity/mod: 0 candidates clone failed
+clone skipped OUXT-Polaris/quaternion_operation: drive below 5 GB free
+[72/376] ose-support-ros/stcamera_ros2: 0 candidates clone failed
+clone skipped OUXT-Polaris/sol_vendor: drive below 5 GB free
+clone skipped p2p-industries/hyveos_ros: drive below 5 GB free
+[73/376] osrf/dynamic_message_introspection: 0 candidates clone failed
+[74/376] osrf/nodl_to_policy: 0 candidates clone failed
+[75/376] osrf/osrf_pycommon: 0 candidates clone failed
+[76/376] osrf/ros2launch_security: 0 candidates clone failed
+[77/376] OUXT-Polaris/boost_geometry_util: 0 candidates clone failed
+[78/376] OUXT-Polaris/color_names-release: 0 candidates clone failed
+[79/376] OUXT-Polaris/nmea_hardware_interface: 0 candidates clone failed
+[80/376] OUXT-Polaris/ouxt_common: 0 candidates clone failed
+[81/376] OUXT-Polaris/quaternion_operation: 0 candidates clone failed
+[82/376] OUXT-Polaris/sol_vendor: 0 candidates clone failed
+[83/376] p2p-industries/hyveos_ros: 0 candidates clone failed
+clone skipped p2p-industries/hyveos_ros_msgs: drive below 5 GB free
+[84/376] p2p-industries/hyveos_ros_msgs: 0 candidates clone failed
+clone skipped pal-robotics/mujoco_vendor: drive below 5 GB free
+[85/376] pal-robotics/mujoco_vendor: 0 candidates clone failed
+clone skipped pal-robotics/omni_base_simulation: drive below 5 GB free
+[86/376] pal-robotics/omni_base_simulation: 0 candidates clone failed
+clone skipped pal-robotics/pal_gazebo_plugins: drive below 5 GB free
+[87/376] pal-robotics/pal_gazebo_plugins: 0 candidates clone failed
+clone skipped pal-robotics/pal_navigation_cfg_public: drive below 5 GB free
+[88/376] pal-robotics/pal_navigation_cfg_public: 0 candidates clone failed
+clone skipped pal-robotics/play_motion_builder: drive below 5 GB free
+clone skipped pal-robotics/talos_simulation: drive below 5 GB free
+clone skipped pal-robotics/tiago_dual_simulation: drive below 5 GB free
+[89/376] pal-robotics/play_motion_builder: 0 candidates clone failed
+clone skipped pal-robotics/tiago_pro_head_simulation: drive below 5 GB free
+[90/376] pal-robotics/talos_simulation: 0 candidates clone failed
+clone skipped pal-robotics/urdf_test: drive below 5 GB free
+clone skipped pal-robotics/pmb2_simulation: drive below 5 GB free
+clone skipped Pana1v/polka: drive below 5 GB free
+clone skipped PickNikRobotics/launch_param_builder: drive below 5 GB free
+[91/376] pal-robotics/tiago_dual_simulation: 0 candidates clone failed
+[92/376] pal-robotics/tiago_pro_head_simulation: 0 candidates clone failed
+clone skipped PickNikRobotics/pick_ik: drive below 5 GB free
+clone skipped PickNikRobotics/graph_msgs: drive below 5 GB free
+clone skipped PickNikRobotics/snowbot_operating_system: drive below 5 GB free
+clone skipped polymathrobotics/behaviortree_cpp_pluginlib: drive below 5 GB free
+clone skipped polymathrobotics/replay_testing: drive below 5 GB free
+clone skipped polymathrobotics/socketcan_adapter: drive below 5 GB free
+clone skipped pontlabsai/ros2_eventdispatch: drive below 5 GB free
+clone skipped pradyum/dual_laser_merger: drive below 5 GB free
+clone skipped qleonardolp/kinematic_pose_msgs: drive below 5 GB free
+[93/376] pal-robotics/urdf_test: 0 candidates clone failed
+clone skipped rai-opensource/proto2ros: drive below 5 GB free
+clone skipped RainbowRobotics/rbq_ros2: drive below 5 GB free
+[94/376] pal-robotics/pmb2_simulation: 0 candidates clone failed
+[95/376] Pana1v/polka: 0 candidates clone failed
+[96/376] PickNikRobotics/launch_param_builder: 0 candidates clone failed
+[97/376] PickNikRobotics/pick_ik: 0 candidates clone failed
+clone skipped reductstore/reductstore_agent: drive below 5 GB free
+clone skipped RaphRover/raph_desktop: drive below 5 GB free
+clone skipped rfzeg/wall_follower_ros2: drive below 5 GB free
+[98/376] PickNikRobotics/graph_msgs: 0 candidates clone failed
+[99/376] PickNikRobotics/snowbot_operating_system: 0 candidates clone failed
+clone skipped roboception/rc_common_msgs_ros2: drive below 5 GB free
+clone skipped roboception/rc_dynamics_api: drive below 5 GB free
+[100/376] polymathrobotics/behaviortree_cpp_pluginlib: 0 candidates clone failed
+clone skipped roboception/rc_genicam_driver_ros2: drive below 5 GB free
+[101/376] polymathrobotics/replay_testing: 0 candidates clone failed
+clone skipped roboception/rc_reason_clients_ros2: drive below 5 GB free
+clone skipped roboception/rcdiscover: drive below 5 GB free
+[102/376] polymathrobotics/socketcan_adapter: 0 candidates clone failed
+clone skipped RoboSense-LiDAR/rslidar_msg: drive below 5 GB free
+[103/376] pontlabsai/ros2_eventdispatch: 0 candidates clone failed
+clone skipped robosoft-ai/ai_prompt_msgs: drive below 5 GB free
+clone skipped robosoft-ai/robosoft_openai: drive below 5 GB free
+[104/376] pradyum/dual_laser_merger: 0 candidates clone failed
+clone skipped RobotecAI/rai_interfaces: drive below 5 GB free
+clone skipped robotic-esp/canboat_vendor: drive below 5 GB free
+[105/376] qleonardolp/kinematic_pose_msgs: 0 candidates clone failed
+clone skipped ROBOTIS-GIT/dynamixel-workbench: drive below 5 GB free
+clone skipped ROBOTIS-GIT/coin_d4_driver: drive below 5 GB free
+[106/376] rai-opensource/proto2ros: 0 candidates clone failed
+[107/376] RainbowRobotics/rbq_ros2: 0 candidates clone failed
+clone skipped ROBOTIS-GIT/dynamixel-workbench-msgs: drive below 5 GB free
+[108/376] reductstore/reductstore_agent: 0 candidates clone failed
+clone skipped ROBOTIS-GIT/dynamixel_hardware_interface: drive below 5 GB free
+clone skipped ROBOTIS-GIT/dynamixel_interfaces: drive below 5 GB free
+clone skipped ROBOTIS-GIT/hls_lfcd_lds_driver: drive below 5 GB free
+[109/376] RaphRover/raph_desktop: 0 candidates clone failed
+[110/376] rfzeg/wall_follower_ros2: 0 candidates clone failed
+clone skipped ROBOTIS-GIT/robotis_interfaces: drive below 5 GB free
+[111/376] roboception/rc_common_msgs_ros2: 0 candidates clone failed
+clone skipped ROBOTIS-GIT/turtlebot3_applications_msgs: drive below 5 GB free
+clone skipped ROBOTIS-GIT/turtlebot3_msgs: drive below 5 GB free
+clone skipped robotmem/robotmem: drive below 5 GB free
+[112/376] roboception/rc_dynamics_api: 0 candidates clone failed
+[113/376] roboception/rc_genicam_driver_ros2: 0 candidates clone failed
+[114/376] roboception/rc_reason_clients_ros2: 0 candidates clone failed
+[115/376] roboception/rcdiscover: 0 candidates clone failed
+[116/376] RoboSense-LiDAR/rslidar_msg: 0 candidates clone failed
+[117/376] robosoft-ai/ai_prompt_msgs: 0 candidates clone failed
+[118/376] robosoft-ai/robosoft_openai: 0 candidates clone failed
+[119/376] RobotecAI/rai_interfaces: 0 candidates clone failed
+[120/376] robotic-esp/canboat_vendor: 0 candidates clone failed
+[121/376] ROBOTIS-GIT/dynamixel-workbench: 0 candidates clone failed
+[122/376] ROBOTIS-GIT/coin_d4_driver: 0 candidates clone failed
+[123/376] ROBOTIS-GIT/dynamixel-workbench-msgs: 0 candidates clone failed
+[124/376] ROBOTIS-GIT/dynamixel_hardware_interface: 0 candidates clone failed
+[125/376] ROBOTIS-GIT/dynamixel_interfaces: 0 candidates clone failed
+[126/376] ROBOTIS-GIT/hls_lfcd_lds_driver: 0 candidates clone failed
+[127/376] ROBOTIS-GIT/robotis_interfaces: 0 candidates clone failed
+[128/376] ROBOTIS-GIT/turtlebot3_applications_msgs: 0 candidates clone failed
+[129/376] ROBOTIS-GIT/turtlebot3_msgs: 0 candidates clone failed
+[130/376] robotmem/robotmem: 0 candidates clone failed
+clone skipped robotont/robotont_driver: drive below 5 GB free
+[131/376] robotont/robotont_driver: 0 candidates clone failed
+clone skipped ROBOTIS-GIT/ld08_driver: drive below 5 GB free
+clone skipped robotraconteur/robotraconteur_companion: drive below 5 GB free
+clone skipped RobotWebTools/tf2_web_republisher: drive below 5 GB free
+[132/376] ROBOTIS-GIT/ld08_driver: 0 candidates clone failed
+clone skipped ros-acceleration/adaptive_component: drive below 5 GB free
+[133/376] robotraconteur/robotraconteur_companion: 0 candidates clone failed
+clone skipped ros-acceleration/ament_acceleration: drive below 5 GB free
+[134/376] RobotWebTools/tf2_web_republisher: 0 candidates clone failed
+clone skipped ros-acceleration/ament_vitis: drive below 5 GB free
+clone skipped ros-acceleration/tracetools_acceleration: drive below 5 GB free
+clone skipped ros-acceleration/ros2acceleration: drive below 5 GB free
+clone skipped ros-acceleration/vitis_common: drive below 5 GB free
+[135/376] ros-acceleration/adaptive_component: 0 candidates clone failed
+clone skipped ros-controls/onnxruntime_vendor: drive below 5 GB free
+clone skipped ros-drivers/ackermann_msgs: drive below 5 GB free
+clone skipped ros-drivers/four_wheel_steering_msgs: drive below 5 GB free
+[136/376] ros-acceleration/ament_acceleration: 0 candidates clone failed
+clone skipped ros-drivers/mocap_optitrack: drive below 5 GB free
+clone skipped ros-drivers/urg_c: drive below 5 GB free
+clone skipped ros-drivers/urg_node: drive below 5 GB free
+clone skipped ros-drivers/zbar_ros: drive below 5 GB free
+clone skipped ros-event-camera/event_camera_codecs: drive below 5 GB free
+clone skipped ros-drivers/urg_node_msgs: drive below 5 GB free
+clone skipped ros-event-camera/event_camera_msgs: drive below 5 GB free
+clone skipped ros-event-camera/event_camera_py: drive below 5 GB free
+clone skipped ros-event-camera/event_camera_renderer: drive below 5 GB free
+clone skipped ros-event-camera/event_image_reconstruction_fibar: drive below 5 GB free
+clone skipped ros-event-camera/event_camera_tools: drive below 5 GB free
+clone skipped ros-drivers/nmea_msgs: drive below 5 GB free
+clone skipped ros-event-camera/fibar_lib: drive below 5 GB free
+clone skipped ros-event-camera/frequency_cam: drive below 5 GB free
+clone skipped ros-event-camera/libcaer_driver: drive below 5 GB free
+clone skipped ros-event-camera/libcaer_vendor: drive below 5 GB free
+clone skipped ros-event-camera/openeb_vendor: drive below 5 GB free
+clone skipped ros-geographic-info/geographic_info: drive below 5 GB free
+clone skipped ros-industrial/reach: drive below 5 GB free
+clone skipped ros-industrial/ros_industrial_cmake_boilerplate: drive below 5 GB free
+clone skipped ros-industrial/stomp: drive below 5 GB free
+clone skipped ros-event-camera/libcaer: drive below 5 GB free
+clone skipped ros-industrial/ur_msgs: drive below 5 GB free
+clone skipped ros-misc-utilities/apriltag_mit: drive below 5 GB free
+clone skipped ros-misc-utilities/ffmpeg_encoder_decoder: drive below 5 GB free
+clone skipped ros-misc-utilities/ffmpeg_image_transport_msgs: drive below 5 GB free
+clone skipped ros-misc-utilities/ffmpeg_image_transport_tools: drive below 5 GB free
+clone skipped ros-misc-utilities/foxglove_compressed_video_transport: drive below 5 GB free
+clone skipped ros-misc-utilities/flex_sync: drive below 5 GB free
+[137/376] ros-acceleration/ament_vitis: 0 candidates clone failed
+clone skipped ros-misc-utilities/ffmpeg_image_transport: drive below 5 GB free
+clone skipped ros-naoqi/nao_meshes2: drive below 5 GB free
+clone skipped ros-naoqi/naoqi_bridge_msgs2: drive below 5 GB free
+[138/376] ros-acceleration/tracetools_acceleration: 0 candidates clone failed
+[139/376] ros-acceleration/ros2acceleration: 0 candidates clone failed
+clone skipped ros-perception/image_transport_plugins: drive below 5 GB free
+clone skipped ros-naoqi/naoqi_driver2: drive below 5 GB free
+clone skipped ros-naoqi/pepper_meshes2: drive below 5 GB free
+[140/376] ros-acceleration/vitis_common: 0 candidates clone failed
+clone skipped ros-perception/imu_pipeline: drive below 5 GB free
+clone skipped ros-perception/laser_proc: drive below 5 GB free
+clone skipped ros-perception/pcl_msgs: drive below 5 GB free
+[141/376] ros-controls/onnxruntime_vendor: 0 candidates clone failed
+clone skipped ros-perception/point_cloud_transport: drive below 5 GB free
+[142/376] ros-drivers/ackermann_msgs: 0 candidates clone failed
+clone skipped ros-perception/point_cloud_transport_tutorial: drive below 5 GB free
+clone skipped ros-physical-ai/feetech_ros2_driver: drive below 5 GB free
+clone skipped ros-planning/geometric_shapes: drive below 5 GB free
+[143/376] ros-drivers/four_wheel_steering_msgs: 0 candidates clone failed
+clone skipped ros-planning/moveit_msgs: drive below 5 GB free
+clone skipped ros-planning/navigation_msgs: drive below 5 GB free
+clone skipped ros-planning/py_binding_tools: drive below 5 GB free
+clone skipped ros-planning/random_numbers: drive below 5 GB free
+clone skipped ros-planning/warehouse_ros_mongo: drive below 5 GB free
+clone skipped ros-planning/warehouse_ros: drive below 5 GB free
+clone skipped ros-planning/warehouse_ros_sqlite: drive below 5 GB free
+clone skipped ros-simulation/simulation_interfaces: drive below 5 GB free
+[144/376] ros-drivers/urg_c: 0 candidates clone failed
+clone skipped ros-sports/game_controller_spl: drive below 5 GB free
+clone skipped ros-sports/rcss3d_nao: drive below 5 GB free
+clone skipped ros-sports/ros_image_to_qimage: drive below 5 GB free
+clone skipped ros-sports/rqt_image_overlay: drive below 5 GB free
+clone skipped ros-sports/soccer_vision_3d_rviz_markers: drive below 5 GB free
+clone skipped ros-teleop/twist_mux_msgs: drive below 5 GB free
+clone skipped ros-tooling/keyboard_handler: drive below 5 GB free
+clone skipped ros-tooling/libstatistics_collector: drive below 5 GB free
+clone skipped ros-sports/vision_msgs_layers: drive below 5 GB free
+clone skipped ros-tooling/rosbag2_broll: drive below 5 GB free
+clone skipped ros-tooling/launch_frontend_py: drive below 5 GB free
+clone skipped ros-visualization/interactive_marker_twist_server: drive below 5 GB free
+[145/376] ros-drivers/mocap_optitrack: 0 candidates clone failed
+clone skipped ros-visualization/interactive_markers: drive below 5 GB free
+clone skipped ros-visualization/rqt: drive below 5 GB free
+[146/376] ros-drivers/urg_node: 0 candidates clone failed
+clone skipped ros-visualization/python_qt_binding: drive below 5 GB free
+clone skipped ros-visualization/rqt_action: drive below 5 GB free
+[147/376] ros-drivers/zbar_ros: 0 candidates clone failed
+clone skipped ros-visualization/rqt_bag: drive below 5 GB free
+clone skipped ros-visualization/rqt_console: drive below 5 GB free
+clone skipped ros-visualization/rqt_graph: drive below 5 GB free
+clone skipped ros-visualization/rqt_image_view: drive below 5 GB free
+clone skipped ros-visualization/rqt_moveit: drive below 5 GB free
+clone skipped ros-visualization/rqt_msg: drive below 5 GB free
+clone skipped ros-visualization/rqt_common_plugins: drive below 5 GB free
+clone skipped ros-visualization/rqt_plot: drive below 5 GB free
+clone skipped ros-visualization/rqt_publisher: drive below 5 GB free
+clone skipped ros-visualization/rqt_robot_dashboard: drive below 5 GB free
+clone skipped ros-visualization/rqt_reconfigure: drive below 5 GB free
+clone skipped ros-visualization/rqt_robot_monitor: drive below 5 GB free
+clone skipped ros-visualization/rqt_robot_steering: drive below 5 GB free
+clone skipped ros-visualization/rqt_runtime_monitor: drive below 5 GB free
+clone skipped ros-visualization/rqt_service_caller: drive below 5 GB free
+clone skipped ros-visualization/rqt_shell: drive below 5 GB free
+clone skipped ros-visualization/rqt_srv: drive below 5 GB free
+clone skipped ros-visualization/rqt_topic: drive below 5 GB free
+clone skipped ros-visualization/rqt_tf_tree: drive below 5 GB free
+clone skipped ros-visualization/tango_icons_vendor: drive below 5 GB free
+clone skipped ros-visualization/rqt_py_console: drive below 5 GB free
+clone skipped ros/class_loader: drive below 5 GB free
+clone skipped ros/angles: drive below 5 GB free
+clone skipped ros/eigen_stl_containers: drive below 5 GB free
+clone skipped ros/filters: drive below 5 GB free
+clone skipped ros/pluginlib: drive below 5 GB free
+clone skipped ros/kdl_parser_py: drive below 5 GB free
+clone skipped ros/kdl_parser: drive below 5 GB free
+clone skipped ros/resource_retriever: drive below 5 GB free
+clone skipped ros/ros_environment: drive below 5 GB free
+clone skipped ros/urdf_launch: drive below 5 GB free
+clone skipped ros/urdf_parser_py: drive below 5 GB free
+clone skipped ros/urdfdom_headers: drive below 5 GB free
+clone skipped ros2-rust/rosidl_rust: drive below 5 GB free
+clone skipped ros2/ament_cmake_ros: drive below 5 GB free
+clone skipped ros2/console_bridge_vendor: drive below 5 GB free
+clone skipped ros2/eigen3_cmake_module: drive below 5 GB free
+clone skipped ros2/example_interfaces: drive below 5 GB free
+clone skipped ros2/libyaml_vendor: drive below 5 GB free
+clone skipped ros2/message_filters: drive below 5 GB free
+clone skipped ros2/mimick_vendor: drive below 5 GB free
+clone skipped ros2/orocos_kdl_vendor: drive below 5 GB free
+clone skipped ros2/performance_test_fixture: drive below 5 GB free
+clone skipped ros2/pybind11_vendor: drive below 5 GB free
+clone skipped ros2/rcl_logging: drive below 5 GB free
+clone skipped ros2/python_cmake_module: drive below 5 GB free
+clone skipped ros2/rcpputils: drive below 5 GB free
+clone skipped ros2/rcutils: drive below 5 GB free
+clone skipped ros2/realtime_support: drive below 5 GB free
+clone skipped ros2/resource_retriever_service: drive below 5 GB free
+clone skipped ros2/rmw: drive below 5 GB free
+clone skipped ros2/rmw_connextdds: drive below 5 GB free
+clone skipped ros2/rmw_dds_common: drive below 5 GB free
+clone skipped ros2/rmw_gurumdds: drive below 5 GB free
+clone skipped ros2/rmw_implementation: drive below 5 GB free
+clone skipped ros2/ros2cli_common_extensions: drive below 5 GB free
+clone skipped ros2/ros_workspace: drive below 5 GB free
+clone skipped ros2/ros_testing: drive below 5 GB free
+clone skipped ros2/rosbag2_bag_v2: drive below 5 GB free
+clone skipped ros2/rosidl_core: drive below 5 GB free
+clone skipped ros2/rosidl_buffer_backends_tutorials: drive below 5 GB free
+clone skipped ros2/rosidl_dds: drive below 5 GB free
+clone skipped ros2/rosidl_defaults: drive below 5 GB free
+clone skipped ros2/rosidl_dynamic_typesupport: drive below 5 GB free
+clone skipped ros2/rosidl_dynamic_typesupport_fastrtps: drive below 5 GB free
+clone skipped ros2/rosidl_python: drive below 5 GB free
+[148/376] ros-event-camera/event_camera_codecs: 0 candidates clone failed
+[149/376] ros-drivers/urg_node_msgs: 0 candidates clone failed
+clone skipped ros2/rosidl_runtime_py: drive below 5 GB free
+clone skipped ros2/rosidl_typesupport: drive below 5 GB free
+clone skipped ros2/rosidl_typesupport_fastrtps: drive below 5 GB free
+clone skipped ros2/rpyutils: drive below 5 GB free
+clone skipped ros2/spdlog_vendor: drive below 5 GB free
+clone skipped ros2/teleop_twist_keyboard: drive below 5 GB free
+clone skipped ros2/test_interface_files: drive below 5 GB free
+clone skipped ros2/tinyxml2_vendor: drive below 5 GB free
+clone skipped ros2/tinyxml_vendor: drive below 5 GB free
+clone skipped ros2/tlsf: drive below 5 GB free
+clone skipped ros2/unique_identifier_msgs: drive below 5 GB free
+clone skipped ros2/yaml_cpp_vendor: drive below 5 GB free
+clone skipped ros4hri/hri_actions_msgs: drive below 5 GB free
+clone skipped ros4hri/hri_face_body_matcher: drive below 5 GB free
+clone skipped ros4hri/hri_face_detect: drive below 5 GB free
+clone skipped ros4hri/hri_msgs: drive below 5 GB free
+clone skipped ros4hri/hri_privacy_msgs: drive below 5 GB free
+clone skipped ros4hri/hri_rviz: drive below 5 GB free
+clone skipped ros4hri/human_description: drive below 5 GB free
+clone skipped ros4hri/libhri: drive below 5 GB free
+clone skipped rt-net/raspimouse2: drive below 5 GB free
+clone skipped rt-net/rt_usb_9axisimu_driver: drive below 5 GB free
+clone skipped samsung-ros/ament_download: drive below 5 GB free
+clone skipped samuelba/rqt_multiplot_plugin: drive below 5 GB free
+clone skipped rudislabs/actuator_msgs: drive below 5 GB free
+clone skipped SCHUNK-GmbH-Co-KG/schunk_svh_library: drive below 5 GB free
+clone skipped septentrio-gnss/septentrio_gnss_driver: drive below 5 GB free
+clone skipped SherifFathey/btick: drive below 5 GB free
+clone skipped shkwon98/grasp_synergy_adapter: drive below 5 GB free
+clone skipped SICKAG/sick_safetyscanners2: drive below 5 GB free
+clone skipped SICKAG/sick_safetyscanners2_interfaces: drive below 5 GB free
+clone skipped SICKAG/sick_safetyscanners_base: drive below 5 GB free
+clone skipped SICKAG/sick_safevisionary_base: drive below 5 GB free
+clone skipped sloretz/rcl_logging_rcutils: drive below 5 GB free
+clone skipped signetlabdei/rmw_desert: drive below 5 GB free
+clone skipped SMRT-AIST/fast_gicp: drive below 5 GB free
+clone skipped snt-arg/situational_graphs_datasets: drive below 5 GB free
+clone skipped snt-arg/situational_graphs_msgs: drive below 5 GB free
+clone skipped snt-arg/situational_graphs_reasoning: drive below 5 GB free
+[150/376] ros-event-camera/event_camera_msgs: 0 candidates clone failed
+clone skipped snt-arg/situational_graphs_wrapper: drive below 5 GB free
+clone skipped snt-arg/unitree_ros: drive below 5 GB free
+clone skipped snt-arg/situational_graphs_reasoning_msgs: drive below 5 GB free
+clone skipped splat-ros/splat_interfaces: drive below 5 GB free
+clone skipped splintered-reality/py_trees_js: drive below 5 GB free
+clone skipped stack-of-tasks/eiquadprog: drive below 5 GB free
+clone skipped splintered-reality/py_trees_ros_interfaces: drive below 5 GB free
+clone skipped splintered-reality/py_trees_ros_viewer: drive below 5 GB free
+clone skipped StefanFabian/gstreamer_ros_babel_fish: drive below 5 GB free
+clone skipped StefanFabian/kddockwidgets_qt6_vendor: drive below 5 GB free
+clone skipped stack-of-tasks/odri_master_board_sdk_release: drive below 5 GB free
+clone skipped StefanFabian/qml6_ros2_plugin: drive below 5 GB free
+clone skipped StefanFabian/qml_ros2_plugin: drive below 5 GB free
+clone skipped SteveMacenski/nonpersistent_voxel_layer: drive below 5 GB free
+clone skipped stereolabs/zed-ros2-interfaces: drive below 5 GB free
+clone skipped SteveMacenski/ros2_ouster_drivers: drive below 5 GB free
+clone skipped stonier/ecl_tools: drive below 5 GB free
+clone skipped Tacha-S/sync_parameter_server: drive below 5 GB free
+clone skipped Tanneguydv/tf_tree_terminal: drive below 5 GB free
+clone skipped teamspatzenhirn/rig_reconfigure: drive below 5 GB free
+clone skipped stereolabs/zed-ros2-description: drive below 5 GB free
+clone skipped teamspatzenhirn/rviz_2d_overlay_plugins: drive below 5 GB free
+clone skipped swri-robotics/swri_console: drive below 5 GB free
+[151/376] ros-event-camera/event_camera_py: 0 candidates clone failed
+[152/376] ros-event-camera/event_camera_renderer: 0 candidates clone failed
+clone skipped TechMagicKK/weight_scale_interfaces: drive below 5 GB free
+clone skipped TechMagicKK/aandd_ekew_driver_py: drive below 5 GB free
+clone skipped tesseract-robotics/boost_plugin_loader: drive below 5 GB free
+clone skipped tier4/cudnn_cmake_module: drive below 5 GB free
+clone skipped tier4/hash_library_vendor: drive below 5 GB free
+[153/376] ros-event-camera/event_image_reconstruction_fibar: 0 candidates clone failed
+clone skipped tier4/heaphook: drive below 5 GB free
+clone skipped tier4/digestible: drive below 5 GB free
+[154/376] ros-drivers/nmea_msgs: 0 candidates clone failed
+clone skipped tier4/sync_tooling_msgs: drive below 5 GB free
+clone skipped tier4/osqp_vendor: drive below 5 GB free
+clone skipped tier4/tensorrt_cmake_module: drive below 5 GB free
+clone skipped tier4/zmqpp_vendor: drive below 5 GB free
+clone skipped tilk/rtcm_msgs: drive below 5 GB free
+clone skipped TobasFlightControl/tobas: drive below 5 GB free
+[155/376] ros-event-camera/event_camera_tools: 0 candidates clone failed
+clone skipped ToyotaResearchInstitute/gauges2: drive below 5 GB free
+clone skipped turtlebot/turtlebot4_setup: drive below 5 GB free
+clone skipped tuw-robotics/marker_msgs: drive below 5 GB free
+clone skipped tuw-robotics/tuw_robotics: drive below 5 GB free
+clone skipped tuw-robotics/tuw_geometry: drive below 5 GB free
+clone skipped tu-darmstadt-ros-pkg/hector_rviz_overlay: drive below 5 GB free
+clone skipped ubi-agni/agni_tf_tools: drive below 5 GB free
+clone skipped ubuntu-robotics/ament_nodl: drive below 5 GB free
+[156/376] ros-event-camera/fibar_lib: 0 candidates clone failed
+clone skipped UniversalRobots/urinterfaces: drive below 5 GB free
+clone skipped umdlife/psdk_ros2: drive below 5 GB free
+[157/376] ros-event-camera/frequency_cam: 0 candidates clone failed
+clone skipped UTNuclearRoboticsPublic/netft_utils: drive below 5 GB free
+clone skipped uwgraphics/mini_tof: drive below 5 GB free
+clone skipped uwgraphics/mini_tof_interfaces: drive below 5 GB free
+clone skipped vdovetzi/daheng4ros: drive below 5 GB free
+clone skipped vooon/ntpd_driver: drive below 5 GB free
+clone skipped vtalpaert/ardrone-ros2: drive below 5 GB free
+clone skipped wep21/aws_sdk_cpp_vendor: drive below 5 GB free
+clone skipped wep21/bag2_to_image: drive below 5 GB free
+clone skipped wg-perception/object_recognition_msgs: drive below 5 GB free
+clone skipped wep21/turbojpeg_compressed_image_transport: drive below 5 GB free
+clone skipped whill-labs/ros2_whill_interfaces: drive below 5 GB free
+clone skipped wirestead/wirestead-ros: drive below 5 GB free
+clone skipped yaswhar/yashar_turtle_chase: drive below 5 GB free
+clone skipped yukkysaito/multiple_topic_monitor: drive below 5 GB free
+clone skipped zengxiaolei/homing_local_planner: drive below 5 GB free
+clone skipped wep21/tinyspline_vendor: drive below 5 GB free
+[158/376] ros-event-camera/libcaer_driver: 0 candidates clone failed
+[159/376] ros-event-camera/libcaer_vendor: 0 candidates clone failed
+[160/376] ros-event-camera/openeb_vendor: 0 candidates clone failed
+[161/376] ros-geographic-info/geographic_info: 0 candidates clone failed
+[162/376] ros-industrial/reach: 0 candidates clone failed
+[163/376] ros-industrial/ros_industrial_cmake_boilerplate: 0 candidates clone failed
+[164/376] ros-industrial/stomp: 0 candidates clone failed
+[165/376] ros-industrial/ur_msgs: 0 candidates clone failed
+[166/376] ros-event-camera/libcaer: 0 candidates clone failed
+[167/376] ros-misc-utilities/apriltag_mit: 0 candidates clone failed
+[168/376] ros-misc-utilities/ffmpeg_encoder_decoder: 0 candidates clone failed
+[169/376] ros-misc-utilities/ffmpeg_image_transport_msgs: 0 candidates clone failed
+[170/376] ros-misc-utilities/ffmpeg_image_transport_tools: 0 candidates clone failed
+[171/376] ros-misc-utilities/foxglove_compressed_video_transport: 0 candidates clone failed
+[172/376] ros-misc-utilities/flex_sync: 0 candidates clone failed
+[173/376] ros-misc-utilities/ffmpeg_image_transport: 0 candidates clone failed
+[174/376] ros-naoqi/nao_meshes2: 0 candidates clone failed
+[175/376] ros-naoqi/naoqi_bridge_msgs2: 0 candidates clone failed
+[176/376] ros-perception/image_transport_plugins: 0 candidates clone failed
+[177/376] ros-naoqi/naoqi_driver2: 0 candidates clone failed
+[178/376] ros-naoqi/pepper_meshes2: 0 candidates clone failed
+[179/376] ros-perception/imu_pipeline: 0 candidates clone failed
+[180/376] ros-perception/laser_proc: 0 candidates clone failed
+[181/376] ros-perception/pcl_msgs: 0 candidates clone failed
+[182/376] ros-perception/point_cloud_transport: 0 candidates clone failed
+[183/376] ros-perception/point_cloud_transport_tutorial: 0 candidates clone failed
+[184/376] ros-physical-ai/feetech_ros2_driver: 0 candidates clone failed
+[185/376] ros-planning/geometric_shapes: 0 candidates clone failed
+[186/376] ros-planning/moveit_msgs: 0 candidates clone failed
+[187/376] ros-planning/navigation_msgs: 0 candidates clone failed
+[188/376] ros-planning/py_binding_tools: 0 candidates clone failed
+[189/376] ros-planning/random_numbers: 0 candidates clone failed
+[190/376] ros-planning/warehouse_ros_mongo: 0 candidates clone failed
+[191/376] ros-planning/warehouse_ros_sqlite: 0 candidates clone failed
+[192/376] ros-planning/warehouse_ros: 0 candidates clone failed
+[193/376] ros-simulation/simulation_interfaces: 0 candidates clone failed
+[194/376] ros-sports/game_controller_spl: 0 candidates clone failed
+[195/376] ros-sports/rcss3d_nao: 0 candidates clone failed
+[196/376] ros-sports/ros_image_to_qimage: 0 candidates clone failed
+[197/376] ros-sports/rqt_image_overlay: 0 candidates clone failed
+[198/376] ros-sports/soccer_vision_3d_rviz_markers: 0 candidates clone failed
+[199/376] ros-teleop/twist_mux_msgs: 0 candidates clone failed
+[200/376] ros-tooling/keyboard_handler: 0 candidates clone failed
+[201/376] ros-tooling/libstatistics_collector: 0 candidates clone failed
+[202/376] ros-sports/vision_msgs_layers: 0 candidates clone failed
+[203/376] ros-tooling/rosbag2_broll: 0 candidates clone failed
+[204/376] ros-tooling/launch_frontend_py: 0 candidates clone failed
+[205/376] ros-visualization/interactive_marker_twist_server: 0 candidates clone failed
+[206/376] ros-visualization/interactive_markers: 0 candidates clone failed
+[207/376] ros-visualization/rqt: 0 candidates clone failed
+[208/376] ros-visualization/python_qt_binding: 0 candidates clone failed
+[209/376] ros-visualization/rqt_action: 0 candidates clone failed
+[210/376] ros-visualization/rqt_bag: 0 candidates clone failed
+[211/376] ros-visualization/rqt_console: 0 candidates clone failed
+[212/376] ros-visualization/rqt_graph: 0 candidates clone failed
+[213/376] ros-visualization/rqt_image_view: 0 candidates clone failed
+[214/376] ros-visualization/rqt_moveit: 0 candidates clone failed
+[215/376] ros-visualization/rqt_msg: 0 candidates clone failed
+[216/376] ros-visualization/rqt_common_plugins: 0 candidates clone failed
+[217/376] ros-visualization/rqt_plot: 0 candidates clone failed
+[218/376] ros-visualization/rqt_publisher: 0 candidates clone failed
+[219/376] ros-visualization/rqt_robot_dashboard: 0 candidates clone failed
+[220/376] ros-visualization/rqt_reconfigure: 0 candidates clone failed
+[221/376] ros-visualization/rqt_robot_monitor: 0 candidates clone failed
+[222/376] ros-visualization/rqt_robot_steering: 0 candidates clone failed
+[223/376] ros-visualization/rqt_runtime_monitor: 0 candidates clone failed
+[224/376] ros-visualization/rqt_service_caller: 0 candidates clone failed
+[225/376] ros-visualization/rqt_shell: 0 candidates clone failed
+[226/376] ros-visualization/rqt_srv: 0 candidates clone failed
+[227/376] ros-visualization/rqt_topic: 0 candidates clone failed
+[228/376] ros-visualization/rqt_tf_tree: 0 candidates clone failed
+[229/376] ros-visualization/tango_icons_vendor: 0 candidates clone failed
+[230/376] ros-visualization/rqt_py_console: 0 candidates clone failed
+[231/376] ros/class_loader: 0 candidates clone failed
+[232/376] ros/angles: 0 candidates clone failed
+[233/376] ros/eigen_stl_containers: 0 candidates clone failed
+[234/376] ros/filters: 0 candidates clone failed
+[235/376] ros/pluginlib: 0 candidates clone failed
+[236/376] ros/kdl_parser_py: 0 candidates clone failed
+[237/376] ros/kdl_parser: 0 candidates clone failed
+[238/376] ros/resource_retriever: 0 candidates clone failed
+[239/376] ros/ros_environment: 0 candidates clone failed
+[240/376] ros/urdf_launch: 0 candidates clone failed
+[241/376] ros/urdf_parser_py: 0 candidates clone failed
+[242/376] ros/urdfdom_headers: 0 candidates clone failed
+[243/376] ros2-rust/rosidl_rust: 0 candidates clone failed
+[244/376] ros2/ament_cmake_ros: 0 candidates clone failed
+[245/376] ros2/console_bridge_vendor: 0 candidates clone failed
+[246/376] ros2/eigen3_cmake_module: 0 candidates clone failed
+[247/376] ros2/example_interfaces: 0 candidates clone failed
+[248/376] ros2/libyaml_vendor: 0 candidates clone failed
+[249/376] ros2/message_filters: 0 candidates clone failed
+[250/376] ros2/mimick_vendor: 0 candidates clone failed
+[251/376] ros2/orocos_kdl_vendor: 0 candidates clone failed
+[252/376] ros2/performance_test_fixture: 0 candidates clone failed
+[253/376] ros2/pybind11_vendor: 0 candidates clone failed
+[254/376] ros2/rcl_logging: 0 candidates clone failed
+[255/376] ros2/python_cmake_module: 0 candidates clone failed
+[256/376] ros2/rcpputils: 0 candidates clone failed
+[257/376] ros2/rcutils: 0 candidates clone failed
+[258/376] ros2/realtime_support: 0 candidates clone failed
+[259/376] ros2/resource_retriever_service: 0 candidates clone failed
+[260/376] ros2/rmw: 0 candidates clone failed
+[261/376] ros2/rmw_connextdds: 0 candidates clone failed
+[262/376] ros2/rmw_dds_common: 0 candidates clone failed
+[263/376] ros2/rmw_gurumdds: 0 candidates clone failed
+[264/376] ros2/rmw_implementation: 0 candidates clone failed
+[265/376] ros2/ros2cli_common_extensions: 0 candidates clone failed
+[266/376] ros2/ros_workspace: 0 candidates clone failed
+[267/376] ros2/ros_testing: 0 candidates clone failed
+[268/376] ros2/rosbag2_bag_v2: 0 candidates clone failed
+[269/376] ros2/rosidl_core: 0 candidates clone failed
+[270/376] ros2/rosidl_buffer_backends_tutorials: 0 candidates clone failed
+[271/376] ros2/rosidl_dds: 0 candidates clone failed
+[272/376] ros2/rosidl_defaults: 0 candidates clone failed
+[273/376] ros2/rosidl_dynamic_typesupport: 0 candidates clone failed
+[274/376] ros2/rosidl_dynamic_typesupport_fastrtps: 0 candidates clone failed
+[275/376] ros2/rosidl_python: 0 candidates clone failed
+[276/376] ros2/rosidl_runtime_py: 0 candidates clone failed
+[277/376] ros2/rosidl_typesupport: 0 candidates clone failed
+[278/376] ros2/rosidl_typesupport_fastrtps: 0 candidates clone failed
+[279/376] ros2/rpyutils: 0 candidates clone failed
+[280/376] ros2/spdlog_vendor: 0 candidates clone failed
+[281/376] ros2/teleop_twist_keyboard: 0 candidates clone failed
+[282/376] ros2/test_interface_files: 0 candidates clone failed
+[283/376] ros2/tinyxml2_vendor: 0 candidates clone failed
+[284/376] ros2/tinyxml_vendor: 0 candidates clone failed
+[285/376] ros2/tlsf: 0 candidates clone failed
+[286/376] ros2/unique_identifier_msgs: 0 candidates clone failed
+[287/376] ros2/yaml_cpp_vendor: 0 candidates clone failed
+[288/376] ros4hri/hri_actions_msgs: 0 candidates clone failed
+[289/376] ros4hri/hri_face_body_matcher: 0 candidates clone failed
+[290/376] ros4hri/hri_face_detect: 0 candidates clone failed
+[291/376] ros4hri/hri_msgs: 0 candidates clone failed
+[292/376] ros4hri/hri_privacy_msgs: 0 candidates clone failed
+[293/376] ros4hri/hri_rviz: 0 candidates clone failed
+[294/376] ros4hri/human_description: 0 candidates clone failed
+[295/376] ros4hri/libhri: 0 candidates clone failed
+[296/376] rt-net/raspimouse2: 0 candidates clone failed
+[297/376] rt-net/rt_usb_9axisimu_driver: 0 candidates clone failed
+[298/376] samsung-ros/ament_download: 0 candidates clone failed
+[299/376] samuelba/rqt_multiplot_plugin: 0 candidates clone failed
+[300/376] rudislabs/actuator_msgs: 0 candidates clone failed
+[301/376] septentrio-gnss/septentrio_gnss_driver: 0 candidates clone failed
+[302/376] SCHUNK-GmbH-Co-KG/schunk_svh_library: 0 candidates clone failed
+[303/376] SherifFathey/btick: 0 candidates clone failed
+[304/376] shkwon98/grasp_synergy_adapter: 0 candidates clone failed
+[305/376] SICKAG/sick_safetyscanners2: 0 candidates clone failed
+[306/376] SICKAG/sick_safetyscanners2_interfaces: 0 candidates clone failed
+[307/376] SICKAG/sick_safetyscanners_base: 0 candidates clone failed
+[308/376] SICKAG/sick_safevisionary_base: 0 candidates clone failed
+[309/376] signetlabdei/rmw_desert: 0 candidates clone failed
+[310/376] sloretz/rcl_logging_rcutils: 0 candidates clone failed
+[311/376] SMRT-AIST/fast_gicp: 0 candidates clone failed
+[312/376] snt-arg/situational_graphs_datasets: 0 candidates clone failed
+[313/376] snt-arg/situational_graphs_msgs: 0 candidates clone failed
+[314/376] snt-arg/situational_graphs_reasoning: 0 candidates clone failed
+[315/376] snt-arg/unitree_ros: 0 candidates clone failed
+[316/376] snt-arg/situational_graphs_wrapper: 0 candidates clone failed
+[317/376] snt-arg/situational_graphs_reasoning_msgs: 0 candidates clone failed
+[318/376] splintered-reality/py_trees_js: 0 candidates clone failed
+[319/376] splat-ros/splat_interfaces: 0 candidates clone failed
+[320/376] stack-of-tasks/eiquadprog: 0 candidates clone failed
+[321/376] splintered-reality/py_trees_ros_interfaces: 0 candidates clone failed
+[322/376] splintered-reality/py_trees_ros_viewer: 0 candidates clone failed
+[323/376] StefanFabian/gstreamer_ros_babel_fish: 0 candidates clone failed
+[324/376] StefanFabian/kddockwidgets_qt6_vendor: 0 candidates clone failed
+[325/376] stack-of-tasks/odri_master_board_sdk_release: 0 candidates clone failed
+[326/376] StefanFabian/qml6_ros2_plugin: 0 candidates clone failed
+[327/376] StefanFabian/qml_ros2_plugin: 0 candidates clone failed
+[328/376] SteveMacenski/nonpersistent_voxel_layer: 0 candidates clone failed
+[329/376] stereolabs/zed-ros2-interfaces: 0 candidates clone failed
+[330/376] SteveMacenski/ros2_ouster_drivers: 0 candidates clone failed
+[331/376] stonier/ecl_tools: 0 candidates clone failed
+[332/376] Tacha-S/sync_parameter_server: 0 candidates clone failed
+[333/376] Tanneguydv/tf_tree_terminal: 0 candidates clone failed
+[334/376] teamspatzenhirn/rig_reconfigure: 0 candidates clone failed
+[335/376] stereolabs/zed-ros2-description: 0 candidates clone failed
+[336/376] teamspatzenhirn/rviz_2d_overlay_plugins: 0 candidates clone failed
+[337/376] swri-robotics/swri_console: 0 candidates clone failed
+[338/376] TechMagicKK/weight_scale_interfaces: 0 candidates clone failed
+[339/376] TechMagicKK/aandd_ekew_driver_py: 0 candidates clone failed
+[340/376] tesseract-robotics/boost_plugin_loader: 0 candidates clone failed
+[341/376] tier4/cudnn_cmake_module: 0 candidates clone failed
+[342/376] tier4/hash_library_vendor: 0 candidates clone failed
+[343/376] tier4/heaphook: 0 candidates clone failed
+[344/376] tier4/digestible: 0 candidates clone failed
+[345/376] tier4/sync_tooling_msgs: 0 candidates clone failed
+[346/376] tier4/osqp_vendor: 0 candidates clone failed
+[347/376] tier4/tensorrt_cmake_module: 0 candidates clone failed
+[348/376] tier4/zmqpp_vendor: 0 candidates clone failed
+[349/376] tilk/rtcm_msgs: 0 candidates clone failed
+[350/376] TobasFlightControl/tobas: 0 candidates clone failed
+[351/376] ToyotaResearchInstitute/gauges2: 0 candidates clone failed
+[352/376] turtlebot/turtlebot4_setup: 0 candidates clone failed
+[353/376] tuw-robotics/marker_msgs: 0 candidates clone failed
+[354/376] tuw-robotics/tuw_robotics: 0 candidates clone failed
+[355/376] tuw-robotics/tuw_geometry: 0 candidates clone failed
+[356/376] tu-darmstadt-ros-pkg/hector_rviz_overlay: 0 candidates clone failed
+[357/376] ubi-agni/agni_tf_tools: 0 candidates clone failed
+[358/376] ubuntu-robotics/ament_nodl: 0 candidates clone failed
+[359/376] UniversalRobots/urinterfaces: 0 candidates clone failed
+[360/376] umdlife/psdk_ros2: 0 candidates clone failed
+[361/376] UTNuclearRoboticsPublic/netft_utils: 0 candidates clone failed
+[362/376] uwgraphics/mini_tof: 0 candidates clone failed
+[363/376] uwgraphics/mini_tof_interfaces: 0 candidates clone failed
+[364/376] vdovetzi/daheng4ros: 0 candidates clone failed
+[365/376] vooon/ntpd_driver: 0 candidates clone failed
+[366/376] vtalpaert/ardrone-ros2: 0 candidates clone failed
+[367/376] wep21/aws_sdk_cpp_vendor: 0 candidates clone failed
+[368/376] wep21/bag2_to_image: 0 candidates clone failed
+[369/376] wg-perception/object_recognition_msgs: 0 candidates clone failed
+[370/376] wep21/turbojpeg_compressed_image_transport: 0 candidates clone failed
+[371/376] whill-labs/ros2_whill_interfaces: 0 candidates clone failed
+[372/376] wirestead/wirestead-ros: 0 candidates clone failed
+[373/376] yaswhar/yashar_turtle_chase: 0 candidates clone failed
+[374/376] yukkysaito/multiple_topic_monitor: 0 candidates clone failed
+[375/376] zengxiaolei/homing_local_planner: 0 candidates clone failed
+[376/376] wep21/tinyspline_vendor: 0 candidates clone failed
+total candidates: 0
+376 repos to mine (0 done)
+clone failed IntelLabs/scenario_execution: remote: Repository not found.
+fatal: repository 'https://github.com/IntelLabs/scenario_execution.git/' not found
+[1/376] IntelLabs/scenario_execution: 0 candidates clone failed
+[2/376] LORD-MicroStrain/ntrip_client: 1 candidates 
+[3/376] ma-shangao/at_sonde_ros_driver: 1 candidates 
+[4/376] locusrobotics/tf2_2d: 3 candidates 
+[5/376] marcosvcr/hokuyo_node2: 0 candidates 
+[6/376] MarvelmindRobotics/marvelmind_ros2_upstream: 0 candidates 
+[7/376] MetroRobots/classic_bags: 3 candidates 
+[8/376] MetroRobots/color_util: 1 candidates 
+[9/376] MetroRobots/metrics_msgs: 0 candidates 
+[10/376] MetroRobots/metro_gazebo_plugins: 0 candidates 
+[11/376] LOEWE-emergenCITY/ros2_babel_fish: 5 candidates 
+[12/376] MetroRobots/social_nav_ros: 0 candidates 
+[13/376] MetroRobots/the_navigation_gauntlet: 0 candidates 
+[14/376] mavlink/mavlink-gbp-release: 10 candidates 
+[15/376] MetroRobots/ros_system_fingerprint: 2 candidates 
+[16/376] micro-ROS/micro_ros_msgs: 1 candidates 
+[17/376] mikeferguson/grasping_msgs: 1 candidates 
+[18/376] minipada/fluent_bit_vendor: 0 candidates 
+[19/376] MOCAP4ROS2-Project/mocap4r2_interfaces: 0 candidates 
+[20/376] mikeferguson/simple_grasping: 3 candidates 
+[21/376] MOCAP4ROS2-Project/mocap4ros2_qualisys: 6 candidates 
+[22/376] modular-ml/wrapyfi_ros2_interfaces: 0 candidates 
+[23/376] MOCAP4ROS2-Project/mocap4ros2_optitrack: 7 candidates 
+[24/376] MOCAP4ROS2-Project/mocap4ros2_vicon: 5 candidates 
+[25/376] MOLAorg/mola_gnss_to_markers: 2 candidates 
+[26/376] MOLAorg/mola_common: 4 candidates 
+[27/376] MOLAorg/mola_mapper_2d: 1 candidates 
+[28/376] MOLAorg/mola_input_ouster: 5 candidates 
+[29/376] MOLAorg/mola_imu_preintegration: 6 candidates 
+[30/376] moveit/osqp_vendor: 0 candidates 
+[31/376] MOLAorg/rosbag_timing_inspector: 8 candidates 
+[32/376] mrpt-ros-pkg/mrpt_msgs: 5 candidates 
+[33/376] MRPT/gtsam2mrpt_serial: 2 candidates 
+[34/376] MOLAorg/mola_sm_loop_closure: 15 candidates 
+[35/376] MRPT/python_mrpt_ros: 1 candidates 
+[36/376] namo-robotics/aruco_markers: 1 candidates 
+[37/376] mrpt-ros-pkg/pose_cov_ops: 16 candidates 
+[38/376] MRPT/mrpt_ros_bridge: 10 candidates 
+[39/376] Nathan85001/imu_calib: 0 candidates 
+clone failed neoma-pcam/pcam_driver: remote: Repository not found.
+fatal: repository 'https://github.com/neoma-pcam/pcam_driver.git/' not found
+[40/376] neoma-pcam/pcam_driver: 0 candidates clone failed
+[41/376] namo-robotics/ros2_system_webview: 0 candidates 
+[42/376] ngmor/catch_ros2: 3 candidates 
+[43/376] neobotix/neo_nav2_bringup: 10 candidates 
+[44/376] nobleo/boost_sml_vendor: 0 candidates 
+[45/376] niwcpac/rqt_dotgraph: 1 candidates 
+[46/376] nobleo/mp_units_vendor: 1 candidates 
+[47/376] nerian-vision/nerian_stereo_ros2: 10 candidates 
+[48/376] nobleo/nobleo_socketcan_bridge: 2 candidates 
+[49/376] nobleo/mobile_robot_simulator: 6 candidates 
+[50/376] nobleo/ros2_fmt_logger: 3 candidates 
+[51/376] octomap/octomap_msgs: 3 candidates 
+[52/376] oKermorgant/localization_msgs_tools: 1 candidates 
+[53/376] olive-robotics/olive-openrmf-fleet-adapter: 0 candidates 
+[54/376] OctoMap/octomap_ros: 8 candidates 
+[55/376] olive-robotics/olive-ros2-interfaces: 0 candidates 
+[56/376] open-rmf/ament_cmake_catch2: 0 candidates 
+[57/376] OctoMap/octomap_rviz_plugins: 6 candidates 
+[58/376] open-rmf/nlohmann_json_schema_validator_vendor: 3 candidates 
+[59/376] open-rmf/pybind11_json_vendor: 3 candidates 
+[60/376] open-rmf/rmf_api_msgs: 1 candidates 
+[61/376] open-rmf/rmf_battery: 2 candidates 
+[62/376] open-rmf/rmf_cmake_uncrustify: 0 candidates 
+[63/376] open-rmf/rmf_building_map_msgs: 2 candidates 
+[64/376] open-rmf/menge_vendor: 3 candidates 
+[65/376] open-rmf/rmf_utils: 2 candidates 
+[66/376] open-rmf/rmf_variants: 0 candidates 
+[67/376] open-rmf/rmf_task: 4 candidates 
+[68/376] open-rmf/rmf_visualization_msgs: 0 candidates 
+[69/376] open-rmf/stubborn_buddies: 1 candidates 
+[70/376] ose-support-ros/stcamera_ros2: 0 candidates 
+[71/376] OrebroUniversity/mod: 3 candidates 
+[72/376] osrf/nodl_to_policy: 0 candidates 
+[73/376] open-rmf/rmf_simulation: 10 candidates 
+[74/376] osrf/dynamic_message_introspection: 3 candidates 
+[75/376] OUXT-Polaris/boost_geometry_util: 0 candidates 
+[76/376] osrf/ros2launch_security: 1 candidates 
+[77/376] OUXT-Polaris/color_names-release: 0 candidates 
+[78/376] OUXT-Polaris/nmea_hardware_interface: 1 candidates 
+[79/376] OUXT-Polaris/ouxt_common: 4 candidates 
+[80/376] OUXT-Polaris/sol_vendor: 2 candidates 
+[81/376] p2p-industries/hyveos_ros: 0 candidates 
+[82/376] p2p-industries/hyveos_ros_msgs: 0 candidates 
+[83/376] osrf/osrf_pycommon: 14 candidates 
+[84/376] OUXT-Polaris/quaternion_operation: 9 candidates 
+[85/376] pal-robotics/mujoco_vendor: 9 candidates 
+[86/376] pal-robotics/pal_gazebo_plugins: 14 candidates 
+[87/376] pal-robotics/omni_base_simulation: 18 candidates 
+[88/376] pal-robotics/play_motion_builder: 6 candidates 
+[89/376] pal-robotics/pal_navigation_cfg_public: 34 candidates 
+[90/376] pal-robotics/talos_simulation: 32 candidates 
+[91/376] pal-robotics/tiago_pro_head_simulation: 4 candidates 
+[92/376] pal-robotics/urdf_test: 5 candidates 
+[93/376] pal-robotics/pmb2_simulation: 40 candidates 
+[94/376] PickNikRobotics/graph_msgs: 3 candidates 
+[95/376] PickNikRobotics/launch_param_builder: 0 candidates 
+[96/376] Pana1v/polka: 4 candidates 
+[97/376] PickNikRobotics/snowbot_operating_system: 2 candidates 
+[98/376] polymathrobotics/behaviortree_cpp_pluginlib: 0 candidates 
+[99/376] PickNikRobotics/pick_ik: 3 candidates 
+[100/376] polymathrobotics/replay_testing: 2 candidates 
+[101/376] polymathrobotics/socketcan_adapter: 2 candidates 
+[102/376] pontlabsai/ros2_eventdispatch: 1 candidates 
+[103/376] pal-robotics/tiago_dual_simulation: 40 candidates 
+[104/376] qleonardolp/kinematic_pose_msgs: 0 candidates 
+[105/376] rai-opensource/proto2ros: 0 candidates 
+[106/376] pradyum/dual_laser_merger: 4 candidates 
+[107/376] RainbowRobotics/rbq_ros2: 1 candidates 
+[108/376] rfzeg/wall_follower_ros2: 0 candidates 
+[109/376] roboception/rc_common_msgs_ros2: 0 candidates 
+[110/376] RaphRover/raph_desktop: 1 candidates 
+[111/376] roboception/rc_genicam_driver_ros2: 6 candidates 
+[112/376] roboception/rc_dynamics_api: 10 candidates 
+[113/376] roboception/rc_reason_clients_ros2: 3 candidates 
+[114/376] RoboSense-LiDAR/rslidar_msg: 0 candidates 
+[115/376] robosoft-ai/ai_prompt_msgs: 0 candidates 
+[116/376] robosoft-ai/robosoft_openai: 0 candidates 
+[117/376] reductstore/reductstore_agent: 18 candidates 
+[118/376] RobotecAI/rai_interfaces: 2 candidates 
+[119/376] ROBOTIS-GIT/coin_d4_driver: 5 candidates 
+[120/376] robotic-esp/canboat_vendor: 5 candidates 
+[121/376] ROBOTIS-GIT/dynamixel-workbench-msgs: 2 candidates 
+[122/376] roboception/rcdiscover: 24 candidates 
+[123/376] ROBOTIS-GIT/dynamixel_hardware_interface: 6 candidates 
+[124/376] ROBOTIS-GIT/dynamixel_interfaces: 0 candidates 
+[125/376] ROBOTIS-GIT/hls_lfcd_lds_driver: 4 candidates 
+[126/376] ROBOTIS-GIT/ld08_driver: 4 candidates 
+[127/376] ROBOTIS-GIT/turtlebot3_applications_msgs: 0 candidates 
+[128/376] ROBOTIS-GIT/robotis_interfaces: 2 candidates 
+[129/376] robotmem/robotmem: 0 candidates 
+[130/376] ROBOTIS-GIT/turtlebot3_msgs: 4 candidates 
+[131/376] ROBOTIS-GIT/dynamixel-workbench: 13 candidates 
+[132/376] robotont/robotont_driver: 4 candidates 
+[133/376] ros-acceleration/adaptive_component: 1 candidates 
+[134/376] ros-acceleration/ament_acceleration: 0 candidates 
+[135/376] RobotWebTools/tf2_web_republisher: 5 candidates 
+[136/376] robotraconteur/robotraconteur_companion: 8 candidates 
+[137/376] ros-acceleration/ros2acceleration: 0 candidates 
+[138/376] ros-acceleration/ament_vitis: 1 candidates 
+[139/376] ros-acceleration/tracetools_acceleration: 0 candidates 
+[140/376] ros-controls/onnxruntime_vendor: 2 candidates 
+[141/376] ros-drivers/four_wheel_steering_msgs: 0 candidates 
+[142/376] ros-drivers/ackermann_msgs: 2 candidates 
+[143/376] ros-acceleration/vitis_common: 2 candidates 
+[144/376] ros-drivers/nmea_msgs: 1 candidates 
+[145/376] ros-drivers/urg_c: 1 candidates 
+[146/376] ros-drivers/urg_node_msgs: 2 candidates 
+[147/376] ros-drivers/mocap_optitrack: 8 candidates 
+[148/376] ros-drivers/urg_node: 8 candidates 
+[149/376] ros-event-camera/event_camera_codecs: 3 candidates 
+[150/376] ros-drivers/zbar_ros: 4 candidates 
+[151/376] ros-event-camera/event_camera_msgs: 5 candidates 
+[152/376] ros-event-camera/event_camera_py: 3 candidates 
+[153/376] ros-event-camera/event_camera_tools: 4 candidates 
+[154/376] ros-event-camera/fibar_lib: 0 candidates 
+[155/376] ros-event-camera/event_image_reconstruction_fibar: 3 candidates 
+[156/376] ros-event-camera/event_camera_renderer: 6 candidates 
+[157/376] ros-event-camera/frequency_cam: 0 candidates 
+[158/376] ros-event-camera/libcaer_vendor: 0 candidates 
+[159/376] ros-event-camera/openeb_vendor: 4 candidates 
+[160/376] ros-event-camera/libcaer_driver: 4 candidates 
+[161/376] ros-geographic-info/geographic_info: 6 candidates 
+[162/376] ros-industrial/ros_industrial_cmake_boilerplate: 7 candidates 
+[163/376] ros-industrial/reach: 12 candidates 
+[164/376] ros-industrial/ur_msgs: 2 candidates 
+[165/376] ros-misc-utilities/apriltag_mit: 3 candidates 
+[166/376] ros-misc-utilities/ffmpeg_encoder_decoder: 1 candidates 
+[167/376] ros-misc-utilities/ffmpeg_image_transport: 3 candidates 
+[168/376] ros-misc-utilities/ffmpeg_image_transport_msgs: 1 candidates 
+[169/376] ros-event-camera/libcaer: 40 candidates 
+[170/376] ros-misc-utilities/ffmpeg_image_transport_tools: 2 candidates 
+[171/376] ros-misc-utilities/foxglove_compressed_video_transport: 0 candidates 
+[172/376] ros-misc-utilities/flex_sync: 4 candidates 
+[173/376] ros-naoqi/naoqi_bridge_msgs2: 0 candidates 
+[174/376] ros-naoqi/nao_meshes2: 3 candidates 
+[175/376] ros-naoqi/pepper_meshes2: 3 candidates 
+[176/376] ros-industrial/stomp: 21 candidates 
+[177/376] ros-perception/imu_pipeline: 6 candidates 
+[178/376] ros-perception/image_transport_plugins: 21 candidates 
+[179/376] ros-naoqi/naoqi_driver2: 16 candidates 
+[180/376] ros-perception/laser_proc: 2 candidates 
+[181/376] ros-perception/point_cloud_transport_tutorial: 2 candidates 
+[182/376] ros-perception/pcl_msgs: 4 candidates 
+[183/376] ros-physical-ai/feetech_ros2_driver: 1 candidates 
+[184/376] ros-perception/point_cloud_transport: 3 candidates 
+[185/376] ros-planning/navigation_msgs: 3 candidates 
+[186/376] ros-planning/py_binding_tools: 1 candidates 
+[187/376] ros-planning/moveit_msgs: 11 candidates 
+[188/376] ros-planning/random_numbers: 9 candidates 
+[189/376] ros-planning/geometric_shapes: 26 candidates 
+[190/376] ros-planning/warehouse_ros_sqlite: 1 candidates 
+[191/376] ros-planning/warehouse_ros: 15 candidates 
+[192/376] ros-planning/warehouse_ros_mongo: 12 candidates 
+[193/376] ros-simulation/simulation_interfaces: 1 candidates 
+[194/376] ros-sports/rcss3d_nao: 1 candidates 
+[195/376] ros-sports/ros_image_to_qimage: 3 candidates 
+[196/376] ros-sports/game_controller_spl: 3 candidates 
+[197/376] ros-sports/vision_msgs_layers: 1 candidates 
+[198/376] ros-teleop/twist_mux_msgs: 0 candidates 
+[199/376] ros-sports/soccer_vision_3d_rviz_markers: 4 candidates 
+[200/376] ros-sports/rqt_image_overlay: 5 candidates 
+[201/376] ros-tooling/launch_frontend_py: 0 candidates 
+[202/376] ros-tooling/keyboard_handler: 2 candidates 
+[203/376] ros-tooling/rosbag2_broll: 0 candidates 
+[204/376] ros-tooling/libstatistics_collector: 6 candidates 
+[205/376] ros-visualization/interactive_markers: 10 candidates 
+[206/376] ros-visualization/python_qt_binding: 8 candidates 
+[207/376] ros-visualization/interactive_marker_twist_server: 18 candidates 
+[208/376] ros-visualization/rqt_action: 4 candidates 
+[209/376] ros-visualization/rqt_bag: 15 candidates 
+[210/376] ros-visualization/rqt_console: 6 candidates 
+[211/376] ros-visualization/rqt_graph: 6 candidates 
+[212/376] ros-visualization/rqt_image_view: 7 candidates 
+[213/376] ros-visualization/rqt_moveit: 4 candidates 
+[214/376] ros-visualization/rqt: 34 candidates 
+[215/376] ros-visualization/rqt_msg: 6 candidates 
+[216/376] ros-visualization/rqt_publisher: 4 candidates 
+[217/376] ros-visualization/rqt_plot: 7 candidates 
+[218/376] ros-visualization/rqt_py_console: 4 candidates 
+[219/376] ros-visualization/rqt_robot_dashboard: 3 candidates 
+[220/376] ros-visualization/rqt_reconfigure: 15 candidates 
+[221/376] ros-visualization/rqt_robot_monitor: 11 candidates 
+[222/376] ros-visualization/rqt_robot_steering: 3 candidates 
+[223/376] ros-visualization/rqt_runtime_monitor: 4 candidates 
+[224/376] ros-visualization/rqt_service_caller: 4 candidates 
+[225/376] ros-visualization/rqt_common_plugins: 40 candidates 
+[226/376] ros-visualization/rqt_shell: 4 candidates 
+[227/376] ros-visualization/rqt_srv: 5 candidates 
+[228/376] ros-visualization/tango_icons_vendor: 3 candidates 
+[229/376] ros-visualization/rqt_topic: 3 candidates 
+[230/376] ros-visualization/rqt_tf_tree: 11 candidates 
+[231/376] ros/angles: 4 candidates 
+[232/376] ros/eigen_stl_containers: 6 candidates 
+[233/376] ros/class_loader: 15 candidates 
+[234/376] ros/filters: 11 candidates 
+[235/376] ros/pluginlib: 19 candidates 
+[236/376] ros/resource_retriever: 16 candidates 
+[237/376] ros/ros_environment: 1 candidates 
+[238/376] ros/urdf_launch: 0 candidates 
+[239/376] ros/kdl_parser: 40 candidates 
+[240/376] ros/urdf_parser_py: 7 candidates 
+[241/376] ros/kdl_parser_py: 40 candidates 
+[242/376] ros/urdfdom_headers: 7 candidates 
+[243/376] ros2-rust/rosidl_rust: 4 candidates 
+[244/376] ros2/eigen3_cmake_module: 1 candidates 
+[245/376] ros2/ament_cmake_ros: 6 candidates 
+[246/376] ros2/console_bridge_vendor: 4 candidates 
+[247/376] ros2/example_interfaces: 3 candidates 
+[248/376] ros2/libyaml_vendor: 5 candidates 
+[249/376] ros2/mimick_vendor: 5 candidates 
+[250/376] ros2/orocos_kdl_vendor: 8 candidates 
+[251/376] ros2/performance_test_fixture: 4 candidates 
+[252/376] ros2/python_cmake_module: 0 candidates 
+[253/376] ros2/pybind11_vendor: 3 candidates 
+[254/376] ros2/rcpputils: 4 candidates 
+[255/376] ros2/message_filters: 17 candidates 
+[256/376] ros2/rcl_logging: 9 candidates 
+[257/376] ros2/resource_retriever_service: 1 candidates 
+[258/376] ros2/rcutils: 4 candidates 
+[259/376] ros2/realtime_support: 10 candidates 
+[260/376] ros2/rmw: 5 candidates 
+[261/376] ros2/rmw_dds_common: 2 candidates 
+[262/376] ros2/rmw_gurumdds: 3 candidates 
+[263/376] ros2/rmw_connextdds: 8 candidates 
+[264/376] ros2/ros2cli_common_extensions: 1 candidates 
+[265/376] ros2/ros_testing: 3 candidates 
+[266/376] ros2/rmw_implementation: 12 candidates 
+[267/376] ros2/ros_workspace: 5 candidates 
+[268/376] ros2/rosidl_buffer_backends_tutorials: 2 candidates 
+[269/376] ros2/rosidl_core: 2 candidates 
+[270/376] ros2/rosidl_dds: 2 candidates 
+[271/376] ros2/rosidl_dynamic_typesupport: 1 candidates 
+[272/376] ros2/rosidl_dynamic_typesupport_fastrtps: 0 candidates 
+[273/376] ros2/rosbag2_bag_v2: 4 candidates 
+[274/376] ros2/rosidl_runtime_py: 2 candidates 
+[275/376] ros2/rosidl_defaults: 14 candidates 
+[276/376] ros2/rosidl_typesupport: 18 candidates 
+[277/376] ros2/rosidl_python: 21 candidates 
+[278/376] ros2/rpyutils: 1 candidates 
+[279/376] ros2/rosidl_typesupport_fastrtps: 15 candidates 
+[280/376] ros2/spdlog_vendor: 2 candidates 
+[281/376] ros2/test_interface_files: 1 candidates 
+[282/376] ros2/tinyxml2_vendor: 2 candidates 
+[283/376] ros2/teleop_twist_keyboard: 3 candidates 
+[284/376] ros2/tinyxml_vendor: 3 candidates 
+[285/376] ros2/tlsf: 2 candidates 
+[286/376] ros2/unique_identifier_msgs: 3 candidates 
+[287/376] ros4hri/hri_actions_msgs: 1 candidates 
+[288/376] ros2/yaml_cpp_vendor: 4 candidates 
+[289/376] ros4hri/hri_face_body_matcher: 6 candidates 
+[290/376] ros4hri/hri_privacy_msgs: 0 candidates 
+[291/376] ros4hri/hri_msgs: 3 candidates 
+[292/376] ros4hri/hri_rviz: 1 candidates 
+[293/376] ros4hri/human_description: 1 candidates 
+[294/376] ros4hri/hri_face_detect: 15 candidates 
+[295/376] rt-net/raspimouse2: 1 candidates 
+[296/376] rudislabs/actuator_msgs: 0 candidates 
+[297/376] samsung-ros/ament_download: 0 candidates 
+[298/376] ros4hri/libhri: 3 candidates 
+[299/376] rt-net/rt_usb_9axisimu_driver: 5 candidates 
+[300/376] SCHUNK-GmbH-Co-KG/schunk_svh_library: 8 candidates 
+[301/376] samuelba/rqt_multiplot_plugin: 5 candidates 
+[302/376] SherifFathey/btick: 1 candidates 
+[303/376] shkwon98/grasp_synergy_adapter: 1 candidates 
+[304/376] SICKAG/sick_safetyscanners2_interfaces: 1 candidates 
+[305/376] SICKAG/sick_safetyscanners2: 5 candidates 
+[306/376] SICKAG/sick_safevisionary_base: 1 candidates 
+[307/376] signetlabdei/rmw_desert: 2 candidates 
+[308/376] sloretz/rcl_logging_rcutils: 0 candidates 
+[309/376] septentrio-gnss/septentrio_gnss_driver: 21 candidates 
+[310/376] SICKAG/sick_safetyscanners_base: 8 candidates 
+[311/376] snt-arg/situational_graphs_datasets: 0 candidates 
+[312/376] SMRT-AIST/fast_gicp: 6 candidates 
+[313/376] snt-arg/situational_graphs_msgs: 1 candidates 
+[314/376] snt-arg/situational_graphs_reasoning_msgs: 0 candidates 
+[315/376] snt-arg/situational_graphs_wrapper: 0 candidates 
+[316/376] splat-ros/splat_interfaces: 0 candidates 
+[317/376] snt-arg/situational_graphs_reasoning: 0 candidates 
+[318/376] splintered-reality/py_trees_ros_interfaces: 1 candidates 
+[319/376] splintered-reality/py_trees_js: 3 candidates 
+[320/376] splintered-reality/py_trees_ros_viewer: 3 candidates 
+[321/376] stack-of-tasks/eiquadprog: 10 candidates 
+[322/376] StefanFabian/gstreamer_ros_babel_fish: 0 candidates 
+[323/376] StefanFabian/kddockwidgets_qt6_vendor: 0 candidates 
+[324/376] stack-of-tasks/odri_master_board_sdk_release: 17 candidates 
+[325/376] StefanFabian/qml6_ros2_plugin: 7 candidates 
+[326/376] StefanFabian/qml_ros2_plugin: 3 candidates 
+[327/376] snt-arg/unitree_ros: 40 candidates 
+[328/376] SteveMacenski/nonpersistent_voxel_layer: 1 candidates 
+[329/376] stereolabs/zed-ros2-description: 5 candidates 
+[330/376] stonier/ecl_tools: 0 candidates 
+[331/376] stereolabs/zed-ros2-interfaces: 6 candidates 
+[332/376] SteveMacenski/ros2_ouster_drivers: 4 candidates 
+[333/376] Tacha-S/sync_parameter_server: 2 candidates 
+[334/376] Tanneguydv/tf_tree_terminal: 2 candidates 
+[335/376] swri-robotics/swri_console: 7 candidates 
+[336/376] teamspatzenhirn/rig_reconfigure: 4 candidates 
+[337/376] teamspatzenhirn/rviz_2d_overlay_plugins: 5 candidates 
+[338/376] TechMagicKK/aandd_ekew_driver_py: 2 candidates 
+[339/376] TechMagicKK/weight_scale_interfaces: 2 candidates 
+[340/376] tier4/cudnn_cmake_module: 0 candidates 
+[341/376] tier4/digestible: 0 candidates 
+[342/376] tier4/hash_library_vendor: 1 candidates 
+[343/376] tier4/osqp_vendor: 0 candidates 
+[344/376] tier4/heaphook: 1 candidates 
+[345/376] tier4/tensorrt_cmake_module: 0 candidates 
+[346/376] tesseract-robotics/boost_plugin_loader: 4 candidates 
+[347/376] tier4/zmqpp_vendor: 3 candidates 
+[348/376] tilk/rtcm_msgs: 6 candidates 
+[349/376] tier4/sync_tooling_msgs: 6 candidates 
+[350/376] ToyotaResearchInstitute/gauges2: 0 candidates 
+[351/376] turtlebot/turtlebot4_setup: 1 candidates 
+[352/376] tu-darmstadt-ros-pkg/hector_rviz_overlay: 4 candidates 
+[353/376] tuw-robotics/marker_msgs: 0 candidates 
+[354/376] tuw-robotics/tuw_robotics: 0 candidates 
+[355/376] tuw-robotics/tuw_geometry: 5 candidates 
+[356/376] ubuntu-robotics/ament_nodl: 0 candidates 
+[357/376] ubi-agni/agni_tf_tools: 7 candidates 
+[358/376] UniversalRobots/urinterfaces: 0 candidates 
+[359/376] UTNuclearRoboticsPublic/netft_utils: 5 candidates 
+clone failed uwgraphics/mini_tof: checkout failed
+[360/376] uwgraphics/mini_tof: 0 candidates clone failed
+[361/376] uwgraphics/mini_tof_interfaces: 0 candidates 
+[362/376] vdovetzi/daheng4ros: 2 candidates 
+[363/376] vooon/ntpd_driver: 3 candidates 
+[364/376] vtalpaert/ardrone-ros2: 5 candidates 
+[365/376] umdlife/psdk_ros2: 19 candidates 
+[366/376] wep21/bag2_to_image: 1 candidates 
+[367/376] wep21/aws_sdk_cpp_vendor: 3 candidates 
+[368/376] wep21/tinyspline_vendor: 1 candidates 
+[369/376] wep21/turbojpeg_compressed_image_transport: 1 candidates 
+[370/376] whill-labs/ros2_whill_interfaces: 0 candidates 
+[371/376] wirestead/wirestead-ros: 1 candidates 
+[372/376] yaswhar/yashar_turtle_chase: 0 candidates 
+[373/376] yukkysaito/multiple_topic_monitor: 0 candidates 
+[374/376] zengxiaolei/homing_local_planner: 0 candidates 
+[375/376] wg-perception/object_recognition_msgs: 18 candidates 
+[376/376] TobasFlightControl/tobas: 0 candidates 
+total candidates: 1879

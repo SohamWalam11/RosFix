@@ -1,0 +1,98 @@
+﻿rosfix-tier.exe : fold 1: 9296 train / 262 calibration / 730 test cases; 873 steps of 32
+At line:1 char:342
++ ... ata\tiers"; & "d:\Rust OSS\research\.cache\target-native\release\rosf ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fold 1: 9296 tr...873 steps of 32:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  fold 1 epoch 0 step 50/873: loss 0.2360, 1.51 s/step, 76 s
+  fold 1 epoch 0 step 100/873: loss 0.1760, 1.62 s/step, 162 s
+  fold 1 epoch 0 step 150/873: loss 0.1485, 1.53 s/step, 229 s
+  fold 1 epoch 0 step 200/873: loss 0.1392, 1.53 s/step, 305 s
+  fold 1 epoch 0 step 250/873: loss 0.1334, 1.44 s/step, 360 s
+  fold 1 epoch 1 step 300/873: loss 0.1022, 1.42 s/step, 425 s
+  fold 1 epoch 1 step 350/873: loss 0.1044, 1.47 s/step, 514 s
+  fold 1 epoch 1 step 400/873: loss 0.1089, 1.51 s/step, 604 s
+  fold 1 epoch 1 step 450/873: loss 0.1027, 1.47 s/step, 660 s
+  fold 1 epoch 1 step 500/873: loss 0.1071, 1.42 s/step, 708 s
+  fold 1 epoch 1 step 550/873: loss 0.1053, 1.38 s/step, 761 s
+  fold 1 epoch 2 step 600/873: loss 0.1012, 1.37 s/step, 824 s
+  fold 1 epoch 2 step 650/873: loss 0.1101, 1.35 s/step, 877 s
+  fold 1 epoch 2 step 700/873: loss 0.1142, 1.34 s/step, 940 s
+  fold 1 epoch 2 step 750/873: loss 0.1086, 1.32 s/step, 989 s
+  fold 1 epoch 2 step 800/873: loss 0.1063, 1.33 s/step, 1064 s
+  fold 1 epoch 2 step 850/873: loss 0.1025, 1.33 s/step, 1128 s
+  fold 1 epoch 2 step 873/873: loss 0.1037, 1.32 s/step, 1151 s
+fold 1: tier [298, 410, 22] builtin [285, 424, 21] lexical [107, 608, 15] (correct/abstained/wrong), shift 3.5, 1151 s
+fold 2: 12969 train / 30 calibration / 140 test cases; 1218 steps of 32
+  fold 2 epoch 0 step 50/1218: loss 0.1686, 0.81 s/step, 40 s
+  fold 2 epoch 0 step 100/1218: loss 0.1570, 0.89 s/step, 89 s
+  fold 2 epoch 0 step 150/1218: loss 0.1515, 0.91 s/step, 137 s
+  fold 2 epoch 0 step 200/1218: loss 0.1439, 0.98 s/step, 196 s
+  fold 2 epoch 0 step 250/1218: loss 0.1419, 0.97 s/step, 242 s
+  fold 2 epoch 0 step 300/1218: loss 0.1411, 0.99 s/step, 296 s
+  fold 2 epoch 0 step 350/1218: loss 0.1419, 1.02 s/step, 358 s
+  fold 2 epoch 0 step 400/1218: loss 0.1435, 1.07 s/step, 427 s
+  fold 2 epoch 1 step 450/1218: loss 0.1380, 1.08 s/step, 484 s
+  fold 2 epoch 1 step 500/1218: loss 0.1451, 1.06 s/step, 532 s
+  fold 2 epoch 1 step 550/1218: loss 0.1403, 1.05 s/step, 579 s
+  fold 2 epoch 1 step 600/1218: loss 0.1371, 1.06 s/step, 636 s
+  fold 2 epoch 1 step 650/1218: loss 0.1383, 1.12 s/step, 727 s
+  fold 2 epoch 1 step 700/1218: loss 0.1372, 1.15 s/step, 807 s
+  fold 2 epoch 1 step 750/1218: loss 0.1400, 1.18 s/step, 883 s
+  fold 2 epoch 1 step 800/1218: loss 0.1425, 1.19 s/step, 949 s
+  fold 2 epoch 2 step 850/1218: loss 0.1450, 1.19 s/step, 1011 s
+  fold 2 epoch 2 step 900/1218: loss 0.1308, 1.19 s/step, 1073 s
+  fold 2 epoch 2 step 950/1218: loss 0.1317, 1.19 s/step, 1132 s
+  fold 2 epoch 2 step 1000/1218: loss 0.1390, 1.19 s/step, 1187 s
+  fold 2 epoch 2 step 1050/1218: loss 0.1400, 1.18 s/step, 1242 s
+  fold 2 epoch 2 step 1100/1218: loss 0.1401, 1.19 s/step, 1309 s
+  fold 2 epoch 2 step 1150/1218: loss 0.1400, 1.20 s/step, 1378 s
+  fold 2 epoch 2 step 1200/1218: loss 0.1392, 1.20 s/step, 1445 s
+  fold 2 epoch 2 step 1218/1218: loss 0.1400, 1.21 s/step, 1473 s
+fold 2: tier [74, 58, 8] builtin [74, 58, 8] lexical [36, 101, 3] (correct/abstained/wrong), shift 1.6, 1473 s
+fold 3: 13622 train / 166 calibration / 38 test cases; 1278 steps of 32
+  fold 3 epoch 0 step 50/1278: loss 0.1288, 1.05 s/step, 53 s
+  fold 3 epoch 0 step 100/1278: loss 0.1311, 1.05 s/step, 105 s
+  fold 3 epoch 0 step 150/1278: loss 0.1328, 1.05 s/step, 158 s
+  fold 3 epoch 0 step 200/1278: loss 0.1306, 1.04 s/step, 209 s
+  fold 3 epoch 0 step 250/1278: loss 0.1347, 1.04 s/step, 259 s
+  fold 3 epoch 0 step 300/1278: loss 0.1356, 1.03 s/step, 310 s
+  fold 3 epoch 0 step 350/1278: loss 0.1356, 1.03 s/step, 361 s
+  fold 3 epoch 0 step 400/1278: loss 0.1344, 1.03 s/step, 413 s
+  fold 3 epoch 1 step 450/1278: loss 0.1411, 1.04 s/step, 466 s
+  fold 3 epoch 1 step 500/1278: loss 0.1314, 1.03 s/step, 515 s
+  fold 3 epoch 1 step 550/1278: loss 0.1246, 1.03 s/step, 567 s
+  fold 3 epoch 1 step 600/1278: loss 0.1286, 1.04 s/step, 622 s
+  fold 3 epoch 1 step 650/1278: loss 0.1338, 1.04 s/step, 676 s
+  fold 3 epoch 1 step 700/1278: loss 0.1322, 1.05 s/step, 734 s
+  fold 3 epoch 1 step 750/1278: loss 0.1321, 1.05 s/step, 789 s
+  fold 3 epoch 1 step 800/1278: loss 0.1340, 1.06 s/step, 847 s
+  fold 3 epoch 1 step 850/1278: loss 0.1331, 1.06 s/step, 901 s
+  fold 3 epoch 2 step 900/1278: loss 0.1305, 1.05 s/step, 943 s
+  fold 3 epoch 2 step 950/1278: loss 0.1369, 1.04 s/step, 984 s
+  fold 3 epoch 2 step 1000/1278: loss 0.1353, 1.02 s/step, 1024 s
+  fold 3 epoch 2 step 1050/1278: loss 0.1338, 1.01 s/step, 1065 s
+  fold 3 epoch 2 step 1100/1278: loss 0.1326, 1.01 s/step, 1107 s
+  fold 3 epoch 2 step 1150/1278: loss 0.1335, 1.00 s/step, 1150 s
+  fold 3 epoch 2 step 1200/1278: loss 0.1300, 0.99 s/step, 1192 s
+  fold 3 epoch 2 step 1250/1278: loss 0.1316, 0.99 s/step, 1233 s
+  fold 3 epoch 2 step 1278/1278: loss 0.1321, 0.98 s/step, 1257 s
+fold 3: tier [22, 14, 2] builtin [22, 14, 2] lexical [12, 24, 2] (correct/abstained/wrong), shift 0.0, 1257 s
+fold 4: 7862 train / 999 calibration / 306 test cases; 738 steps of 32
+  fold 4 epoch 0 step 50/738: loss 0.1717, 0.73 s/step, 36 s
+  fold 4 epoch 0 step 100/738: loss 0.1560, 0.75 s/step, 75 s
+  fold 4 epoch 0 step 150/738: loss 0.1552, 0.74 s/step, 111 s
+  fold 4 epoch 0 step 200/738: loss 0.1547, 0.74 s/step, 148 s
+  fold 4 epoch 1 step 250/738: loss 0.1696, 0.74 s/step, 186 s
+  fold 4 epoch 1 step 300/738: loss 0.1843, 0.74 s/step, 223 s
+  fold 4 epoch 1 step 350/738: loss 0.1723, 0.74 s/step, 260 s
+  fold 4 epoch 1 step 400/738: loss 0.1711, 0.74 s/step, 297 s
+  fold 4 epoch 1 step 450/738: loss 0.1623, 0.75 s/step, 336 s
+  fold 4 epoch 2 step 500/738: loss 0.1716, 0.75 s/step, 373 s
+  fold 4 epoch 2 step 550/738: loss 0.1665, 0.74 s/step, 409 s
+  fold 4 epoch 2 step 600/738: loss 0.1516, 0.74 s/step, 445 s
+  fold 4 epoch 2 step 650/738: loss 0.1535, 0.74 s/step, 482 s
+  fold 4 epoch 2 step 700/738: loss 0.1566, 0.74 s/step, 520 s
+  fold 4 epoch 2 step 738/738: loss 0.1564, 0.74 s/step, 547 s
+fold 4: tier [170, 129, 7] builtin [179, 117, 10] lexical [71, 226, 9] (correct/abstained/wrong), shift 0.0, 547 s

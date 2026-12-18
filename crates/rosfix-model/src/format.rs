@@ -14,8 +14,9 @@ use crate::tokenizer::Tokenizer;
 
 pub const MAGIC: &[u8; 4] = b"RFM1";
 pub const FORMAT_VERSION: u16 = 1;
-/// Refuse files larger than this before reading them (the largest small tier is ~25 MB).
-pub const MAX_FILE_BYTES: u64 = 256 << 20;
+/// Refuse files larger than this before reading them. The largest tier, xl, is about 1.03 GB
+/// (int8 weights plus f32 scales, biases and gains); the cap leaves room above it.
+pub const MAX_FILE_BYTES: u64 = 1280 << 20;
 
 pub fn to_bytes(m: &Model) -> Vec<u8> {
     let mut w = Vec::new();
@@ -294,7 +295,8 @@ mod tests {
 
     #[test]
     fn tier_shapes_match_the_design() {
-        // Sizes from the tier plan: nano ~1.5M, mini ~5.3M, base ~23M stored numbers.
+        // Sizes from the tier plan: nano ~1.5M, mini ~5.3M, base ~23M, large ~311M and
+        // xl ~1.02B stored numbers.
         let p = |t: Tier| t.config().params() as f64 / 1e6;
         assert!(
             (1.3..1.7).contains(&p(Tier::Nano)),
@@ -311,8 +313,29 @@ mod tests {
             "base {}",
             p(Tier::Base)
         );
-        for t in [Tier::Nano, Tier::Mini, Tier::Base] {
-            t.config().validate().unwrap();
+        assert!(
+            (300.0..320.0).contains(&p(Tier::Large)),
+            "large {}",
+            p(Tier::Large)
+        );
+        assert!(
+            (1000.0..1050.0).contains(&p(Tier::Xl)),
+            "xl {}",
+            p(Tier::Xl)
+        );
+        for t in Tier::ALL {
+            let c = t.config();
+            c.validate().unwrap();
+            // The int8 dot product is exact in i32 only for rows of up to 2^17 columns.
+            assert!(c.d.max(c.ffn) <= 1 << 17, "{} rows too wide", t.name());
+            // Every tier's file (about one byte per number, plus f32 scales, biases and
+            // gains) must fit under the load cap.
+            let bytes = c.params() + 8 * (c.vocab + c.ctx + c.layers * (4 * c.d + c.ffn)) as u64;
+            assert!(
+                bytes < MAX_FILE_BYTES,
+                "{} ({bytes} bytes) over the cap",
+                t.name()
+            );
         }
     }
 }

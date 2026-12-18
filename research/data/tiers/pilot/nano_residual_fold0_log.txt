@@ -1,0 +1,19 @@
+﻿rosfix-tier.exe : fold 0: 5619 train / 1370 calibration / 1791 test cases; 528 steps of 32
+At line:1 char:621
++ ... ata\tiers"; & "d:\Rust OSS\research\.cache\target-native\release\rosf ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fold 0: 5619 tr...528 steps of 32:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  fold 0 epoch 0 step 50/528: loss 0.2173, 1.39 s/step, 69 s
+  fold 0 epoch 0 step 100/528: loss 0.1754, 1.27 s/step, 127 s
+  fold 0 epoch 0 step 150/528: loss 0.1471, 1.18 s/step, 178 s
+  fold 0 epoch 1 step 200/528: loss 0.0751, 1.17 s/step, 235 s
+  fold 0 epoch 1 step 250/528: loss 0.0919, 1.15 s/step, 287 s
+  fold 0 epoch 1 step 300/528: loss 0.0897, 1.15 s/step, 346 s
+  fold 0 epoch 1 step 350/528: loss 0.0915, 1.11 s/step, 390 s
+  fold 0 epoch 2 step 400/528: loss 0.0952, 1.09 s/step, 435 s
+  fold 0 epoch 2 step 450/528: loss 0.0897, 1.07 s/step, 483 s
+  fold 0 epoch 2 step 500/528: loss 0.0873, 1.07 s/step, 536 s
+  fold 0 epoch 2 step 528/528: loss 0.0855, 1.07 s/step, 563 s
+fold 0: tier [738, 1044, 9] builtin [738, 1046, 7] lexical [575, 1186, 30] (correct/abstained/wrong), shift 4.0, 563 s

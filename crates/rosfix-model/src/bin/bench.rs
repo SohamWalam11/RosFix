@@ -5,7 +5,7 @@
 //! full-length input (the context is filled, so this is the worst case per query). Single
 //! thread, as rosfix runs.
 //!
-//! Usage: rosfix-model-bench [--queries N] [--tier nano|mini|base]
+//! Usage: rosfix-model-bench [--queries N] [--tier nano|mini|base|large|xl] [--dir DIR]
 
 use rosfix_model::{Tier, Tokenizer, format, net, tokenizer::FIRST_MERGE};
 use std::time::Instant;
@@ -22,29 +22,33 @@ fn main() {
     // random merges one byte is one token, so the text is cut to this many bytes.
     let mut tokens_cap: Option<usize> = None;
     let mut only: Option<Tier> = None;
+    // Keep the model files in DIR and reuse them when present, so a second run only loads and
+    // queries (for measuring the memory of inference alone).
+    let mut keep: Option<std::path::PathBuf> = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--queries" => queries = it.next().and_then(|v| v.parse().ok()).unwrap_or(queries),
             "--tokens" => tokens_cap = it.next().and_then(|v| v.parse().ok()),
             "--tier" => only = it.next().and_then(|v| Tier::parse(v)),
+            "--dir" => keep = it.next().map(std::path::PathBuf::from),
             _ => {
                 eprintln!(
-                    "usage: rosfix-model-bench [--queries N] [--tokens N] [--tier nano|mini|base]"
+                    "usage: rosfix-model-bench [--queries N] [--tokens N] [--tier nano|mini|base|large|xl] [--dir DIR]"
                 );
                 std::process::exit(2);
             }
         }
     }
     // A long input (repeated) so every tier fills its context window.
-    let mut text = QUERY.repeat(4);
+    let mut text = QUERY.repeat(8);
     if let Some(n) = tokens_cap {
         text.truncate(n.saturating_sub(1)); // ASCII text; [CLS] is the extra token
     }
     println!(
-        "| tier | stored numbers | file | load | query p50 | query p95 | tokens | deterministic |"
+        "| tier | stored numbers | file | load | query p50 | query p95 | tokens | deterministic | score bits |"
     );
-    println!("|---|---:|---:|---:|---:|---:|---:|---|");
+    println!("|---|---:|---:|---:|---:|---:|---:|---|---|");
     for tier in Tier::ALL
         .into_iter()
         .filter(|t| only.is_none_or(|o| o == *t))
@@ -54,20 +58,28 @@ fn main() {
         let merges = (0..(c.vocab - FIRST_MERGE))
             .map(|i| (i % 256, (i / 256) % 256))
             .collect();
-        let m = net::random(
-            tier.name(),
-            c,
-            Tokenizer::new(merges),
-            &["rank", "facts", "edit", "confidence"],
-            7,
-        );
-        let path = std::env::temp_dir().join(format!("rosfix-bench-{}.rfm", tier.name()));
-        format::save(&path, &m).expect("write model");
+        let path = match &keep {
+            Some(d) => d.join(format!("{}.rfm", tier.name())),
+            None => std::env::temp_dir().join(format!("rosfix-bench-{}.rfm", tier.name())),
+        };
+        if !(keep.is_some() && path.exists()) {
+            // Dropped before loading, so at most one model is in memory (xl is ~1 GB).
+            let m = net::random(
+                tier.name(),
+                c,
+                Tokenizer::new(merges),
+                &["rank", "facts", "edit", "confidence"],
+                7,
+            );
+            format::save(&path, &m).expect("write model");
+        }
         let size = std::fs::metadata(&path).map(|x| x.len()).unwrap_or(0);
         let t = Instant::now();
         let (m, _) = format::load(&path).expect("load model");
         let load = t.elapsed();
-        let _ = std::fs::remove_file(&path);
+        if keep.is_none() {
+            let _ = std::fs::remove_file(&path);
+        }
         let tokens = m.tokenizer.encode(&text, c.ctx as usize).len();
         let mut times = Vec::with_capacity(queries);
         let mut first = None;
@@ -84,14 +96,15 @@ fn main() {
         times.sort_by(|a, b| a.total_cmp(b));
         let q = |p: f64| times[((times.len() - 1) as f64 * p) as usize];
         println!(
-            "| {} | {:.2}M | {:.1} MB | {:.0} ms | {:.1} ms | {:.1} ms | {tokens} | {} |",
+            "| {} | {:.2}M | {:.1} MB | {:.0} ms | {:.1} ms | {:.1} ms | {tokens} | {} | {:08x} |",
             tier.name(),
             m.params() as f64 / 1e6,
             size as f64 / 1e6,
             load.as_secs_f64() * 1e3,
             q(0.5),
             q(0.95),
-            if same { "yes" } else { "NO" }
+            if same { "yes" } else { "NO" },
+            first.unwrap_or(0)
         );
     }
 }

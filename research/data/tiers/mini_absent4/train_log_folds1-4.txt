@@ -1,0 +1,9 @@
+﻿rosfix-tier.exe : fold 1: 9296 train / 262 calibration / 730 test cases; 873 steps of 32
+At line:1 char:869
++ ... "fold|all"; & $exe train @common --out $m --tier mini --absent-weight ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fold 1: 9296 tr...873 steps of 32:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  fold 1 epoch 0 step 50/873: loss 0.2507, 27.45 s/step, 1373 s
+  fold 1 epoch 0 step 100/873: loss 0.2424, 32.14 s/step, 3214 s

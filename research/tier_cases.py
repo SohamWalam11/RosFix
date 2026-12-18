@@ -14,6 +14,12 @@ data/tiers/real_cases_github.jsonl, for the built-in ranker (`rosfix-train`), wh
 pretraining. Cases identical to an earlier one (same rule, name, options and source lines, as
 in forks and vendored copies) are written once, and GitHub cases already in
 real_cases.jsonl are left out.
+
+Each repository is analysed for its ROS distribution: `jazzy` for corpus_jazzy.json, the
+listed one for corpus_extra.json (humble, rolling, iron, kilted), the knowledge packs' one for
+the GitHub repositories. `--suffix v2` writes to data/tiers/real_v2/ and real_cases_v2.jsonl
+(and real_github_v2/, real_cases_github_v2.jsonl), leaving earlier runs untouched.
+`--no-verify` skips the per-candidate re-analysis (much faster, no `verify` field).
 """
 
 import argparse
@@ -34,11 +40,14 @@ def key(line):
     return (v.get("rule"), v.get("current"), v.get("target"), tuple(v.get("options") or ()), v.get("context"))
 
 
-def one(repo, out):
+def one(repo, out, distro, verify=True):
     src = CACHE / "head" / repo.replace("/", "__")
     dest = out / (repo.replace("/", "__") + ".jsonl")
     tmp = dest.with_suffix(".tmp")
-    r = run([str(BENCH), str(src), "--tier-cases", str(tmp)], timeout=3600)
+    cmd = [str(BENCH), str(src), "--tier-cases", str(tmp), "--distro", distro]
+    if not verify:
+        cmd.append("--no-verify")
+    r = run(cmd, timeout=6 * 3600)
     last = (r.stderr or "").strip().splitlines()[-1:] or [""]
     if r.returncode != 0:
         tmp.unlink(missing_ok=True)
@@ -55,12 +64,20 @@ def main():
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--github", action="store_true", help="mine the GitHub-only corpus instead")
+    ap.add_argument("--suffix", default="", help="suffix for the output directory and file, e.g. v2")
+    ap.add_argument("--no-verify", action="store_true", help="skip the per-candidate re-analysis")
     a = ap.parse_args()
+    distro_of = {}
 
     def corpus(*names):
         out = set()
         for name in names:
-            out |= {r["repo"] for r in json.loads((DATA / name).read_text(encoding="utf-8"))["repos"]}
+            for r in json.loads((DATA / name).read_text(encoding="utf-8"))["repos"]:
+                out.add(r["repo"])
+                d = r.get("distro")
+                distro_of.setdefault(r["repo"], "jazzy" if d in (None, "github") else d)
+                if d == "github":
+                    distro_of[r["repo"]] = r.get("packs") or "jazzy"
         return out
 
     base = corpus("corpus_jazzy.json", "corpus_extra.json")
@@ -70,19 +87,22 @@ def main():
     else:
         repos = base
         out, combined = OUT, DATA / "tiers" / "real_cases.jsonl"
+    if a.suffix:
+        out = out.with_name(f"{out.name}_{a.suffix}")
+        combined = combined.with_name(f"{combined.stem}_{a.suffix}.jsonl")
     out.mkdir(parents=True, exist_ok=True)
     repos = sorted(repos, key=str.lower)
     have = [r for r in repos if (CACHE / "head" / r.replace("/", "__") / ".git").exists()]
     todo = [r for r in have if not (out / (r.replace("/", "__") + ".jsonl")).exists()][: a.limit]
     print(f"{len(repos)} repositories, {len(have)} cloned, {len(todo)} to do", file=sys.stderr)
     with ThreadPoolExecutor(a.workers) as ex:
-        futs = [ex.submit(one, r, out) for r in todo]
+        futs = [ex.submit(one, r, out, distro_of.get(r, "jazzy"), not a.no_verify) for r in todo]
         for i, f in enumerate(as_completed(futs), 1):
             repo, msg = f.result()
             print(f"[{i}/{len(todo)}] {repo}: {msg}", file=sys.stderr)
     seen = set()
     if a.github:
-        base_file = DATA / "tiers" / "real_cases.jsonl"
+        base_file = DATA / "tiers" / (f"real_cases_{a.suffix}.jsonl" if a.suffix else "real_cases.jsonl")
         if base_file.exists():
             seen = {key(l) for l in base_file.read_text(encoding="utf-8").splitlines() if l.strip()}
     n = dup = 0

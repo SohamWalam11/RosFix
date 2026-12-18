@@ -1,6 +1,6 @@
 # Assist models (--model)
 
-    rosfix fix --assist [--model builtin|nano|mini|base|FILE.rfm]
+    rosfix fix --assist [--model builtin|nano|mini|base|large|xl|FILE.rfm]
 
 `--assist` picks one value from each finding's closed set of valid answers (see
 `rosfix docs assist`). `--model` chooses what scores those values:
@@ -32,13 +32,21 @@ ranker is what `--assist` uses.
 
 ## Tiers
 
-All tiers run on the CPU, on one thread, with no GPU, network or Python. They give
-bit-identical scores on every machine.
+All tiers run on the CPU with no GPU, network or Python. Nano, mini and base use one
+thread. Large and xl split each large matrix's rows, and the attention heads, over up to 8
+threads (`ROSFIX_MODEL_THREADS` sets the limit; 1 turns it off). Every tier gives
+bit-identical scores on every machine, whatever the number of threads.
 
     tier  layers/width/heads  context  numbers  file     per candidate (64 tokens)
     nano  2 / 128 / 2         128      1.46 M   1.6 MB   5 ms
     mini  4 / 256 / 4         256      5.32 M   5.5 MB   25 ms
     base  6 / 512 / 8         384      23.3 M   23.6 MB  85 ms
+    large 24 / 1024 / 16      512      311 M    313 MB   0.75 s
+    xl    20 / 2048 / 16      512      1.02 B   1.03 GB  1.9-2.1 s
+
+Large and xl are sized for training on a GPU and have not been trained. On the CPU they
+are too slow for interactive use. Their timings were measured while the laptop was busy and
+short of memory; on one thread they took 1.1 s (large) and 4.2-5.2 s (xl).
 
 Timings are medians on a 15 W laptop under normal load. A finding has up to eight
 candidates, so a finding costs up to eight times this. `rosfix-model-bench` measures your
@@ -78,12 +86,20 @@ no tier is released, `model pull` explains that and downloads nothing.
 The runtime and trainer are the `rosfix-model` crate, in plain Rust. Everything below is
 reproducible byte for byte from a seed.
 
-    rosfix-model-bench [--tier nano|mini|base]
-        size, load time and latency per query on this machine
+    rosfix-model-bench [--tier nano|mini|base|large|xl] [--dir DIR]
+        size, load time and latency per query on this machine; with --dir the
+        model files are kept and reused, so a second run measures loading and
+        scoring alone (for peak memory)
 
     rosfix-model-bpe --merges 7935 --out merges.txt --repos-in DIR
         learn the 8,192-token tokenizer from the ROS 2 config files of the
         repositories in DIR; reports bytes per token on held-out repositories
+
+    rosfix-train [--data real_cases.jsonl]
+        train the built-in ranker on real repair sites only (default file:
+        research/data/tiers/real_cases.jsonl, from research/tier_cases.py or
+        the Hugging Face dataset); writes the weights only if, over 5
+        repository folds, it beats the lexical ranker
 
     rosfix-train --dump-tier cases.jsonl
         the built-in ranker's training cases, with rule, source context and the
@@ -100,6 +116,14 @@ reproducible byte for byte from a seed.
                       --out DIR [--tier nano] [--base-scores scores.jsonl] [--epochs N]
         train fold by fold; calibrate on the next fold, test on the held-out fold,
         compare case by case with the built-in ranker; writes DIR/<tier>_*_fold<k>.rfm
+
+    rosfix-tier eval ... --models DIR [--tier nano] [--folds 0,1,2,3,4]
+        score the trained fold models again; writes DIR/<tier>_deferring_scores_fold<k>.jsonl
+
+    rosfix-tier report --models DIR [--tier nano]
+        benchmark report from those scores, per fold and in total, for the built-in
+        ranker and the tier: top-1, top-3, MRR, precision, recall, false repair rate,
+        selective risk, coverage, abstention rate, ECE, and the release gate
 
 `rosfix-train` and `rosfix-tier` are in the repository's `ros2-safety-mutate` crate and are not
 installed with rosfix.

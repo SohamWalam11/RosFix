@@ -13,7 +13,7 @@ fixed "none of these" score. It never generates text.
 
 > **Status:** no tier has been released yet. A tier is released only if it beats the built-in
 > ranker, with no more wrong edits, in every fold of rosfix's name-disjoint cross-validation.
-> Until then `rosfix --model nano|mini|base` falls back to the built-in ranker, and tiers can
+> Until then `rosfix --model nano|mini|base|large|xl` falls back to the built-in ranker, and tiers can
 > only be tried from a file path.
 
 ## Properties
@@ -38,8 +38,16 @@ vocabulary, with [CLS] pooling and linear scoring heads.
 | nano | 2 / 128 / 2 | 128 | 1.46 M | 1.6 MB | 5 ms |
 | mini | 4 / 256 / 4 | 256 | 5.32 M | 5.5 MB | 25 ms |
 | base | 6 / 512 / 8 | 384 | 23.3 M | 23.6 MB | 85 ms |
+| large | 24 / 1024 / 16 | 512 | 311 M | 313 MB | 0.75 s |
+| xl | 20 / 2048 / 16 | 512 | 1.02 B | 1.03 GB | 1.9–2.1 s |
 
 \* Median of 5 trials, one thread, Intel Core 5 120U laptop under normal background load.
+Large and xl (sized for GPU training, not yet trained) split matrices of 2M weights or more
+(`net::PARALLEL_MIN_WEIGHTS`) by rows, and attention by heads, over up to 8 threads
+(`ROSFIX_MODEL_THREADS`); each value is computed exactly as on one thread, so the scores are
+bit-identical. They were measured on a busy laptop with little free memory: on one thread a
+64-token candidate took 1.1 s (large) and 4.2–5.2 s (xl), and at full context (512 tokens)
+large went from 14.6 s to 6.1 s and xl took about 20 s with threads.
 `rosfix-model-bench` measures your machine.
 
 ## Usage
@@ -80,7 +88,7 @@ only if its softmax probability (taken together with the fixed "none" score of 0
 
 ## Tools
 
-- `rosfix-model-bench [--queries N] [--tier nano|mini|base]`: size, load time and latency
+- `rosfix-model-bench [--queries N] [--tier nano|mini|base|large|xl]`: size, load time and latency
   per scored query for each tier shape on this machine.
 - `rosfix-model-bpe [--merges N] [--out merges.txt] --repos-in DIR`: learns the tokenizer
   from the ROS 2 configuration files (YAML, launch, URDF/xacro/SRDF, `package.xml`) of a

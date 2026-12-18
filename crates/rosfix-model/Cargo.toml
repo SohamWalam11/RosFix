@@ -16,3 +16,11 @@ path = "src/bin/bench.rs"
 [[bin]]
 name = "rosfix-model-bpe"
 path = "src/bin/bpe.rs"
+
+[[bin]]
+name = "rosfix-model-pretrain"
+path = "src/bin/pretrain.rs"
+
+[[bin]]
+name = "rosfix-model-f32"
+path = "src/bin/f32.rs"

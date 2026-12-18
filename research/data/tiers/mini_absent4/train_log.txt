@@ -1,0 +1,23 @@
+﻿rosfix-tier.exe : fold 0: 5619 train / 1370 calibration / 1791 test cases; 528 steps of 32
+At line:1 char:576
++ ... | Out-Null; & $exe train --cases "$d\cases.jsonl" --merges "$d\merges ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fold 0: 5619 tr...528 steps of 32:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  fold 0 epoch 0 step 50/528: loss 0.2813, 32.38 s/step, 1619 s
+  fold 0 epoch 0 step 100/528: loss 0.2255, 36.05 s/step, 3605 s
+  fold 0 epoch 0 step 150/528: loss 0.2102, 36.03 s/step, 5405 s
+  fold 0 epoch 1 step 200/528: loss 0.1608, 34.86 s/step, 6971 s
+  fold 0 epoch 1 step 250/528: loss 0.1884, 33.69 s/step, 8423 s
+  fold 0 epoch 1 step 300/528: loss 0.1868, 33.37 s/step, 10011 s
+  fold 0 epoch 1 step 350/528: loss 0.1858, 31.55 s/step, 11043 s
+  fold 0 epoch 2 step 400/528: loss 0.2002, 30.07 s/step, 12030 s
+  fold 0 epoch 2 step 450/528: loss 0.1895, 28.72 s/step, 12925 s
+  fold 0 epoch 2 step 500/528: loss 0.1853, 27.73 s/step, 13866 s
+  fold 0 epoch 2 step 528/528: loss 0.1855, 27.38 s/step, 14459 s
+fold 0: tier [637, 1148, 6] builtin [738, 1046, 7] lexical [575, 1186, 30] (correct/abstained/wrong), shift 3.8, 14459 
+s
+fold 1: 9296 train / 262 calibration / 730 test cases; 873 steps of 32
+  fold 1 epoch 0 step 50/873: loss 0.2507, 25.22 s/step, 1261 s
+  fold 1 epoch 0 step 100/873: loss 0.2424, 27.89 s/step, 2789 s

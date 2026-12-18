@@ -1,0 +1,30 @@
+﻿rosfix-tier.exe : fold 0: 5619 train / 1370 calibration / 1791 test cases; 1056 steps of 32
+At line:1 char:459
++ ... | Out-Null; & "$b\rosfix-tier.exe" train --cases "$d\cases.jsonl" --m ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fold 0: 5619 tr...056 steps of 32:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  fold 0 epoch 0 step 50/1056: loss 1.9350, 0.80 s/step, 40 s
+  fold 0 epoch 0 step 100/1056: loss 1.9171, 0.79 s/step, 79 s
+  fold 0 epoch 0 step 150/1056: loss 1.9057, 0.95 s/step, 143 s
+  fold 0 epoch 1 step 200/1056: loss 1.7938, 0.98 s/step, 196 s
+  fold 0 epoch 1 step 250/1056: loss 1.7943, 1.03 s/step, 258 s
+  fold 0 epoch 1 step 300/1056: loss 1.7844, 1.03 s/step, 308 s
+  fold 0 epoch 1 step 350/1056: loss 1.7707, 1.04 s/step, 366 s
+  fold 0 epoch 2 step 400/1056: loss 1.6407, 1.04 s/step, 414 s
+  fold 0 epoch 2 step 450/1056: loss 1.6335, 1.06 s/step, 477 s
+  fold 0 epoch 2 step 500/1056: loss 1.6264, 1.06 s/step, 532 s
+  fold 0 epoch 3 step 550/1056: loss 1.4607, 1.07 s/step, 589 s
+  fold 0 epoch 3 step 600/1056: loss 1.4671, 1.07 s/step, 641 s
+  fold 0 epoch 3 step 650/1056: loss 1.4541, 1.07 s/step, 697 s
+  fold 0 epoch 3 step 700/1056: loss 1.4517, 1.07 s/step, 750 s
+  fold 0 epoch 4 step 750/1056: loss 1.2418, 1.07 s/step, 799 s
+  fold 0 epoch 4 step 800/1056: loss 1.2753, 1.06 s/step, 851 s
+  fold 0 epoch 4 step 850/1056: loss 1.2902, 1.05 s/step, 893 s
+  fold 0 epoch 5 step 900/1056: loss 1.0373, 1.03 s/step, 931 s
+  fold 0 epoch 5 step 950/1056: loss 1.1039, 1.05 s/step, 997 s
+  fold 0 epoch 5 step 1000/1056: loss 1.1384, 1.07 s/step, 1069 s
+  fold 0 epoch 5 step 1050/1056: loss 1.1331, 1.08 s/step, 1138 s
+  fold 0 epoch 5 step 1056/1056: loss 1.1343, 1.09 s/step, 1147 s
+fold 0: tier [9, 1757, 25] builtin [738, 1046, 7] lexical [575, 1186, 30] (correct/abstained/wrong), shift 2.3, 1147 s

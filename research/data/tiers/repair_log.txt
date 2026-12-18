@@ -1,0 +1,136 @@
+81 sites in 40 commits
+[1/40] ROBOTIS-GIT__turtlebot3 e97b2abde7:
+    not found: P003 turtlebot3_bringup/launch/turtlebot3_robot.launch.py:42; P003 sites here: ["no repair site"]
+    [wt1] site cases: 0 written, 1 findings not found, 0 ambiguous, in 109 ms
+[2/40] ROBOTIS-GIT__turtlebot3 fe0625ec65:
+    not found: P003 turtlebot3_bringup/launch/burger_state_publisher.launch.py:42; P003 sites here: ["no repair site"]
+    [wt2] site cases: 0 written, 1 findings not found, 0 ambiguous, in 21 ms
+[3/40] allenh1__rplidar_ros d9ae4e6bb8:
+    not found: P003 launch/rplidar.launch.py:12; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no
+    not found: P003 launch/rplidar.launch.py:12; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no
+    not found: P003 launch/rplidar.launch.py:12; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no
+    not found: P003 launch/rplidar.launch.py:12; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no
+    not found: P003 launch/rplidar.launch.py:12; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no
+    not found: P003 launch/rplidar_a3.launch.py:12; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", 
+    not found: P003 launch/rplidar_s1_tcp.launch.py:12; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair sit
+    not found: P003 launch/rplidar_s1_tcp.launch.py:12; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair sit
+    not found: P003 launch/rplidar_s1_tcp.launch.py:12; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair sit
+    [wt3] site cases: 0 written, 9 findings not found, 0 ambiguous, in 25 ms
+[4/40] ros-perception__image_pipeline 32ce7f79f1:
+    [wt4] site cases: 1 written, 0 findings not found, 0 ambiguous, in 904 ms
+[5/40] allenh1__rplidar_ros a23297b938:
+    [wt5] site cases: 1 written, 0 findings not found, 0 ambiguous, in 426 ms
+[6/40] moveit__moveit2_tutorials 84af78cff8:
+    not found: P003 doc/realtime_servo/launch/servo_teleop.launch.py:114; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site"]
+    not found: P003 doc/realtime_servo/launch/servo_teleop.launch.py:114; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site"]
+    [wt6] site cases: 0 written, 2 findings not found, 0 ambiguous, in 35 ms
+[7/40] ros2__cartographer_ros 7c0da6d654:
+    not found: P003 cartographer_ros/launch/backpack_2d.launch.py:64; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site"]
+    [wt7] site cases: 0 written, 1 findings not found, 0 ambiguous, in 16 ms
+[8/40] kroshu__kuka_drivers 1ab401a1a1:
+    not found: P003 kuka_sunrise_control/teleop_guided_robot/launch/kinect_driver_arm_tracking.py:63; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site"]
+    not found: P003 kuka_sunrise_driver/launch/kuka_sunrise.launch.py:31; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site"]
+    [wt8] site cases: 2 written, 2 findings not found, 0 ambiguous, in 2466 ms
+[9/40] kroshu__kuka_drivers e30f0bc7f8:
+    not found: P003 kuka_sunrise_control/teleop_guided_robot/launch/kinect_driver_arm_tracking.launch.py:63; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site
+    [wt9] site cases: 4 written, 1 findings not found, 0 ambiguous, in 1988 ms
+[10/40] kroshu__kuka_drivers 83b84cc1a4:
+    [wt10] site cases: 1 written, 0 findings not found, 0 ambiguous, in 4014 ms
+[11/40] kroshu__kuka_drivers 19b9a04358:
+    not found: P003 kuka_sunrise_driver/launch/kuka_sunrise.launch.py:27; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair sit
+    [wt11] site cases: 0 written, 1 findings not found, 0 ambiguous, in 46 ms
+[12/40] ika-rwth-aachen__mqtt_client 9761f8a42b:
+    [wt12] site cases: 1 written, 0 findings not found, 0 ambiguous, in 957 ms
+[13/40] kroshu__kuka_drivers 558ab386c8:
+    not found: P003 kuka_rox_hardware_interface/config/eci_config.yaml:5; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair sit
+    [wt13] site cases: 0 written, 1 findings not found, 0 ambiguous, in 46 ms
+[14/40] ika-rwth-aachen__mqtt_client 53eac9a409:
+    [wt14] site cases: 1 written, 0 findings not found, 0 ambiguous, in 57 ms
+[15/40] kroshu__kuka_drivers f976f3ae1d:
+    not found: P003 kuka_rox_hardware_interface/launch/startup_with_rviz.launch.py:60; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "
+    not found: P003 kuka_rox_hardware_interface/launch/startup_with_rviz.launch.py:67; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "
+    not found: P003 kuka_rox_hardware_interface/launch/startup_with_rviz.launch.py:67; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "
+    not found: P003 kuka_rox_hardware_interface/launch/startup_with_rviz.launch.py:67; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "
+    [wt15] site cases: 0 written, 4 findings not found, 0 ambiguous, in 266 ms
+[16/40] kroshu__kuka_drivers 26dcbde995:
+    not found: P003 kuka_sunrise_driver/launch/basic_launch.py:51; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no
+    not found: P003 kuka_sunrise_driver/launch/kuka_sunrise_control.launch.py:58; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no re
+    not found: P003 kuka_sunrise_driver/launch/kuka_sunrise_control.launch.py:58; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no re
+    [wt16] site cases: 0 written, 3 findings not found, 0 ambiguous, in 34 ms
+[17/40] ros-drivers__joystick_drivers d65467c445:
+    [wt17] site cases: 1 written, 0 findings not found, 0 ambiguous, in 679 ms
+[18/40] aerostack2__as2_platform_mavlink 88f0eb1fa3:
+    not found: P003 launch/mavlink_launch.py:79; P003 sites here: ["no repair site", "no repair site", "no repair site"]
+    [wt18] site cases: 0 written, 1 findings not found, 0 ambiguous, in 111 ms
+[19/40] aerostack2__as2_platform_dji_osdk 197a061908:
+    not found: P003 config/platform_config_file.yaml:3; P003 sites here: ["no repair site", "no repair site", "no repair site"]
+    not found: P003 config/platform_config_file.yaml:4; P003 sites here: ["no repair site", "no repair site", "no repair site"]
+    [wt19] site cases: 0 written, 2 findings not found, 0 ambiguous, in 86 ms
+[20/40] aerostack2__as2_platform_pixhawk c3b04f02df:
+    not found: P003 config/platform_config_file.yaml:3; P003 sites here: ["no repair site", "no repair site", "no repair site"]
+    not found: P003 config/platform_config_file.yaml:4; P003 sites here: ["no repair site", "no repair site", "no repair site"]
+    [wt20] site cases: 0 written, 2 findings not found, 0 ambiguous, in 92 ms
+[21/40] IMRCLab__crazyswarm2 f515af9017:
+    [wt21] site cases: 1 written, 0 findings not found, 0 ambiguous, in 15197 ms
+[22/40] introlab__rtabmap_ros dac04faef0:
+    not found: P003 rtabmap_examples/launch/zed.launch.py:88; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repa
+    [wt22] site cases: 3 written, 1 findings not found, 0 ambiguous, in 16042 ms
+[23/40] MRPT__mvsim b7907283bf:
+    [wt23] site cases: 1 written, 0 findings not found, 0 ambiguous, in 4858 ms
+[24/40] introlab__rtabmap_ros 5e22c31b7f:
+    not found: P003 rtabmap_examples/launch/rgbdslam_datasets.launch.py:66; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair s
+    not found: P003 rtabmap_examples/launch/rgbdslam_datasets.launch.py:66; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair s
+    not found: P003 rtabmap_examples/launch/rgbdslam_datasets.launch.py:66; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair s
+    [wt24] site cases: 0 written, 3 findings not found, 0 ambiguous, in 386 ms
+[25/40] autowarefoundation__agnocast d4b413f975:
+    [wt25] site cases: 1 written, 0 findings not found, 0 ambiguous, in 959 ms
+[26/40] IMRCLab__crazyswarm2 615d06aa51:
+    not found: L001 crazyflie_examples/launch/keyboard_velmux_launch.py:25; L001 sites here: ["no repair site"]
+    [wt26] site cases: 0 written, 1 findings not found, 0 ambiguous, in 49 ms
+[27/40] ajtudela__laser_segmentation afec20ee57:
+    not found: P003 params/default_params.yml:12; P003 sites here: ["no repair site"]
+    [wt27] site cases: 0 written, 1 findings not found, 0 ambiguous, in 21 ms
+[28/40] mavlink__mavros f901f0c089:
+    [wt28] site cases: 1 written, 0 findings not found, 0 ambiguous, in 10203 ms
+[29/40] ROBOTIS-GIT__turtlebot3 83bce9ffc7:
+    not found: P003 turtlebot3_bringup/launch/turtlebot3_robot.launch.py:41; P003 sites here: ["no repair site"]
+    [wt29] site cases: 0 written, 1 findings not found, 0 ambiguous, in 20 ms
+[30/40] cra-ros-pkg__robot_localization 7b0ed880fd:
+    [wt30] site cases: 1 written, 0 findings not found, 0 ambiguous, in 1842 ms
+[31/40] boschresearch__fmi_adapter 5993bc6d36:
+    not found: P003 fmi_adapter_examples/launch/damped_pendulum_with_transport_delay_as_composed_node.launch.py:39; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site"]
+    not found: P003 fmi_adapter_examples/launch/damped_pendulum_with_transport_delay_as_composed_node.launch.py:39; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site"]
+    not found: P003 fmi_adapter_examples/launch/damped_pendulum_with_transport_delay_as_composed_node.launch.py:54; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site"]
+    [wt31] site cases: 0 written, 3 findings not found, 0 ambiguous, in 27 ms
+[32/40] flynneva__bno055 ffc04964b1:
+    [wt32] site cases: 2 written, 0 findings not found, 0 ambiguous, in 169 ms
+[33/40] ros-industrial__ros2_canopen 4007dd9c51:
+    not found: L001 canopen_402/launch/bring_up_master_slave.launch.py:28; L001 sites here: ["canopen_402/launch/bring_up_master_slave.launch.py:33", "canopen_402/launch/bring_up_master_slave.launch.py:67", "ros2_canopen_core/launch/bring_up_master.launch.py:32"]
+    not found: L001 canopen_402/launch/bring_up_master_slave.launch.py:62; L001 sites here: ["canopen_402/launch/bring_up_master_slave.launch.py:33", "canopen_402/launch/bring_up_master_slave.launch.py:67", "ros2_canopen_core/launch/bring_up_master.launch.py:32"]
+    [wt33] site cases: 0 written, 2 findings not found, 0 ambiguous, in 25 ms
+[34/40] ros-industrial__ros2_canopen 639aea3e6c:
+    not found: L001 canopen_402/launch/bring_up_slave.launch.py:62; L001 sites here: ["canopen_402/launch/bring_up_master_slave.launch.py:33", "canopen_402/launch/bring_up_master_slave.launch.py:67", "canopen_402/launch/bring_up_pilz.launch.py:33", "canopen_402/launch/bring_up_slave.launch.py:67", "ros2
+    [wt34] site cases: 0 written, 1 findings not found, 0 ambiguous, in 32 ms
+[35/40] aerostack2__as2_platform_pixhawk 005912f793:
+    not found: P003 config/platform_config_file.yaml:3; P003 sites here: ["no repair site", "no repair site", "no repair site"]
+    not found: P003 config/platform_config_file.yaml:4; P003 sites here: ["no repair site", "no repair site", "no repair site"]
+    not found: P003 launch/pixhawk_launch.py:41; P003 sites here: ["no repair site", "no repair site", "no repair site"]
+    [wt35] site cases: 0 written, 3 findings not found, 0 ambiguous, in 40 ms
+[36/40] mavlink__mavros d7e71ddb5f:
+    [wt36] site cases: 1 written, 0 findings not found, 0 ambiguous, in 7042 ms
+[37/40] mrpt-ros-pkg__mrpt_navigation f2122d520a:
+    not found: P003 mrpt_pf_localization/launch/localization.launch.py:74; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair si
+    [wt37] site cases: 0 written, 1 findings not found, 0 ambiguous, in 32 ms
+[38/40] mrpt-ros-pkg__mrpt_navigation ffa05ee4a5:
+    not found: P003 mrpt_tps_astar_planner/launch/tps_astar_planner.launch.py:50; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no re
+    not found: P003 mrpt_tps_astar_planner/launch/tps_astar_planner.launch.py:50; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no re
+    not found: P003 mrpt_tps_astar_planner/launch/tps_astar_planner.launch.py:50; P003 sites here: ["no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no repair site", "no re
+    [wt38] site cases: 0 written, 3 findings not found, 0 ambiguous, in 21 ms
+[39/40] aerostack2__as2_platform_crazyflie 3775824f69:
+    not found: P003 launch/crazyflie_swarm_launch.py:159; P003 sites here: ["config/platform_config_file.yaml:3", "config/platform_config_file.yaml:4", "config/swarm_config_file.yaml:3", "config/swarm_config_file.yaml:4", "no repair site", "no repair site"]
+    not found: P003 launch/crazyflie_swarm_launch.py:159; P003 sites here: ["config/platform_config_file.yaml:3", "config/platform_config_file.yaml:4", "config/swarm_config_file.yaml:3", "config/swarm_config_file.yaml:4", "no repair site", "no repair site"]
+    [wt39] site cases: 4 written, 2 findings not found, 0 ambiguous, in 346 ms
+[40/40] IMRCLab__crazyswarm2 5b8332096f:
+    not found: L001 crazyflie_examples/launch/keyboard_velmux_launch.py:25; L001 sites here: ["no repair site"]
+    [wt40] site cases: 0 written, 1 findings not found, 0 ambiguous, in 41 ms
+27 cases -> D:\Rust OSS\research\data\tiers\real_repair_cases.jsonl

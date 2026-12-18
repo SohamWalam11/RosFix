@@ -1,0 +1,1814 @@
+{
+ "distro": "extra",
+ "rosdistro_commit": "9703d8afe91a981e6e3fe5d8cce27bd37328546a",
+ "repos": [
+  {
+   "name": "myactuator_rmd",
+   "repo": "2b-t/myactuator_rmd",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "foros",
+   "repo": "42dot/foros",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "aerostack2",
+   "repo": "aerostack2/aerostack2",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "as2_platform_crazyflie",
+   "repo": "aerostack2/as2_platform_crazyflie",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "as2_platform_dji_osdk",
+   "repo": "aerostack2/as2_platform_dji_osdk",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "as2_platform_dji_psdk",
+   "repo": "aerostack2/as2_platform_dji_psdk",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "as2_platform_mavlink",
+   "repo": "aerostack2/as2_platform_mavlink",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "as2_platform_pixhawk",
+   "repo": "aerostack2/as2_platform_pixhawk",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "as2_platform_tello",
+   "repo": "aerostack2/as2_platform_tello",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "ih2_azzurra_hand_driver",
+   "repo": "af-a/ih2_azzurra_hand_driver",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "ih2_azzurra_hand_driver_interfaces",
+   "repo": "af-a/ih2_azzurra_hand_driver_interfaces",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "rplidar_ros",
+   "repo": "allenh1/rplidar_ros",
+   "branch": "ros2",
+   "status": "developed",
+   "distro": "kilted",
+   "packs": "kilted"
+  },
+  {
+   "name": "vimbax_ros2_driver",
+   "repo": "alliedvision/vimbax_ros2_driver",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "adi_3dtof_adtf31xx",
+   "repo": "analogdevicesinc/adi_3dtof_adtf31xx",
+   "branch": "humble-devel",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "adi_3dtof_image_stitching",
+   "repo": "analogdevicesinc/adi_3dtof_image_stitching",
+   "branch": "humble-devel",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "adi_tmc_coe",
+   "repo": "analogdevicesinc/adi_tmc_coe_ros2",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "adi_tmcl",
+   "repo": "analogdevicesinc/tmcl_ros2",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "network_interface",
+   "repo": "astuff/network_interface",
+   "branch": "ros2_master",
+   "status": "unknown",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "lsc_ros2_driver",
+   "repo": "AutonicsLiDAR/lsc_ros2_driver",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "create_robot",
+   "repo": "AutonomyLab/create_robot",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "libcreate",
+   "repo": "AutonomyLab/libcreate",
+   "branch": "master",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "autoware_rviz_plugins",
+   "repo": "autowarefoundation/autoware_rviz_plugins",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "service_load_balancing",
+   "repo": "Barry-Xu-2018/ros2_service_load_balancing",
+   "branch": "main",
+   "status": "developed",
+   "distro": "kilted",
+   "packs": "kilted"
+  },
+  {
+   "name": "rmw_unix_socket_cpp",
+   "repo": "benaliabderrahmane/rmw_unix_socket_cpp",
+   "branch": "main",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "fogros2",
+   "repo": "BerkeleyAutomation/FogROS2",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "bno08x_driver",
+   "repo": "bnbhat/bno08x_ros2_driver",
+   "branch": "master",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "bob_launch",
+   "repo": "bob-ros2/bob_launch",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "bob_llm",
+   "repo": "bob-ros2/bob_llm",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "gazebo_model_attachment_plugin",
+   "repo": "Boeing/gazebo_model_attachment_plugin",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "gazebo_no_physics_plugin",
+   "repo": "Boeing/gazebo_no_physics_plugin",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "gazebo_planar_move_plugin",
+   "repo": "Boeing/gazebo_planar_move_plugin",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "gazebo_set_joint_positions_plugin",
+   "repo": "Boeing/gazebo_set_joint_positions_plugin",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "locator_ros_bridge",
+   "repo": "boschglobal/locator_ros_bridge",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "open3d_vendor",
+   "repo": "christian-rauch/open3d_colcon",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "rmw_email",
+   "repo": "christophebedard/rmw_email",
+   "branch": "rolling",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "namoros",
+   "repo": "Chroma-CITI/namoros",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "namosim",
+   "repo": "Chroma-CITI/namosim",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "puma_motor_driver",
+   "repo": "clearpathrobotics/puma_motor_driver",
+   "branch": "foxy-devel",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "robot_body_filter",
+   "repo": "ctu-vras/robot_body_filter",
+   "branch": "ros2",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "sensor_filters",
+   "repo": "ctu-vras/sensor_filters",
+   "branch": "ros2",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "multidim_rrt_planner",
+   "repo": "daviddorf2023/multidim_rrt_planner",
+   "branch": "iron",
+   "status": "maintained",
+   "distro": "iron",
+   "packs": "jazzy"
+  },
+  {
+   "name": "mono_depth_viewer",
+   "repo": "divagarn/mono_depth_ros2",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "shmem_buffer_backend",
+   "repo": "dskkato/shmem_buffer_backend",
+   "branch": "rolling",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "andino",
+   "repo": "Ekumen-OS/andino",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "andino_gz",
+   "repo": "Ekumen-OS/andino_gz",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "elite_robots_simulation_gz",
+   "repo": "EliteRobots/Elite_Robots_CS_ROS2_GZ_Simulation",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "enpose_tracking",
+   "repo": "enpose-tech/enpose-ros",
+   "branch": "main",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "erdi_lrf_driver",
+   "repo": "ErdiTech/erdi_lrf_driver",
+   "branch": "main",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "grid_map_geo",
+   "repo": "ethz-asl/grid_map_geo",
+   "branch": "ros2",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "fadecandy_ros",
+   "repo": "eurogroep/fadecandy_ros",
+   "branch": "ros2",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "data_tamer_v2",
+   "repo": "facontidavide/data_tamer",
+   "branch": "main",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "plotjuggler",
+   "repo": "facontidavide/PlotJuggler",
+   "branch": "main",
+   "status": "developed",
+   "distro": "iron",
+   "packs": "jazzy"
+  },
+  {
+   "name": "ros2_easy_test",
+   "repo": "felixdivo/ros2-easy-test",
+   "branch": "main",
+   "status": "developed",
+   "distro": "kilted",
+   "packs": "kilted"
+  },
+  {
+   "name": "robot_controllers",
+   "repo": "fetchrobotics/robot_controllers",
+   "branch": "ros2",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "flexbe_app",
+   "repo": "flexbe/flexbe_app",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "foxglove_bridge",
+   "repo": "foxglove/ros-foxglove-bridge",
+   "branch": "main",
+   "status": "developed",
+   "distro": "iron",
+   "packs": "jazzy"
+  },
+  {
+   "name": "foxglove_msgs",
+   "repo": "foxglove/schemas",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "iron",
+   "packs": "jazzy"
+  },
+  {
+   "name": "franka_description",
+   "repo": "frankaemika/franka_description",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "franka_ros2",
+   "repo": "frankaemika/franka_ros2",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "libfranka",
+   "repo": "frankaemika/libfranka",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "rcl_logging_journal",
+   "repo": "fujitatomoya/rcl_logging_journal",
+   "branch": "rolling",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "rosmon2",
+   "repo": "GibsonHu/rosmon2",
+   "branch": "main",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "rmw_swiftdds",
+   "repo": "greenstonesoft/rmw_swiftdds",
+   "branch": "rolling",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "ehukai",
+   "repo": "HonuRobotics/ehukai",
+   "branch": "main",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_affordance",
+   "repo": "humanoid-path-planner/hpp-affordance",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_baxter",
+   "repo": "humanoid-path-planner/hpp-baxter",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_bezier_com_traj",
+   "repo": "humanoid-path-planner/hpp-bezier-com-traj",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_centroidal_dynamics",
+   "repo": "humanoid-path-planner/hpp-centroidal-dynamics",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_constraints",
+   "repo": "humanoid-path-planner/hpp-constraints",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_core",
+   "repo": "humanoid-path-planner/hpp-core",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_environments",
+   "repo": "humanoid-path-planner/hpp-environments",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_exec",
+   "repo": "humanoid-path-planner/hpp-exec",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_gepetto_viewer",
+   "repo": "humanoid-path-planner/hpp-gepetto-viewer",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_manipulation",
+   "repo": "humanoid-path-planner/hpp-manipulation",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_manipulation_urdf",
+   "repo": "humanoid-path-planner/hpp-manipulation-urdf",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_pinocchio",
+   "repo": "humanoid-path-planner/hpp-pinocchio",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_plot",
+   "repo": "humanoid-path-planner/hpp-plot",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_python",
+   "repo": "humanoid-path-planner/hpp-python",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_romeo",
+   "repo": "humanoid-path-planner/hpp-romeo",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_rviz",
+   "repo": "humanoid-path-planner/hpp-rviz",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_statistics",
+   "repo": "humanoid-path-planner/hpp-statistics",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_tools",
+   "repo": "humanoid-path-planner/hpp-tools",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_toppra",
+   "repo": "humanoid-path-planner/hpp-toppra",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_tutorial",
+   "repo": "humanoid-path-planner/hpp-tutorial",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_universal_robot",
+   "repo": "humanoid-path-planner/hpp-universal-robot",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hpp_util",
+   "repo": "humanoid-path-planner/hpp-util",
+   "branch": "devel",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "ignition_cmake2_vendor",
+   "repo": "ignition-release/ignition_cmake2_vendor",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "ignition_math6_vendor",
+   "repo": "ignition-release/ignition_math6_vendor",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "soccer_object_msgs",
+   "repo": "ijnek/soccer_object_msgs",
+   "branch": "rolling",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "soccer_visualization",
+   "repo": "ijnek/soccer_visualization",
+   "branch": "rolling",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "extrinsic_calibrator",
+   "repo": "Ikerlan-KER/extrinsic_calibrator",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "scenario_execution",
+   "repo": "IntelLabs/scenario_execution",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "lidar_mirror_fov_reshaper",
+   "repo": "ioskn/lidar_mirror_fov_reshaper",
+   "branch": "rolling",
+   "status": "maintained",
+   "distro": "kilted",
+   "packs": "kilted"
+  },
+  {
+   "name": "ros2tree",
+   "repo": "ishaanbhimwal/ros2tree",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "jsk_3rdparty",
+   "repo": "jsk-ros-pkg/jsk_3rdparty",
+   "branch": "master",
+   "status": "developed",
+   "distro": "kilted",
+   "packs": "kilted"
+  },
+  {
+   "name": "jsk_common",
+   "repo": "jsk-ros-pkg/jsk_common",
+   "branch": "master",
+   "status": "unknown",
+   "distro": "kilted",
+   "packs": "kilted"
+  },
+  {
+   "name": "jsk_recognition",
+   "repo": "jsk-ros-pkg/jsk_recognition",
+   "branch": "master",
+   "status": "developed",
+   "distro": "kilted",
+   "packs": "kilted"
+  },
+  {
+   "name": "jsk_visualization",
+   "repo": "jsk-ros-pkg/jsk_visualization",
+   "branch": "master",
+   "status": "developed",
+   "distro": "kilted",
+   "packs": "kilted"
+  },
+  {
+   "name": "kinematics_interface_pinocchio",
+   "repo": "justagist/kinematics_interface_pinocchio",
+   "branch": "ros-humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "canary",
+   "repo": "knmcguire/canary",
+   "branch": "main",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "kobuki_ros",
+   "repo": "kobuki-base/kobuki_ros",
+   "branch": "release/1.2.x",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "ndt_omp",
+   "repo": "koide3/ndt_omp",
+   "branch": "master",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "hokuyo_node2",
+   "repo": "marcosvcr/hokuyo_node2",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "marvelmind_ros2_release",
+   "repo": "MarvelmindRobotics/marvelmind_ros2_upstream",
+   "branch": "main",
+   "status": "unknown",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "metrics_msgs",
+   "repo": "MetroRobots/metrics_msgs",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "metro_gazebo_plugins",
+   "repo": "MetroRobots/metro_gazebo_plugins",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "metro_nav",
+   "repo": "MetroRobots/metro_nav",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "social_nav_ros",
+   "repo": "MetroRobots/social_nav_ros",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "the_navigation_gauntlet",
+   "repo": "MetroRobots/the_navigation_gauntlet",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "fluent_bit_vendor",
+   "repo": "minipada/fluent_bit_vendor",
+   "branch": "humble",
+   "status": "unknown",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "ros2_gst_video_bridge",
+   "repo": "mkassimi98/ros2_gst_video_bridge",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "wrapyfi_ros2_interfaces",
+   "repo": "modular-ml/wrapyfi_ros2_interfaces",
+   "branch": "master",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "mola_mapper_2d",
+   "repo": "MOLAorg/mola_mapper_2d",
+   "branch": "develop",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "mola_vision",
+   "repo": "MOLAorg/mola_vision",
+   "branch": "develop",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "moveit_task_constructor",
+   "repo": "moveit/moveit_task_constructor",
+   "branch": "humble",
+   "status": "unknown",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "imu_calib",
+   "repo": "Nathan85001/imu_calib",
+   "branch": "ros2",
+   "status": "unknown",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "neo_simulation2",
+   "repo": "neobotix/neo_simulation2",
+   "branch": "rolling",
+   "status": "maintained",
+   "distro": "iron",
+   "packs": "jazzy"
+  },
+  {
+   "name": "pcam_driver",
+   "repo": "neoma-pcam/pcam_driver",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "nerian_stereo_ros2",
+   "repo": "nerian-vision/nerian_stereo_ros2",
+   "branch": "default",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "ros-netft",
+   "repo": "netft/ros-netft",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "gazebo_video_monitors",
+   "repo": "nlamprian/gazebo_video_monitors",
+   "branch": "ros2",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "ompl",
+   "repo": "ompl/ompl",
+   "branch": "main",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "opennav_docking",
+   "repo": "open-navigation/opennav_docking",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "rmf_cmake_uncrustify",
+   "repo": "open-rmf/rmf_cmake_uncrustify",
+   "branch": "rolling",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "stubborn_buddies",
+   "repo": "open-rmf/stubborn_buddies",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "mod",
+   "repo": "OrebroUniversity/mod",
+   "branch": "master",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "stcamera_ros2",
+   "repo": "ose-support-ros/stcamera_ros2",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "dynamic_message_introspection",
+   "repo": "osrf/dynamic_message_introspection",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "hey5_description",
+   "repo": "pal-robotics/hey5_description",
+   "branch": "humble-devel",
+   "status": "end-of-life",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "kangaroo_moveit_config",
+   "repo": "pal-robotics/kangaroo_moveit_config",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "kangaroo_robot",
+   "repo": "pal-robotics/kangaroo_robot",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "kangaroo_simulation",
+   "repo": "pal-robotics/kangaroo_simulation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "omni_base_navigation",
+   "repo": "pal-robotics/omni_base_navigation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "omni_base_robot",
+   "repo": "pal-robotics/omni_base_robot",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "omni_base_simulation",
+   "repo": "pal-robotics/omni_base_simulation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pal_gazebo_plugins",
+   "repo": "pal-robotics/pal_gazebo_plugins",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pal_gazebo_worlds",
+   "repo": "pal-robotics/pal_gazebo_worlds",
+   "branch": "humble-devel",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pal_gripper",
+   "repo": "pal-robotics/pal_gripper",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pal_hey5",
+   "repo": "pal-robotics/pal_hey5",
+   "branch": "humble-devel",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pal_maps",
+   "repo": "pal-robotics/pal_maps",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pal_navigation_cfg_public",
+   "repo": "pal-robotics/pal_navigation_cfg_public",
+   "branch": "humble-devel",
+   "status": "end-of-life",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pal_pro_gripper",
+   "repo": "pal-robotics/pal_pro_gripper",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pal_robotiq_gripper",
+   "repo": "pal-robotics/pal_robotiq_gripper",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pal_sea_arm",
+   "repo": "pal-robotics/pal_sea_arm",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pal_sea_arm_moveit_config",
+   "repo": "pal-robotics/pal_sea_arm_moveit_config",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pal_sea_arm_simulation",
+   "repo": "pal-robotics/pal_sea_arm_simulation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pal_urdf_utils",
+   "repo": "pal-robotics/pal_urdf_utils",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pmb2_navigation",
+   "repo": "pal-robotics/pmb2_navigation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pmb2_robot",
+   "repo": "pal-robotics/pmb2_robot",
+   "branch": "humble-devel",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "pmb2_simulation",
+   "repo": "pal-robotics/pmb2_simulation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "talos_moveit_config",
+   "repo": "pal-robotics/talos_moveit_config",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "talos_robot",
+   "repo": "pal-robotics/talos_robot",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "talos_simulation",
+   "repo": "pal-robotics/talos_simulation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_dual_moveit_config",
+   "repo": "pal-robotics/tiago_dual_moveit_config",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_dual_navigation",
+   "repo": "pal-robotics/tiago_dual_navigation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_dual_robot",
+   "repo": "pal-robotics/tiago_dual_robot",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_dual_simulation",
+   "repo": "pal-robotics/tiago_dual_simulation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_moveit_config",
+   "repo": "pal-robotics/tiago_moveit_config",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_navigation",
+   "repo": "pal-robotics/tiago_navigation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_pro_head_robot",
+   "repo": "pal-robotics/tiago_pro_head_robot",
+   "branch": "humble-devel",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_pro_head_simulation",
+   "repo": "pal-robotics/tiago_pro_head_simulation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_pro_moveit_config",
+   "repo": "pal-robotics/tiago_pro_moveit_config",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_pro_navigation",
+   "repo": "pal-robotics/tiago_pro_navigation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_pro_robot",
+   "repo": "pal-robotics/tiago_pro_robot",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_pro_simulation",
+   "repo": "pal-robotics/tiago_pro_simulation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_robot",
+   "repo": "pal-robotics/tiago_robot",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "tiago_simulation",
+   "repo": "pal-robotics/tiago_simulation",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "generate_parameter_library",
+   "repo": "PickNikRobotics/generate_parameter_library",
+   "branch": "main",
+   "status": "developed",
+   "distro": "iron",
+   "packs": "jazzy"
+  },
+  {
+   "name": "ros2_eventdispatch",
+   "repo": "pontlabsai/ros2_eventdispatch",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "rbq_ros2",
+   "repo": "RainbowRobotics/rbq_ros2",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "openarm",
+   "repo": "reazon-research/openarm_ros2",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "wall_follower_ros2",
+   "repo": "rfzeg/wall_follower_ros2",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "robotiq-ros",
+   "repo": "robotiq/robotiq-ros",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "robotmem",
+   "repo": "robotmem/robotmem",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "robotont_driver",
+   "repo": "robotont/robotont_driver",
+   "branch": "humble-devel",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "libcaer",
+   "repo": "ros-event-camera/libcaer",
+   "branch": "ros_event_camera",
+   "status": "developed",
+   "distro": "iron",
+   "packs": "jazzy"
+  },
+  {
+   "name": "naoqi_driver",
+   "repo": "ros-naoqi/naoqi_driver2",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "warehouse_ros_mongo",
+   "repo": "ros-planning/warehouse_ros_mongo",
+   "branch": "ros2",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "gazebo_ros2_control",
+   "repo": "ros-simulation/gazebo_ros2_control",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "gazebo_ros_pkgs",
+   "repo": "ros-simulation/gazebo_ros_pkgs",
+   "branch": "ros2",
+   "status": "end-of-life",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "kdl_parser_py",
+   "repo": "ros/kdl_parser_py",
+   "branch": "rolling",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "urdf_sim_tutorial",
+   "repo": "ros/urdf_sim_tutorial",
+   "branch": "ros2",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "mavlink",
+   "repo": "ros2-gbp/mavlink-gbp-release",
+   "branch": "release/humble/mavlink",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "resource_retriever_service",
+   "repo": "ros2/resource_retriever_service",
+   "branch": "rolling",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "rosidl_buffer_backends",
+   "repo": "ros2/rosidl_buffer_backends",
+   "branch": "main",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "rosidl_buffer_backends_tutorials",
+   "repo": "ros2/rosidl_buffer_backends_tutorials",
+   "branch": "main",
+   "status": "developed",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "hri_face_body_matcher",
+   "repo": "ros4hri/hri_face_body_matcher",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "hri_face_detect",
+   "repo": "ros4hri/hri_face_detect",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "hri_privacy_msgs",
+   "repo": "ros4hri/hri_privacy_msgs",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "schunk_svh_library",
+   "repo": "SCHUNK-GmbH-Co-KG/schunk_svh_library",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "schunk_svh_ros_driver",
+   "repo": "SCHUNK-GmbH-Co-KG/schunk_svh_ros_driver",
+   "branch": "ros2-humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "fastswarmsim",
+   "repo": "shupx/FastSwarmSim",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "fast_gicp",
+   "repo": "SMRT-AIST/fast_gicp",
+   "branch": "master",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "lidar_situational_graphs",
+   "repo": "snt-arg/lidar_situational_graphs",
+   "branch": "feature/ros2",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "situational_graphs_datasets",
+   "repo": "snt-arg/situational_graphs_datasets",
+   "branch": "develop",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "situational_graphs_msgs",
+   "repo": "snt-arg/situational_graphs_msgs",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "situational_graphs_reasoning",
+   "repo": "snt-arg/situational_graphs_reasoning",
+   "branch": "develop",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "situational_graphs_reasoning_msgs",
+   "repo": "snt-arg/situational_graphs_reasoning_msgs",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "situational_graphs_wrapper",
+   "repo": "snt-arg/situational_graphs_wrapper",
+   "branch": "develop",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "unitree_ros",
+   "repo": "snt-arg/unitree_ros",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "kddockwidgets_qt6_vendor",
+   "repo": "StefanFabian/kddockwidgets_qt6_vendor",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "rolling",
+   "packs": "kilted"
+  },
+  {
+   "name": "nonpersistent_voxel_layer",
+   "repo": "SteveMacenski/nonpersistent_voxel_layer",
+   "branch": "kilted",
+   "status": "maintained",
+   "distro": "kilted",
+   "packs": "kilted"
+  },
+  {
+   "name": "ros2_ouster_drivers",
+   "repo": "SteveMacenski/ros2_ouster_drivers",
+   "branch": "foxy-devel",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "sync_parameter_server",
+   "repo": "Tacha-S/sync_parameter_server",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "aandd_ekew_driver_py",
+   "repo": "TechMagicKK/aandd_ekew_driver_py",
+   "branch": "humble",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "weight_scale_interfaces",
+   "repo": "TechMagicKK/weight_scale_interfaces",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "callback_isolated_executor",
+   "repo": "tier4/callback_isolated_executor",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "caret_analyze",
+   "repo": "tier4/caret_analyze",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "caret_analyze_cpp_impl",
+   "repo": "tier4/caret_analyze_cpp_impl",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "caret_trace",
+   "repo": "tier4/caret_trace",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "digestible",
+   "repo": "tier4/digestible",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "osqp_vendor",
+   "repo": "tier4/osqp_vendor",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "iron",
+   "packs": "jazzy"
+  },
+  {
+   "name": "ros2caret",
+   "repo": "tier4/ros2caret",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "zmqpp_vendor",
+   "repo": "tier4/zmqpp_vendor",
+   "branch": "main",
+   "status": "developed",
+   "distro": "iron",
+   "packs": "jazzy"
+  },
+  {
+   "name": "turtlebot4_tutorials",
+   "repo": "turtlebot/turtlebot4_tutorials",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "ament_nodl",
+   "repo": "ubuntu-robotics/ament_nodl",
+   "branch": "master",
+   "status": "developed",
+   "distro": "iron",
+   "packs": "jazzy"
+  },
+  {
+   "name": "nodl",
+   "repo": "ubuntu-robotics/nodl",
+   "branch": "master",
+   "status": "developed",
+   "distro": "iron",
+   "packs": "jazzy"
+  },
+  {
+   "name": "psdk_ros2",
+   "repo": "umdlife/psdk_ros2",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "netft_utils",
+   "repo": "UTNuclearRoboticsPublic/netft_utils",
+   "branch": "iron",
+   "status": "maintained",
+   "distro": "iron",
+   "packs": "jazzy"
+  },
+  {
+   "name": "mini_tof",
+   "repo": "uwgraphics/mini_tof",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "kilted",
+   "packs": "kilted"
+  },
+  {
+   "name": "mini_tof_interfaces",
+   "repo": "uwgraphics/mini_tof_interfaces",
+   "branch": "main",
+   "status": "maintained",
+   "distro": "kilted",
+   "packs": "kilted"
+  },
+  {
+   "name": "whill",
+   "repo": "whill-labs/ros2_whill",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "whill_msgs",
+   "repo": "whill-labs/ros2_whill_interfaces",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "yashar_turtle_chase",
+   "repo": "yaswhar/yashar_turtle_chase",
+   "branch": "main",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "multiple_topic_monitor",
+   "repo": "yukkysaito/multiple_topic_monitor",
+   "branch": "humble",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  },
+  {
+   "name": "homing_local_planner",
+   "repo": "zengxiaolei/homing_local_planner",
+   "branch": "humble-devel",
+   "status": "developed",
+   "distro": "humble",
+   "packs": "humble"
+  }
+ ]
+}

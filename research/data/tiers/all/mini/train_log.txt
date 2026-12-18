@@ -1,0 +1,8 @@
+fold 0: 12823 train / 2021 calibration / 2840 test cases; 1203 steps of 32
+  fold 0 epoch 0 step 50/1203: loss 0.1959, 57.73 s/step, 2887 s
+  fold 0 epoch 0 step 100/1203: loss 0.1814, 48.03 s/step, 4803 s
+  fold 0 epoch 0 step 150/1203: loss 0.1656, 44.22 s/step, 6633 s
+  fold 0 epoch 0 step 200/1203: loss 0.1525, 44.34 s/step, 8867 s
+  fold 0 epoch 0 step 250/1203: loss 0.1461, 45.93 s/step, 11483 s
+  fold 0 epoch 0 step 300/1203: loss 0.1477, 46.25 s/step, 13876 s
+  fold 0 epoch 0 step 350/1203: loss 0.1448, 50.30 s/step, 17606 s

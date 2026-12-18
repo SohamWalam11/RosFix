@@ -1,0 +1,41 @@
+Held-out packages, name-disjoint (fold 0) — correct / abstained / wrong (for "absent" cases abstaining is correct, any pick is wrong):
+
+| case | n | lexical | learned |
+|---|---:|---|---|
+| ALL | 2840 | 1118 / 1708 / 14 | 1838 / 991 / 11 |
+| ALL (answer absent) | 679 | 0 / 666 / 13 | 0 / 670 / 9 |
+| ALL (answer offered) | 2161 | 1118 / 1042 / 1 | 1838 / 321 / 2 |
+| abbrev+typo | 47 | 5 / 41 / 1 | 18 / 27 / 2 |
+| abbreviation | 53 | 14 / 39 / 0 | 31 / 22 / 0 |
+| absent: siblings only | 175 | 0 / 164 / 11 | 0 / 167 / 8 |
+| absent: unrelated name | 172 | 0 / 171 / 1 | 0 / 171 / 1 |
+| camelCase | 27 | 26 / 1 / 0 | 26 / 1 / 0 |
+| data:abbrev+typo | 285 | 22 / 263 / 0 | 165 / 120 / 0 |
+| data:abbreviation | 260 | 100 / 160 / 0 | 193 / 67 / 0 |
+| data:absent: siblings only | 230 | 0 / 229 / 1 | 0 / 230 / 0 |
+| data:camelCase | 243 | 238 / 5 / 0 | 236 / 7 / 0 |
+| data:double_typo | 244 | 34 / 210 / 0 | 198 / 46 / 0 |
+| data:dropped_word | 140 | 103 / 37 / 0 | 75 / 65 / 0 |
+| data:plural | 248 | 178 / 70 / 0 | 246 / 2 / 0 |
+| data:swapped_words | 243 | 192 / 51 / 0 | 241 / 2 / 0 |
+| data:typo | 250 | 105 / 145 / 0 | 239 / 11 / 0 |
+| double_typo | 54 | 4 / 50 / 0 | 28 / 26 / 0 |
+| dropped_word | 30 | 13 / 17 / 0 | 11 / 19 / 0 |
+| plural | 59 | 42 / 17 / 0 | 59 / 0 / 0 |
+| swapped_words | 32 | 29 / 3 / 0 | 31 / 1 / 0 |
+| typo | 48 | 13 / 35 / 0 | 41 / 7 / 0 |
+
+For comparison, package-disjoint only (names shared with training kept): n 9171, lexical 3208 / 5844 / 119, learned 4985 / 4153 / 33
+
+5-fold cross-validation (name-disjoint held-out cases):
+
+| fold | n | lexical correct | learned correct | lexical wrong | learned wrong |
+|---|---:|---:|---:|---:|---:|
+| 0 | 2840 | 39.4% | 64.7% | 0.49% | 0.39% |
+| 1 | 1394 | 31.0% | 61.9% | 1.08% | 2.65% |
+| 2 | 1167 | 46.3% | 74.7% | 0.60% | 0.69% |
+| 3 | 2520 | 57.6% | 87.4% | 0.16% | 0.48% |
+| 4 | 1626 | 38.7% | 70.6% | 0.86% | 0.37% |
+| mean ± sd | | 42.6 ± 10.0% | 71.9 ± 10.0% | 0.6 ± 0.4% | 0.9 ± 1.0% |
+
+model: 289 weights + 32 normalisation constants (1.3 KB as f32)

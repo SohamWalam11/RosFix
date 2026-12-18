@@ -1,0 +1,2071 @@
+1365 to analyse (600 done)
+[1/1365] 09priyamgupta/px4_vision_landing_staticTag: 14 findings 
+[2/1365] 09priyamgupta/apriltag_precision_landing_px4: 9 findings 
+[3/1365] 09priyamgupta/px4_vision_landing_moving_target: 22 findings 
+[4/1365] 12sqawdwq/FlyHead: 0 findings 
+[5/1365] 2024828/car_nav2_mecanum: 18 findings 
+[6/1365] 2024828/car_nav2: 16 findings 
+[7/1365] 2b-t/velodyne-ros2-docker: 0 findings 
+[8/1365] 2lian/gogo_keyboard: 0 findings 
+[9/1365] 2b-t/myactuator_rmd_ros: 16 findings 
+[10/1365] 2lian/asyncio-for-robotics: 0 findings 
+[11/1365] 2lian/pyzeros2: 0 findings 
+[12/1365] 5G-ERA/signalQualityNetworkApplicationRos2: 42 findings 
+[13/1365] 2lian/Motion-Stack: 63 findings 
+[14/1365] a-bo/awesome-embodied-ai-cn: 0 findings 
+[15/1365] 5G-ERA/middleware: 7 findings 
+[16/1365] a-mhamdi/infodev: 0 findings 
+[17/1365] aakashks/intelligent-object-search: 0 findings 
+[18/1365] aalghooneh/Autonomous_Mobile_Robotics_Student: 0 findings 
+[19/1365] a-mhamdi/rover_ctrl: 42 findings 
+[20/1365] aarsht7/ros-ros2-ws-management: 0 findings 
+[21/1365] aarsht7/teleop_cpp_ros2: 0 findings 
+[22/1365] abaeyens/ros2-integration-testing-examples: 1 findings 
+[23/1365] aau-cns/mars_ros2: 28 findings 
+[24/1365] abaeyens/vehicle_dynamics_sim: 57 findings 
+[25/1365] abdelrahman-gouda/Outdoor-Autonomous-Delivery-Robot: 0 findings 
+[26/1365] ABC-iRobotics/guide: 7 findings 
+[27/1365] abdosalem490/SLAM-mapping-Robots: 0 findings clone failed (or drive below 5 GB free)
+[28/1365] abdulkadrtr/fixed-wing-uav-ros2-simulation: 11 findings 
+[29/1365] abdulkadrtr/AutonomousParallelParking-UsingKNN: 4 findings 
+[30/1365] AbdullahArpaci/ros2-ardupilot-gazebo-harmonic-drone-simulation-tutorial: 0 findings 
+[31/1365] abdulkadrtr/self-driving-car-ros2: 9 findings 
+[32/1365] AbdullahGM1/l2d_detection: 17 findings 
+[33/1365] AbdullahGM1/ros2_agent_sim_docker: 0 findings 
+[34/1365] AbdullahGM1/ros2_lidar_camera_fusion_with_detection: 5 findings 
+[35/1365] AbhinavB7/RoboHarvest: 49 findings 
+[36/1365] abhishekpadalkar/kuka_lwr_fri_library: 11 findings 
+[37/1365] abr-video-ros/abr-video-ros: 5 findings 
+[38/1365] abolfazlmohammadpour/ROS2_Basic_Tutorial: 1 findings 
+[39/1365] AcutronicRobotics/H-ROS-cli: 0 findings 
+[40/1365] acadadev/rosrider: 96 findings 
+[41/1365] AcutronicRobotics/robotiq_modular_gripper: 94 findings 
+[42/1365] AcutronicRobotics/MARA_ROS1: 117 findings 
+[43/1365] Adilnasceng/diffdrive_arduino: 0 findings 
+[44/1365] AD-SDL/ot2_workcell: 14 findings 
+[45/1365] Aditya2545/ros2_ekf_fusion: 1 findings 
+[46/1365] AdithyaDamarla/ROS2_Motion_Planning: 24 findings 
+[47/1365] adityakamath/bno055_hardware_interface: 1 findings 
+[48/1365] adityakamath/microduck_description: 72 findings 
+[49/1365] adityakamath/optical_flow_ros: 1 findings 
+[50/1365] adityakamath/lekiwi_ros2: 44 findings 
+[51/1365] adityakamath/pantilt_ros2: 12 findings 
+[52/1365] adityakamath/tof_imager_micro_ros: 0 findings 
+[53/1365] adityakamath/sts_hardware_interface: 4 findings 
+[54/1365] adityakamath/ros2-skill: 0 findings 
+[55/1365] adityakamath/tof_imager_ros: 2 findings 
+[56/1365] Adlink-ROS/adlink_ros2_training: 2 findings 
+[57/1365] Adlink-ROS/adlink_neuronbot: 9 findings 
+[58/1365] Adlink-ROS/docker-ros2-ospl-ce: 0 findings 
+[59/1365] AdnanSattar/opencv-lane-detection: 0 findings 
+[60/1365] AdnanSattar/Spatial-RAG-Worldmodel: 3 findings 
+[61/1365] adrian-soch/pcl_tutorial: 1 findings 
+[62/1365] ADVRHumanoids/nicla_vision_drivers: 0 findings 
+[63/1365] aerostack2/demo_ROSConES24: 0 findings 
+[64/1365] adoni91/autotarget-drone-swarm: 4 findings 
+[65/1365] Aditya-Ranjan1234/GNSSDenied-VIO-Navigation: 19 findings 
+[66/1365] AGH-CEAI/robotiq_hande_driver: 2 findings 
+[67/1365] agutig/ABR_image_transport_tfg: 4 findings 
+[68/1365] AGH-CEAI/aegis_ros: 26 findings 
+[69/1365] AI4ROS/audio_common: 5 findings 
+[70/1365] AI4ROS/piper_ros: 2 findings 
+[71/1365] AI4ROS/llama_ros: 4 findings 
+[72/1365] AI4ROS/whisper_ros: 2 findings 
+[73/1365] Ahmedhazemm29/ur5e-human-robot-collaboration: 21 findings 
+[74/1365] aica-technology/docker-images: 0 findings 
+[75/1365] AI4ROS/yolo_ros: 1 findings 
+[76/1365] Airbotics/backend: 0 findings 
+[77/1365] AI-NAtive-I/agent-ros-bridge: 10 findings 
+[78/1365] AIRclub-UdeSA/jar_site: 0 findings 
+[79/1365] AIRclub-UdeSA/jar_workshops: 21 findings 
+[80/1365] AIRclub-UdeSA/yahboom_rosmaster_slam: 2 findings 
+[81/1365] AIRclub-UdeSA/yahboom_rosmaster_teleop: 0 findings 
+[82/1365] AIRLab-POLIMI/ros2_manager: 0 findings 
+[83/1365] AIRclub-UdeSA/physical_rosmaster: 20 findings 
+[84/1365] AIRLab-POLIMI/ros2-igus-rebel: 39 findings 
+[85/1365] AISL-Sejong-Organization/Apple-Vision-Pro-Utils: 0 findings 
+[86/1365] akash-roboticist/rpi-ros2: 0 findings 
+[87/1365] akifbayram/ros2_voronoi: 14 findings 
+[88/1365] AkhilRai28/Moon-Rover: 2 findings 
+[89/1365] alec-bell/agent: 5 findings 
+[90/1365] alejotoro-o/lidar_object_detection_ros2: 7 findings 
+[91/1365] aliyildiz1/binocular_laser_profile_scanner: 23 findings 
+[92/1365] alexarbogast/taskspace_control: 4 findings 
+[93/1365] alvgaona/ekf-mono-slam: 2 findings 
+[94/1365] alpharover/alpha_rover: 37 findings 
+[95/1365] Ambar-Gupta22/corvus: 0 findings 
+[96/1365] AmberInside/Amber_AI_ROS2: 0 findings 
+[97/1365] Amethist890/AutoPilotPM: 0 findings 
+[98/1365] AmeyaB2005/4DOF_Robotic_Arm_In_Gazebo_With_Moveit2: 18 findings 
+[99/1365] Amin-Ahmed-G/robotshield: 3 findings 
+[100/1365] AmishaSomaiya/ROS2-Humble-Setup-On-Ubuntu2204: 0 findings 
+[101/1365] AIofSauron/sulimo: 1 findings 
+[102/1365] amitb-quantum/roboapi: 0 findings 
+[103/1365] aminebensaid66/ros2_inspector: 8 findings 
+[104/1365] andreasHovaldt/robotiq_3f_gripper_ros2_stack: 2 findings 
+[105/1365] andreasHovaldt/yolov8_ros2: 2 findings 
+[106/1365] an-robotics/turtlebot3-lime-isaac-sim: 36 findings 
+[107/1365] andrealaffly/ACSL-flightstack: 2 findings 
+[108/1365] AndrejOrsula/panda_gz_moveit2: 41 findings 
+[109/1365] AndyBlightLeeds/px4-ros2-drone-simulation: 3 findings 
+[110/1365] anhbantre/multi_robot_ros2: 1 findings 
+[111/1365] AndreyTulyakov/ros2_crsf_receiver: 0 findings 
+[112/1365] ANI717/Headless-Jetson-Nano-Setup: 0 findings 
+[113/1365] ANI717/ros2_camera_publish: 0 findings 
+[114/1365] ANI717/ANI717-Robotics: 20 findings 
+[115/1365] AniArka/Autonomous-Explorer-and-Mapper-ros2-nav2: 1 findings 
+[116/1365] Anhao1314/go2w-locomotion: 0 findings 
+[117/1365] ansh1113/terrain-aware-locomotion: 27 findings 
+[118/1365] ansh1113/vio-footstep-planner: 0 findings 
+[119/1365] antbono/hni: 17 findings 
+[120/1365] antbono/OAN: 0 findings 
+[121/1365] AntonioConsiglio/rover_ros2: 0 findings 
+[122/1365] AntonSHBK/delta_robot_ros2: 2 findings 
+[123/1365] AntoBrandi/Self-Driving-and-ROS-2-Learn-by-Doing-Odometry-Control: 135 findings 
+[124/1365] AntonSHBK/dron_px4_ros2_docker: 3 findings 
+[125/1365] AntonSHBK/px4_multi_drone_sim: 6 findings 
+[126/1365] anujjain-dev/go2_description: 553 findings 
+[127/1365] antpial/FokaRos2RPi4: 43 findings 
+[128/1365] AntoBrandi/Robotics-and-ROS-Learn-by-Doing-Manipulators: 136 findings 
+[129/1365] anurye/ros2-drl-nav: 5 findings 
+[130/1365] apresland/jetson-ros-vision: 3 findings 
+[131/1365] antpial/thesis_USV_gazebo: 15 findings 
+[132/1365] Ar-Ray-code/bbox_ex_msgs: 2 findings 
+[133/1365] Ar-Ray-code/motpy_ros: 9 findings 
+[134/1365] aquintan4/DialoStack: 101 findings 
+[135/1365] anushkasinghania/graspgen-sim2real-ur10: 90 findings 
+[136/1365] Ar-Ray-code/picamera_ros2: 2 findings 
+[137/1365] Ar-Ray-code/RenderTexture2ROS2Image: 0 findings 
+[138/1365] Ar-Ray-code/ROS2PyQt5-example: 0 findings 
+[139/1365] Ar-Ray-code/rpi-bullseye-ros2-xcompile: 0 findings 
+[140/1365] arashsm79/eddiebot-ros: 0 findings clone failed (or drive below 5 GB free)
+[141/1365] Ar-Ray-code/YouTube-publisher-ROS2: 6 findings 
+[142/1365] arashsm79/robotics-lab: 0 findings 
+[143/1365] ararobo/gn10-can: 0 findings 
+[144/1365] arashsm79/ros-ign-gazebo-camera: 4 findings 
+[145/1365] Arjunros/mdd10a_ros2_arduino_bridge: 0 findings 
+[146/1365] Arjunros/microduck_ros2: 45 findings 
+[147/1365] armando-genis/f1_tenth_ros2: 12 findings 
+[148/1365] armando-genis/Ackermann-Autonomous-Car-Simulation: 22 findings 
+[149/1365] armando-genis/ros_nextjs_pkg: 2 findings 
+[150/1365] armando-genis/stanley_controller_cpp: 0 findings 
+[151/1365] arpitg1304/robotics-agent-skills: 4 findings 
+[152/1365] arpitg1304/ros-time-machine: 4 findings 
+[153/1365] armando-genis/lanelet2_viewer: 24 findings 
+[154/1365] arthurgomes4/UR5e_Unity: 13 findings 
+[155/1365] Artl13/robotrace-dev: 0 findings 
+[156/1365] Aryan01b/SW2GZ: 16 findings 
+[157/1365] AryanRai/HowYouSeeMe: 9 findings 
+[158/1365] armando-genis/Autonomous_Navigation_System: 99 findings 
+[159/1365] asherikov/ccws: 4 findings 
+[160/1365] ASIG-X/ros2bag_MulRan: 2 findings 
+[161/1365] ASIG-X/ros2bag_invert: 0 findings 
+[162/1365] ASIG-X/SFUISE: 10 findings 
+[163/1365] astuff/pacmod_game_control: 4 findings 
+[164/1365] astomodynamics/cddp_mpc: 2 findings 
+[165/1365] astuff/ssc_joystick: 4 findings 
+[166/1365] AstreoX/uBotROS: 9 findings 
+[167/1365] ATh0ft/langchain_agent_robot_controller_ros2: 3 findings 
+[168/1365] atharvahude/nav2-vlm: 0 findings 
+[169/1365] atticusrussell/ros2_rpi_pwm_hardware_interface: 0 findings 
+[170/1365] AungKaung1928/Facial-Emotion-Detector: 0 findings 
+[171/1365] AungKaung1928/TF-Transform-Explorer: 7 findings 
+[172/1365] atinfinity/glim_localization: 3 findings 
+[173/1365] atinfinity/fastdds_transport_viz: 1 findings 
+[174/1365] autmav/px4_ros2_sim: 2 findings 
+[175/1365] AutoAPMS/auto-apms-px4: 4 findings 
+[176/1365] AutoAPMS/auto_apms_studio: 3 findings 
+[177/1365] autocore-ai/MapToolbox: 0 findings 
+[178/1365] AutoRoboCulture/arduino-jetson-nano-stepper-motor-interface: 0 findings 
+[179/1365] autowarefoundation/autoware-github-actions: 0 findings 
+[180/1365] autowarefoundation/autoware-harness: 0 findings 
+[181/1365] autowarefoundation/autoware-projects: 0 findings 
+[182/1365] autowarefoundation/cuda_blackboard: 3 findings 
+[183/1365] autoboat-vt/autoboat_vt: 58 findings 
+[184/1365] AuTURBO/bt_template: 4 findings 
+[185/1365] autowarefoundation/openadkit: 4 findings 
+[186/1365] av-mae-uf/av1tenth: 8 findings 
+[187/1365] autowarefoundation/modelzoo: 0 findings 
+[188/1365] AuTURBO/StrideSim: 0 findings 
+[189/1365] aws-samples/greengrass-v2-docker-ros-demo: 1 findings 
+[190/1365] atticusrussell/ballbot: 128 findings 
+[191/1365] aws-samples/sample-remote-aws-development-station: 0 findings 
+[192/1365] Aximiotis/Visual-Servoing: 9 findings 
+[193/1365] AXE-jp/ros2rapper: 0 findings 
+[194/1365] axelbr/cps_racecar: 36 findings 
+[195/1365] AydinLT00/IsaacSim_ROS2_HelloWorld: 0 findings 
+[196/1365] aws-deepracer-community/deepracer-custom-car: 26 findings 
+[197/1365] azerbenali/wsl: 0 findings 
+[198/1365] basicmicro/basicmicro_python: 0 findings 
+[199/1365] Babak-SSH/chessaton: 69 findings 
+[200/1365] batuhanozer/ugv-unity-sim: 0 findings 
+[201/1365] baunuri/rosdeck: 0 findings 
+[202/1365] basicmicro/basicmicro_ros2: 10 findings 
+[203/1365] BaileyChessum/teleop_modular: 11 findings 
+[204/1365] behaviortrees/behaviortrees: 0 findings 
+[205/1365] bekirbostanci/ros2_robotframework: 0 findings 
+[206/1365] ben-z/rosbags: 0 findings 
+[207/1365] berkealgul/ros2-octomap-depth-mapping: 9 findings 
+[208/1365] bharadwaj-chukkala/MARIO-COM: 6 findings 
+[209/1365] bharadwajsirigadi/kitti2rosbag2: 3 findings 
+[210/1365] bharath5673/yolov5_ABS: 0 findings 
+[211/1365] bi0ha2ard/telescope-ros.nvim: 0 findings 
+[212/1365] BirhanuShimelis/i2rt_ros2_jazzy: 31 findings 
+[213/1365] bitmeal/cap-grant-ld: 0 findings 
+[214/1365] bhavikmk/carOS: 65 findings 
+[215/1365] bitmeal/soem_driver_ros2: 2 findings 
+[216/1365] blackcoffeerobotics/bcr_teleop: 3 findings 
+[217/1365] bjornrho/Navigation-brov2: 11 findings 
+[218/1365] bob-ros2/voskros: 0 findings 
+[219/1365] blar-tw/HOLO-DWA: 0 findings 
+[220/1365] boschresearch/mrp_bench: 8 findings 
+[221/1365] botamochi6277/Feetech-microros: 0 findings 
+[222/1365] botamochi6277/ros2_pigpio: 0 findings 
+[223/1365] bplus-group/pandaset2bag: 0 findings 
+[224/1365] brean/docker-ros2-lidar-scanner: 0 findings 
+[225/1365] brean/ros2-turtlebot3-gazebo-docker: 0 findings 
+[226/1365] BrandonAllan/Weeding_robot: 56 findings 
+[227/1365] BreCaspian/Galaxy-Camera-ROS2: 1 findings 
+[228/1365] BreCaspian/LiDAR-Camera_Calibration_Validator: 6 findings 
+[229/1365] BreCaspian/LiDAR-Camera_Calibration_Validator-ROS2: 3 findings 
+[230/1365] BreCaspian/M-Detector-ROS2: 13 findings 
+[231/1365] brenton-leighton/ros_docker: 0 findings 
+[232/1365] brunodmt/ets_ros2: 2 findings 
+[233/1365] Bum-blee-bee/stellar-ros-bridge: 0 findings 
+[234/1365] BYAUGUSTUS/Project-ASTRA: 0 findings 
+[235/1365] BurhanMuhyiddin/GANTRY_ROBOT_CONTROL_ROS2: 21 findings 
+[236/1365] BrunoScaglione/TCC-Autonomous-Ship: 20 findings 
+[237/1365] BYU-FROST-Lab/Terra: 8 findings 
+[238/1365] Cardinal-Space-Mining/Cardinal-Perception: 2 findings 
+[239/1365] CanEduDev/rover: 6 findings 
+[240/1365] CasCard/VL6180X-ESP32: 0 findings 
+[241/1365] carlossvg/ros2-realtime-examples: 15 findings 
+[242/1365] BBBig-z/ARM-ROS2-Moveit2-Gazebo-Hardware-Control: 88 findings 
+[243/1365] chapulina/roscon_gz_ros2: 4 findings 
+[244/1365] chapulina/rosconjp_2019: 3 findings 
+[245/1365] ChiratheRobotics/chaining_demo: 10 findings 
+[246/1365] Choaib-ELMADI/getting-started-with-ros: 1 findings 
+[247/1365] christianrauch/multiwii_ros2: 2 findings 
+[248/1365] ChangeClock/RobomasterSimulator: 0 findings 
+[249/1365] chiway-luo/omnihand_mujoco_moveit2: 145 findings 
+[250/1365] christophebedard/ros-world-2021-demo: 0 findings 
+[251/1365] christophebedard/ros2_tracing-analysis-example: 0 findings 
+[252/1365] christophebedard/ros2_tracing-overhead-evaluation: 0 findings 
+[253/1365] christophebedard/ros_2cli: 0 findings 
+[254/1365] CihatAltiparmak/car_sim: 7 findings 
+[255/1365] CihatAltiparmak/hybrid_astar_path_planner: 6 findings 
+[256/1365] CJdev99/roboteq_ros2_driver: 3 findings 
+[257/1365] clausqr/ros2-vscode-dev-containers: 0 findings 
+[258/1365] cmrobotics/cmr_tests_utils: 3 findings 
+[259/1365] Cionix90/cio_lio: 2 findings 
+[260/1365] colcon/colcon-hardware-acceleration: 0 findings 
+[261/1365] CK20000/Gazebo-simulation-of-a-flapping-wing-robot: 1 findings 
+[262/1365] coach114514/TCR-RM2026-Radar-OpenSource: 0 findings 
+[263/1365] conan-io/ros-conan: 0 findings 
+[264/1365] CollaborativeRoboticsLab/capabilities2: 2 findings 
+[265/1365] CommonplaceRobotics/iRC_ROS: 43 findings 
+[266/1365] Corebrum/corebrum-os: 0 findings 
+[267/1365] coscene-io/cobridge: 0 findings 
+[268/1365] cougars-auv/cougars-dev: 7 findings 
+[269/1365] cr0Kz/ros2_arctos: 0 findings 
+[270/1365] CristianMori/Mori.Ros2Sharp: 0 findings 
+[271/1365] cs-yb633/g1-isaac-fastlio-nav2: 3 findings 
+[272/1365] csi-dgist/XML-Generator: 0 findings 
+[273/1365] csi-dgist/QoS-Guard: 3 findings 
+[274/1365] CPFL/Autoware_Toolbox: 15 findings 
+[275/1365] CtfChan/vector_ros2: 14 findings 
+[276/1365] ctruillet/youbot_description: 0 findings clone failed (or drive below 5 GB free)
+[277/1365] CUB-URC/2026-Rover-Code: 9 findings 
+[278/1365] cubesys-GmbH/ros_v2x_apps: 3 findings 
+[279/1365] CuboRex-Development/cugo_ros_control: 31 findings 
+[280/1365] cyberbotics/webots-docker: 0 findings 
+[281/1365] CygLiDAR-ROS/cyglidar_d1: 5 findings 
+[282/1365] Dacossti/LLM-Task-Planner: 36 findings 
+[283/1365] cyhasuka/Autoware-Manuals-Chinese: 0 findings 
+[284/1365] CWRUbotix/rov-25: 67 findings 
+[285/1365] cyberbeast0829/JointROS: 1 findings 
+[286/1365] DaeyunJang/Mediapipe-Hand-ROS: 4 findings 
+[287/1365] DaeyunJang/Robot-Hand-Tracking-ROS2: 5 findings 
+[288/1365] DaeyunJang/LSTM-force-estimation: 6 findings 
+[289/1365] DaniGarciaLopez/ros2_explorer: 30 findings 
+[290/1365] dancher00/go2-nav2-wifi: 41 findings 
+[291/1365] DarK404/UR_Isaac-sim: 36 findings 
+[292/1365] data-capsule/fogros2-sgc-iros: 4 findings 
+[293/1365] darshmenon/ur-arm-rl: 60 findings 
+[294/1365] darshmenon/rl-bipedal-walking: 244 findings 
+[295/1365] david-dorf/multidim_rrt_cpp: 7 findings 
+[296/1365] david-dorf/multidim_rrt_planner: 8 findings 
+[297/1365] davidcutting/pcpl: 2 findings 
+[298/1365] DaviddNie/ScrewDrivingBot1: 52 findings 
+[299/1365] DaviddNie/UR10e_vision_based_fruit_harvesting: 26 findings 
+[300/1365] DavidG-Develop/nav2_dynamic_footprint: 0 findings 
+[301/1365] dawan0111/Auto-Marker-Docking: 5 findings 
+[302/1365] dawan0111/Simple-2D-LiDAR-Camera-Projection: 4 findings 
+[303/1365] dawan0111/ROS2-Reinforcement-Learning-Drive: 21 findings 
+[304/1365] darshmenon/multi-robot-fleet-ros2: 317 findings 
+[305/1365] DBinK/rose: 0 findings 
+[306/1365] ddanielvaz/piadda: 0 findings 
+[307/1365] debbynirwan/mapping_controller: 9 findings 
+[308/1365] debbynirwan/mcl: 10 findings 
+[309/1365] deitry/vscode-colcon-helper: 0 findings 
+[310/1365] DENPAFROG/ROS2_ZLAC8015D_TeleopOdom: 2 findings 
+[311/1365] dfki-ric/nav2_ground_consistency_costmap_plugin: 1 findings 
+[312/1365] DGIST-ARTIV/ROS-Manual: 7 findings 
+[313/1365] deyuf/urdf-studio: 0 findings thread 'main' (3000) has overflowed its stack
+[314/1365] dfki-ric/ugv_nav4d_ros2: 6 findings 
+[315/1365] DimaRU/CDRCodable: 0 findings 
+[316/1365] DimaRU/FastRTPSSwift: 0 findings 
+[317/1365] dimianx/aruco_fractal_tracker: 7 findings 
+[318/1365] DimitrisKatos/dd_robot: 7 findings 
+[319/1365] DimitrisKatos/my_robot: 10 findings 
+[320/1365] DimitrisKatos/robot_loc_nav: 36 findings 
+[321/1365] DimitrisKatos/rrbot: 18 findings 
+[322/1365] dillonfaulk/H1V3-RobotPolicies: 2 findings 
+[323/1365] DISCOWER/bsk-ros2-bridge: 3 findings 
+[324/1365] DISCOWER/bsk-ros2-mpc: 1 findings 
+[325/1365] DIT-ROBOTICS/ESP-Daemon: 0 findings 
+[326/1365] dmartinelli1997/media_pipe_ros2: 2 findings 
+[327/1365] dmdobrea/ROS2_offboard_control: 4 findings 
+[328/1365] DominikN/fastdds-discovery-server-demo: 0 findings 
+[329/1365] Dong-Chengteng/ros2-robot-navigation-exploration: 17 findings 
+[330/1365] dotX-Automation/dua-template: 0 findings 
+[331/1365] DrejcPesjak/minigrid-crewai: 27 findings 
+[332/1365] dTmC0945/L-MCI-BSc-Mobile-Robotics: 0 findings 
+[333/1365] dryuemco/industrial_robot_security: 6 findings 
+[334/1365] dukeb1212/uav-netsim: 2 findings 
+[335/1365] dm20-consortium/dm20: 10 findings 
+[336/1365] dimianx/autonav: 35 findings 
+[337/1365] EasyWalk-PRIN/OpenNav: 7 findings 
+[338/1365] eborghi10/gazebo_ros_docker: 0 findings 
+[339/1365] ebrahimabdelghfar/Control-surveys: 7 findings 
+[340/1365] edic-nus/CDE2310-AY25: 0 findings 
+[341/1365] Eduardo-Sal/A-ASMR: 0 findings clone failed (or drive below 5 GB free)
+[342/1365] edouardrolland/vscode_ros2_px4_workspace: 0 findings 
+[343/1365] edwardtay/awesome-robotics: 0 findings 
+[344/1365] dyson-ai/grip: 19 findings 
+[345/1365] ekberndt/TensorRT-ROS-YOLOv8: 6 findings 
+[346/1365] Ekumen-OS/andino_integration_tests: 3 findings 
+[347/1365] Ekumen-OS/andino_o3de: 2 findings 
+[348/1365] Ekumen-OS/andino_webots: 6 findings 
+[349/1365] Ekumen-OS/dicom_to_ros: 4 findings 
+[350/1365] Ekumen-OS/Noah-bot-simulation-ros2: 7 findings 
+[351/1365] ekumenlabs/rmf_inorbit_dashboard: 3 findings 
+[352/1365] eLearningHub/AutowareAI-CARLA: 0 findings 
+[353/1365] ElettraRoboticsLab/ros_gpt_assistant_nav2: 8 findings 
+[354/1365] Ekumen-OS/zero_copy_rosidl: 0 findings 
+[355/1365] Ellakiya15/ros2-dynamic-obstacle-avoidance-bot: 50 findings 
+[356/1365] Ellisata/iot-gateway: 0 findings 
+[357/1365] enginBozkurt/Autonomous-driving-frameworks: 0 findings 
+[358/1365] elymsyr/auv_ws: 13 findings 
+[359/1365] eOvic/rl-drone-control-ros2-jazzy: 2 findings 
+[360/1365] enesbirlik/so101-hybrid-manipulation: 43 findings 
+[361/1365] eProsima/fastdds-visualizer-plugin: 0 findings clone failed (or drive below 5 GB free)
+[362/1365] erenkarakis/Aros2duino: 0 findings clone failed (or drive below 5 GB free)
+[363/1365] Erio-Harrison/write-you-an-autopilot-sys: 0 findings clone failed (or drive below 5 GB free)
+[364/1365] ErfanRzt/Introduction-to-ROS2: 11 findings 
+[365/1365] erykpawelek/libcamera_ros2_setup: 0 findings 
+[366/1365] eryeden/sbus_ros2: 1 findings 
+[367/1365] Es777777/astra-pro-ros2: 0 findings clone failed (or drive below 5 GB free)
+[368/1365] eshan-sud/3d-sparse-mapping: 8 findings 
+[369/1365] eProsima/Fast-DDS-spy: 22 findings 
+[370/1365] esol-community/rmw_zenoh_pico: 4 findings 
+[371/1365] ESOGU-ASRLAB/ESOGU-IFARLAB-Cloud-Application: 0 findings 
+[372/1365] esteve/ros2_java_docker: 0 findings 
+[373/1365] Eversec-ai/AIGov-Insight-Agent: 0 findings 
+[374/1365] evannsmc/nmpc_acados_px4: 5 findings 
+[375/1365] evannsmc/newton_raphson_px4: 5 findings 
+[376/1365] evronix/mpc-dob-manipulator: 19 findings 
+[377/1365] evronix/pyqt-ros2-controller-gui: 5 findings 
+[378/1365] fan-ziqi/zenoh_ros2dds_example: 0 findings 
+[379/1365] Evangelos-Karavas/ROS2-Lower-Limb-Exoskeleton-Control: 30 findings 
+[380/1365] fateshelled/depth-estimation-ros: 4 findings 
+[381/1365] fateshelled/EdgeYOLO-ROS: 14 findings 
+[382/1365] fateshelled/rknpu2_ros: 3 findings 
+[383/1365] fateshelled/YOLOv9MIT-ROS: 4 findings 
+[384/1365] fbotathome/fbot_vision: 15 findings 
+[385/1365] fengzeAltos/ROS2-Bag-Filter: 0 findings 
+[386/1365] Fangtnw/Formation-Control-of-the-Mobile-Robot-with-Different-Drivetrains: 60 findings 
+[387/1365] fishros/turtle_battle: 5 findings 
+[388/1365] fedecomi04/opensource-spinal-quadruped: 22 findings 
+[389/1365] fiveages-sim/open-deploy-ws: 0 findings 
+[390/1365] fiveages-sim/arms_moveit: 6 findings 
+[391/1365] Fixit-Davide/PX4-ROS2-Drone-Composable: 2 findings 
+[392/1365] fiveages-sim/lerobot_ros2: 0 findings 
+[393/1365] Fixit-Davide/ros-systemctl: 1 findings 
+[394/1365] flintbayhq/flintbay: 0 findings 
+[395/1365] flynneva/react-ros-three: 0 findings 
+[396/1365] FlexBE/flexbe_webui: 2 findings 
+[397/1365] foxglove/cdr: 0 findings 
+[398/1365] Fonyuy45/drone-greenhouse-vision: 0 findings 
+[399/1365] fluidos-project/UseCase-robotic-logistics: 0 findings 
+[400/1365] francocipollone/multi_turtlebot_sim: 12 findings 
+[401/1365] frankarobotics/franka_ros2_teleop: 7 findings 
+[402/1365] freshrobotics/swerve-sim-container: 13 findings 
+[403/1365] fujimo-t/ros2_sgm_gpu: 1 findings 
+[404/1365] furkansariyildiz/roboteq_motor_controller_driver: 1 findings 
+[405/1365] freicar-2022-1/freicar_project_sign_detect: 7 findings 
+[406/1365] FurqanHabibi/cozmo_driver_ros2: 20 findings 
+[407/1365] fzi-forschungszentrum-informatik/kuka_rsi_driver: 5 findings 
+[408/1365] fzi-forschungszentrum-informatik/manipulation_pipeline: 2 findings 
+[409/1365] fzi-forschungszentrum-informatik/tool_changer: 2 findings 
+[410/1365] ga58lar/map-based-localization-evaluation: 7 findings 
+[411/1365] ga58lar/MapBlend: 0 findings 
+[412/1365] gadirajus13/Autonomous-Turtlebot: 7 findings 
+[413/1365] Gaurang-1402/ChatDrones: 15 findings 
+[414/1365] Gaurang-1402/ChatMobile: 39 findings 
+[415/1365] GAUTHAMPSANKAR/PX4-ROS2-hailo-payload-drop: 3 findings 
+[416/1365] gbartyzel/ros2_net_ft_driver: 2 findings 
+[417/1365] gbionics/resolve-robotics-uri-py: 0 findings 
+[418/1365] gbr1/edgeimpulse_ros: 3 findings 
+[419/1365] gbr1/ros2_amr_interface: 1 findings 
+[420/1365] gcairone/exploration_go2: 21 findings 
+[421/1365] Gaurang-1402/ChatPuppy: 161 findings 
+[422/1365] Geekgineer/ros2_yolos_trt: 8 findings 
+[423/1365] geekincode/DM_IMU_ros2: 3 findings 
+[424/1365] Geibinger/micro-ROS-samples: 0 findings 
+[425/1365] George-Seven/Termux-Udocker: 0 findings 
+[426/1365] geo-179/dual_arm_ball_setter: 7 findings 
+[427/1365] Geson-anko/ros2_uv_template: 1 findings 
+[428/1365] gezp/sdformat_tools: 1 findings 
+[429/1365] Gelminaio/drift-mpc-ackermann: 105 findings 
+[430/1365] ggupta9777/simple_line_follower: 2 findings 
+[431/1365] giulioturrisi/Flywheel-Pendulum-Robot: 5 findings 
+[432/1365] GitSRealpe/roscon25_es_stonefish_workshop: 40 findings 
+[433/1365] fshamsfakhr/fr3-isaac-lab: 1 findings 
+[434/1365] gezp/simple_sensor_calibration_toolbox: 11 findings 
+[435/1365] gjcliff/ORB_SLAM3_ROS2: 5 findings 
+[436/1365] GogiPuttar/ros2_metafly: 14 findings 
+[437/1365] goldarte/mavlink-joystick: 0 findings 
+[438/1365] grassjelly/daisy-archive: 0 findings 
+[439/1365] greenroom-robotics/ros-d2: 3 findings 
+[440/1365] GradeBuilderSL/partenit: 0 findings 
+[441/1365] gstavrinos/ros-ez: 0 findings 
+[442/1365] goatwzz/ROS-Car-STM32-RDKX5: 1229 findings 
+[443/1365] Guillaumebeuzeboc/awesome-ROS-snap: 0 findings 
+[444/1365] guilyx/rostree: 0 findings 
+[445/1365] GurpartapSS/ros2_udemy: 28 findings 
+[446/1365] godzilla-max/rose_sketch: 1 findings 
+[447/1365] gyiptgyipt/gyro_micro_ros: 3 findings 
+[448/1365] greenroom-robotics/ros-typescript-generator: 0 findings 
+[449/1365] hacker1024/nix-ros-workspace: 0 findings 
+[450/1365] gyiptgyipt/loc_diff: 58 findings 
+[451/1365] Hakaino/RustBuster: 19 findings 
+[452/1365] guyue-maple1314/lingshu-ros2_quadruped_inspection: 5 findings 
+[453/1365] HaofeiMa/urdf_ros2_rviz2: 45 findings 
+[454/1365] Harish-Balaji-B/Ros2_humble_Autonomous_Parking_System_using_Turtlebot3_Waffle: 18 findings 
+[455/1365] halstar/RCAP: 48 findings 
+[456/1365] Hamza-Robotics/dtmpc: 48 findings 
+[457/1365] harshareddy1611/livox-mid360-slam-evaluation: 0 findings 
+[458/1365] harivikinesh/ros2_sbr: 14 findings 
+[459/1365] HARSHAVARDHAN-SEKAR/ros2-drone-sar-autonomy: 8 findings 
+[460/1365] harryzy/lododo-arm: 108 findings 
+[461/1365] harshonyou/autonomous-item-retrieval: 51 findings 
+[462/1365] hayatPMT/Autonomous-UAV-Navigation-System: 5 findings 
+[463/1365] hcdiekmann/pathfinder: 26 findings 
+[464/1365] HarunTeper/AuNa: 43 findings 
+[465/1365] Hebbian-Robotics/mcap-tools: 0 findings 
+[466/1365] HckSir/ros2-smart-vehicle: 1281 findings 
+[467/1365] HenrikTrom/MultiCamStudio: 5 findings 
+[468/1365] HermiTech-L3C/Morty: 0 findings 
+[469/1365] henryzhuhr/mobile_robot-ros2: 25 findings 
+[470/1365] hijimasa/isaac_ros2_utils: 1 findings 
+[471/1365] hijimasa/bilateral_arc_clearance_controller: 2 findings 
+[472/1365] hijimasa/laser_scan_integrator: 3 findings 
+[473/1365] HerrTejas/ur3e_pick_place_ws: 32 findings 
+[474/1365] hijimasa/omni_wheel_controller: 0 findings 
+[475/1365] hijimasa/ros2_theta_cam: 1 findings 
+[476/1365] hijimasa/oriented_field_localization: 7 findings 
+[477/1365] hijimasa/ros2-tools-to-use-unity-like-gazebo: 11 findings 
+[478/1365] Hiromichi123/AIC_car_2025: 0 findings clone failed (or drive below 5 GB free)
+[479/1365] hippo5329/micro_ros_arduino_examples_platformio: 0 findings 
+[480/1365] hiwad-aziz/ros2_mpu9250_driver: 3 findings 
+[481/1365] hiwad-aziz/ros2_occupancy_grid: 0 findings 
+[482/1365] Hiromichi123/Quadcopter: 18 findings 
+[483/1365] hiwad-aziz/ros2_odometry_estimation: 0 findings 
+[484/1365] Harishma356/ORBSLAM3-grid-mapper: 0 findings 
+[485/1365] Hokuyo-aut/hokuyo_navigation2: 0 findings 
+[486/1365] Hongtai-Yuan/Autodock_Frontside_ROS2: 5 findings 
+[487/1365] Hongtai-Yuan/Behavior_ROS2: 2 findings 
+[488/1365] Hongtai-Yuan/FollowLine_Lidar_ROS2: 6 findings 
+[489/1365] Hongtai-Yuan/Informed_RRTstar_With_Bezier: 8 findings 
+[490/1365] Hongtai-Yuan/InitLocation_ROS2: 8 findings 
+[491/1365] Hongtai-Yuan/Robot_Localization: 57 findings 
+[492/1365] Hongtai-Yuan/Simple_Followline: 14 findings 
+[493/1365] hippo5329/linorobot2-cockpit: 198 findings 
+[494/1365] Hongtai-Yuan/Voronoi_Planner_ROS2: 0 findings 
+[495/1365] Hongtai-Yuan/Autodock_Lateralside_ROS2: 115 findings 
+[496/1365] hpaul360/mocap_to_px4: 8 findings 
+[497/1365] hrjp/rosenv: 0 findings 
+[498/1365] hoyadong1/mobile-ros: 0 findings 
+[499/1365] HuangCongQing/ros2_python: 5 findings 
+[500/1365] HuaTsai/polar_grid_rviz_plugins: 1 findings 
+[501/1365] htchr/waveshare_servos: 3 findings 
+[502/1365] HoseaChern/YuXiangROS-jazzy-learning: 80 findings 
+[503/1365] husarion/ros2-desktop-vnc: 0 findings 
+[504/1365] hucebot/vive_controller: 15 findings 
+[505/1365] HonuRobotics/gz-maritime: 3 findings 
+[506/1365] husarion/rosbot-autonomy: 40 findings 
+[507/1365] husarion/rosbot-telepresence: 0 findings 
+[508/1365] Huxsby/ros-envs: 0 findings 
+[509/1365] husarnet/husarnet-ros2router: 0 findings 
+[510/1365] iamrajee/ros2dashing_moveit_ws: 0 findings 
+[511/1365] hydronautics-team/stingray_core: 64 findings 
+[512/1365] HyperNova26/hypernova-robot: 0 findings 
+[513/1365] HustWolfzzb/Robonix-0.0: 32 findings 
+[514/1365] ian-chuang/dh_ag95_gripper_ros2: 17 findings 
+[515/1365] ian-chuang/kwr75_force_sensor_ros2: 9 findings 
+[516/1365] iamrajee/ros2eloquent_catkin_ws: 21 findings 
+[517/1365] ibrahimmansur4/ROS2-Projects: 17 findings 
+[518/1365] icclab/rosdocked-irlab: 0 findings 
+[519/1365] ichiro-its/akushon: 4 findings 
+[520/1365] ichiro-its/aruku: 8 findings 
+[521/1365] icaropires/objectlevel_fusion: 0 findings 
+[522/1365] ichiro-its/kumo: 1 findings 
+[523/1365] ichiro-its/ros2-build-debian-action: 0 findings 
+[524/1365] ichiro-its/musen: 0 findings 
+[525/1365] ichiro-its/ros2-ci: 0 findings 
+[526/1365] ichiro-its/ros2-ws-action: 0 findings 
+[527/1365] ICube-Robotics/acados_vendor_ros2: 0 findings 
+[528/1365] ICube-Robotics/acados_solver_ros2: 2 findings 
+[529/1365] ichiro-its/tachimawari: 9 findings 
+[530/1365] ICube-Robotics/ndisys_ros2: 4 findings 
+[531/1365] ICube-Robotics/cartesian_controllers_ros2: 3 findings 
+[532/1365] ICube-Robotics/staubli_driver_ros2: 0 findings thread 'main' (11804) has overflowed its stack
+[533/1365] idorobotics/turtlebot2_ros2: 0 findings 
+[534/1365] IFRA-Cranfield/IFRA_ObjectPose: 9 findings 
+[535/1365] iesusdavila/multi_robot: 39 findings 
+[536/1365] iamrajee/ros2eloquent_moveit_ws: 68 findings 
+[537/1365] idra-lab/ros2_effort_controller: 1 findings 
+[538/1365] IFRA-Cranfield/ros2_RobotiqGripper: 3 findings 
+[539/1365] iit-DLSLab/dls2-barebone: 0 findings 
+[540/1365] iit-DLSLab/unitree-ros2-dls: 5 findings 
+[541/1365] iftahnaf/px4_sitl_on_aws: 3 findings 
+[542/1365] ijnek/nested_services_rclcpp_demo: 0 findings 
+[543/1365] ika-rwth-aachen/event_detector: 2 findings 
+[544/1365] ika-rwth-aachen/event_detector_examples: 0 findings 
+[545/1365] ika-rwth-aachen/application_manager: 3 findings 
+[546/1365] ika-rwth-aachen/event_detector_db_recording: 3 findings 
+[547/1365] IllinoisRoboticsInSpace/IRIS: 0 findings 
+[548/1365] Incomprehensible/RRT_exploration: 23 findings 
+[549/1365] InputNamePlz/NitROS: 0 findings 
+[550/1365] inomech/innobot: 42 findings 
+[551/1365] intensedr/ros2_task_orchestrator: 8 findings 
+[552/1365] Innopolis-Robotics-Society/llm_swarm: 23 findings 
+[553/1365] iotsrg/awesome-ros-security: 0 findings 
+[554/1365] indunet/robot-bus: 6 findings 
+[555/1365] IntoTheVoid-61/DOBOT-Magician-E6-ROS2: 52 findings 
+[556/1365] ipb-car/meta-workspace: 0 findings 
+[557/1365] itskalvik/sonoptix_sonar: 2 findings 
+[558/1365] ISP-Kazuki-Nagasawa/ROS2_Qt_image_transport: 1 findings 
+[559/1365] isaac-hash/Genesys: 0 findings 
+[560/1365] itsuka-to/ros2_thetav: 3 findings 
+[561/1365] j3soon/isaac-extended: 0 findings 
+[562/1365] j3soon/docker-isaac-sim: 0 findings 
+[563/1365] JackTrainer/Sonny: 0 findings 
+[564/1365] JacopoPan/gymnasium-docker-ros2: 0 findings 
+[565/1365] izzaaaatanishq/ros2-slam-comparison: 23 findings 
+[566/1365] iwatake2222/InferenceHelper_Sample_ROS: 4 findings 
+[567/1365] jagennath-hari/DepthStream-Accelerator-ROS2-Integrated-Monocular-Depth-Inference: 2 findings 
+[568/1365] jagennath-hari/FusionSLAM-Unifying-Instant-NGP-for-Monocular-SLAM: 5 findings 
+[569/1365] Jagadeesh-pradhani/ROS2_ardupilot_Iris_docker: 2 findings 
+[570/1365] jarocheng0123/UR5E-RTDE: 0 findings 
+[571/1365] jardeldyonisio/teach_and_repeat: 10 findings 
+[572/1365] jannishaberhausen/robotiq_2f_gripper_ros2: 30 findings 
+[573/1365] jameselsey/robotics: 21 findings 
+[574/1365] jaxa/space_ros_turtlebot3_demo: 0 findings clone failed (or drive below 5 GB free)
+[575/1365] javadibrahimli/gps_publisher_ros2humble: 6 findings 
+[576/1365] javadibrahimli/tomato_agribot_ros2: 21 findings 
+[577/1365] Jen-Hung-Ho/ros2_jetbot_voice: 5 findings 
+[578/1365] jfjensen/total-robotics: 0 findings 
+[579/1365] Jen-Hung-Ho/ros2_jetbot_tools: 20 findings 
+[580/1365] jhiggason/yahboomg1tank: 0 findings 
+[581/1365] jimmypaputto/ros2-jp-gnss: 1 findings 
+[582/1365] JinTTTT/taorobot: 17 findings 
+[583/1365] jj7258/unitree_go2w_ros2: 35 findings 
+[584/1365] jkk-research/colors: 0 findings 
+[585/1365] jkk-research/lanelet2_rviz2: 0 findings 
+[586/1365] jkk-research/ros1ros2: 0 findings 
+[587/1365] Jjateen/Robotics-Lab: 0 findings 
+[588/1365] Jkdxbns/Voice-Controlled-Delivery-Drone: 0 findings 
+[589/1365] jkk-research/lexus_bringup: 19 findings 
+[590/1365] jmguerreroh/tiago_simulator: 8 findings 
+[591/1365] jmguerreroh/oak_d_camera: 8 findings 
+[592/1365] jodle001/ros2_pyads: 4 findings 
+[593/1365] johanubbink/klein-bt: 0 findings 
+[594/1365] JosefGst/zlac_ros2: 1 findings 
+[595/1365] JokerJohn/NDT_Lib: 4 findings 
+[596/1365] JPBG-USP/graspe: 11 findings 
+[597/1365] JuanCarlos-TiqueRangel/turtlebot3_cpp: 1 findings 
+[598/1365] Jshulgach/yumi_ros2: 78 findings 
+[599/1365] julyfun/moveit2_aubo: 113 findings 
+[600/1365] justagist/piper_cpp: 5 findings 
+[601/1365] juandanielsg/rosbag2_dynamic_recorder: 1 findings 
+[602/1365] kabilankb/ros2-inkling: 0 findings 
+[603/1365] kaiaai/install: 0 findings 
+[604/1365] jyakaranda/ddl_0725: 32 findings 
+[605/1365] kaiaai/kaiaai_gazebo: 2 findings 
+[606/1365] KariControl/ROS2_Gain-Scheduled_PID_AutoTuning: 11 findings 
+[607/1365] KariControl/ROS2_Intensity_lidar_odometry: 3 findings 
+[608/1365] KariControl/ROS2_PID_AutoTuning_VRFT: 8 findings 
+[609/1365] KariControl/ROS2_Practical_Path_following_control: 7 findings 
+[610/1365] kalyanksk/yolo-ggcnn: 0 findings 
+[611/1365] KariControl/gicp_gnss_odom_localizer: 13 findings 
+[612/1365] karthikeyan-manimaran/Autonomous-or-Manual-mine-mapping-robot: 9 findings 
+[613/1365] karon-kali/simport: 0 findings 
+[614/1365] kavindagehan/asv-autonomous-docking-and-path-tracking: 0 findings 
+[615/1365] kas-lab/rosa: 27 findings 
+[616/1365] kawata-yuya/gazebo-ros2-actor-plugin: 6 findings 
+[617/1365] kbhujbal/probabilistic_SLAM_quadruped_robot: 16 findings 
+[618/1365] keivalya/Robo-AI-recorded: 0 findings 
+[619/1365] KBKN-Autonomous-Robotics-Lab/orange_ros2: 35 findings 
+[620/1365] kerry-t-johnson/i2c_pwm: 0 findings 
+[621/1365] kemjensak/jetcobot_ros2: 92 findings 
+[622/1365] kguniverse/ros_pc_det: 4 findings 
+[623/1365] kimsniper/ros2_imu_demo: 5 findings 
+[624/1365] kimsniper/ros2_mpu6050: 3 findings 
+[625/1365] Kiran1510/Robot-Sensing-and-Navigation: 0 findings clone failed (or drive below 5 GB free)
+[626/1365] kimsniper/ros2_pca9685: 4 findings 
+[627/1365] karpizin/xpi-blocks: 29 findings 
+[628/1365] kishore-saravanan/ros2-android: 1 findings 
+[629/1365] kjyothiswaroop/Franka-Panda-BallCatcher: 9 findings 
+[630/1365] KIT-MRT/kitscenes: 0 findings 
+[631/1365] kjungmo/prism_loc: 2 findings 
+[632/1365] knamatame0729/ORBSLAM3-Semantic-Mapping: 0 findings 
+[633/1365] koide3/points_inspector: 0 findings 
+[634/1365] koustavbetal/ros_manager: 0 findings 
+[635/1365] kpbaks/ros2.fish: 0 findings 
+[636/1365] KrithinP/vanguard-inductions-2026: 1 findings 
+[637/1365] kshitijgoel007/colcon-select-manifest: 0 findings 
+[638/1365] ktro2828/awviz-ros: 0 findings 
+[639/1365] ksomml/xsens_mtw_driver_ros2: 2 findings 
+[640/1365] ktro2828/mmros: 28 findings 
+[641/1365] ktro2828/rosbag2peek: 0 findings 
+[642/1365] kubja/ros2-fpga: 0 findings 
+[643/1365] KumarRobotics/glider: 4 findings 
+[644/1365] klever-coex/clover2: 21 findings 
+[645/1365] kuralme/mpc_ros2: 3 findings 
+[646/1365] kuralme/manipulation_project: 14 findings 
+[647/1365] kwaadx/rch: 0 findings 
+[648/1365] KumarRobotics/CoverageControl: 0 findings 
+[649/1365] kzm784/waypoint_editor: 3 findings 
+[650/1365] L2S-lab/natnet_ros2: 7 findings 
+[651/1365] labsir-un/phantomx-workbench: 67 findings 
+[652/1365] lambdaprime/jros2client: 1 findings 
+[653/1365] Laroto/antsy: 0 findings 
+[654/1365] Labeeb1234/omni_bot: 267 findings 
+[655/1365] ldrobotSensorTeam/ldlidar_ros2: 3 findings 
+[656/1365] ldrobotSensorTeam/ldlidar_sl_ros2: 3 findings 
+[657/1365] LCAS/teaching: 22 findings 
+[658/1365] LASER-Robotics/dq_mpcc: 13 findings 
+[659/1365] leander-dsouza/ament-lint-pre-commit-hooks: 0 findings 
+[660/1365] legalaspro/robokin: 0 findings 
+[661/1365] legalaspro/fastbot_nav2_web: 51 findings 
+[662/1365] legededaduzi/PX4-AeroFusion-Sim: 8 findings 
+[663/1365] legededaduzi/mini-LIVO: 4 findings 
+[664/1365] LegendLeoChen/LeoDrone: 10 findings 
+[665/1365] LegendLeoChen/LeoRobot: 41 findings 
+[666/1365] Leehyunbin0131/claude-ros2-skills: 16 findings 
+[667/1365] leledeyuan00/ATI_ROS2: 5 findings 
+[668/1365] leledeyuan00/cartesian_motion_base: 19 findings 
+[669/1365] Lenna-Robotics-Research-Lab/LMR-Simulation-Core: 38 findings 
+[670/1365] Leonhart999/nav2lint: 6 findings 
+[671/1365] lge-ros2/cloud_bridge: 2 findings 
+[672/1365] LeoRover/leocore_firmware_ros2: 0 findings 
+[673/1365] lge-ros2/sample_resources: 0 findings 
+[674/1365] Lee-Hyeong-Jin/devjinlab_robotics_curriculum: 0 findings 
+[675/1365] lge-ros2/cloisim_ros: 5 findings 
+[676/1365] Libra-missing/Fruit-fly-light-pursuit-by-Fruit-fly-brain-modeling-: 0 findings 
+[677/1365] light-tech/ROS2-On-iOS: 0 findings 
+[678/1365] LimHaeryong/ESKF_LIO: 1 findings 
+[679/1365] lily-osp/Autonomous_Mobile_Manipulator: 15 findings 
+[680/1365] limxdynamics/humanoid-rl-deploy-ros2: 7 findings 
+[681/1365] limxdynamics/tron1-gazebo-ros2: 7 findings 
+[682/1365] limxdynamics/tron1-rl-deploy-ros2: 10 findings 
+[683/1365] limshoonkit/uosm_uav_stack: 420 findings 
+[684/1365] lgsvl/simulator: 0 findings 
+[685/1365] lis-epfl/oak_ffc_4p_driver_ros2: 1 findings 
+[686/1365] limxdynamics/tron1-robot-description: 246 findings 
+[687/1365] lisa-analyzer/lisa4ros2: 0 findings clone failed (or drive below 5 GB free)
+[688/1365] LKSeng/rviz2_rotatable_image_plugin: 0 findings 
+[689/1365] localizethedocs/ros2-docs-l10n: 0 findings 
+[690/1365] loco-3d/whole_body_state_msgs: 0 findings 
+[691/1365] livekit/ros-portal: 1 findings 
+[692/1365] lonebots/turtlesim-catch-them-all: 2 findings 
+[693/1365] longhongc/ros2-practice-example: 6 findings 
+[694/1365] LingZhen07/ros2-stm32-autonomous-robot: 1283 findings 
+[695/1365] lorenzo-bianchi/VoronoiPlanner3D: 3 findings 
+[696/1365] louislelay/isaaclab_ur_reach_sim2real: 0 findings 
+[697/1365] louislelay/lidar_detection: 5 findings 
+[698/1365] lijinghai/RabbitRobot-D435-L1lidar-RTABMap-ROS2: 369 findings 
+[699/1365] louislelay/mobile-3d-lidar-sim: 4 findings 
+[700/1365] LoyVanBeek/neato_ros2: 12 findings 
+[701/1365] lpigeon/ros-skill: 0 findings 
+[702/1365] lucasmazzetto/gazebo_autonomous_driving: 2 findings 
+[703/1365] lucasw/ros_one2z: 12 findings 
+[704/1365] luigimuratore/CtrlAltRover: 0 findings 
+[705/1365] lunar-dark/ur5e_vision_pick_place: 25 findings 
+[706/1365] lukasdiegelmann/ros2_6dof_arm_control: 26 findings 
+[707/1365] Madwesh-india/ros2-project-builder: 0 findings 
+[708/1365] m-elwin/me495_threads: 4 findings 
+[709/1365] maker-ATOM/Path-Planning-Algorithms: 6 findings 
+[710/1365] makermods-robotics/metal-data-collection: 0 findings 
+[711/1365] LX-HMKK/SmartCar_V2026: 32 findings 
+[712/1365] makermods-robotics/metal-python-ros: 118 findings 
+[713/1365] makerviet/via-ros-2: 32 findings 
+[714/1365] Manohara-Ai/Military_Drones: 11 findings 
+[715/1365] Manas-arumalla/swarm-autonomy: 5 findings 
+[716/1365] manudelu/ws_uspace_control_room: 4 findings 
+[717/1365] marcos-moura97/video_stream_ros2: 4 findings 
+[718/1365] marcoaga02/ros2_ignition_thesis: 20 findings 
+[719/1365] Manas-arumalla/autonomous-go2-inspection: 177 findings 
+[720/1365] markfrosty/Tree-Sensorization-for-Robotic-Fruit-Harvesting: 0 findings 
+[721/1365] marioce27/perception-slam-pipeline: 0 findings 
+[722/1365] Luos-io/luos_engine: 0 findings 
+[723/1365] MarkNaeem/VSLAM-playground: 11 findings 
+[724/1365] markomiz/open_odd: 0 findings 
+[725/1365] marunigno-ship-it/QERRA-v2-classical: 0 findings clone failed (or drive below 5 GB free)
+[726/1365] martincerven/ros2_depth_cameras: 0 findings 
+[727/1365] Marnonel6/YOLOv7_ROS2: 6 findings 
+[728/1365] mataruzz/ROS2_servo_motion: 5 findings 
+[729/1365] mateusmenezes95/axebot: 9 findings 
+[730/1365] mathias31415/diy_robotics: 0 findings 
+[731/1365] mathworks-robotics/matlab-and-simulink-ros-tutorials: 0 findings 
+[732/1365] mathaimp/livox_gz_sim: 6 findings 
+[733/1365] mattiadutto/scout_navigation: 33 findings 
+[734/1365] matrix97317/UniRobot: 0 findings 
+[735/1365] mattvh/starship_ros2: 7 findings 
+[736/1365] Maverick220141/Quadruped-ROS2-Navigation: 37 findings 
+[737/1365] mattiapettene/PX4-mini-drone: 21 findings 
+[738/1365] mathworks-robotics/Support-and-Docker-Files-for-ROS-Toolbox: 29 findings 
+[739/1365] maya-undefined/banana_drone: 6 findings 
+[740/1365] maxipalay/ekf-slam: 59 findings 
+[741/1365] mcarfagno/ROS2-bundle-with-nix: 0 findings 
+[742/1365] masoudir/teensy41_uros_example_publisher_with_static_library: 0 findings 
+[743/1365] MechaMind-Labs/3dof-arm-digital-twin: 37 findings 
+[744/1365] MechaMind-Labs/arduino-joystick-to-ros2: 0 findings 
+[745/1365] McGillFormulaElectric/MFE-Driverless-V1: 34 findings 
+[746/1365] MechaMind-Labs/edge-avoiding-robot-workshop-guide: 0 findings 
+[747/1365] MechaMind-Labs/AMR-Mastery: 58 findings 
+[748/1365] MechaMind-Labs/microros-gesture-robot: 11 findings 
+[749/1365] MechaMind-Labs/px4-drone-teleoperation: 6 findings 
+[750/1365] meganetaaan/avatar_ros: 2 findings 
+[751/1365] mergeos-bounties/Lappa: 51 findings 
+[752/1365] mergeos-bounties/ros2-mcp: 0 findings 
+[753/1365] mergeos-bounties/rviz-mcp: 0 findings 
+[754/1365] Mehmetmrtgl/OpenVINS-Wheel-MCC: 1 findings 
+[755/1365] merkuriddg/amos-autonomous_mission_orchestration_system: 0 findings 
+[756/1365] MERLIN2-ARCH/sailor: 15 findings 
+[757/1365] mertgulerx/mrtsp_exploration_ros2: 1 findings 
+[758/1365] mgmike1011/lqr_lateral_controller: 5 findings 
+[759/1365] mgmike1011/miapr_ur5e: 6 findings 
+[760/1365] mgonzs13/esp32_ros: 0 findings 
+[761/1365] mayankysharma/ROS2-ReactJS-App: 0 findings 
+[762/1365] mgmike1011/tswr_awsim: 3 findings 
+[763/1365] mgonzs13/mmdetection_ros: 10 findings 
+[764/1365] memre12/multi_sensor_fusion_localization: 3021 findings 
+[765/1365] mgonzs13/poirot: 6 findings 
+[766/1365] mgonzs13/ros2_asus_xtion: 10 findings 
+[767/1365] mgonzs13/ros2_rb1: 59 findings 
+[768/1365] mgonzs13/rosuntu: 0 findings 
+[769/1365] mgonzs13/yolonas_ros: 3 findings 
+[770/1365] mgonzs13/tts_ros: 3 findings 
+[771/1365] Michi-Tsubaki/ROS2.jl: 0 findings 
+[772/1365] mgonzs13/omni_plan: 7 findings 
+[773/1365] mgonzs13/robcraft: 30 findings 
+[774/1365] michaelstolberger27/usv-navigation: 0 findings 
+[775/1365] MickyasTA/DRL_robot_navigation_ros2: 40 findings 
+[776/1365] migsdigs/Hiwonder_xArm_ESP32: 0 findings clone failed (or drive below 5 GB free)
+[777/1365] micro-ROS/micro_ros_zephyr_module: 0 findings 
+[778/1365] micro-ROS/micro_ros_espidf_component: 0 findings 
+[779/1365] migit/AI-Autonomous-Room-Rover-Robot-A2R3: 5 findings 
+[780/1365] miketsukerman/vsomeip-ros-bridge: 1 findings 
+[781/1365] miguelgonrod/ros_arduino_uno_Q: 1 findings 
+[782/1365] mikeferguson/ubr_reloaded: 64 findings 
+[783/1365] mingminQ/erp42_ros: 11 findings 
+[784/1365] Misterblue/ROS2OnPiTools: 0 findings 
+[785/1365] MitsubishiElectric/melfa_ros2_iq_simple: 3 findings 
+[786/1365] MIUAV/vibe-coding-ros2: 0 findings 
+[787/1365] mjforan/rm_motors_ros: 4 findings 
+[788/1365] mmcza/Robot-localization-with-GTSAM: 4 findings 
+[789/1365] mmcza/TurtleBot-RRT-Star: 8 findings 
+[790/1365] mlisi1/anymal_c_gazebo_sim: 56 findings 
+[791/1365] mohamedeyaad/Step-Scope: 0 findings clone failed (or drive below 5 GB free)
+[792/1365] mohshibinroshankt/drl_drone_px4: 0 findings clone failed (or drive below 5 GB free)
+[793/1365] MoMagDii/uuv_mapping: 0 findings clone failed (or drive below 5 GB free)
+[794/1365] Momentedge/momentedge-clipper: 0 findings clone failed (or drive below 5 GB free)
+[795/1365] monemati/RTABMap-ROS2-PX4: 0 findings clone failed (or drive below 5 GB free)
+[796/1365] MORAI-Autonomous/MORAI-ROS2_morai_msgs: 0 findings clone failed (or drive below 5 GB free)
+[797/1365] Mostafasaad1/ros2-mur5e-mobile-manipulator-stack: 0 findings clone failed (or drive below 5 GB free)
+[798/1365] Mostafasaad1/ros2_mir_nav2_pick_place: 0 findings clone failed (or drive below 5 GB free)
+[799/1365] MrBearing/get-ros2: 0 findings clone failed (or drive below 5 GB free)
+[800/1365] MrBearing/kiboku: 0 findings clone failed (or drive below 5 GB free)
+[801/1365] MrDavidAlv/Axioma_teleop_gui: 0 findings clone failed (or drive below 5 GB free)
+[802/1365] MrDavidAlv/TATTOTRONIX: 0 findings clone failed (or drive below 5 GB free)
+[803/1365] mROS-base/mros-z: 0 findings clone failed (or drive below 5 GB free)
+[804/1365] mROS-base/mros2-asp3-f767zi: 0 findings clone failed (or drive below 5 GB free)
+[805/1365] mROS-base/mros2-posix: 0 findings clone failed (or drive below 5 GB free)
+[806/1365] mrsp/cublox: 0 findings clone failed (or drive below 5 GB free)
+[807/1365] MSKazemi/robo-resilience-lab: 0 findings clone failed (or drive below 5 GB free)
+[808/1365] mucahitayhan/map_visualizer: 0 findings clone failed (or drive below 5 GB free)
+[809/1365] munawarkazmi/ros2-dynamic-path-planning: 0 findings clone failed (or drive below 5 GB free)
+[810/1365] munawarkazmi/ros2-llm-safety-verifier: 0 findings clone failed (or drive below 5 GB free)
+[811/1365] murcie443/ShunkoBot_ROS2: 0 findings clone failed (or drive below 5 GB free)
+[812/1365] mustafayaqoobi78/vins-rtabmap-agricultural-drone: 0 findings clone failed (or drive below 5 GB free)
+[813/1365] muttistefano/lampo_description: 0 findings clone failed (or drive below 5 GB free)
+[814/1365] muttistefano/ros2_sonarcloud: 0 findings clone failed (or drive below 5 GB free)
+[815/1365] Nabil-Miri/mediapipe_dual_arm_control: 0 findings clone failed (or drive below 5 GB free)
+[816/1365] nanj-robotics/dual_motor_sync: 0 findings clone failed (or drive below 5 GB free)
+[817/1365] nanj-robotics/geni_craner: 0 findings clone failed (or drive below 5 GB free)
+[818/1365] nanj-robotics/geni_rover: 0 findings clone failed (or drive below 5 GB free)
+[819/1365] naren200/speech-llm-speech: 0 findings clone failed (or drive below 5 GB free)
+[820/1365] nasa-jpl/fcat: 0 findings clone failed (or drive below 5 GB free)
+[821/1365] NASA-JSC-Robotics/clr_ws: 0 findings clone failed (or drive below 5 GB free)
+[822/1365] NASA-JSC-Robotics/phoebe_bridgeback_ws: 0 findings clone failed (or drive below 5 GB free)
+[823/1365] Natsu-Akatsuki/ros_cookbook: 0 findings clone failed (or drive below 5 GB free)
+[824/1365] NDHANA94/ros2_wheeltec_n100_imu: 0 findings clone failed (or drive below 5 GB free)
+[825/1365] NDHANA94/ros_nvidia_container: 0 findings clone failed (or drive below 5 GB free)
+[826/1365] neobotix/neo_mpo_500-2: 0 findings clone failed (or drive below 5 GB free)
+[827/1365] neobotix/neo_mpo_700-2: 0 findings clone failed (or drive below 5 GB free)
+[828/1365] NeonVector/rosbag_converter_jazzy2humble: 0 findings clone failed (or drive below 5 GB free)
+[829/1365] Neoxra/Thesis-Project-UR5e-arm-with-ChatGPT-taskplanner: 0 findings clone failed (or drive below 5 GB free)
+[830/1365] NestorDP/littlebot: 0 findings clone failed (or drive below 5 GB free)
+[831/1365] Neuro-Mechatronics-Interfaces/MicroROS-PICO: 0 findings clone failed (or drive below 5 GB free)
+[832/1365] newton-adhikari/adaptive-ekf-meta-rl: 0 findings clone failed (or drive below 5 GB free)
+[833/1365] newton-adhikari/rl_goal_nav_tb3: 0 findings clone failed (or drive below 5 GB free)
+[834/1365] newtonjeri/fusion2urdf-master: 0 findings clone failed (or drive below 5 GB free)
+[835/1365] NgoNguyenVu/Autonomous-Mobile-Robot: 0 findings clone failed (or drive below 5 GB free)
+[836/1365] ngres/leros2: 0 findings clone failed (or drive below 5 GB free)
+[837/1365] ngres/ros2mcp: 0 findings clone failed (or drive below 5 GB free)
+[838/1365] nguyenhau442001/Mobile_Robot: 0 findings clone failed (or drive below 5 GB free)
+[839/1365] nikhilnair8490/ros2-orin-adas-docker: 0 findings clone failed (or drive below 5 GB free)
+[840/1365] niladut/ros2-docker-workspace: 0 findings clone failed (or drive below 5 GB free)
+[841/1365] nilutpolkashyap/ros2_path_planning_robot: 0 findings clone failed (or drive below 5 GB free)
+[842/1365] nilutpolkashyap/vlms_with_ros2_workshop: 0 findings clone failed (or drive below 5 GB free)
+[843/1365] Nisarg236/nice_differential_drive_trajectory_planner: 0 findings clone failed (or drive below 5 GB free)
+[844/1365] NishanthSundaran/embodied_agent: 0 findings clone failed (or drive below 5 GB free)
+[845/1365] NishanthSundaran/Human-Robot-Interaction-with-Force-Feedback-in-Collaborative-Tasks: 0 findings clone failed (or drive below 5 GB free)
+[846/1365] NishanthSundaran/nishanth_cartesian_admittance_controller: 0 findings clone failed (or drive below 5 GB free)
+[847/1365] NishanthSundaran/SLAM_nav_bot: 0 findings clone failed (or drive below 5 GB free)
+[848/1365] NishanthSundaran/UR3E-Camera-calibration-handeye-Intel-realsense: 0 findings clone failed (or drive below 5 GB free)
+[849/1365] NJU-SOARLAB/oh-my-beni: 0 findings clone failed (or drive below 5 GB free)
+[850/1365] nnstreamer/nnstreamer-ros: 0 findings clone failed (or drive below 5 GB free)
+[851/1365] norlab-ulaval/norlab_xsens_driver: 0 findings clone failed (or drive below 5 GB free)
+[852/1365] noshluk2/ROS2-Drone-Basic-Course-for-Beginners: 0 findings clone failed (or drive below 5 GB free)
+[853/1365] noshluk2/ROS2-Ultimate-guide-for-Custom-Robotic-Arms-and-Panda-7-DOF: 0 findings clone failed (or drive below 5 GB free)
+[854/1365] nrl-ai/edgevox: 0 findings clone failed (or drive below 5 GB free)
+[855/1365] NU-IDEAS-Lab/grex: 0 findings clone failed (or drive below 5 GB free)
+[856/1365] NVIDIA-AI-IOT/isaac_ros_common: 0 findings clone failed (or drive below 5 GB free)
+[857/1365] NVIDIA-ISAAC-ROS/isaac-ros-cli: 0 findings clone failed (or drive below 5 GB free)
+[858/1365] NVIDIA-ISAAC-ROS/isaac_ros_argus_camera: 0 findings clone failed (or drive below 5 GB free)
+[859/1365] NVIDIA-ISAAC-ROS/isaac_ros_examples: 0 findings clone failed (or drive below 5 GB free)
+[860/1365] NVIDIA-ISAAC-ROS/isaac_ros_mapping_and_localization: 0 findings clone failed (or drive below 5 GB free)
+[861/1365] NVIDIA-ISAAC-ROS/isaac_ros_nitros: 0 findings clone failed (or drive below 5 GB free)
+[862/1365] NVIDIA-ISAAC-ROS/isaac_ros_nitros_bridge: 0 findings clone failed (or drive below 5 GB free)
+[863/1365] NVIDIA-ISAAC-ROS/isaac_ros_nova: 0 findings clone failed (or drive below 5 GB free)
+[864/1365] NVIDIA-ISAAC-ROS/isaac_ros_nvblox: 0 findings clone failed (or drive below 5 GB free)
+[865/1365] NVIDIA-ISAAC-ROS/ros2_framework_perf: 0 findings clone failed (or drive below 5 GB free)
+[866/1365] nvidia-isaac/isaac-os: 0 findings clone failed (or drive below 5 GB free)
+[867/1365] nvidia-isaac/isaac_mission_control: 0 findings clone failed (or drive below 5 GB free)
+[868/1365] Nyanziba/AutoFrontierSearch_ros2-humble: 0 findings clone failed (or drive below 5 GB free)
+[869/1365] oanadumitruc/HiveFlight: 0 findings clone failed (or drive below 5 GB free)
+[870/1365] octaboomai/Rovant: 0 findings clone failed (or drive below 5 GB free)
+[871/1365] odobot/slambot: 0 findings clone failed (or drive below 5 GB free)
+[872/1365] officinerobotiche/ros: 0 findings clone failed (or drive below 5 GB free)
+[873/1365] oKermorgant/coral: 0 findings clone failed (or drive below 5 GB free)
+[874/1365] OliverHeilmann/ROS-Robot-Exploration: 0 findings clone failed (or drive below 5 GB free)
+[875/1365] olivia0401/battery-disassembly-llm-planning: 0 findings clone failed (or drive below 5 GB free)
+[876/1365] OmerMersin/fastlio_nvblox_mapper: 0 findings clone failed (or drive below 5 GB free)
+[877/1365] OmMandhane/Phone2Act: 0 findings clone failed (or drive below 5 GB free)
+[878/1365] ookkshirsagar/rh56dfx_description: 0 findings clone failed (or drive below 5 GB free)
+[879/1365] openAMRobot/openamr-platform-fw: 0 findings clone failed (or drive below 5 GB free)
+[880/1365] openAMRobot/openamr-upperbody-sw: 0 findings clone failed (or drive below 5 GB free)
+[881/1365] openAMRobot/openamrobot-release: 0 findings clone failed (or drive below 5 GB free)
+[882/1365] openAMRobot/openamrobot-ui: 0 findings clone failed (or drive below 5 GB free)
+[883/1365] OpenGHz/MCAP-DataLoader: 0 findings clone failed (or drive below 5 GB free)
+[884/1365] openkinematics/openbrain-ros: 0 findings clone failed (or drive below 5 GB free)
+[885/1365] openroboticmetaverse/mvp-webapp: 0 findings clone failed (or drive below 5 GB free)
+[886/1365] openvmp/microcontroller: 0 findings clone failed (or drive below 5 GB free)
+[887/1365] openvmp/modbus: 0 findings clone failed (or drive below 5 GB free)
+[888/1365] openvmp/modbus_rtu: 0 findings clone failed (or drive below 5 GB free)
+[889/1365] openvmp/stepper_driver_em2rs: 0 findings clone failed (or drive below 5 GB free)
+[890/1365] OpenXRIF/dendrite: 0 findings clone failed (or drive below 5 GB free)
+[891/1365] OppaAI/AGi: 0 findings clone failed (or drive below 5 GB free)
+[892/1365] orascheg/ros2GPSx: 0 findings clone failed (or drive below 5 GB free)
+[893/1365] orise-robotics/ros2-docker-devel: 0 findings clone failed (or drive below 5 GB free)
+[894/1365] orise-robotics/xacro_live: 0 findings clone failed (or drive below 5 GB free)
+[895/1365] ortegarod/drone-os: 0 findings clone failed (or drive below 5 GB free)
+[896/1365] oselin/drone-pose-estimation: 0 findings clone failed (or drive below 5 GB free)
+[897/1365] otamachan/rclcpp_async: 0 findings clone failed (or drive below 5 GB free)
+[898/1365] otamachan/tfl: 0 findings clone failed (or drive below 5 GB free)
+[899/1365] ouspg/SOP-Robot: 0 findings clone failed (or drive below 5 GB free)
+[900/1365] ouster-lidar/ouster-ros-extras: 0 findings clone failed (or drive below 5 GB free)
+[901/1365] Owen-Liuyuxuan/ros2_dataset_bridge: 0 findings clone failed (or drive below 5 GB free)
+[902/1365] OxfordTechnicalSolutions/oxts_ros2_driver: 0 findings clone failed (or drive below 5 GB free)
+[903/1365] Ozuba/rclgd: 0 findings clone failed (or drive below 5 GB free)
+[904/1365] packbionics/csi-camera-ros-wrapper: 0 findings clone failed (or drive below 5 GB free)
+[905/1365] ParsaKhaledi/px4_sim_ros2: 0 findings clone failed (or drive below 5 GB free)
+[906/1365] parth-20-07/PID-based-SCARA-Robot-Position-and-Velocity-Control-And-Manipulation: 0 findings clone failed (or drive below 5 GB free)
+[907/1365] pastoriomarco/manyforge: 0 findings clone failed (or drive below 5 GB free)
+[908/1365] PavelGuzenfeld/behavior-tree-lite: 0 findings clone failed (or drive below 5 GB free)
+[909/1365] peakyquest/perception_vault: 0 findings clone failed (or drive below 5 GB free)
+[910/1365] PedroS235/motor_controller: 0 findings clone failed (or drive below 5 GB free)
+[911/1365] PedroS235/perceptron_bot: 0 findings clone failed (or drive below 5 GB free)
+[912/1365] PedroS235/tello_ros2_driver: 0 findings clone failed (or drive below 5 GB free)
+[913/1365] PegasusResearch/pegasus: 0 findings clone failed (or drive below 5 GB free)
+[914/1365] PelleNybe/CoraxCoLABs-GAP-GreenAutomatedPlatform---GAPbot: 0 findings clone failed (or drive below 5 GB free)
+[915/1365] PepperlFuchs/pf_lidar_ros2_driver: 0 findings clone failed (or drive below 5 GB free)
+[916/1365] percipioxyz/camport_ros2: 0 findings clone failed (or drive below 5 GB free)
+[917/1365] Pet-Series/pet_ros2_currentsensor_ina219_pkg: 0 findings clone failed (or drive below 5 GB free)
+[918/1365] peter-nebe/stair-step-detector: 0 findings clone failed (or drive below 5 GB free)
+[919/1365] PetoAdam/ros2_sim: 0 findings clone failed (or drive below 5 GB free)
+[920/1365] phaneron-robotics/scry: 0 findings clone failed (or drive below 5 GB free)
+[921/1365] phinetech/RoboSim5G: 0 findings clone failed (or drive below 5 GB free)
+[922/1365] physar/ros2_pal_camera_node: 0 findings clone failed (or drive below 5 GB free)
+[923/1365] PINTO0309/rosimg2mp4: 0 findings clone failed (or drive below 5 GB free)
+[924/1365] PINTO0309/simple-ros2-processing-tools: 0 findings clone failed (or drive below 5 GB free)
+[925/1365] pixmoving-moveit/vehicle_ros_driver_generator: 0 findings clone failed (or drive below 5 GB free)
+[926/1365] PlatHum/Traxter-Software: 0 findings clone failed (or drive below 5 GB free)
+[927/1365] Platinum1154/rm2025_hzu_sentry_ws: 0 findings clone failed (or drive below 5 GB free)
+[928/1365] PLCnext/PLCnext-ROS-bridge: 0 findings clone failed (or drive below 5 GB free)
+[929/1365] PME26Elvis/mediapipe_ros2_suite: 0 findings clone failed (or drive below 5 GB free)
+[930/1365] polyhobbyist/ros_qwiic_tof: 0 findings clone failed (or drive below 5 GB free)
+[931/1365] polyhobbyist/wiring_for_ros: 0 findings clone failed (or drive below 5 GB free)
+[932/1365] postech-compsec/swarmbox: 0 findings clone failed (or drive below 5 GB free)
+[933/1365] Pouya-Mansournia/Delivery-Robot-ROS: 0 findings clone failed (or drive below 5 GB free)
+[934/1365] Pouya-Mansournia/ros2-zero-to-robot-fa: 0 findings clone failed (or drive below 5 GB free)
+[935/1365] Pouya-Mansournia/warehouse-amr-ros2: 0 findings clone failed (or drive below 5 GB free)
+[936/1365] prajwalthakur/PlannerTrack: 0 findings clone failed (or drive below 5 GB free)
+[937/1365] pranayjoshi/physlint: 0 findings clone failed (or drive below 5 GB free)
+[938/1365] Preetamk97/Autonomous-Maze-Solving-Turtlebot3-Simulation-Using-Astar-Algorithm: 0 findings clone failed (or drive below 5 GB free)
+[939/1365] Preetamk97/ROBOT-OPERATING-SYSTEM-2-Tutorials-With-Cpp-and-Python: 0 findings clone failed (or drive below 5 GB free)
+[940/1365] Premchand006/awesome-embedded-ai-stack: 0 findings clone failed (or drive below 5 GB free)
+[941/1365] process1183/roomba-ros2: 0 findings clone failed (or drive below 5 GB free)
+[942/1365] process1183/ros2_bno055: 0 findings clone failed (or drive below 5 GB free)
+[943/1365] project-sternbergia/cybergear_micro_ros_m5: 0 findings clone failed (or drive below 5 GB free)
+[944/1365] PrwTsrt/microros_esp32_diffdrive: 0 findings clone failed (or drive below 5 GB free)
+[945/1365] psaucedoa/generic_can_driver: 0 findings clone failed (or drive below 5 GB free)
+[946/1365] pshkv/sint-protocol: 0 findings clone failed (or drive below 5 GB free)
+[947/1365] ptientho/RB-1-warehouse-navigation: 0 findings clone failed (or drive below 5 GB free)
+[948/1365] Punyajain-cmd/nav2-with-college-lab-parts: 0 findings clone failed (or drive below 5 GB free)
+[949/1365] purahan/ros2_lingua: 0 findings clone failed (or drive below 5 GB free)
+[950/1365] pvandervelde/zinger_description: 0 findings clone failed (or drive below 5 GB free)
+[951/1365] pvandervelde/zinger_ignition: 0 findings clone failed (or drive below 5 GB free)
+[952/1365] PXLAIRobotics/ROS2_Development_Environment: 0 findings clone failed (or drive below 5 GB free)
+[953/1365] PyLoT-Robotics/robin: 0 findings clone failed (or drive below 5 GB free)
+[954/1365] PythonToGo/rosmac: 0 findings clone failed (or drive below 5 GB free)
+[955/1365] qaz9517532846/laser_merger2: 0 findings clone failed (or drive below 5 GB free)
+[956/1365] qleonardolp/xsens_mtw_driver-release: 0 findings clone failed (or drive below 5 GB free)
+[957/1365] quanroboticsofficial/qr-simbench: 0 findings clone failed (or drive below 5 GB free)
+[958/1365] quantumxt/miv_rviz_panel: 0 findings clone failed (or drive below 5 GB free)
+[959/1365] Quchaosheng/embodied-agent-runtime: 0 findings clone failed (or drive below 5 GB free)
+[960/1365] Quchaosheng/RoboTraceOpt: 0 findings clone failed (or drive below 5 GB free)
+[961/1365] rahul-k-a/robotino-ros2: 0 findings clone failed (or drive below 5 GB free)
+[962/1365] RainbowRobotics/rbpodo_ros2: 0 findings clone failed (or drive below 5 GB free)
+[963/1365] Rak-r/OpenPodcar2: 0 findings clone failed (or drive below 5 GB free)
+[964/1365] RAMEL-ESPOL/UnderwaterVehicleSimulator: 0 findings clone failed (or drive below 5 GB free)
+[965/1365] Ranch-Hand-Robotics/rde-urdf: 0 findings clone failed (or drive below 5 GB free)
+[966/1365] Rangobotics/ros2-github-actions-example: 0 findings clone failed (or drive below 5 GB free)
+[967/1365] rarrais/ansible-role-ros2: 0 findings clone failed (or drive below 5 GB free)
+[968/1365] ras-ros2/ras_docker: 0 findings clone failed (or drive below 5 GB free)
+[969/1365] Rationaliser/ros-llm-toolkit: 0 findings clone failed (or drive below 5 GB free)
+[970/1365] raulcastar/MARE-Lunar-Simulator: 0 findings clone failed (or drive below 5 GB free)
+[971/1365] ravijo/ur_pilz_demo: 0 findings clone failed (or drive below 5 GB free)
+[972/1365] ravijo/vue-ros-demo: 0 findings clone failed (or drive below 5 GB free)
+[973/1365] Razany98/ROS-2-installation-on-Jetson-Nano: 0 findings clone failed (or drive below 5 GB free)
+[974/1365] realitywarden/rlsok: 0 findings clone failed (or drive below 5 GB free)
+[975/1365] realysy/ros_packages_for_arch_manjaro_linux: 0 findings clone failed (or drive below 5 GB free)
+[976/1365] reidlo5135/ros-vehicle-control: 0 findings clone failed (or drive below 5 GB free)
+[977/1365] renan028/tiago_webots_ros2: 0 findings clone failed (or drive below 5 GB free)
+[978/1365] rerun-io/rosbag2_storage_rrd: 0 findings clone failed (or drive below 5 GB free)
+[979/1365] ricardodeazambuja/simple_quad_gazebo: 0 findings clone failed (or drive below 5 GB free)
+[980/1365] richcreations/imud: 0 findings clone failed (or drive below 5 GB free)
+[981/1365] Rick-v-E/epos_hardware: 0 findings clone failed (or drive below 5 GB free)
+[982/1365] ricmua/nml_bag: 0 findings clone failed (or drive below 5 GB free)
+[983/1365] ricmua/ros_force_dimension: 0 findings clone failed (or drive below 5 GB free)
+[984/1365] rise-lab-skku/ros2_ws_kr: 0 findings clone failed (or drive below 5 GB free)
+[985/1365] Rishikesh-Jadhav/ARIAC-AgileRoboticsforIndustrialAutomationCompetition2023: 0 findings clone failed (or drive below 5 GB free)
+[986/1365] RMANOV/strix: 0 findings clone failed (or drive below 5 GB free)
+[987/1365] rnanosaur/nanosaur_perception: 0 findings clone failed (or drive below 5 GB free)
+[988/1365] rnanosaur/nanosaur_robot: 0 findings clone failed (or drive below 5 GB free)
+[989/1365] rnanosaur/nanosaur_simulation: 0 findings clone failed (or drive below 5 GB free)
+[990/1365] roasinc/scout_mini_ros2: 0 findings clone failed (or drive below 5 GB free)
+[991/1365] RobInLabUJI/AnyDistro: 0 findings clone failed (or drive below 5 GB free)
+[992/1365] Robo-Matrix/RoboMatrix: 0 findings clone failed (or drive below 5 GB free)
+[993/1365] robolaunch/fleet-operator: 0 findings clone failed (or drive below 5 GB free)
+[994/1365] robomaster-oss/rmoss_contrib: 0 findings clone failed (or drive below 5 GB free)
+[995/1365] robomaster-oss/rmoss_mindvision_driver: 0 findings clone failed (or drive below 5 GB free)
+[996/1365] robomaster-oss/rmua19_gazebo_simulator: 0 findings clone failed (or drive below 5 GB free)
+[997/1365] Robonomics/robonomics-ros2: 0 findings clone failed (or drive below 5 GB free)
+[998/1365] RoboSDK/Flow: 0 findings clone failed (or drive below 5 GB free)
+[999/1365] RoboStack/ros-kilted: 0 findings clone failed (or drive below 5 GB free)
+[1000/1365] RoboStack/ros-lyrical: 0 findings clone failed (or drive below 5 GB free)
+[1001/1365] RoboStack/ros-rolling: 0 findings clone failed (or drive below 5 GB free)
+[1002/1365] robotcopper/ros2_NR_manipulation_challenge: 0 findings clone failed (or drive below 5 GB free)
+[1003/1365] RobotDen/ganglion: 0 findings clone failed (or drive below 5 GB free)
+[1004/1365] Robotic-Decision-Making-Lab/ardusub_driver: 0 findings clone failed (or drive below 5 GB free)
+[1005/1365] Robotic-Decision-Making-Lab/hydrodynamics: 0 findings clone failed (or drive below 5 GB free)
+[1006/1365] Robotic-Decision-Making-Lab/reach: 0 findings clone failed (or drive below 5 GB free)
+[1007/1365] Robotic-Decision-Making-Lab/ros2-template: 0 findings clone failed (or drive below 5 GB free)
+[1008/1365] RoboticArts/nano_atom: 0 findings clone failed (or drive below 5 GB free)
+[1009/1365] roboticistjoseph/Kamikaze-Robots: 0 findings clone failed (or drive below 5 GB free)
+[1010/1365] RoboticsClubatUCF/Project-STORM: 0 findings clone failed (or drive below 5 GB free)
+[1011/1365] roboticvedant/ROS2_turtlesim_PID_demo: 0 findings clone failed (or drive below 5 GB free)
+[1012/1365] robotique-ecam/ViveTracker: 0 findings clone failed (or drive below 5 GB free)
+[1013/1365] Robotisim/robotic_arms_ROS2: 0 findings clone failed (or drive below 5 GB free)
+[1014/1365] Robotisim/robotics-development-fundamentals: 0 findings clone failed (or drive below 5 GB free)
+[1015/1365] robotmcp/robotmcp_client: 0 findings clone failed (or drive below 5 GB free)
+[1016/1365] RobotnikAutomation/daly_bms: 0 findings clone failed (or drive below 5 GB free)
+[1017/1365] RobotnikAutomation/roscon2025_rbwatcher_workshop: 0 findings clone failed (or drive below 5 GB free)
+[1018/1365] roboto-ai/robologs: 0 findings clone failed (or drive below 5 GB free)
+[1019/1365] roboto-ai/robologs-ros-actions: 0 findings clone failed (or drive below 5 GB free)
+[1020/1365] robotology/yarp-devices-ros2: 0 findings clone failed (or drive below 5 GB free)
+[1021/1365] RobotX-Workshops/foxglove-params: 0 findings clone failed (or drive below 5 GB free)
+[1022/1365] Roboy/ros2-loomo-controller: 0 findings clone failed (or drive below 5 GB free)
+[1023/1365] romankalyna/Simulation-and-control-of-4-DOF-robotic-arm: 0 findings clone failed (or drive below 5 GB free)
+[1024/1365] RonaldoCD/ROS2-Basics-Python-Real-Robot-Project-THE-CONSTRUCT: 0 findings clone failed (or drive below 5 GB free)
+[1025/1365] roncapat/ros2_native_adapters: 0 findings clone failed (or drive below 5 GB free)
+[1026/1365] ros-acceleration/acceleration_firmware_kr260: 0 findings clone failed (or drive below 5 GB free)
+[1027/1365] ros-acceleration/acceleration_firmware_kv260: 0 findings clone failed (or drive below 5 GB free)
+[1028/1365] ros-acceleration/acceleration_firmware_ultra96v2: 0 findings clone failed (or drive below 5 GB free)
+[1029/1365] ros-healthcare/ros4healthcare: 0 findings clone failed (or drive below 5 GB free)
+[1030/1365] ros-industrial-consortium/snp_automate_2023: 0 findings clone failed (or drive below 5 GB free)
+[1031/1365] ros-realtime/ros-realtime.github.io: 0 findings clone failed (or drive below 5 GB free)
+[1032/1365] ros-realtime/ros2_realtime_benchmarks: 0 findings clone failed (or drive below 5 GB free)
+[1033/1365] ros-tooling/action-ros-lint: 0 findings clone failed (or drive below 5 GB free)
+[1034/1365] ros2-java/ros2_android: 0 findings clone failed (or drive below 5 GB free)
+[1035/1365] ros2-rust/ament_rs: 0 findings clone failed (or drive below 5 GB free)
+[1036/1365] ros2java-alfred/ros2_java: 0 findings clone failed (or drive below 5 GB free)
+[1037/1365] ROS2swarm/ros2swarm-docker-mac-m1: 0 findings clone failed (or drive below 5 GB free)
+[1038/1365] ros2wasm/ros2wasm-website: 0 findings clone failed (or drive below 5 GB free)
+[1039/1365] rosduino/rosduino_arduino: 0 findings clone failed (or drive below 5 GB free)
+[1040/1365] rosin-project/rxros2: 0 findings clone failed (or drive below 5 GB free)
+[1041/1365] Royalvice/OmniNav: 0 findings clone failed (or drive below 5 GB free)
+[1042/1365] RozaGkliva/ros2_serial: 0 findings clone failed (or drive below 5 GB free)
+[1043/1365] rplayground/sandbox: 0 findings clone failed (or drive below 5 GB free)
+[1044/1365] rrajnidhi/px4-simulation-stack: 0 findings clone failed (or drive below 5 GB free)
+[1045/1365] RRST-NHK-Project/ros2can: 0 findings clone failed (or drive below 5 GB free)
+[1046/1365] rsasaki0109/aqua_localization: 0 findings clone failed (or drive below 5 GB free)
+[1047/1365] rsasaki0109/bagx: 0 findings clone failed (or drive below 5 GB free)
+[1048/1365] rsasaki0109/BEVMatch: 0 findings clone failed (or drive below 5 GB free)
+[1049/1365] rsasaki0109/gnss_imu_wheel_localizer: 0 findings clone failed (or drive below 5 GB free)
+[1050/1365] rsasaki0109/visual-map-localizer: 0 findings clone failed (or drive below 5 GB free)
+[1051/1365] rsasaki0109/vla_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1052/1365] rsasaki0109/worldmodels_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1053/1365] rt-net/pico_micro_ros_arduino_examples: 0 findings clone failed (or drive below 5 GB free)
+[1054/1365] rt-net/Unity-ROS2-MobileRobot-Tutorial: 0 findings clone failed (or drive below 5 GB free)
+[1055/1365] rticommunity/rticonnextdds-ros2-docker: 0 findings clone failed (or drive below 5 GB free)
+[1056/1365] ruddyscent/adlab-e2e: 0 findings clone failed (or drive below 5 GB free)
+[1057/1365] Russ76/python_waypoints: 0 findings clone failed (or drive below 5 GB free)
+[1058/1365] russkel/pwmdriver: 0 findings clone failed (or drive below 5 GB free)
+[1059/1365] ruvnet/ruv-drone: 0 findings clone failed (or drive below 5 GB free)
+[1060/1365] RWTH-E3D/KECRA: 0 findings clone failed (or drive below 5 GB free)
+[1061/1365] rxdu/mujoco_sim_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1062/1365] RyuYamamoto/ain_slam: 0 findings clone failed (or drive below 5 GB free)
+[1063/1365] RyuYamamoto/lidar_slam_2d: 0 findings clone failed (or drive below 5 GB free)
+[1064/1365] RyuYamamoto/visor: 0 findings clone failed (or drive below 5 GB free)
+[1065/1365] s-k-0-1/gps-denied-drone-survey: 0 findings clone failed (or drive below 5 GB free)
+[1066/1365] S7our-Squad/RC-CAR-ROS2: 0 findings clone failed (or drive below 5 GB free)
+[1067/1365] sacovo/lerobot_ros: 0 findings clone failed (or drive below 5 GB free)
+[1068/1365] sacrover/traversability-nav2: 0 findings clone failed (or drive below 5 GB free)
+[1069/1365] sadrev25/gesture-controlled-dual-arm-ros2: 0 findings clone failed (or drive below 5 GB free)
+[1070/1365] sagar16812/Getting-Started-with-ROS2-A-Tutorial-Series: 0 findings clone failed (or drive below 5 GB free)
+[1071/1365] saheraalreqeb/Ros2_Robot: 0 findings clone failed (or drive below 5 GB free)
+[1072/1365] sahilrajpurkar03/UR5-Object-Alignment: 0 findings clone failed (or drive below 5 GB free)
+[1073/1365] Sai-Chakradhar-Mahendrakar/Obstacle-Avoidance-in-Autonomous-Vehicles: 0 findings clone failed (or drive below 5 GB free)
+[1074/1365] Sam-Mag1/unitree_go2w_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1075/1365] Sara-Esm/ros2-autonomous-warehouse-navigation: 0 findings clone failed (or drive below 5 GB free)
+[1076/1365] sarthou/ontologenius: 0 findings clone failed (or drive below 5 GB free)
+[1077/1365] SarveshBTelang/Real-Time-LiDAR-SLAM-Simulation-with-LIO-SAM-in-ROS-2-Humble-using-Gazebo-and-RViz2: 0 findings clone failed (or drive below 5 GB free)
+[1078/1365] SasaKuruppuarachchi/agipix_autonomy: 0 findings clone failed (or drive below 5 GB free)
+[1079/1365] SasaKuruppuarachchi/isaacsim_ros2_drone: 0 findings clone failed (or drive below 5 GB free)
+[1080/1365] SaurabhKhimesra/ros2-forklift-rl-sim: 0 findings clone failed (or drive below 5 GB free)
+[1081/1365] saviodp7/nav3d: 0 findings clone failed (or drive below 5 GB free)
+[1082/1365] sbgisen/cube_petit_ros: 0 findings clone failed (or drive below 5 GB free)
+[1083/1365] SCHUNK-SE-Co-KG/schunk_force_torque_sensor: 0 findings clone failed (or drive below 5 GB free)
+[1084/1365] SeanChangX/ROS2X: 0 findings clone failed (or drive below 5 GB free)
+[1085/1365] sebjperalta/dgl_ros: 0 findings clone failed (or drive below 5 GB free)
+[1086/1365] selfpatch/ros2_medkit_mcp: 0 findings clone failed (or drive below 5 GB free)
+[1087/1365] selfpatch/ros2_medkit_web_ui: 0 findings clone failed (or drive below 5 GB free)
+[1088/1365] selfpatch/selfpatch_demos: 0 findings clone failed (or drive below 5 GB free)
+[1089/1365] SeongminJaden/SeongminJaden: 0 findings clone failed (or drive below 5 GB free)
+[1090/1365] serkanMzlm/Captain: 0 findings clone failed (or drive below 5 GB free)
+[1091/1365] serkanMzlm/Ground-Control-Station: 0 findings clone failed (or drive below 5 GB free)
+[1092/1365] sezer-muhammed/ROS2-Rehber: 0 findings clone failed (or drive below 5 GB free)
+[1093/1365] SezginAtabas/ros2-auto-drone: 0 findings clone failed (or drive below 5 GB free)
+[1094/1365] shade-archive/algos: 0 findings clone failed (or drive below 5 GB free)
+[1095/1365] Sharwin24/DeltaRobot: 0 findings clone failed (or drive below 5 GB free)
+[1096/1365] shashankbr27/nayantra: 0 findings clone failed (or drive below 5 GB free)
+[1097/1365] Shathushan-Sivashangaran/XTENTH-CAR: 0 findings clone failed (or drive below 5 GB free)
+[1098/1365] SheffMarsworks/ScarabRover: 0 findings clone failed (or drive below 5 GB free)
+[1099/1365] Shell-Urban-Concept-Autonomous/shell_urban_simulator: 0 findings clone failed (or drive below 5 GB free)
+[1100/1365] shengyangzhuang/handeye_calibration_ros2_sim: 0 findings clone failed (or drive below 5 GB free)
+[1101/1365] SherifFathey/Turtlesim_BT: 0 findings clone failed (or drive below 5 GB free)
+[1102/1365] shikishima-TasakiLab/autoware-jetson-docker: 0 findings clone failed (or drive below 5 GB free)
+[1103/1365] shikishima-TasakiLab/ros2-jetson-docker: 0 findings clone failed (or drive below 5 GB free)
+[1104/1365] shin5vs/ros_yolo_model: 0 findings clone failed (or drive below 5 GB free)
+[1105/1365] ShiWarai/RDS-2P: 0 findings clone failed (or drive below 5 GB free)
+[1106/1365] shritankomm/7-DOF-3DP-Open-Arm: 0 findings clone failed (or drive below 5 GB free)
+[1107/1365] sidharthmohannair/ardupilot-ros2-dds-starter: 0 findings clone failed (or drive below 5 GB free)
+[1108/1365] sidharthmohannair/px4-ros2-beginner-tutorials: 0 findings clone failed (or drive below 5 GB free)
+[1109/1365] sidharthmohannair/ros2-ardupilot-sitl-hardware: 0 findings clone failed (or drive below 5 GB free)
+[1110/1365] Siedmiu/Hexapod: 0 findings clone failed (or drive below 5 GB free)
+[1111/1365] siemens/roxsita: 0 findings clone failed (or drive below 5 GB free)
+[1112/1365] siksal/control: 0 findings clone failed (or drive below 5 GB free)
+[1113/1365] siliconlad/pybag: 0 findings clone failed (or drive below 5 GB free)
+[1114/1365] siliconlad/rtk_mapper: 0 findings clone failed (or drive below 5 GB free)
+[1115/1365] simtofly/simtofly-guide: 0 findings clone failed (or drive below 5 GB free)
+[1116/1365] sint-ai/sint-protocol: 0 findings clone failed (or drive below 5 GB free)
+[1117/1365] skoudmar/Ros2TraceAnalyzer: 0 findings clone failed (or drive below 5 GB free)
+[1118/1365] skunal3318/IndusNav-AMR: 0 findings clone failed (or drive below 5 GB free)
+[1119/1365] skunal3318/MapperBot-ROS2: 0 findings clone failed (or drive below 5 GB free)
+[1120/1365] skunal3318/Ramp-Autonomy: 0 findings clone failed (or drive below 5 GB free)
+[1121/1365] skunal3318/ROS2-Autonomous-Rover: 0 findings clone failed (or drive below 5 GB free)
+[1122/1365] slaghuis/ROS2-VL53L1X: 0 findings clone failed (or drive below 5 GB free)
+[1123/1365] slyyr/awesome-robotics: 0 findings clone failed (or drive below 5 GB free)
+[1124/1365] SMARTlab-IU/ros2-foxy-wearable-biosensors: 0 findings clone failed (or drive below 5 GB free)
+[1125/1365] Smokey8979/Anibot: 0 findings clone failed (or drive below 5 GB free)
+[1126/1365] smtbhd32/pallet-detection-and-segmentation: 0 findings clone failed (or drive below 5 GB free)
+[1127/1365] snchz46/ROS2-LiDAR-Stereo-Camera-Jetson: 0 findings clone failed (or drive below 5 GB free)
+[1128/1365] snchz46/Waveshare-Cobra-Flex-ROS2-Autonomous-Car: 0 findings clone failed (or drive below 5 GB free)
+[1129/1365] Snehal707/Hermes-mars-rover: 0 findings clone failed (or drive below 5 GB free)
+[1130/1365] snktshrma/viso_inertial_calib: 0 findings clone failed (or drive below 5 GB free)
+[1131/1365] soarbear/stm32f4-microROS: 0 findings clone failed (or drive below 5 GB free)
+[1132/1365] Solo-FL/SoloPy: 0 findings clone failed (or drive below 5 GB free)
+[1133/1365] songshan0321/ros2-android-demo: 0 findings clone failed (or drive below 5 GB free)
+[1134/1365] songshan0321/ros2-android-tutorial: 0 findings clone failed (or drive below 5 GB free)
+[1135/1365] Sooner-Rover-Team/auto_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1136/1365] Source-Robotics/PAROL6-ROS2-MOVEIT: 0 findings clone failed (or drive below 5 GB free)
+[1137/1365] spaceuma/baseprod: 0 findings clone failed (or drive below 5 GB free)
+[1138/1365] spectateursimon/Depth-Anything-3-ROS2: 0 findings clone failed (or drive below 5 GB free)
+[1139/1365] Spiraline/Autoware-LKAS: 0 findings clone failed (or drive below 5 GB free)
+[1140/1365] SriharshaShesham/KinectV1-Ros2: 0 findings clone failed (or drive below 5 GB free)
+[1141/1365] srmainwaring/ros_gz_rover: 0 findings clone failed (or drive below 5 GB free)
+[1142/1365] SS47816/lgsvl_utils: 0 findings clone failed (or drive below 5 GB free)
+[1143/1365] sseifsalama/ackermann_robot: 0 findings clone failed (or drive below 5 GB free)
+[1144/1365] sskorol/xgo_ros: 0 findings clone failed (or drive below 5 GB free)
+[1145/1365] StarlingUAS/ProjectStarling: 0 findings clone failed (or drive below 5 GB free)
+[1146/1365] StefanFabian/ros_camera_server: 0 findings clone failed (or drive below 5 GB free)
+[1147/1365] stelzo/ros-dev-setup: 0 findings clone failed (or drive below 5 GB free)
+[1148/1365] Strroke21/OpenVins-with-ROS2-Ardupilot: 0 findings clone failed (or drive below 5 GB free)
+[1149/1365] swri-robotics/rviz_polygon_selection_tool: 0 findings clone failed (or drive below 5 GB free)
+[1150/1365] SYED-M-HUSSAIN/Ros2-Slam-RPlidar: 0 findings clone failed (or drive below 5 GB free)
+[1151/1365] sykwer/ros2_single_node_replayer: 0 findings clone failed (or drive below 5 GB free)
+[1152/1365] szenergy/duro_gps_driver: 0 findings clone failed (or drive below 5 GB free)
+[1153/1365] szenergy/rviz_markers: 0 findings clone failed (or drive below 5 GB free)
+[1154/1365] Tacha-S/colcon-lint: 0 findings clone failed (or drive below 5 GB free)
+[1155/1365] Tacha-S/launch_generator: 0 findings clone failed (or drive below 5 GB free)
+[1156/1365] takam5f2/ros2_subscription_examples: 0 findings clone failed (or drive below 5 GB free)
+[1157/1365] takkin-takilog/namake-trader: 0 findings clone failed (or drive below 5 GB free)
+[1158/1365] Tanmay0929/nvidia-isaac-sim-macos: 0 findings clone failed (or drive below 5 GB free)
+[1159/1365] TareqAlqutami/traj_gen: 0 findings clone failed (or drive below 5 GB free)
+[1160/1365] tasada038/manta_v2: 0 findings clone failed (or drive below 5 GB free)
+[1161/1365] tasada038/ms5837_bar_ros: 0 findings clone failed (or drive below 5 GB free)
+[1162/1365] tasada038/ping_sonar_ros: 0 findings clone failed (or drive below 5 GB free)
+[1163/1365] tasada038/pyqt_ros2_app: 0 findings clone failed (or drive below 5 GB free)
+[1164/1365] tasada038/ros2_bt_tut: 0 findings clone failed (or drive below 5 GB free)
+[1165/1365] tasada038/ros2_grpc_server: 0 findings clone failed (or drive below 5 GB free)
+[1166/1365] tasada038/ros2_robot_react_app: 0 findings clone failed (or drive below 5 GB free)
+[1167/1365] tasada038/ros2_rs_pcl: 0 findings clone failed (or drive below 5 GB free)
+[1168/1365] tasada038/tb3_behavior_tree: 0 findings clone failed (or drive below 5 GB free)
+[1169/1365] Team-Micras/micras_ros_simulation: 0 findings clone failed (or drive below 5 GB free)
+[1170/1365] Team-Micras/mujoco_ros2_plugin: 0 findings clone failed (or drive below 5 GB free)
+[1171/1365] teamspatzenhirn/rviz_birdeye_display: 0 findings clone failed (or drive below 5 GB free)
+[1172/1365] Telios/dv-ros2: 0 findings clone failed (or drive below 5 GB free)
+[1173/1365] tempo-sim/TempoROS: 0 findings clone failed (or drive below 5 GB free)
+[1174/1365] teogreg/visual-anchor: 0 findings clone failed (or drive below 5 GB free)
+[1175/1365] ternaris/rosbags: 0 findings clone failed (or drive below 5 GB free)
+[1176/1365] tesollodelto/tesollo_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1177/1365] THA-Embedded-Systems-Lab/soar_ros: 0 findings clone failed (or drive below 5 GB free)
+[1178/1365] the-hive-lab/dwm1001_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1179/1365] TheNoobInventor/akabot: 0 findings clone failed (or drive below 5 GB free)
+[1180/1365] TheNoobInventor/pi-pico-drone: 0 findings clone failed (or drive below 5 GB free)
+[1181/1365] therobocademy/ros2-for-absolute-beginners: 0 findings clone failed (or drive below 5 GB free)
+[1182/1365] thingctx/thingctx: 0 findings clone failed (or drive below 5 GB free)
+[1183/1365] thomasonzhou/ros2_anywhere: 0 findings clone failed (or drive below 5 GB free)
+[1184/1365] threeal/ros2_kinect2: 0 findings clone failed (or drive below 5 GB free)
+[1185/1365] THU-MAHUA/Joy2Robot-RM63: 0 findings clone failed (or drive below 5 GB free)
+[1186/1365] TianAn2411/UAV-obstacle_avoidance: 0 findings clone failed (or drive below 5 GB free)
+[1187/1365] Tianyi-Wang-1206/Deterministic-Motion-Planning-and-Dynamics-Control-Framework-for-Lightweight-6-Axis-Robotic-Arms: 0 findings clone failed (or drive below 5 GB free)
+[1188/1365] Tianyi-Wang-1206/ROS-2-Dynamics-Controller-for-Lightweight-6-Axis-Robotic-Arms: 0 findings clone failed (or drive below 5 GB free)
+[1189/1365] tier4/autoware-ml: 0 findings clone failed (or drive below 5 GB free)
+[1190/1365] tier4/autoware_nova_carter: 0 findings clone failed (or drive below 5 GB free)
+[1191/1365] tier4/autoware_vscode: 0 findings clone failed (or drive below 5 GB free)
+[1192/1365] tier4/pre-commit-hooks-ros: 0 findings clone failed (or drive below 5 GB free)
+[1193/1365] tier4/t4-devkit: 0 findings clone failed (or drive below 5 GB free)
+[1194/1365] TillBeemelmanns/ros2_tui: 0 findings clone failed (or drive below 5 GB free)
+[1195/1365] Tim-HW/ROS2-Path-Planning-Turtlebot3-Potential-Field: 0 findings clone failed (or drive below 5 GB free)
+[1196/1365] Tinker-Twins/AprilTag-ROS-2: 0 findings clone failed (or drive below 5 GB free)
+[1197/1365] Tinker-Twins/LIDAR-SLAM-Robot: 0 findings clone failed (or drive below 5 GB free)
+[1198/1365] Tinker-Twins/LIO-SAM-Robot: 0 findings clone failed (or drive below 5 GB free)
+[1199/1365] Tinker-Twins/TurtleBot3: 0 findings clone failed (or drive below 5 GB free)
+[1200/1365] Tinny-Robot/px4_vision_autonomy: 0 findings clone failed (or drive below 5 GB free)
+[1201/1365] TixiaoShan/autoware_tracker: 0 findings clone failed (or drive below 5 GB free)
+[1202/1365] TKG-Tou-Kai-Group/CoRE-jp-Isaac-Sim-ROS2-packages: 0 findings clone failed (or drive below 5 GB free)
+[1203/1365] TommasoVandermeer/Hospitalbot-Path-Planning: 0 findings clone failed (or drive below 5 GB free)
+[1204/1365] Toni-SM/libiiwa: 0 findings clone failed (or drive below 5 GB free)
+[1205/1365] Toni-SM/semu.robotics.ros2_bridge: 0 findings clone failed (or drive below 5 GB free)
+[1206/1365] toppers/hakoniwa-digital-twin: 0 findings clone failed (or drive below 5 GB free)
+[1207/1365] toppers/hakoniwa-ros2sim: 0 findings clone failed (or drive below 5 GB free)
+[1208/1365] tpoignonec/ft_tools_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1209/1365] tprk77/experiments_in_ros2_rust_and_wasm: 0 findings clone failed (or drive below 5 GB free)
+[1210/1365] TrickfireRobotics/viator: 0 findings clone failed (or drive below 5 GB free)
+[1211/1365] Trkkhrmn/ros2_amr_mecanumbot: 0 findings clone failed (or drive below 5 GB free)
+[1212/1365] tsengapola/costmap_depth_camera: 0 findings clone failed (or drive below 5 GB free)
+[1213/1365] TUM-VT/SumoWare: 0 findings clone failed (or drive below 5 GB free)
+[1214/1365] TUMFTM/autoware_motion_classifier: 0 findings clone failed (or drive below 5 GB free)
+[1215/1365] TUMFTM/MixNet: 0 findings clone failed (or drive below 5 GB free)
+[1216/1365] TUMFTM/TAM__common: 0 findings clone failed (or drive below 5 GB free)
+[1217/1365] TUMFTM/TAM__long_acc_control: 0 findings clone failed (or drive below 5 GB free)
+[1218/1365] TUMFTM/TAM__msgs: 0 findings clone failed (or drive below 5 GB free)
+[1219/1365] TUMFTM/TAM__param_management: 0 findings clone failed (or drive below 5 GB free)
+[1220/1365] turtlebot/TurtleBot4Lessons: 0 findings clone failed (or drive below 5 GB free)
+[1221/1365] tylerjw/mycobot: 0 findings clone failed (or drive below 5 GB free)
+[1222/1365] tyro-apil/oakd_ros: 0 findings clone failed (or drive below 5 GB free)
+[1223/1365] Ubb90/ros2_sim_comp: 0 findings clone failed (or drive below 5 GB free)
+[1224/1365] Ubb90/simple_ignition_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1225/1365] Ubb90/simple_pybullet_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1226/1365] Ubb90/simple_vrep_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1227/1365] uhobeike/micro-ros-st-nucleo-f446re: 0 findings clone failed (or drive below 5 GB free)
+[1228/1365] ukaea/CRCOpenROS2Driver: 0 findings clone failed (or drive below 5 GB free)
+[1229/1365] uleroboticsgroup/ACOLYTE: 0 findings clone failed (or drive below 5 GB free)
+[1230/1365] uleroboticsgroup/kant: 0 findings clone failed (or drive below 5 GB free)
+[1231/1365] uleroboticsgroup/simple_node: 0 findings clone failed (or drive below 5 GB free)
+[1232/1365] umrover/mrover-ros2: 0 findings clone failed (or drive below 5 GB free)
+[1233/1365] una-auxme/ros2smolvla_docker: 0 findings clone failed (or drive below 5 GB free)
+[1234/1365] UniBwTAS/bagzel: 0 findings clone failed (or drive below 5 GB free)
+[1235/1365] unswei/muesli-bt: 0 findings clone failed (or drive below 5 GB free)
+[1236/1365] uos/marina: 0 findings clone failed (or drive below 5 GB free)
+[1237/1365] uos/minot: 0 findings clone failed (or drive below 5 GB free)
+[1238/1365] uos/ros_pointcloud2: 0 findings clone failed (or drive below 5 GB free)
+[1239/1365] usnistgov/ns3-cosim: 0 findings clone failed (or drive below 5 GB free)
+[1240/1365] ut-dragon-lab/aerial_robot_base: 0 findings clone failed (or drive below 5 GB free)
+[1241/1365] uulm-mrm/aduulm_launch: 0 findings clone failed (or drive below 5 GB free)
+[1242/1365] uulm-mrm/ros2_def: 0 findings clone failed (or drive below 5 GB free)
+[1243/1365] v-kiniv/rws: 0 findings clone failed (or drive below 5 GB free)
+[1244/1365] vdovetzi/hand_eye_calibration: 0 findings clone failed (or drive below 5 GB free)
+[1245/1365] vedran97/ros2-workspace-template: 0 findings clone failed (or drive below 5 GB free)
+[1246/1365] Velodex/rtix: 0 findings clone failed (or drive below 5 GB free)
+[1247/1365] venkideshVenu/KTU-S6-Robotics-Lab-AIL332: 0 findings clone failed (or drive below 5 GB free)
+[1248/1365] vertueux/i2c_pwm_board: 0 findings clone failed (or drive below 5 GB free)
+[1249/1365] vertueux/smov: 0 findings clone failed (or drive below 5 GB free)
+[1250/1365] Vesto-Design/wheel-legged-biped-robot: 0 findings clone failed (or drive below 5 GB free)
+[1251/1365] vguillet/RedisROS: 0 findings clone failed (or drive below 5 GB free)
+[1252/1365] vikramnagashoka/rosbag-resurrector: 0 findings clone failed (or drive below 5 GB free)
+[1253/1365] Vince-0906/ROS: 0 findings clone failed (or drive below 5 GB free)
+[1254/1365] Vincent1334/ROS-Humble-BlueRov2-Driver: 0 findings clone failed (or drive below 5 GB free)
+[1255/1365] virtual-vehicle/aa274_autoware_ws: 0 findings clone failed (or drive below 5 GB free)
+[1256/1365] Vishnu-Kr/Groot1Publisher: 0 findings clone failed (or drive below 5 GB free)
+[1257/1365] vishweshvhavle/deep-rl-navigation: 0 findings clone failed (or drive below 5 GB free)
+[1258/1365] vitorsmends/pointcloud_motion_capture: 0 findings clone failed (or drive below 5 GB free)
+[1259/1365] Vivek0712/strands-robots-ros2: 0 findings clone failed (or drive below 5 GB free)
+[1260/1365] VKWHM/Altair-Silent: 0 findings clone failed (or drive below 5 GB free)
+[1261/1365] voltdog/mors_quadruped: 0 findings clone failed (or drive below 5 GB free)
+[1262/1365] voshch/Arena: 0 findings clone failed (or drive below 5 GB free)
+[1263/1365] vrano714/bbs_based_initializer: 0 findings clone failed (or drive below 5 GB free)
+[1264/1365] vstoneofficial/mecanumrover3_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1265/1365] vstoneofficial/megarover3_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1266/1365] vyshnav-tr/nav2-costmap-filter-editor: 0 findings clone failed (or drive below 5 GB free)
+[1267/1365] w7v-1212/ROS2-Nav2-with-SLAM: 0 findings clone failed (or drive below 5 GB free)
+[1268/1365] wang-ruifan/Road-sweeper: 0 findings clone failed (or drive below 5 GB free)
+[1269/1365] Wannabe-CodingMaster/UR_Robotiq_ROS2_Gazebo_Simulation: 0 findings clone failed (or drive below 5 GB free)
+[1270/1365] waterlinked/waterlinked_dvl: 0 findings clone failed (or drive below 5 GB free)
+[1271/1365] wattanatum/unknown_BlueROV2: 0 findings clone failed (or drive below 5 GB free)
+[1272/1365] Waystom/AUV-RL-Tracking-Control: 0 findings clone failed (or drive below 5 GB free)
+[1273/1365] wei-hsuan-cheng/cga_ik: 0 findings clone failed (or drive below 5 GB free)
+[1274/1365] wei-hsuan-cheng/kf_cpp: 0 findings clone failed (or drive below 5 GB free)
+[1275/1365] wei-hsuan-cheng/robot_math_utils: 0 findings clone failed (or drive below 5 GB free)
+[1276/1365] Weixiaozxk/OmniPatrol-VLA: 0 findings clone failed (or drive below 5 GB free)
+[1277/1365] westpoint-robotics/CASA: 0 findings clone failed (or drive below 5 GB free)
+[1278/1365] wheelbot-tech/My_Gripper: 0 findings clone failed (or drive below 5 GB free)
+[1279/1365] Wiktor-99/human_detector: 0 findings clone failed (or drive below 5 GB free)
+[1280/1365] Wiktor-99/mobile_robots_playground: 0 findings clone failed (or drive below 5 GB free)
+[1281/1365] Wiktor-99/reinforcement_learning_playground: 0 findings clone failed (or drive below 5 GB free)
+[1282/1365] Wiktor-99/ros2_grasp_service: 0 findings clone failed (or drive below 5 GB free)
+[1283/1365] WIM-Corporation/PLEM: 0 findings clone failed (or drive below 5 GB free)
+[1284/1365] wimblerobotics/ros2-copilot-skills: 0 findings clone failed (or drive below 5 GB free)
+[1285/1365] Wind-River/vxworks7-layer-for-ros2: 0 findings clone failed (or drive below 5 GB free)
+[1286/1365] windelbouwman/meta-ros2-generator: 0 findings clone failed (or drive below 5 GB free)
+[1287/1365] winter3030/Ros2_Android_Camera_Stream: 0 findings clone failed (or drive below 5 GB free)
+[1288/1365] wise-vision/wisevision.proj: 0 findings clone failed (or drive below 5 GB free)
+[1289/1365] wkaisertexas/ros2_tracing_cpp: 0 findings clone failed (or drive below 5 GB free)
+[1290/1365] Wonikrobotics-git/allegro_hand_ros2_v5: 0 findings clone failed (or drive below 5 GB free)
+[1291/1365] woven-by-toyota/lint_launch: 0 findings clone failed (or drive below 5 GB free)
+[1292/1365] wuhanstudio/micro_ros: 0 findings clone failed (or drive below 5 GB free)
+[1293/1365] XDU-IRobot/rm_referee_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1294/1365] XenseRobotics-AI/lerobot-xense: 0 findings clone failed (or drive below 5 GB free)
+[1295/1365] xiayip/odin1_ros2_driver: 0 findings clone failed (or drive below 5 GB free)
+[1296/1365] XingxinHE/franka_moveit_camera_calibration: 0 findings clone failed (or drive below 5 GB free)
+[1297/1365] xki2ng/m1-fastlio: 0 findings clone failed (or drive below 5 GB free)
+[1298/1365] xopxe/micro_rosso_platformio: 0 findings clone failed (or drive below 5 GB free)
+[1299/1365] xujiayuxian-png/xlerobot_home_service_demo: 0 findings clone failed (or drive below 5 GB free)
+[1300/1365] yacin-hamdi/yolo-raspberrypi: 0 findings clone failed (or drive below 5 GB free)
+[1301/1365] YahboomTechnology/DTOF-mini-LiDar: 0 findings clone failed (or drive below 5 GB free)
+[1302/1365] YahboomTechnology/EAI-X3-X3ProLidar: 0 findings clone failed (or drive below 5 GB free)
+[1303/1365] YahboomTechnology/IMU-Sensor: 0 findings clone failed (or drive below 5 GB free)
+[1304/1365] YahboomTechnology/MicroROS-Board: 0 findings clone failed (or drive below 5 GB free)
+[1305/1365] YahboomTechnology/MicroROS-Car-Pi5: 0 findings clone failed (or drive below 5 GB free)
+[1306/1365] YahboomTechnology/Mirco-Ros-Car_VM: 0 findings clone failed (or drive below 5 GB free)
+[1307/1365] YahboomTechnology/RDK-X3-Robot: 0 findings clone failed (or drive below 5 GB free)
+[1308/1365] YahboomTechnology/YDLIDAR-4ROS: 0 findings clone failed (or drive below 5 GB free)
+[1309/1365] YaolinDong/infrabot-description: 0 findings clone failed (or drive below 5 GB free)
+[1310/1365] YasiruDEX/SLAM-Ros2-bot-Working: 0 findings clone failed (or drive below 5 GB free)
+[1311/1365] Yaskawa-Global/motoman_ros2_support_packages: 0 findings clone failed (or drive below 5 GB free)
+[1312/1365] Yaskawa-Global/motoros2_interfaces: 0 findings clone failed (or drive below 5 GB free)
+[1313/1365] yassine-cherni/beaglev-fire-space-ros: 0 findings clone failed (or drive below 5 GB free)
+[1314/1365] yassine-cherni/madara_6DoF_arm: 0 findings clone failed (or drive below 5 GB free)
+[1315/1365] YazanRihan/Campus-Courier: 0 findings clone failed (or drive below 5 GB free)
+[1316/1365] ycheng517/ar4_hand_eye_calibration: 0 findings clone failed (or drive below 5 GB free)
+[1317/1365] ycheng517/ar4_ros_driver_examples: 0 findings clone failed (or drive below 5 GB free)
+[1318/1365] YehiaElkh/ros2_yehia_learning: 0 findings clone failed (or drive below 5 GB free)
+[1319/1365] YehiaElkh/turtle_navigation: 0 findings clone failed (or drive below 5 GB free)
+[1320/1365] yehna-kim/unitree-go2-waypoint-nav: 0 findings clone failed (or drive below 5 GB free)
+[1321/1365] Yerik15/damiao_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1322/1365] Yhx888/LocoVLA: 0 findings clone failed (or drive below 5 GB free)
+[1323/1365] YILDIZ-USV/YILDIZ-USV: 0 findings clone failed (or drive below 5 GB free)
+[1324/1365] Yincloudhub/Go2W_SLAM_AI: 0 findings clone failed (or drive below 5 GB free)
+[1325/1365] YJ0528/minibot: 0 findings clone failed (or drive below 5 GB free)
+[1326/1365] yousefh112/ros2_neurofuzzy_ekf_localization: 0 findings clone failed (or drive below 5 GB free)
+[1327/1365] youtalk/chdistro: 0 findings clone failed (or drive below 5 GB free)
+[1328/1365] YueErro/cheatsheets: 0 findings clone failed (or drive below 5 GB free)
+[1329/1365] yukaitung/lgdxrobot2-ros2: 0 findings clone failed (or drive below 5 GB free)
+[1330/1365] yusif-razzaq/UAV-UGV-nav: 0 findings clone failed (or drive below 5 GB free)
+[1331/1365] yusufdxb/GO2-seeing-eye-dog: 0 findings clone failed (or drive below 5 GB free)
+[1332/1365] yusufdxb/go2-semantic-nav: 0 findings clone failed (or drive below 5 GB free)
+[1333/1365] yusufdxb/ros2-go2-nav2-yolo: 0 findings clone failed (or drive below 5 GB free)
+[1334/1365] Yutarop/turtlebot3_agent: 0 findings clone failed (or drive below 5 GB free)
+[1335/1365] Yutarop/turtlesim_agent: 0 findings clone failed (or drive below 5 GB free)
+[1336/1365] Z-Robotics-Lab/Z-Mobile-manip: 0 findings clone failed (or drive below 5 GB free)
+[1337/1365] zanshi-dev/robot-mpc-wbc-locomotion: 0 findings clone failed (or drive below 5 GB free)
+[1338/1365] zauberzeug/feldfreund_devkit_ros: 0 findings clone failed (or drive below 5 GB free)
+[1339/1365] zay002/Arachne-armed-mobile-robot: 0 findings clone failed (or drive below 5 GB free)
+[1340/1365] ZeinBarhoum/chess_manipulator: 0 findings clone failed (or drive below 5 GB free)
+[1341/1365] zekeriyyaa/Apache-Spark-Structured-Streaming-Via-Docker-Compose: 0 findings clone failed (or drive below 5 GB free)
+[1342/1365] zengury/manastone-diag: 0 findings clone failed (or drive below 5 GB free)
+[1343/1365] zero-objects/zero-dds: 0 findings clone failed (or drive below 5 GB free)
+[1344/1365] zhangming-wang/amr: 0 findings clone failed (or drive below 5 GB free)
+[1345/1365] zhangming-wang/amr_sim: 0 findings clone failed (or drive below 5 GB free)
+[1346/1365] Zhefan-Xu/isaac-go2-ros2: 0 findings clone failed (or drive below 5 GB free)
+[1347/1365] ZhenshengLee/perception_cuda_pcl: 0 findings clone failed (or drive below 5 GB free)
+[1348/1365] ZhenshengLee/perception_cupoch: 0 findings clone failed (or drive below 5 GB free)
+[1349/1365] ZhenshengLee/performance_test: 0 findings clone failed (or drive below 5 GB free)
+[1350/1365] ZhenshengLee/ros2_jetson_benchmarks: 0 findings clone failed (or drive below 5 GB free)
+[1351/1365] ZhenshengLee/ros2_v4l2_camera: 0 findings clone failed (or drive below 5 GB free)
+[1352/1365] Zhenyu98/ti_mobile_tracker_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1353/1365] ZhouTao415/EPSILON_ROS2: 0 findings clone failed (or drive below 5 GB free)
+[1354/1365] zhukao/ros_rtsp_server: 0 findings clone failed (or drive below 5 GB free)
+[1355/1365] ZihaoLu001/flexiv_control: 0 findings clone failed (or drive below 5 GB free)
+[1356/1365] zixingjiang/minimal_handeye_ros2: 0 findings clone failed (or drive below 5 GB free)
+[1357/1365] zixingjiang/ndi_ros2_driver: 0 findings clone failed (or drive below 5 GB free)
+[1358/1365] ziyuliu66/ros2_study: 0 findings clone failed (or drive below 5 GB free)
+[1359/1365] ZohaibCodez/physical-ai-humanoid-robotics-textbook: 0 findings clone failed (or drive below 5 GB free)
+[1360/1365] ztl3106742440-hub/go2-tutorial: 0 findings clone failed (or drive below 5 GB free)
+[1361/1365] zubxxr/autonomous-valet-parking: 0 findings clone failed (or drive below 5 GB free)
+[1362/1365] zubxxr/AV-Map-Creation-Workflow: 0 findings clone failed (or drive below 5 GB free)
+[1363/1365] mohamedeyaad/aruco_visual_servoing: 1 findings 
+[1364/1365] MOGI-ROS/Week-1-8-Cognitive-robotics: 19 findings 
+[1365/1365] mlisi1/ros_fairy: 7 findings 
+704 to analyse (1260 done)
+[1/704] arashsm79/eddiebot-ros: 0 findings 
+[2/704] abdosalem490/SLAM-mapping-Robots: 0 findings 
+[3/704] ctruillet/youbot_description: 0 findings 
+[4/704] Eduardo-Sal/A-ASMR: 0 findings 
+[5/704] eProsima/fastdds-visualizer-plugin: 0 findings 
+[6/704] erenkarakis/Aros2duino: 0 findings 
+[7/704] Erio-Harrison/write-you-an-autopilot-sys: 0 findings 
+[8/704] Es777777/astra-pro-ros2: 0 findings 
+[9/704] Hiromichi123/AIC_car_2025: 0 findings 
+[10/704] jaxa/space_ros_turtlebot3_demo: 0 findings 
+[11/704] Kiran1510/Robot-Sensing-and-Navigation: 0 findings 
+[12/704] lisa-analyzer/lisa4ros2: 0 findings 
+[13/704] deyuf/urdf-studio: 0 findings thread 'main' (36124) has overflowed its stack
+[14/704] marunigno-ship-it/QERRA-v2-classical: 0 findings 
+[15/704] migsdigs/Hiwonder_xArm_ESP32: 0 findings 
+[16/704] ICube-Robotics/staubli_driver_ros2: 0 findings thread 'main' (34004) has overflowed its stack
+[17/704] IFRA-Cranfield-user/ros2_RobotSimulation: 0 findings clone failed (or drive below 5 GB free)
+[18/704] mohamedeyaad/Step-Scope: 1 findings 
+[19/704] mohshibinroshankt/drl_drone_px4: 5 findings 
+[20/704] MoMagDii/uuv_mapping: 10 findings 
+[21/704] monemati/RTABMap-ROS2-PX4: 4 findings 
+[22/704] Momentedge/momentedge-clipper: 0 findings 
+[23/704] MORAI-Autonomous/MORAI-ROS2_morai_msgs: 0 findings 
+[24/704] MrBearing/get-ros2: 0 findings 
+[25/704] Mostafasaad1/ros2_mir_nav2_pick_place: 34 findings 
+[26/704] MrBearing/kiboku: 0 findings 
+[27/704] Mostafasaad1/ros2-mur5e-mobile-manipulator-stack: 61 findings 
+[28/704] MrDavidAlv/Axioma_teleop_gui: 1 findings 
+[29/704] mROS-base/mros-z: 0 findings 
+[30/704] mROS-base/mros2-asp3-f767zi: 0 findings 
+[31/704] mROS-base/mros2-posix: 0 findings 
+[32/704] MrDavidAlv/TATTOTRONIX: 38 findings 
+[33/704] mrsp/cublox: 1 findings 
+[34/704] mucahitayhan/map_visualizer: 7 findings 
+[35/704] munawarkazmi/ros2-dynamic-path-planning: 1 findings 
+[36/704] munawarkazmi/ros2-llm-safety-verifier: 1 findings 
+[37/704] mustafayaqoobi78/vins-rtabmap-agricultural-drone: 0 findings 
+[38/704] MSKazemi/robo-resilience-lab: 0 findings 
+[39/704] murcie443/ShunkoBot_ROS2: 44 findings 
+[40/704] muttistefano/ros2_sonarcloud: 0 findings 
+[41/704] muttistefano/lampo_description: 24 findings 
+[42/704] Nabil-Miri/mediapipe_dual_arm_control: 11 findings 
+[43/704] nanj-robotics/dual_motor_sync: 0 findings 
+[44/704] nanj-robotics/geni_craner: 27 findings 
+[45/704] naren200/speech-llm-speech: 8 findings 
+[46/704] nanj-robotics/geni_rover: 74 findings 
+[47/704] NASA-JSC-Robotics/phoebe_bridgeback_ws: 0 findings 
+[48/704] nasa-jpl/fcat: 4 findings 
+[49/704] NASA-JSC-Robotics/clr_ws: 27 findings 
+[50/704] NDHANA94/ros2_wheeltec_n100_imu: 1 findings 
+[51/704] NDHANA94/ros_nvidia_container: 0 findings 
+[52/704] Natsu-Akatsuki/ros_cookbook: 33 findings 
+[53/704] neobotix/neo_mpo_500-2: 28 findings 
+[54/704] NeonVector/rosbag_converter_jazzy2humble: 0 findings 
+[55/704] neobotix/neo_mpo_700-2: 37 findings 
+[56/704] Neuro-Mechatronics-Interfaces/MicroROS-PICO: 0 findings 
+[57/704] Neoxra/Thesis-Project-UR5e-arm-with-ChatGPT-taskplanner: 15 findings 
+[58/704] NestorDP/littlebot: 18 findings 
+[59/704] newton-adhikari/rl_goal_nav_tb3: 0 findings 
+[60/704] newton-adhikari/adaptive-ekf-meta-rl: 4 findings 
+[61/704] newtonjeri/fusion2urdf-master: 11 findings 
+[62/704] ngres/ros2mcp: 5 findings 
+[63/704] ngres/leros2: 0 findings 
+[64/704] NgoNguyenVu/Autonomous-Mobile-Robot: 49 findings 
+[65/704] niladut/ros2-docker-workspace: 0 findings 
+[66/704] nikhilnair8490/ros2-orin-adas-docker: 15 findings 
+[67/704] nguyenhau442001/Mobile_Robot: 21 findings 
+[68/704] nilutpolkashyap/vlms_with_ros2_workshop: 0 findings 
+[69/704] nilutpolkashyap/ros2_path_planning_robot: 21 findings 
+[70/704] Nisarg236/nice_differential_drive_trajectory_planner: 1 findings 
+[71/704] NishanthSundaran/embodied_agent: 4 findings 
+[72/704] NishanthSundaran/nishanth_cartesian_admittance_controller: 3 findings 
+[73/704] NishanthSundaran/SLAM_nav_bot: 15 findings 
+[74/704] NishanthSundaran/Human-Robot-Interaction-with-Force-Feedback-in-Collaborative-Tasks: 68 findings 
+[75/704] NishanthSundaran/UR3E-Camera-calibration-handeye-Intel-realsense: 3 findings 
+[76/704] norlab-ulaval/norlab_xsens_driver: 1 findings 
+[77/704] nnstreamer/nnstreamer-ros: 7 findings 
+[78/704] NJU-SOARLAB/oh-my-beni: 0 findings 
+[79/704] noshluk2/ROS2-Drone-Basic-Course-for-Beginners: 18 findings 
+[80/704] noshluk2/ROS2-Ultimate-guide-for-Custom-Robotic-Arms-and-Panda-7-DOF: 96 findings 
+[81/704] NU-IDEAS-Lab/grex: 42 findings 
+[82/704] NVIDIA-AI-IOT/isaac_ros_common: 1 findings 
+[83/704] NVIDIA-ISAAC-ROS/isaac-ros-cli: 0 findings 
+[84/704] NVIDIA-ISAAC-ROS/isaac_ros_argus_camera: 22 findings 
+[85/704] nrl-ai/edgevox: 0 findings 
+[86/704] NVIDIA-ISAAC-ROS/isaac_ros_examples: 14 findings 
+[87/704] NVIDIA-ISAAC-ROS/isaac_ros_nitros_bridge: 5 findings 
+[88/704] NVIDIA-ISAAC-ROS/isaac_ros_mapping_and_localization: 33 findings 
+[89/704] machmind-dev/drone-swarm-challenge-2026: 2 findings 
+[90/704] NVIDIA-ISAAC-ROS/isaac_ros_nvblox: 44 findings 
+[91/704] NVIDIA-ISAAC-ROS/ros2_framework_perf: 4 findings 
+[92/704] NVIDIA-ISAAC-ROS/isaac_ros_nova: 145 findings 
+[93/704] NVIDIA-ISAAC-ROS/isaac_ros_nitros: 14 findings 
+[94/704] Nyanziba/AutoFrontierSearch_ros2-humble: 1 findings 
+[95/704] oanadumitruc/HiveFlight: 13 findings 
+[96/704] nvidia-isaac/isaac_mission_control: 0 findings 
+[97/704] octaboomai/Rovant: 0 findings 
+[98/704] odobot/slambot: 54 findings 
+[99/704] officinerobotiche/ros: 0 findings 
+[100/704] OliverHeilmann/ROS-Robot-Exploration: 24 findings 
+[101/704] oKermorgant/coral: 6 findings 
+[102/704] olivia0401/battery-disassembly-llm-planning: 24 findings 
+[103/704] OmerMersin/fastlio_nvblox_mapper: 3 findings 
+[104/704] ookkshirsagar/rh56dfx_description: 21 findings 
+[105/704] nvidia-isaac/isaac-os: 0 findings 
+[106/704] OmMandhane/Phone2Act: 12 findings 
+[107/704] openAMRobot/openamr-platform-fw: 0 findings 
+[108/704] openAMRobot/openamrobot-release: 1 findings 
+[109/704] openAMRobot/openamrobot-ui: 75 findings 
+[110/704] OpenGHz/MCAP-DataLoader: 0 findings 
+[111/704] openroboticmetaverse/mvp-webapp: 0 findings 
+[112/704] openvmp/modbus: 0 findings 
+[113/704] openkinematics/openbrain-ros: 31 findings 
+[114/704] openvmp/microcontroller: 4 findings 
+[115/704] OpenXRIF/dendrite: 4 findings 
+[116/704] openvmp/modbus_rtu: 2 findings 
+[117/704] openAMRobot/openamr-upperbody-sw: 24 findings 
+[118/704] openvmp/stepper_driver_em2rs: 4 findings 
+[119/704] OppaAI/AGi: 0 findings clone failed (or drive below 5 GB free)
+[120/704] orascheg/ros2GPSx: 1 findings 
+[121/704] orise-robotics/ros2-docker-devel: 0 findings 
+[122/704] orise-robotics/xacro_live: 1 findings 
+[123/704] oselin/drone-pose-estimation: 8 findings 
+[124/704] otamachan/rclcpp_async: 3 findings 
+[125/704] otamachan/tfl: 0 findings 
+[126/704] ouster-lidar/ouster-ros-extras: 0 findings 
+[127/704] ortegarod/drone-os: 4 findings 
+[128/704] Owen-Liuyuxuan/ros2_dataset_bridge: 5 findings 
+[129/704] OxfordTechnicalSolutions/oxts_ros2_driver: 5 findings 
+[130/704] Ozuba/rclgd: 0 findings 
+[131/704] ouspg/SOP-Robot: 205 findings 
+[132/704] packbionics/csi-camera-ros-wrapper: 2 findings 
+[133/704] ParsaKhaledi/px4_sim_ros2: 29 findings 
+[134/704] PavelGuzenfeld/behavior-tree-lite: 2 findings 
+[135/704] parth-20-07/PID-based-SCARA-Robot-Position-and-Velocity-Control-And-Manipulation: 12 findings 
+[136/704] PedroS235/motor_controller: 0 findings 
+[137/704] peakyquest/perception_vault: 25 findings 
+[138/704] PedroS235/tello_ros2_driver: 8 findings 
+[139/704] PedroS235/perceptron_bot: 0 findings 
+[140/704] PelleNybe/CoraxCoLABs-GAP-GreenAutomatedPlatform---GAPbot: 3 findings 
+[141/704] PegasusResearch/pegasus: 949 findings 
+[142/704] PepperlFuchs/pf_lidar_ros2_driver: 8 findings 
+[143/704] percipioxyz/camport_ros2: 15 findings 
+[144/704] Pet-Series/pet_ros2_currentsensor_ina219_pkg: 2 findings 
+[145/704] peter-nebe/stair-step-detector: 2 findings 
+[146/704] phaneron-robotics/scry: 0 findings 
+[147/704] PetoAdam/ros2_sim: 42 findings 
+[148/704] phinetech/RoboSim5G: 47 findings 
+[149/704] physar/ros2_pal_camera_node: 2 findings 
+[150/704] PINTO0309/rosimg2mp4: 0 findings 
+[151/704] PINTO0309/simple-ros2-processing-tools: 0 findings 
+[152/704] pixmoving-moveit/vehicle_ros_driver_generator: 0 findings 
+[153/704] PlatHum/Traxter-Software: 192 findings 
+[154/704] PLCnext/PLCnext-ROS-bridge: 2 findings 
+[155/704] Platinum1154/rm2025_hzu_sentry_ws: 118 findings 
+[156/704] polyhobbyist/ros_qwiic_tof: 2 findings 
+[157/704] polyhobbyist/wiring_for_ros: 0 findings 
+[158/704] postech-compsec/swarmbox: 4 findings 
+[159/704] Pouya-Mansournia/Delivery-Robot-ROS: 4 findings 
+[160/704] Pouya-Mansournia/ros2-zero-to-robot-fa: 0 findings 
+[161/704] Pouya-Mansournia/warehouse-amr-ros2: 57 findings 
+[162/704] OPT4SMART/ros2-vicon-receiver: 0 findings 
+[163/704] pranayjoshi/physlint: 0 findings 
+[164/704] Preetamk97/Autonomous-Maze-Solving-Turtlebot3-Simulation-Using-Astar-Algorithm: 13 findings 
+[165/704] pastoriomarco/manyforge: 20 findings 
+[166/704] Preetamk97/ROBOT-OPERATING-SYSTEM-2-Tutorials-With-Cpp-and-Python: 0 findings 
+[167/704] Premchand006/awesome-embedded-ai-stack: 0 findings 
+[168/704] process1183/roomba-ros2: 6 findings 
+[169/704] prajwalthakur/PlannerTrack: 247 findings 
+[170/704] process1183/ros2_bno055: 3 findings 
+[171/704] project-sternbergia/cybergear_micro_ros_m5: 0 findings 
+[172/704] psaucedoa/generic_can_driver: 5 findings 
+[173/704] pshkv/sint-protocol: 0 findings 
+[174/704] PrwTsrt/microros_esp32_diffdrive: 0 findings 
+[175/704] Punyajain-cmd/nav2-with-college-lab-parts: 7 findings 
+[176/704] purahan/ros2_lingua: 3 findings 
+[177/704] ptientho/RB-1-warehouse-navigation: 99 findings 
+[178/704] pvandervelde/zinger_description: 4 findings 
+[179/704] pvandervelde/zinger_ignition: 8 findings 
+[180/704] PyLoT-Robotics/robin: 1 findings 
+[181/704] PXLAIRobotics/ROS2_Development_Environment: 0 findings 
+[182/704] qaz9517532846/laser_merger2: 2 findings 
+[183/704] PythonToGo/rosmac: 2 findings 
+[184/704] quantumxt/miv_rviz_panel: 0 findings 
+[185/704] qleonardolp/xsens_mtw_driver-release: 0 findings 
+[186/704] quanroboticsofficial/qr-simbench: 40 findings 
+[187/704] rahul-k-a/robotino-ros2: 42 findings 
+[188/704] Quchaosheng/embodied-agent-runtime: 0 findings 
+[189/704] Quchaosheng/RoboTraceOpt: 13 findings 
+[190/704] Rak-r/OpenPodcar2: 88 findings 
+[191/704] RainbowRobotics/rbpodo_ros2: 232 findings 
+[192/704] PME26Elvis/mediapipe_ros2_suite: 7 findings 
+[193/704] Rangobotics/ros2-github-actions-example: 4 findings 
+[194/704] RAMEL-ESPOL/UnderwaterVehicleSimulator: 43 findings 
+[195/704] rarrais/ansible-role-ros2: 0 findings 
+[196/704] ras-ros2/ras_docker: 0 findings 
+[197/704] Ranch-Hand-Robotics/rde-urdf: 6 findings 
+[198/704] Rationaliser/ros-llm-toolkit: 0 findings 
+[199/704] ravijo/vue-ros-demo: 0 findings 
+[200/704] Razany98/ROS-2-installation-on-Jetson-Nano: 0 findings 
+[201/704] ravijo/ur_pilz_demo: 1 findings 
+[202/704] reidlo5135/ros-vehicle-control: 15 findings 
+[203/704] realitywarden/rlsok: 5 findings 
+[204/704] realysy/ros_packages_for_arch_manjaro_linux: 0 findings 
+[205/704] renan028/tiago_webots_ros2: 23 findings 
+[206/704] rerun-io/rosbag2_storage_rrd: 0 findings 
+[207/704] ricardodeazambuja/simple_quad_gazebo: 13 findings 
+[208/704] ricmua/nml_bag: 0 findings 
+[209/704] Rick-v-E/epos_hardware: 0 findings 
+[210/704] ricmua/ros_force_dimension: 3 findings 
+[211/704] richcreations/imud: 0 findings 
+[212/704] rise-lab-skku/ros2_ws_kr: 0 findings 
+[213/704] Rishikesh-Jadhav/ARIAC-AgileRoboticsforIndustrialAutomationCompetition2023: 7 findings 
+[214/704] rnanosaur/nanosaur_perception: 4 findings 
+[215/704] RMANOV/strix: 0 findings 
+[216/704] rnanosaur/nanosaur_robot: 11 findings 
+[217/704] roasinc/scout_mini_ros2: 18 findings 
+[218/704] rnanosaur/nanosaur_simulation: 13 findings 
+[219/704] RobInLabUJI/AnyDistro: 0 findings 
+[220/704] robomaster-oss/rmoss_contrib: 17 findings 
+[221/704] Robo-Matrix/RoboMatrix: 10 findings 
+[222/704] robolaunch/fleet-operator: 0 findings 
+[223/704] robomaster-oss/rmoss_mindvision_driver: 5 findings 
+[224/704] robomaster-oss/rmua19_gazebo_simulator: 22 findings 
+[225/704] Robonomics/robonomics-ros2: 7 findings 
+[226/704] RoboSDK/Flow: 0 findings 
+[227/704] RoboStack/ros-kilted: 0 findings 
+[228/704] RoboStack/ros-lyrical: 0 findings 
+[229/704] robotcopper/ros2_NR_manipulation_challenge: 11 findings 
+[230/704] RobotDen/ganglion: 0 findings 
+[231/704] RoboStack/ros-rolling: 0 findings 
+[232/704] raulcastar/MARE-Lunar-Simulator: 0 findings 
+[233/704] Robotic-Decision-Making-Lab/hydrodynamics: 0 findings 
+[234/704] Robotic-Decision-Making-Lab/ardusub_driver: 12 findings 
+[235/704] Robotic-Decision-Making-Lab/ros2-template: 0 findings 
+[236/704] RoboticsClubatUCF/Project-STORM: 2 findings 
+[237/704] Robotic-Decision-Making-Lab/reach: 16 findings 
+[238/704] roboticistjoseph/Kamikaze-Robots: 10 findings 
+[239/704] roboticvedant/ROS2_turtlesim_PID_demo: 6 findings 
+[240/704] RoboticArts/nano_atom: 53 findings 
+[241/704] Robotisim/robotic_arms_ROS2: 23 findings 
+[242/704] robotique-ecam/ViveTracker: 6 findings 
+[243/704] robotmcp/robotmcp_client: 0 findings 
+[244/704] Robotisim/robotics-development-fundamentals: 5 findings 
+[245/704] RobotnikAutomation/roscon2025_rbwatcher_workshop: 4 findings 
+[246/704] RobotnikAutomation/daly_bms: 2 findings 
+[247/704] roboto-ai/robologs: 0 findings 
+[248/704] roboto-ai/robologs-ros-actions: 0 findings 
+[249/704] RobotX-Workshops/foxglove-params: 0 findings 
+[250/704] Roboy/ros2-loomo-controller: 0 findings 
+[251/704] romankalyna/Simulation-and-control-of-4-DOF-robotic-arm: 4 findings 
+[252/704] RonaldoCD/ROS2-Basics-Python-Real-Robot-Project-THE-CONSTRUCT: 8 findings 
+[253/704] roncapat/ros2_native_adapters: 1 findings 
+[254/704] ros-acceleration/acceleration_firmware_ultra96v2: 0 findings 
+[255/704] robotology/yarp-devices-ros2: 14 findings 
+[256/704] ros-acceleration/acceleration_firmware_kr260: 0 findings 
+[257/704] ros-acceleration/acceleration_firmware_kv260: 0 findings 
+[258/704] ros-realtime/ros-realtime.github.io: 0 findings 
+[259/704] ros-industrial-consortium/snp_automate_2023: 30 findings 
+[260/704] ros-tooling/action-ros-lint: 0 findings 
+[261/704] ros2-java/ros2_android: 3 findings 
+[262/704] ros-healthcare/ros4healthcare: 35 findings 
+[263/704] ros2-rust/ament_rs: 0 findings 
+[264/704] ROS2swarm/ros2swarm-docker-mac-m1: 0 findings 
+[265/704] ros2java-alfred/ros2_java: 3 findings 
+[266/704] ros-realtime/ros2_realtime_benchmarks: 0 findings 
+[267/704] rosin-project/rxros2: 1 findings 
+[268/704] ros2wasm/ros2wasm-website: 0 findings 
+[269/704] rosduino/rosduino_arduino: 0 findings 
+[270/704] RozaGkliva/ros2_serial: 3 findings 
+[271/704] rplayground/sandbox: 0 findings 
+[272/704] rrajnidhi/px4-simulation-stack: 6 findings 
+[273/704] Royalvice/OmniNav: 11 findings 
+[274/704] rsasaki0109/bagx: 0 findings 
+[275/704] RRST-NHK-Project/ros2can: 1 findings 
+[276/704] rsasaki0109/BEVMatch: 0 findings 
+[277/704] rsasaki0109/gnss_imu_wheel_localizer: 3 findings 
+[278/704] rsasaki0109/li_slam_ros2: 6 findings 
+[279/704] rsasaki0109/kalman_filter_localization_ros2: 1 findings 
+[280/704] rsasaki0109/aqua_localization: 5 findings 
+[281/704] rsasaki0109/littleslam_ros2: 9 findings 
+[282/704] rsasaki0109/visual-map-localizer: 1 findings 
+[283/704] rsasaki0109/lidar_localization_ros2: 11 findings 
+[284/704] rsasaki0109/vla_ros2: 13 findings 
+[285/704] rt-net/crane_x7_ros: 15 findings 
+[286/704] rt-net/pico_micro_ros_arduino_examples: 0 findings 
+[287/704] rsasaki0109/worldmodels_ros2: 9 findings 
+[288/704] rticommunity/rticonnextdds-ros2-docker: 1 findings 
+[289/704] rt-net/Unity-ROS2-MobileRobot-Tutorial: 26 findings 
+[290/704] ruddyscent/adlab-e2e: 0 findings 
+[291/704] runtimerobotics/fusion360-urdf-ros2: 9 findings 
+[292/704] rsasaki0109/gnssplusplus-library: 1 findings 
+[293/704] Russ76/python_waypoints: 2 findings 
+[294/704] russkel/pwmdriver: 2 findings 
+[295/704] ruvnet/agentic-robotics: 0 findings 
+[296/704] ruvnet/ruv-drone: 0 findings 
+[297/704] ryomo/ros2-gazebo-docker: 0 findings 
+[298/704] rxdu/mujoco_sim_ros2: 2 findings 
+[299/704] RWTH-E3D/KECRA: 82 findings 
+[300/704] RyuYamamoto/lidar_graph_slam: 5 findings 
+[301/704] RyuYamamoto/ain_slam: 7 findings 
+[302/704] RyuYamamoto/lidar_slam_2d: 2 findings 
+[303/704] RyuYamamoto/visor: 0 findings 
+[304/704] S7our-Squad/RC-CAR-ROS2: 10 findings 
+[305/704] s-k-0-1/gps-denied-drone-survey: 14 findings 
+[306/704] saadi-tech/kidnapped_robot_finder: 4 findings 
+[307/704] sacrover/traversability-nav2: 12 findings 
+[308/704] sacovo/lerobot_ros: 12 findings 
+[309/704] sadrev25/gesture-controlled-dual-arm-ros2: 4 findings 
+[310/704] rsasaki0109/rust_robotics: 0 findings 
+[311/704] sagar16812/Getting-Started-with-ROS2-A-Tutorial-Series: 2 findings 
+[312/704] saheraalreqeb/Ros2_Robot: 0 findings 
+[313/704] Sai-Chakradhar-Mahendrakar/Obstacle-Avoidance-in-Autonomous-Vehicles: 20 findings 
+[314/704] Sam-Mag1/unitree_go2w_ros2: 159 findings 
+[315/704] sahilrajpurkar03/nlp-pnp-robotic-arm: 78 findings 
+[316/704] sahilrajpurkar03/UR5-Object-Alignment: 33 findings 
+[317/704] SarveshBTelang/Real-Time-LiDAR-SLAM-Simulation-with-LIO-SAM-in-ROS-2-Humble-using-Gazebo-and-RViz2: 78 findings 
+[318/704] SasaKuruppuarachchi/agipix_autonomy: 0 findings clone failed (or drive below 5 GB free)
+[319/704] Sara-Esm/ros2-autonomous-warehouse-navigation: 95 findings 
+[320/704] SathanBERNARD/PX4-ROS2-Gazebo-Drone-Simulation-Template: 2 findings 
+[321/704] SasaKuruppuarachchi/isaacsim_ros2_drone: 35 findings 
+[322/704] SaurabhKhimesra/ros2-forklift-rl-sim: 17 findings 
+[323/704] sarthou/ontologenius: 19 findings 
+[324/704] Sayantani-Bhattacharya/unitree_go2_nav: 55 findings 
+[325/704] SCHUNK-SE-Co-KG/schunk_force_torque_sensor: 1 findings 
+[326/704] Sayantani-Bhattacharya/Multi-Hetero-Agent-Exploration-on-UnitreeGOs: 177 findings 
+[327/704] sbgisen/cube_petit_ros: 72 findings 
+[328/704] SeanChangX/ROS2X: 0 findings 
+[329/704] sciotaio/robotics-ui: 7 findings 
+[330/704] sebjperalta/dgl_ros: 7 findings 
+[331/704] selfpatch/ros2_medkit_web_ui: 0 findings 
+[332/704] selfpatch/ros2_medkit_mcp: 0 findings 
+[333/704] saviodp7/nav3d: 45 findings 
+[334/704] SeongminJaden/SeongminJaden: 0 findings 
+[335/704] SensRad/vegvisir: 3 findings 
+[336/704] sensmore/kappe: 0 findings 
+[337/704] serkanMzlm/Ground-Control-Station: 0 findings 
+[338/704] sezer-muhammed/Eflatun-IHA: 0 findings 
+[339/704] serkanMzlm/Captain: 38 findings 
+[340/704] selfpatch/selfpatch_demos: 41 findings 
+[341/704] sezer-muhammed/ROS2-Rehber: 0 findings 
+[342/704] shade-archive/algos: 0 findings 
+[343/704] SezginAtabas/ros2-auto-drone: 19 findings 
+[344/704] Shaswat2001/Multi_Agent_Path_Finding: 10 findings 
+[345/704] shashankbr27/nayantra: 0 findings 
+[346/704] SheffMarsworks/ScarabRover: 36 findings 
+[347/704] Shathushan-Sivashangaran/XTENTH-CAR: 12 findings 
+[348/704] shengyangzhuang/handeye_calibration_ros2: 3 findings 
+[349/704] shengyangzhuang/handeye_calibration_ros2_sim: 5 findings 
+[350/704] SherifFathey/nav2-virtual-layer: 0 findings 
+[351/704] Sharwin24/DeltaRobot: 6 findings 
+[352/704] Shell-Urban-Concept-Autonomous/shell_urban_simulator: 39 findings 
+[353/704] SherifFathey/Turtlesim_BT: 3 findings 
+[354/704] shin5vs/ros_yolo_model: 0 findings clone failed (or drive below 5 GB free)
+[355/704] shikishima-TasakiLab/autoware-jetson-docker: 0 findings 
+[356/704] shikishima-TasakiLab/ros2-jetson-docker: 0 findings 
+[357/704] ShiWarai/RDS-2P: 0 findings 
+[358/704] sidharthmohannair/ardupilot-ros2-dds-starter: 0 findings 
+[359/704] sidharthmohannair/px4-ros2-beginner-tutorials: 0 findings 
+[360/704] sidharthmohannair/ros2-ardupilot-sitl-hardware: 4 findings 
+[361/704] shritankomm/7-DOF-3DP-Open-Arm: 526 findings 
+[362/704] siemens/roxsita: 1 findings 
+[363/704] siksal/control: 0 findings 
+[364/704] Siedmiu/Hexapod: 0 findings 
+[365/704] simtofly/simtofly-guide: 0 findings 
+[366/704] siliconlad/rtk_mapper: 0 findings 
+[367/704] skoudmar/Ros2TraceAnalyzer: 0 findings 
+[368/704] skunal3318/IndusNav-AMR: 14 findings 
+[369/704] sint-ai/sint-protocol: 0 findings 
+[370/704] siliconlad/pybag: 0 findings 
+[371/704] skunal3318/MapperBot-ROS2: 24 findings 
+[372/704] slaghuis/ROS2-VL53L1X: 0 findings 
+[373/704] sloretz/sensors_for_ros: 0 findings 
+[374/704] silanus23/hold_and_weld: 79 findings 
+[375/704] skunal3318/Ramp-Autonomy: 20 findings 
+[376/704] slyyr/awesome-robotics: 0 findings 
+[377/704] skunal3318/ROS2-Autonomous-Rover: 13 findings 
+[378/704] SMBU-PolarBear-Robotics-Team/pb2025_sentry_behavior: 8 findings 
+[379/704] SMARTlab-IU/ros2-foxy-wearable-biosensors: 26 findings 
+[380/704] SMBU-PolarBear-Robotics-Team/pb2025_sentry_nav: 42 findings 
+[381/704] SMBU-PolarBear-Robotics-Team/rmu_gazebo_simulator: 27 findings 
+[382/704] smtbhd32/pallet-detection-and-segmentation: 0 findings 
+[383/704] snchz46/ROS2-LiDAR-Stereo-Camera-Jetson: 11 findings 
+[384/704] Smokey8979/Anibot: 19 findings 
+[385/704] snktshrma/viso_inertial_calib: 0 findings 
+[386/704] snktshrma/ngps_flight: 12 findings 
+[387/704] soarbear/stm32f4-microROS: 1 findings 
+[388/704] snchz46/Waveshare-Cobra-Flex-ROS2-Autonomous-Car: 31 findings 
+[389/704] Sollimann/bonsai: 0 findings 
+[390/704] softmata/horus: 0 findings 
+[391/704] Snehal707/Hermes-mars-rover: 0 findings 
+[392/704] Sollimann/Dstar-lite-pathplanner: 0 findings 
+[393/704] songshan0321/ros2-android-demo: 0 findings 
+[394/704] songshan0321/ros2-android-tutorial: 0 findings 
+[395/704] Source-Robotics/PAROL6-ROS2-MOVEIT: 32 findings 
+[396/704] Solo-FL/SoloPy: 0 findings 
+[397/704] Sooner-Rover-Team/auto_ros2: 87 findings 
+[398/704] spaceuma/baseprod: 0 findings 
+[399/704] spectateursimon/Depth-Anything-3-ROS2: 2 findings 
+[400/704] SpesRobotics/teleop: 0 findings 
+[401/704] sparolab/SOLiD: 12 findings 
+[402/704] srmainwaring/ros_gz_rover: 14 findings 
+[403/704] SriharshaShesham/KinectV1-Ros2: 13 findings 
+[404/704] SS47816/lgsvl_utils: 53 findings 
+[405/704] SS47816/fiss_planner: 23 findings 
+[406/704] sseifsalama/ackermann_robot: 20 findings 
+[407/704] SS47816/lidar_obstacle_detector: 5 findings 
+[408/704] sskorol/ros2-humble-docker-dev-template: 0 findings 
+[409/704] sskorol/xgo_ros: 2 findings 
+[410/704] StarlingUAS/ProjectStarling: 20 findings 
+[411/704] StefanFabian/ros_camera_server: 3 findings 
+[412/704] stelzo/ros-dev-setup: 0 findings 
+[413/704] stella-cv/stella_vslam_ros: 2 findings 
+[414/704] stereolabs/zed-ros2-wrapper: 13 findings 
+[415/704] Spiraline/Autoware-LKAS: 299 findings 
+[416/704] stereolabs/zed-ros2-examples: 35 findings 
+[417/704] Strroke21/OpenVins-with-ROS2-Ardupilot: 2 findings 
+[418/704] Supull/ros2grapher: 0 findings 
+[419/704] surfertas/ros2_ipcamera: 0 findings 
+[420/704] SuperDiodo/ur_ros_rtde: 21 findings 
+[421/704] sutharsan-311/nav2_config: 2 findings 
+[422/704] swarm-subnet/Langostino: 23 findings 
+[423/704] SYED-M-HUSSAIN/Ros2-Slam-RPlidar: 0 findings 
+[424/704] swri-robotics/rviz_polygon_selection_tool: 1 findings 
+[425/704] swift-ros2/swift-ros2: 0 findings 
+[426/704] sykwer/ros2_single_node_replayer: 0 findings 
+[427/704] SynapseProgramming/lidar_auto_docking: 5 findings 
+[428/704] szenergy/duro_gps_driver: 3 findings 
+[429/704] szenergy/rviz_markers: 47 findings 
+[430/704] Tacha-S/colcon-lint: 0 findings 
+[431/704] Tacha-S/launch_generator: 0 findings 
+[432/704] Taeyoung96/GRIL-Calib: 9 findings 
+[433/704] Taeyoung96/OctoMap-ROS2: 14 findings 
+[434/704] taherfattahi/isaac-sim-3d-lidar-odometry-mapping: 1 findings 
+[435/704] taherfattahi/ros2-slam-auto-navigation: 14 findings 
+[436/704] taherfattahi/isaac-sim-mobile-robot-rtab-map: 3 findings 
+[437/704] takam5f2/ros2_subscription_examples: 0 findings 
+[438/704] Tanmay0929/nvidia-isaac-sim-macos: 10 findings 
+[439/704] TareqAlqutami/traj_gen: 5 findings 
+[440/704] takkin-takilog/namake-trader: 95 findings 
+[441/704] tasada038/ms5837_bar_ros: 8 findings 
+[442/704] tasada038/ping_sonar_ros: 7 findings 
+[443/704] tasada038/pyqt_ros2_app: 0 findings 
+[444/704] tasada038/manta_v2: 158 findings 
+[445/704] tasada038/ros2_bt_tut: 4 findings 
+[446/704] tasada038/ros2_robot_react_app: 0 findings 
+[447/704] tasada038/ros2_grpc_server: 3 findings 
+[448/704] tasada038/ros2_rs_pcl: 5 findings 
+[449/704] tasada038/tb3_behavior_tree: 5 findings 
+[450/704] Team-Micras/mujoco_ros2_plugin: 0 findings 
+[451/704] Team-Micras/micras_ros_simulation: 4 findings 
+[452/704] teamspatzenhirn/rviz_birdeye_display: 3 findings 
+[453/704] tempo-sim/TempoROS: 0 findings 
+[454/704] Telios/dv-ros2: 24 findings 
+[455/704] tentone/tello-ros2: 10 findings 
+[456/704] teogreg/visual-anchor: 3 findings 
+[457/704] tesollodelto/tesollo_ros2: 0 findings 
+[458/704] ternaris/rosbags: 0 findings 
+[459/704] THA-Embedded-Systems-Lab/soar_ros: 0 findings 
+[460/704] the-hive-lab/dwm1001_ros2: 14 findings 
+[461/704] TheNoobInventor/akabot: 22 findings 
+[462/704] TheNoobInventor/lidarbot: 65 findings 
+[463/704] therobocademy/RDLP_2.0: 58 findings 
+[464/704] therobocademy/ros2-for-absolute-beginners: 0 findings 
+[465/704] theunknowninfinite/Real-Time-UAV-Obstacle-Avoidance-Using-Nonlinear-Programming: 13 findings 
+[466/704] tempo-sim/Tempo: 0 findings 
+[467/704] soda-auto/soda-sim: 0 findings 
+[468/704] thomasonzhou/ros2_anywhere: 0 findings 
+[469/704] ThomasZB/EvergreenSLAM: 0 findings 
+[470/704] threeal/ros2_kinect2: 1 findings 
+[471/704] TheNoobInventor/pi-pico-drone: 0 findings 
+[472/704] thingctx/thingctx: 0 findings 
+[473/704] THU-MAHUA/Joy2Robot-RM63: 2 findings 
+[474/704] TianAn2411/UAV-obstacle_avoidance: 0 findings 
+[475/704] Tianyi-Wang-1206/Deterministic-Motion-Planning-and-Dynamics-Control-Framework-for-Lightweight-6-Axis-Robotic-Arms: 35 findings 
+[476/704] Tianyi-Wang-1206/ROS-2-Dynamics-Controller-for-Lightweight-6-Axis-Robotic-Arms: 29 findings 
+[477/704] tier4/autoware_nova_carter: 22 findings 
+[478/704] tier4/autoware_vscode: 0 findings 
+[479/704] tier4/caret: 0 findings 
+[480/704] tier4/pre-commit-hooks-ros: 12 findings 
+[481/704] tier4/roslibjs-foxglove: 0 findings 
+[482/704] tier4/CalibrationTools: 66 findings 
+[483/704] tii-racing/drone-racing-dataset: 0 findings 
+[484/704] tier4/autoware-ml: 0 findings 
+[485/704] tier4/t4-devkit: 0 findings 
+[486/704] TillBeemelmanns/ros2_tui: 2 findings 
+[487/704] Tinker-Twins/AprilTag-ROS-2: 0 findings clone failed (or drive below 5 GB free)
+[488/704] Tim-HW/glass-lio: 1 findings 
+[489/704] Tim-HW/ROS2-Path-Planning-Turtlebot3-Potential-Field: 2 findings 
+[490/704] Tinker-Twins/LIO-SAM-Robot: 76 findings 
+[491/704] Tinker-Twins/LIDAR-SLAM-Robot: 76 findings 
+[492/704] Tinny-Robot/px4_vision_autonomy: 6 findings 
+[493/704] Tiryoh/docker-ros2-desktop-vnc: 0 findings 
+[494/704] Tinker-Twins/TurtleBot3: 33 findings 
+[495/704] Tiryoh/ros2_setup_scripts_ubuntu: 0 findings 
+[496/704] TixiaoShan/autoware_tracker: 7 findings 
+[497/704] tmcit-ararobo-2026a/gn10-pointcloud-localization: 3 findings 
+[498/704] TommasoVandermeer/Hospitalbot-Path-Planning: 13 findings 
+[499/704] Toni-SM/libiiwa: 31 findings 
+[500/704] Toni-SM/semu.robotics.ros2_bridge: 0 findings 
+[501/704] toppers/hakoniwa-digital-twin: 16 findings 
+[502/704] TKG-Tou-Kai-Group/CoRE-jp-Isaac-Sim-ROS2-packages: 115 findings 
+[503/704] tpoignonec/ft_tools_ros2: 15 findings 
+[504/704] toppers/hakoniwa-ros2sim: 14 findings 
+[505/704] tprk77/experiments_in_ros2_rust_and_wasm: 1 findings 
+[506/704] tsengapola/costmap_depth_camera: 14 findings 
+[507/704] TrickfireRobotics/viator: 14 findings 
+[508/704] Trkkhrmn/ros2_amr_mecanumbot: 26 findings 
+[509/704] TUM-VT/SumoWare: 9 findings 
+[510/704] thun-res/vlink: 1 findings 
+[511/704] TUMFTM/FAR-LIO: 27 findings 
+[512/704] TUMFTM/FlexCloud: 0 findings 
+[513/704] TUMFTM/autoware_motion_classifier: 7 findings 
+[514/704] TUMFTM/FlexMap_Fusion: 2 findings 
+[515/704] TUMFTM/FusionTracking: 5 findings 
+[516/704] TUMFTM/OpenLiDARMap: 0 findings 
+[517/704] TUMFTM/MixNet: 5 findings 
+[518/704] TUMFTM/PointCloudCrafter: 1 findings 
+[519/704] TUMFTM/rslcpp: 2 findings 
+[520/704] TUMFTM/TAM__msgs: 4 findings 
+[521/704] TUMFTM/TAM__long_acc_control: 49 findings 
+[522/704] TUMFTM/TAM__param_management: 2 findings 
+[523/704] TUMFTM/TAM__common: 18 findings 
+[524/704] turlucode/ros-docker-gui: 0 findings 
+[525/704] TUMFTM/tsl: 1 findings 
+[526/704] turtlebot/TurtleBot4Lessons: 17 findings 
+[527/704] tyro-apil/oakd_ros: 12 findings 
+[528/704] tylerjw/mycobot: 24 findings 
+[529/704] Ubb90/ros2_sim_comp: 0 findings 
+[530/704] Ubb90/simple_ignition_ros2: 29 findings 
+[531/704] Ubb90/simple_pybullet_ros2: 25 findings 
+[532/704] Ubb90/simple_vrep_ros2: 30 findings 
+[533/704] UbiquityRobotics/magni_robot: 66 findings 
+[534/704] UbiquityRobotics/fiducials: 11 findings 
+[535/704] uhobeike/ike_nav: 5 findings 
+[536/704] ukaea/CRCOpenROS2Driver: 2 findings 
+[537/704] uhobeike/micro-ros-st-nucleo-f446re: 0 findings 
+[538/704] uleroboticsgroup/ACOLYTE: 0 findings 
+[539/704] TUMFTM/teleoperated_driving: 56 findings 
+[540/704] uleroboticsgroup/simple_node: 0 findings 
+[541/704] una-auxme/ros2smolvla_docker: 0 findings 
+[542/704] uleroboticsgroup/kant: 4 findings 
+[543/704] UniBwTAS/bagzel: 0 findings 
+[544/704] UniBwTAS/ccma: 0 findings 
+[545/704] uos/marina: 0 findings 
+[546/704] uos/ros_pointcloud2: 2 findings 
+[547/704] uos/minot: 32 findings 
+[548/704] UrbanMachine/colcon-poetry-ros: 0 findings 
+[549/704] ut-dragon-lab/aerial_robot_base: 0 findings clone failed (or drive below 5 GB free)
+[550/704] usnistgov/ns3-cosim: 0 findings 
+[551/704] uulm-mrm/aduulm_launch: 5 findings 
+[552/704] umrover/mrover-ros2: 70 findings 
+[553/704] unswei/muesli-bt: 0 findings 
+[554/704] v-kiniv/rws: 2 findings 
+[555/704] uulm-mrm/ros2_def: 39 findings 
+[556/704] vedran97/ros2-workspace-template: 3 findings 
+[557/704] vdovetzi/hand_eye_calibration: 0 findings 
+[558/704] valentinomario/LiDAR-Visual-Inertial-SLAM: 47 findings 
+[559/704] venkideshVenu/KTU-S6-Robotics-Lab-AIL332: 0 findings 
+[560/704] Velodex/rtix: 0 findings 
+[561/704] vertueux/i2c_pwm_board: 4 findings 
+[562/704] varun29ankuS/shodh-memory: 0 findings 
+[563/704] vertueux/smov: 19 findings 
+[564/704] Vesto-Design/wheel-legged-biped-robot: 23 findings 
+[565/704] vguillet/RedisROS: 0 findings 
+[566/704] virtual-vehicle/aa274_autoware_ws: 0 findings 
+[567/704] virtual-vehicle/pointcloudset: 0 findings 
+[568/704] vikramnagashoka/rosbag-resurrector: 0 findings 
+[569/704] Vince-0906/ROS: 108 findings 
+[570/704] Vishnu-Kr/Groot1Publisher: 0 findings 
+[571/704] vishweshvhavle/deep-rl-navigation: 45 findings 
+[572/704] vitorsmends/pointcloud_motion_capture: 1 findings 
+[573/704] Vincent1334/ROS-Humble-BlueRov2-Driver: 7 findings 
+[574/704] Vivek0712/strands-robots-ros2: 0 findings 
+[575/704] VKWHM/Altair-Silent: 43 findings 
+[576/704] vrano714/bbs_based_initializer: 0 findings 
+[577/704] voltdog/mors_quadruped: 1 findings 
+[578/704] vstoneofficial/megarover3_ros2: 50 findings 
+[579/704] vstoneofficial/mecanumrover3_ros2: 50 findings 
+[580/704] vyshnav-tr/nav2-costmap-filter-editor: 0 findings 
+[581/704] w7v-1212/ROS2-Nav2-with-SLAM: 17 findings 
+[582/704] Wannabe-CodingMaster/UR_Robotiq_ROS2_Gazebo_Simulation: 8 findings 
+[583/704] waterlinked/waterlinked_dvl: 5 findings 
+[584/704] wattanatum/unknown_BlueROV2: 18 findings 
+[585/704] Waystom/AUV-RL-Tracking-Control: 3 findings 
+[586/704] wei-hsuan-cheng/cga_ik: 170 findings 
+[587/704] wei-hsuan-cheng/kf_cpp: 6 findings 
+[588/704] wei-hsuan-cheng/robot_math_utils: 1 findings 
+[589/704] waveshareteam/roarm_ws: 46 findings 
+[590/704] Weixiaozxk/OmniPatrol-VLA: 0 findings 
+[591/704] westpoint-robotics/CASA: 31 findings 
+[592/704] Wiktor-99/human_detector: 3 findings 
+[593/704] wheelbot-tech/My_Gripper: 19 findings 
+[594/704] Wiktor-99/mobile_robots_playground: 27 findings 
+[595/704] Wiktor-99/reinforcement_learning_playground: 16 findings 
+[596/704] Wiktor-99/ros2_grasp_service: 17 findings 
+[597/704] wimblerobotics/ros2-copilot-skills: 0 findings 
+[598/704] voshch/Arena: 54 findings 
+[599/704] Wind-River/vxworks7-layer-for-ros2: 0 findings 
+[600/704] WIM-Corporation/PLEM: 1 findings 
+[601/704] winstxnhdw/AutoCarROS2: 54 findings 
+[602/704] wang-ruifan/Road-sweeper: 527 findings 
+[603/704] windelbouwman/meta-ros2-generator: 0 findings 
+[604/704] Wind-River/vxworks7-ros2-build: 0 findings 
+[605/704] winter3030/Ros2_Android_Camera_Stream: 0 findings 
+[606/704] wise-vision/wisevision.proj: 16 findings 
+[607/704] wise-vision/ros2_mcp: 0 findings 
+[608/704] wkaisertexas/ros2_tracing_cpp: 0 findings 
+[609/704] Woolfrey/mujoco_ros2: 0 findings 
+[610/704] wuhanstudio/micro_ros: 0 findings clone failed (or drive below 5 GB free)
+[611/704] wzyn20051216/ros-robotics-skill: 0 findings clone failed (or drive below 5 GB free)
+[612/704] xArm-Developer/xarm_ros2: 0 findings clone failed (or drive below 5 GB free)
+[613/704] XDU-IRobot/rm_referee_ros2: 0 findings clone failed (or drive below 5 GB free)
+[614/704] XenseRobotics-AI/lerobot-xense: 0 findings clone failed (or drive below 5 GB free)
+[615/704] xiao-yang25/robot-harness: 0 findings clone failed (or drive below 5 GB free)
+[616/704] xiayip/odin1_ros2_driver: 0 findings clone failed (or drive below 5 GB free)
+[617/704] Xilinx/KRS: 0 findings clone failed (or drive below 5 GB free)
+[618/704] XingxinHE/franka_moveit_camera_calibration: 0 findings clone failed (or drive below 5 GB free)
+[619/704] xki2ng/m1-fastlio: 0 findings clone failed (or drive below 5 GB free)
+[620/704] xopxe/micro_rosso_platformio: 0 findings clone failed (or drive below 5 GB free)
+[621/704] xujiayuxian-png/xlerobot_home_service_demo: 0 findings clone failed (or drive below 5 GB free)
+[622/704] yacin-hamdi/yolo-raspberrypi: 0 findings clone failed (or drive below 5 GB free)
+[623/704] YahboomTechnology/DTOF-mini-LiDar: 0 findings clone failed (or drive below 5 GB free)
+[624/704] YahboomTechnology/EAI-X3-X3ProLidar: 0 findings clone failed (or drive below 5 GB free)
+[625/704] YahboomTechnology/IMU-Sensor: 0 findings clone failed (or drive below 5 GB free)
+[626/704] YahboomTechnology/MicroROS-Board: 0 findings clone failed (or drive below 5 GB free)
+[627/704] YahboomTechnology/MicroROS-Car-Pi5: 0 findings clone failed (or drive below 5 GB free)
+[628/704] YahboomTechnology/Mirco-Ros-Car_VM: 0 findings clone failed (or drive below 5 GB free)
+[629/704] YahboomTechnology/RDK-X3-Robot: 0 findings clone failed (or drive below 5 GB free)
+[630/704] YahboomTechnology/RPLIDAR_SLAMTEC: 0 findings clone failed (or drive below 5 GB free)
+[631/704] YahboomTechnology/YDLIDAR-4ROS: 0 findings clone failed (or drive below 5 GB free)
+[632/704] Yancey2023/mid360_driver: 0 findings clone failed (or drive below 5 GB free)
+[633/704] YaolinDong/infrabot: 0 findings clone failed (or drive below 5 GB free)
+[634/704] YaolinDong/infrabot-description: 0 findings clone failed (or drive below 5 GB free)
+[635/704] YasiruDEX/SLAM-Ros2-bot-Working: 0 findings clone failed (or drive below 5 GB free)
+[636/704] Yaskawa-Global/motoman_ros2_support_packages: 0 findings clone failed (or drive below 5 GB free)
+[637/704] Yaskawa-Global/motoros2: 0 findings clone failed (or drive below 5 GB free)
+[638/704] Yaskawa-Global/motoros2_interfaces: 0 findings clone failed (or drive below 5 GB free)
+[639/704] yassine-cherni/beaglev-fire-space-ros: 0 findings clone failed (or drive below 5 GB free)
+[640/704] yassine-cherni/madara_6DoF_arm: 0 findings clone failed (or drive below 5 GB free)
+[641/704] YasuChiba/ros2-android-build: 0 findings clone failed (or drive below 5 GB free)
+[642/704] YazanRihan/Campus-Courier: 0 findings clone failed (or drive below 5 GB free)
+[643/704] ycheng517/ar4_hand_eye_calibration: 0 findings clone failed (or drive below 5 GB free)
+[644/704] ycheng517/ar4_ros_driver_examples: 0 findings clone failed (or drive below 5 GB free)
+[645/704] ycheng517/awesome-foundation-model-ros: 0 findings clone failed (or drive below 5 GB free)
+[646/704] ycheng517/lerobot-ros: 0 findings clone failed (or drive below 5 GB free)
+[647/704] ycheng517/tabletop-handybot: 0 findings clone failed (or drive below 5 GB free)
+[648/704] YehiaElkh/ros2_yehia_learning: 0 findings clone failed (or drive below 5 GB free)
+[649/704] YehiaElkh/turtle_navigation: 0 findings clone failed (or drive below 5 GB free)
+[650/704] yehna-kim/unitree-go2-waypoint-nav: 0 findings clone failed (or drive below 5 GB free)
+[651/704] Yerik15/damiao_ros2: 0 findings clone failed (or drive below 5 GB free)
+[652/704] Yhx888/LocoVLA: 0 findings clone failed (or drive below 5 GB free)
+[653/704] YILDIZ-USV/YILDIZ-USV: 0 findings clone failed (or drive below 5 GB free)
+[654/704] Yincloudhub/Go2W_SLAM_AI: 0 findings clone failed (or drive below 5 GB free)
+[655/704] YJ0528/minibot: 0 findings clone failed (or drive below 5 GB free)
+[656/704] yoshito-n-students/ffmpeg_pipeline: 0 findings clone failed (or drive below 5 GB free)
+[657/704] yousefh112/ros2_neurofuzzy_ekf_localization: 0 findings clone failed (or drive below 5 GB free)
+[658/704] youtalk/chdistro: 0 findings clone failed (or drive below 5 GB free)
+[659/704] youtalk/conduit-support: 0 findings clone failed (or drive below 5 GB free)
+[660/704] youtalk/get-started-ros2: 0 findings clone failed (or drive below 5 GB free)
+[661/704] youtalk/iknet: 0 findings clone failed (or drive below 5 GB free)
+[662/704] youtalk/youfork: 0 findings clone failed (or drive below 5 GB free)
+[663/704] YueErro/cheatsheets: 0 findings clone failed (or drive below 5 GB free)
+[664/704] yukaitung/lgdxrobot2-ros2: 0 findings clone failed (or drive below 5 GB free)
+[665/704] yusif-razzaq/UAV-UGV-nav: 0 findings clone failed (or drive below 5 GB free)
+[666/704] yusufdxb/GO2-seeing-eye-dog: 0 findings clone failed (or drive below 5 GB free)
+[667/704] yusufdxb/go2-semantic-nav: 0 findings clone failed (or drive below 5 GB free)
+[668/704] yusufdxb/ros2-go2-nav2-yolo: 0 findings clone failed (or drive below 5 GB free)
+[669/704] Yutarop/ros-mcp: 0 findings clone failed (or drive below 5 GB free)
+[670/704] Yutarop/turtlebot3_agent: 0 findings clone failed (or drive below 5 GB free)
+[671/704] Yutarop/turtlesim_agent: 0 findings clone failed (or drive below 5 GB free)
+[672/704] Z-Robotics-Lab/Z-Mobile-manip: 0 findings clone failed (or drive below 5 GB free)
+[673/704] zanshi-dev/robot-mpc-wbc-locomotion: 0 findings clone failed (or drive below 5 GB free)
+[674/704] zauberzeug/feldfreund_devkit_ros: 0 findings clone failed (or drive below 5 GB free)
+[675/704] zay002/Arachne-armed-mobile-robot: 0 findings clone failed (or drive below 5 GB free)
+[676/704] ZeinBarhoum/chess_manipulator: 0 findings clone failed (or drive below 5 GB free)
+[677/704] zekeriyyaa/Apache-Spark-Structured-Streaming-Via-Docker-Compose: 0 findings clone failed (or drive below 5 GB free)
+[678/704] zengury/manastone-diag: 0 findings clone failed (or drive below 5 GB free)
+[679/704] zero-objects/zero-dds: 0 findings clone failed (or drive below 5 GB free)
+[680/704] Zero-Robotics/krill: 0 findings clone failed (or drive below 5 GB free)
+[681/704] zhangming-wang/amr: 0 findings clone failed (or drive below 5 GB free)
+[682/704] zhangming-wang/amr_sim: 0 findings clone failed (or drive below 5 GB free)
+[683/704] Zhefan-Xu/isaac-go2-ros2: 0 findings clone failed (or drive below 5 GB free)
+[684/704] ZhenshengLee/dig-into-ros2: 0 findings clone failed (or drive below 5 GB free)
+[685/704] ZhenshengLee/perception_cuda_pcl: 0 findings clone failed (or drive below 5 GB free)
+[686/704] ZhenshengLee/perception_cupoch: 0 findings clone failed (or drive below 5 GB free)
+[687/704] ZhenshengLee/performance_test: 0 findings clone failed (or drive below 5 GB free)
+[688/704] ZhenshengLee/ros2_jetson_benchmarks: 0 findings clone failed (or drive below 5 GB free)
+[689/704] ZhenshengLee/ros2_shm_msgs: 0 findings clone failed (or drive below 5 GB free)
+[690/704] ZhenshengLee/ros2_v4l2_camera: 0 findings clone failed (or drive below 5 GB free)
+[691/704] Zhenyu98/ti_mobile_tracker_ros2: 0 findings clone failed (or drive below 5 GB free)
+[692/704] ZhouTao415/EPSILON_ROS2: 0 findings clone failed (or drive below 5 GB free)
+[693/704] zhukao/ros_rtsp_server: 0 findings clone failed (or drive below 5 GB free)
+[694/704] ZihaoLu001/flexiv_control: 0 findings clone failed (or drive below 5 GB free)
+[695/704] zixingjiang/minimal_handeye_ros2: 0 findings clone failed (or drive below 5 GB free)
+[696/704] zixingjiang/ndi_ros2_driver: 0 findings clone failed (or drive below 5 GB free)
+[697/704] ziyuliu66/ros2_study: 0 findings clone failed (or drive below 5 GB free)
+[698/704] ZohaibCodez/physical-ai-humanoid-robotics-textbook: 0 findings clone failed (or drive below 5 GB free)
+[699/704] ztl3106742440-hub/go2-tutorial: 0 findings clone failed (or drive below 5 GB free)
+[700/704] zubxxr/autonomous-valet-parking: 0 findings clone failed (or drive below 5 GB free)
+[701/704] zubxxr/AV-Map-Creation-Workflow: 0 findings clone failed (or drive below 5 GB free)
+[702/704] woven-by-toyota/lint_launch: 2 findings 
+[703/704] Wonikrobotics-git/allegro_hand_ros2_v5: 186 findings 
+[704/704] woolimi/robotics-roadmap: 0 findings 

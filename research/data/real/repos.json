@@ -1,0 +1,5583 @@
+{
+ "09priyamgupta/px4_vision_landing_moving_target": {
+  "name": "09priyamgupta/px4_vision_landing_moving_target",
+  "root": "09priyamgupta/px4_vision_landing_moving_target"
+ },
+ "2b-t/docker-for-robotics": {
+  "name": "2b-t/docker-for-robotics",
+  "root": "2b-t/docker-for-robotics"
+ },
+ "2b-t/linux-realtime": {
+  "name": "2b-t/linux-realtime",
+  "root": "2b-t/linux-realtime"
+ },
+ "2b-t/myactuator_rmd": {
+  "name": "2b-t/myactuator_rmd",
+  "root": "2b-t/myactuator_rmd"
+ },
+ "2b-t/myactuator_rmd_ros": {
+  "name": "2b-t/myactuator_rmd_ros",
+  "root": "2b-t/myactuator_rmd_ros"
+ },
+ "2b-t/realsense-ros2-docker": {
+  "name": "2b-t/realsense-ros2-docker",
+  "root": "2b-t/realsense-ros2-docker"
+ },
+ "2b-t/velodyne-ros2-docker": {
+  "name": "2b-t/velodyne-ros2-docker",
+  "root": "2b-t/velodyne-ros2-docker"
+ },
+ "2lian/Motion-Stack": {
+  "name": "2lian/Motion-Stack",
+  "root": "2lian/Motion-Stack"
+ },
+ "2lian/asyncio-for-robotics": {
+  "name": "2lian/asyncio-for-robotics",
+  "root": "2lian/asyncio-for-robotics"
+ },
+ "42dot/foros": {
+  "name": "42dot/foros",
+  "root": "42dot/foros"
+ },
+ "4am-robotics/cob_common": {
+  "name": "4am-robotics/cob_common",
+  "root": "4am-robotics/cob_common"
+ },
+ "5G-ERA/middleware": {
+  "name": "5G-ERA/middleware",
+  "root": "5G-ERA/middleware"
+ },
+ "93won/openvio": {
+  "name": "93won/openvio",
+  "root": "93won/openvio"
+ },
+ "ABC-iRobotics/guide": {
+  "name": "ABC-iRobotics/guide",
+  "root": "ABC-iRobotics/guide"
+ },
+ "AD-SDL/ot2_workcell": {
+  "name": "AD-SDL/ot2_workcell",
+  "root": "AD-SDL/ot2_workcell"
+ },
+ "ADVRHumanoids/nicla_vision_ros2": {
+  "name": "ADVRHumanoids/nicla_vision_ros2",
+  "root": "ADVRHumanoids/nicla_vision_ros2"
+ },
+ "AGH-CEAI/aegis_ros": {
+  "name": "AGH-CEAI/aegis_ros",
+  "root": "AGH-CEAI/aegis_ros"
+ },
+ "AGH-CEAI/robotiq_hande_driver": {
+  "name": "AGH-CEAI/robotiq_hande_driver",
+  "root": "AGH-CEAI/robotiq_hande_driver"
+ },
+ "AI-NAtive-I/agent-ros-bridge": {
+  "name": "AI-NAtive-I/agent-ros-bridge",
+  "root": "AI-NAtive-I/agent-ros-bridge"
+ },
+ "AI4ROS/audio_common": {
+  "name": "AI4ROS/audio_common",
+  "root": "AI4ROS/audio_common"
+ },
+ "AI4ROS/llama_ros": {
+  "name": "AI4ROS/llama_ros",
+  "root": "AI4ROS/llama_ros"
+ },
+ "AI4ROS/piper_ros": {
+  "name": "AI4ROS/piper_ros",
+  "root": "AI4ROS/piper_ros"
+ },
+ "AI4ROS/whisper_ros": {
+  "name": "AI4ROS/whisper_ros",
+  "root": "AI4ROS/whisper_ros"
+ },
+ "AI4ROS/yolo_ros": {
+  "name": "AI4ROS/yolo_ros",
+  "root": "AI4ROS/yolo_ros"
+ },
+ "AIRLab-POLIMI/ros2-igus-rebel": {
+  "name": "AIRLab-POLIMI/ros2-igus-rebel",
+  "root": "AIRLab-POLIMI/ros2-igus-rebel"
+ },
+ "AIRclub-UdeSA/jar_workshops": {
+  "name": "AIRclub-UdeSA/jar_workshops",
+  "root": "AIRclub-UdeSA/jar_workshops"
+ },
+ "AIRclub-UdeSA/physical_rosmaster": {
+  "name": "AIRclub-UdeSA/physical_rosmaster",
+  "root": "AIRclub-UdeSA/physical_rosmaster"
+ },
+ "AIRclub-UdeSA/yahboom_rosmaster_slam": {
+  "name": "AIRclub-UdeSA/yahboom_rosmaster_slam",
+  "root": "AIRclub-UdeSA/yahboom_rosmaster_slam"
+ },
+ "ANI717/ANI717-Robotics": {
+  "name": "ANI717/ANI717-Robotics",
+  "root": "ANI717/ANI717-Robotics"
+ },
+ "ANYbotics/grid_map": {
+  "name": "ANYbotics/grid_map",
+  "root": "ANYbotics/grid_map"
+ },
+ "ANYbotics/kindr": {
+  "name": "ANYbotics/kindr",
+  "root": "ANYbotics/kindr"
+ },
+ "AXE-jp/ros2rapper": {
+  "name": "AXE-jp/ros2rapper",
+  "root": "AXE-jp/ros2rapper"
+ },
+ "AbdullahGM1/l2d_detection": {
+  "name": "AbdullahGM1/l2d_detection",
+  "root": "AbdullahGM1/l2d_detection"
+ },
+ "AbdullahGM1/l2i_fusion_detection": {
+  "name": "AbdullahGM1/l2i_fusion_detection",
+  "root": "AbdullahGM1/l2i_fusion_detection"
+ },
+ "AbdullahGM1/ros2_agent_sim_docker": {
+  "name": "AbdullahGM1/ros2_agent_sim_docker",
+  "root": "AbdullahGM1/ros2_agent_sim_docker"
+ },
+ "AcutronicRobotics/MARA_ROS1": {
+  "name": "AcutronicRobotics/MARA_ROS1",
+  "root": "AcutronicRobotics/MARA_ROS1"
+ },
+ "AcutronicRobotics/robotiq_modular_gripper": {
+  "name": "AcutronicRobotics/robotiq_modular_gripper",
+  "root": "AcutronicRobotics/robotiq_modular_gripper"
+ },
+ "AdithyaDamarla/ROS2_Motion_Planning": {
+  "name": "AdithyaDamarla/ROS2_Motion_Planning",
+  "root": "AdithyaDamarla/ROS2_Motion_Planning"
+ },
+ "Adlink-ROS/adlink_ddsbot": {
+  "name": "Adlink-ROS/adlink_ddsbot",
+  "root": "Adlink-ROS/adlink_ddsbot"
+ },
+ "Adyansh04/grove-g1": {
+  "name": "Adyansh04/grove-g1",
+  "root": "Adyansh04/grove-g1"
+ },
+ "AgibotTech/agibot_x1_infer": {
+  "name": "AgibotTech/agibot_x1_infer",
+  "root": "AgibotTech/agibot_x1_infer"
+ },
+ "AimRT/AimRT": {
+  "name": "AimRT/AimRT",
+  "root": "AimRT/AimRT"
+ },
+ "Alpaca-zip/ultralytics_ros": {
+  "name": "Alpaca-zip/ultralytics_ros",
+  "root": "Alpaca-zip/ultralytics_ros"
+ },
+ "AndrejOrsula/drl_grasping": {
+  "name": "AndrejOrsula/drl_grasping",
+  "root": "AndrejOrsula/drl_grasping"
+ },
+ "AndrejOrsula/gz_moveit2_examples": {
+  "name": "AndrejOrsula/gz_moveit2_examples",
+  "root": "AndrejOrsula/gz_moveit2_examples"
+ },
+ "AndrejOrsula/panda_gz_moveit2": {
+  "name": "AndrejOrsula/panda_gz_moveit2",
+  "root": "AndrejOrsula/panda_gz_moveit2"
+ },
+ "AndrejOrsula/pymoveit2": {
+  "name": "AndrejOrsula/pymoveit2",
+  "root": "AndrejOrsula/pymoveit2"
+ },
+ "AndyBlightLeeds/px4-ros2-drone-simulation": {
+  "name": "AndyBlightLeeds/px4-ros2-drone-simulation",
+  "root": "AndyBlightLeeds/px4-ros2-drone-simulation"
+ },
+ "Anhao1314/go2w-locomotion": {
+  "name": "Anhao1314/go2w-locomotion",
+  "root": "Anhao1314/go2w-locomotion"
+ },
+ "AntoBrandi/Arduino-Bot": {
+  "name": "AntoBrandi/Arduino-Bot",
+  "root": "AntoBrandi/Arduino-Bot"
+ },
+ "AntoBrandi/Robotics-and-ROS-2-Learn-by-Doing-Manipulators": {
+  "name": "AntoBrandi/Robotics-and-ROS-2-Learn-by-Doing-Manipulators",
+  "root": "AntoBrandi/Robotics-and-ROS-2-Learn-by-Doing-Manipulators"
+ },
+ "AntoBrandi/Robotics-and-ROS-Learn-by-Doing-Manipulators": {
+  "name": "AntoBrandi/Robotics-and-ROS-Learn-by-Doing-Manipulators",
+  "root": "AntoBrandi/Robotics-and-ROS-Learn-by-Doing-Manipulators"
+ },
+ "AntoBrandi/Self-Driving-and-ROS-2-Learn-by-Doing-Odometry-Control": {
+  "name": "AntoBrandi/Self-Driving-and-ROS-2-Learn-by-Doing-Odometry-Control",
+  "root": "AntoBrandi/Self-Driving-and-ROS-2-Learn-by-Doing-Odometry-Control"
+ },
+ "ApexAI/rules_ros": {
+  "name": "ApexAI/rules_ros",
+  "root": "ApexAI/rules_ros"
+ },
+ "AprilRobotics/apriltag": {
+  "name": "AprilRobotics/apriltag",
+  "root": "AprilRobotics/apriltag"
+ },
+ "Ar-Ray-code/YOLOX-ROS": {
+  "name": "Ar-Ray-code/YOLOX-ROS",
+  "root": "Ar-Ray-code/YOLOX-ROS"
+ },
+ "Ar-Ray-code/YOLOv5-ROS": {
+  "name": "Ar-Ray-code/YOLOv5-ROS",
+  "root": "Ar-Ray-code/YOLOv5-ROS"
+ },
+ "Ar-Ray-code/YouTube-publisher-ROS2": {
+  "name": "Ar-Ray-code/YouTube-publisher-ROS2",
+  "root": "Ar-Ray-code/YouTube-publisher-ROS2"
+ },
+ "Ar-Ray-code/motpy_ros": {
+  "name": "Ar-Ray-code/motpy_ros",
+  "root": "Ar-Ray-code/motpy_ros"
+ },
+ "Ar-Ray-code/picamera_ros2": {
+  "name": "Ar-Ray-code/picamera_ros2",
+  "root": "Ar-Ray-code/picamera_ros2"
+ },
+ "Ar-Ray-code/rclshark": {
+  "name": "Ar-Ray-code/rclshark",
+  "root": "Ar-Ray-code/rclshark"
+ },
+ "Ar-Ray-code/rpi-bullseye-ros2": {
+  "name": "Ar-Ray-code/rpi-bullseye-ros2",
+  "root": "Ar-Ray-code/rpi-bullseye-ros2"
+ },
+ "ArduPilot/ardupilot_gz": {
+  "name": "ArduPilot/ardupilot_gz",
+  "root": "ArduPilot/ardupilot_gz"
+ },
+ "Arjunros/microduck_ros2": {
+  "name": "Arjunros/microduck_ros2",
+  "root": "Arjunros/microduck_ros2"
+ },
+ "AuTURBO/bt_template": {
+  "name": "AuTURBO/bt_template",
+  "root": "AuTURBO/bt_template"
+ },
+ "AungKaung1928/Facial-Emotion-Detector": {
+  "name": "AungKaung1928/Facial-Emotion-Detector",
+  "root": "AungKaung1928/Facial-Emotion-Detector"
+ },
+ "AungKaung1928/TF-Transform-Explorer": {
+  "name": "AungKaung1928/TF-Transform-Explorer",
+  "root": "AungKaung1928/TF-Transform-Explorer"
+ },
+ "AutoAPMS/auto-apms": {
+  "name": "AutoAPMS/auto-apms",
+  "root": "AutoAPMS/auto-apms"
+ },
+ "AutoAPMS/auto_apms_studio": {
+  "name": "AutoAPMS/auto_apms_studio",
+  "root": "AutoAPMS/auto_apms_studio"
+ },
+ "AutoRoboCulture/delta-robot-simulation-gazebo": {
+  "name": "AutoRoboCulture/delta-robot-simulation-gazebo",
+  "root": "AutoRoboCulture/delta-robot-simulation-gazebo"
+ },
+ "AutonomyLab/create_robot": {
+  "name": "AutonomyLab/create_robot",
+  "root": "AutonomyLab/create_robot"
+ },
+ "AutonomyLab/libcreate": {
+  "name": "AutonomyLab/libcreate",
+  "root": "AutonomyLab/libcreate"
+ },
+ "Autoware-AI/qpoases_vendor": {
+  "name": "autowarefoundation/qpoases_vendor",
+  "root": "autowarefoundation/qpoases_vendor"
+ },
+ "Azure/azure-iot-sdk-c": {
+  "name": "Azure/azure-iot-sdk-c",
+  "root": "Azure/azure-iot-sdk-c"
+ },
+ "BYU-FROST-Lab/Terra": {
+  "name": "BYU-FROST-Lab/Terra",
+  "root": "BYU-FROST-Lab/Terra"
+ },
+ "Babak-SSH/chessaton": {
+  "name": "Babak-SSH/chessaton",
+  "root": "Babak-SSH/chessaton"
+ },
+ "BaileyChessum/teleop_modular": {
+  "name": "BaileyChessum/teleop_modular",
+  "root": "BaileyChessum/teleop_modular"
+ },
+ "Bart-van-Ingen/resource_diagnostics_monitor": {
+  "name": "Bart-van-Ingen/resource_diagnostics_monitor",
+  "root": "Bart-van-Ingen/resource_diagnostics_monitor"
+ },
+ "Beam-and-Spyrosoft/rtest": {
+  "name": "Beam-and-Spyrosoft/rtest",
+  "root": "Beam-and-Spyrosoft/rtest"
+ },
+ "BehaviorTree/BehaviorTree.CPP": {
+  "name": "BehaviorTree/BehaviorTree.CPP",
+  "root": "BehaviorTree/BehaviorTree.CPP"
+ },
+ "BehaviorTree/BehaviorTree.ROS2": {
+  "name": "BehaviorTree/BehaviorTree.ROS2",
+  "root": "BehaviorTree/BehaviorTree.ROS2"
+ },
+ "BehaviorTree/Groot": {
+  "name": "BehaviorTree/Groot",
+  "root": "BehaviorTree/Groot"
+ },
+ "BerkeleyAutomation/FogROS2": {
+  "name": "BerkeleyAutomation/FogROS2",
+  "root": "BerkeleyAutomation/FogROS2"
+ },
+ "Black-Bee-Drones/nectar-sdk": {
+  "name": "Black-Bee-Drones/nectar-sdk",
+  "root": "Black-Bee-Drones/nectar-sdk"
+ },
+ "Boeing/gazebo_model_attachment_plugin": {
+  "name": "Boeing/gazebo_model_attachment_plugin",
+  "root": "Boeing/gazebo_model_attachment_plugin"
+ },
+ "Boeing/gazebo_no_physics_plugin": {
+  "name": "Boeing/gazebo_no_physics_plugin",
+  "root": "Boeing/gazebo_no_physics_plugin"
+ },
+ "Boeing/gazebo_planar_move_plugin": {
+  "name": "Boeing/gazebo_planar_move_plugin",
+  "root": "Boeing/gazebo_planar_move_plugin"
+ },
+ "Boeing/gazebo_set_joint_positions_plugin": {
+  "name": "Boeing/gazebo_set_joint_positions_plugin",
+  "root": "Boeing/gazebo_set_joint_positions_plugin"
+ },
+ "BrettRD/ros-gst-bridge": {
+  "name": "BrettRD/ros-gst-bridge",
+  "root": "BrettRD/ros-gst-bridge"
+ },
+ "BruceChanJianLe/laser_scan_merger": {
+  "name": "BruceChanJianLe/laser_scan_merger",
+  "root": "BruceChanJianLe/laser_scan_merger"
+ },
+ "BrunoScaglione/TCC-Autonomous-Ship": {
+  "name": "BrunoScaglione/TCC-Autonomous-Ship",
+  "root": "BrunoScaglione/TCC-Autonomous-Ship"
+ },
+ "CCNYRoboticsLab/imu_tools": {
+  "name": "CCNYRoboticsLab/imu_tools",
+  "root": "CCNYRoboticsLab/imu_tools"
+ },
+ "CIT-Autonomous-Robot-Lab/emcl2_ros2": {
+  "name": "CIT-Autonomous-Robot-Lab/emcl2_ros2",
+  "root": "CIT-Autonomous-Robot-Lab/emcl2_ros2"
+ },
+ "CJdev99/roboteq_ros2_driver": {
+  "name": "CJdev99/roboteq_ros2_driver",
+  "root": "CJdev99/roboteq_ros2_driver"
+ },
+ "CL2-UWaterloo/f1tenth_ws": {
+  "name": "CL2-UWaterloo/f1tenth_ws",
+  "root": "CL2-UWaterloo/f1tenth_ws"
+ },
+ "CPFL/Autoware_Toolbox": {
+  "name": "CPFL/Autoware_Toolbox",
+  "root": "CPFL/Autoware_Toolbox"
+ },
+ "CWRUbotix/rov-25": {
+  "name": "CWRUbotix/rov-25",
+  "root": "CWRUbotix/rov-25"
+ },
+ "Cardinal-Space-Mining/Cardinal-Perception": {
+  "name": "Cardinal-Space-Mining/Cardinal-Perception",
+  "root": "Cardinal-Space-Mining/Cardinal-Perception"
+ },
+ "Chroma-CITI/namosim": {
+  "name": "Chroma-CITI/namosim",
+  "root": "Chroma-CITI/namosim"
+ },
+ "DFKI-NI/mir_robot": {
+  "name": "DFKI-NI/mir_robot",
+  "root": "DFKI-NI/mir_robot"
+ },
+ "DFKI-NI/rospy_message_converter": {
+  "name": "DFKI-NI/rospy_message_converter",
+  "root": "DFKI-NI/rospy_message_converter"
+ },
+ "DLu/simple_actions": {
+  "name": "DLu/simple_actions",
+  "root": "DLu/simple_actions"
+ },
+ "DLu/tf_transformations": {
+  "name": "DLu/tf_transformations",
+  "root": "DLu/tf_transformations"
+ },
+ "EasyNavigation/EasyNavigation": {
+  "name": "EasyNavigation/EasyNavigation",
+  "root": "EasyNavigation/EasyNavigation"
+ },
+ "EasyNavigation/NavMap": {
+  "name": "EasyNavigation/NavMap",
+  "root": "EasyNavigation/NavMap"
+ },
+ "EasyNavigation/easynav_playgrounds": {
+  "name": "EasyNavigation/easynav_playgrounds",
+  "root": "EasyNavigation/easynav_playgrounds"
+ },
+ "EasyNavigation/easynav_plugins": {
+  "name": "EasyNavigation/easynav_plugins",
+  "root": "EasyNavigation/easynav_plugins"
+ },
+ "Ekumen-OS/andino": {
+  "name": "Ekumen-OS/andino",
+  "root": "Ekumen-OS/andino"
+ },
+ "Ekumen-OS/andino_gz": {
+  "name": "Ekumen-OS/andino_gz",
+  "root": "Ekumen-OS/andino_gz"
+ },
+ "Ekumen-OS/beluga": {
+  "name": "Ekumen-OS/beluga",
+  "root": "Ekumen-OS/beluga"
+ },
+ "EliteRobots/Elite_Robots_CS_ROS2_Driver": {
+  "name": "EliteRobots/Elite_Robots_CS_ROS2_Driver",
+  "root": "EliteRobots/Elite_Robots_CS_ROS2_Driver"
+ },
+ "EliteRobots/Elite_Robots_CS_SDK": {
+  "name": "EliteRobots/Elite_Robots_CS_SDK",
+  "root": "EliteRobots/Elite_Robots_CS_SDK"
+ },
+ "ErdiTech/erdi_lrf_driver": {
+  "name": "ErdiTech/erdi_lrf_driver",
+  "root": "ErdiTech/erdi_lrf_driver"
+ },
+ "Fields2Cover/fields2cover": {
+  "name": "Fields2Cover/Fields2Cover",
+  "root": "Fields2Cover/Fields2Cover"
+ },
+ "Fields2Cover/ortools_vendor": {
+  "name": "Fields2Cover/ortools_vendor",
+  "root": "Fields2Cover/ortools_vendor"
+ },
+ "ForteFibre/parameter_expression": {
+  "name": "ForteFibre/parameter_expression",
+  "root": "ForteFibre/parameter_expression"
+ },
+ "FraunhoferIOSB/multisensor_calibration": {
+  "name": "FraunhoferIOSB/multisensor_calibration",
+  "root": "FraunhoferIOSB/multisensor_calibration"
+ },
+ "G-Levine/rhea_description": {
+  "name": "G-Levine/rhea_description",
+  "root": "G-Levine/rhea_description"
+ },
+ "Geson-anko/numpy_ndarray_msgs": {
+  "name": "Geson-anko/numpy_ndarray_msgs",
+  "root": "Geson-anko/numpy_ndarray_msgs"
+ },
+ "GibsonHu/rosmon2": {
+  "name": "GibsonHu/rosmon2",
+  "root": "GibsonHu/rosmon2"
+ },
+ "HayatoShimada/trackdlo_perception": {
+  "name": "HayatoShimada/trackdlo_perception",
+  "root": "HayatoShimada/trackdlo_perception"
+ },
+ "HebiRobotics/hebi_cpp_api_ros": {
+  "name": "HebiRobotics/hebi_cpp_api_ros",
+  "root": "HebiRobotics/hebi_cpp_api_ros"
+ },
+ "HebiRobotics/hebi_hardware": {
+  "name": "HebiRobotics/hebi_hardware",
+  "root": "HebiRobotics/hebi_hardware"
+ },
+ "HexboxRC/scan_detection_fusion": {
+  "name": "HexboxRC/scan_detection_fusion",
+  "root": "HexboxRC/scan_detection_fusion"
+ },
+ "HonuRobotics/ehukai": {
+  "name": "HonuRobotics/ehukai",
+  "root": "blackencino/EncinoWaves"
+ },
+ "HybridRobotics/motion_tracking_controller": {
+  "name": "HybridRobotics/motion_tracking_controller",
+  "root": "HybridRobotics/motion_tracking_controller"
+ },
+ "IMRCLab/crazyswarm2": {
+  "name": "IMRCLab/crazyswarm2",
+  "root": "USC-ACTLab/crazyswarm"
+ },
+ "IMRCLab/motion_capture_tracking": {
+  "name": "IMRCLab/motion_capture_tracking",
+  "root": "IMRCLab/motion_capture_tracking"
+ },
+ "Ikerlan-KER/extrinsic_calibrator": {
+  "name": "Ikerlan-KER/extrinsic_calibrator",
+  "root": "Ikerlan-KER/extrinsic_calibrator"
+ },
+ "IntelRealSense/realsense-ros": {
+  "name": "realsenseai/realsense-ros",
+  "root": "realsenseai/realsense-ros"
+ },
+ "IntellectusCorp/rmw_int2dds": {
+  "name": "IntellectusCorp/rmw_int2dds",
+  "root": "IntellectusCorp/rmw_int2dds"
+ },
+ "JafarAbdi/jacro": {
+  "name": "JafarAbdi/jacro",
+  "root": "JafarAbdi/jacro"
+ },
+ "Jannkar/turtle_nest": {
+  "name": "Jannkar/turtle_nest",
+  "root": "Jannkar/turtle_nest"
+ },
+ "KIT-MRT/mrt_cmake_modules": {
+  "name": "KIT-MRT/mrt_cmake_modules",
+  "root": "KIT-MRT/mrt_cmake_modules"
+ },
+ "KOKIAOKI/3d_bbs": {
+  "name": "KOKIAOKI/3d_bbs",
+  "root": "KOKIAOKI/3d_bbs"
+ },
+ "KaushalrajPuwar/adaptive-bridge": {
+  "name": "KaushalrajPuwar/adaptive-bridge",
+  "root": "KaushalrajPuwar/adaptive-bridge"
+ },
+ "KumarRobotics/glider": {
+  "name": "KumarRobotics/glider",
+  "root": "KumarRobotics/glider"
+ },
+ "KumarRobotics/ublox": {
+  "name": "KumarRobotics/ublox",
+  "root": "KumarRobotics/ublox"
+ },
+ "L2S-lab/natnet_ros2": {
+  "name": "L2S-lab/natnet_ros2",
+  "root": "L2S-lab/natnet_ros2"
+ },
+ "LASER-Robotics/laser_uav_system": {
+  "name": "LASER-Robotics/laser_uav_system",
+  "root": "LASER-Robotics/laser_uav_system"
+ },
+ "LCAS/teaching": {
+  "name": "LCAS/teaching",
+  "root": "LCAS/teaching"
+ },
+ "LCAS/topological_navigation": {
+  "name": "LCAS/topological_navigation",
+  "root": "LCAS/topological_navigation"
+ },
+ "LOEWE-emergenCITY/ros2_babel_fish": {
+  "name": "LOEWE-emergenCITY/ros_babel_fish",
+  "root": "LOEWE-emergenCITY/ros_babel_fish"
+ },
+ "LORD-MicroStrain/microstrain_inertial": {
+  "name": "LORD-MicroStrain/microstrain_inertial",
+  "root": "ros-drivers/microstrain_mips"
+ },
+ "LORD-MicroStrain/ntrip_client": {
+  "name": "LORD-MicroStrain/ntrip_client",
+  "root": "LORD-MicroStrain/ntrip_client"
+ },
+ "LX-HMKK/SmartCar_V2026": {
+  "name": "LX-HMKK/SmartCar_V2026",
+  "root": "LX-HMKK/SmartCar_V2026"
+ },
+ "Laroto/antsy": {
+  "name": "Laroto/antsy",
+  "root": "Laroto/antsy"
+ },
+ "Lee-Hyeong-Jin/devjinlab_robotics_curriculum": {
+  "name": "Lee-Hyeong-Jin/devjinlab_robotics_curriculum",
+  "root": "Lee-Hyeong-Jin/devjinlab_robotics_curriculum"
+ },
+ "Lenna-Robotics-Research-Lab/LMR-Simulation-Core": {
+  "name": "Lenna-Robotics-Research-Lab/LMR-Simulation-Core",
+  "root": "Lenna-Robotics-Research-Lab/LMR-Simulation-Core"
+ },
+ "LeoRover/leo_common-ros2": {
+  "name": "LeoRover/leo_common-ros2",
+  "root": "LeoRover/leo_common-ros2"
+ },
+ "LeoRover/leo_desktop-ros2": {
+  "name": "LeoRover/leo_desktop-ros2",
+  "root": "LeoRover/leo_desktop-ros2"
+ },
+ "LeoRover/leo_robot-ros2": {
+  "name": "LeoRover/leo_robot-ros2",
+  "root": "LeoRover/leo_robot-ros2"
+ },
+ "LeoRover/leo_simulator-ros2": {
+  "name": "LeoRover/leo_simulator-ros2",
+  "root": "LeoRover/leo_simulator-ros2"
+ },
+ "LeoRover/leocore_firmware_ros2": {
+  "name": "LeoRover/leocore_firmware_ros2",
+  "root": "LeoRover/leocore_firmware_ros2"
+ },
+ "Leonhart999/slam-autonav-console": {
+  "name": "Leonhart999/slam-autonav-console",
+  "root": "Leonhart999/slam-autonav-console"
+ },
+ "Liansheng-Wang/Super-LIO": {
+  "name": "Liansheng-Wang/Super-LIO",
+  "root": "Liansheng-Wang/Super-LIO"
+ },
+ "LimHyungTae/patchwork": {
+  "name": "LimHyungTae/patchwork",
+  "root": "LimHyungTae/patchwork"
+ },
+ "Liquid-ai/Plankton": {
+  "name": "Liquid-ai/Plankton",
+  "root": "Liquid-ai/Plankton"
+ },
+ "LoyVanBeek/neato_ros2": {
+  "name": "LoyVanBeek/neato_ros2",
+  "root": "LoyVanBeek/neato_ros2"
+ },
+ "Luos-io/Pyluos": {
+  "name": "Luos-io/Pyluos",
+  "root": "Luos-io/Pyluos"
+ },
+ "Luos-io/luos_engine": {
+  "name": "Luos-io/luos_engine",
+  "root": "Luos-io/luos_engine"
+ },
+ "MAPIRlab/rf2o_laser_odometry": {
+  "name": "MAPIRlab/rf2o_laser_odometry",
+  "root": "MAPIRlab/rf2o_laser_odometry"
+ },
+ "MERLIN2-ARCH/merlin2": {
+  "name": "MERLIN2-ARCH/merlin2",
+  "root": "MERLIN2-ARCH/merlin2"
+ },
+ "MERLIN2-ARCH/sailor": {
+  "name": "MERLIN2-ARCH/sailor",
+  "root": "MERLIN2-ARCH/sailor"
+ },
+ "MIT-SPARK/KISS-Matcher": {
+  "name": "MIT-SPARK/KISS-Matcher",
+  "root": "MIT-SPARK/KISS-Matcher"
+ },
+ "MIT-SPARK/spark-fast-lio": {
+  "name": "MIT-SPARK/spark-fast-lio",
+  "root": "MIT-SPARK/spark-fast-lio"
+ },
+ "MOCAP4ROS2-Project/mocap4r2": {
+  "name": "MOCAP4ROS2-Project/mocap4r2",
+  "root": "MOCAP4ROS2-Project/mocap4r2"
+ },
+ "MOCAP4ROS2-Project/mocap4ros2_gazebo": {
+  "name": "MOCAP4ROS2-Project/mocap4ros2_gazebo",
+  "root": "MOCAP4ROS2-Project/mocap4ros2_gazebo"
+ },
+ "MOCAP4ROS2-Project/mocap4ros2_optitrack": {
+  "name": "MOCAP4ROS2-Project/mocap4ros2_optitrack",
+  "root": "MOCAP4ROS2-Project/mocap4ros2_optitrack"
+ },
+ "MOCAP4ROS2-Project/mocap4ros2_qualisys": {
+  "name": "MOCAP4ROS2-Project/mocap4ros2_qualisys",
+  "root": "MOCAP4ROS2-Project/mocap4ros2_qualisys"
+ },
+ "MOCAP4ROS2-Project/mocap4ros2_vicon": {
+  "name": "MOCAP4ROS2-Project/mocap4ros2_vicon",
+  "root": "MOCAP4ROS2-Project/mocap4ros2_vicon"
+ },
+ "MOGI-ROS/Week-1-2-Introduction-to-ROS2": {
+  "name": "MOGI-ROS/Week-1-2-Introduction-to-ROS2",
+  "root": "MOGI-ROS/Week-1-2-Introduction-to-ROS2"
+ },
+ "MOGI-ROS/Week-1-8-Cognitive-robotics": {
+  "name": "MOGI-ROS/Week-1-8-Cognitive-robotics",
+  "root": "MOGI-ROS/Week-1-8-Cognitive-robotics"
+ },
+ "MOGI-ROS/Week-3-4-Gazebo-basics": {
+  "name": "MOGI-ROS/Week-3-4-Gazebo-basics",
+  "root": "MOGI-ROS/Week-3-4-Gazebo-basics"
+ },
+ "MOGI-ROS/Week-5-6-Gazebo-sensors": {
+  "name": "MOGI-ROS/Week-5-6-Gazebo-sensors",
+  "root": "MOGI-ROS/Week-5-6-Gazebo-sensors"
+ },
+ "MOGI-ROS/Week-7-8-ROS2-Navigation": {
+  "name": "MOGI-ROS/Week-7-8-ROS2-Navigation",
+  "root": "MOGI-ROS/Week-7-8-ROS2-Navigation"
+ },
+ "MOLAorg/mola": {
+  "name": "MOLAorg/mola",
+  "root": "MOLAorg/mola"
+ },
+ "MOLAorg/mola_academic_datasets": {
+  "name": "MOLAorg/mola_academic_datasets",
+  "root": "MOLAorg/mola_academic_datasets"
+ },
+ "MOLAorg/mola_common": {
+  "name": "MOLAorg/mola_common",
+  "root": "MOLAorg/mola_common"
+ },
+ "MOLAorg/mola_gnss_to_markers": {
+  "name": "MOLAorg/mola_gnss_to_markers",
+  "root": "MOLAorg/mola_gnss_to_markers"
+ },
+ "MOLAorg/mola_imu_preintegration": {
+  "name": "MOLAorg/mola_imu_preintegration",
+  "root": "MOLAorg/mola_imu_preintegration"
+ },
+ "MOLAorg/mola_input_ouster": {
+  "name": "MOLAorg/mola_input_ouster",
+  "root": "MOLAorg/mola_input_ouster"
+ },
+ "MOLAorg/mola_input_rosbag1": {
+  "name": "MOLAorg/mola_input_rosbag1",
+  "root": "MOLAorg/mola_input_rosbag1"
+ },
+ "MOLAorg/mola_lidar_odometry": {
+  "name": "MOLAorg/mola_lidar_odometry",
+  "root": "MOLAorg/mola_lidar_odometry"
+ },
+ "MOLAorg/mola_mapper": {
+  "name": "MOLAorg/mola_mapper",
+  "root": "MOLAorg/mola_mapper"
+ },
+ "MOLAorg/mola_mapper_2d": {
+  "name": "MOLAorg/mola_mapper_2d",
+  "root": "MOLAorg/mola_mapper_2d"
+ },
+ "MOLAorg/mola_sm_loop_closure": {
+  "name": "MOLAorg/mola_sm_loop_closure",
+  "root": "MOLAorg/mola_sm_loop_closure"
+ },
+ "MOLAorg/mola_state_estimation": {
+  "name": "MOLAorg/mola_state_estimation",
+  "root": "MOLAorg/mola_state_estimation"
+ },
+ "MOLAorg/mola_test_datasets": {
+  "name": "MOLAorg/mola_test_datasets",
+  "root": "MOLAorg/mola_test_datasets"
+ },
+ "MOLAorg/mola_vision": {
+  "name": "MOLAorg/mola_vision",
+  "root": "MOLAorg/mola_vision"
+ },
+ "MOLAorg/mp2p_icp": {
+  "name": "MOLAorg/mp2p_icp",
+  "root": "MOLAorg/mp2p_icp"
+ },
+ "MOLAorg/rosbag_timing_inspector": {
+  "name": "MOLAorg/rosbag_timing_inspector",
+  "root": "MOLAorg/rosbag_timing_inspector"
+ },
+ "MRPT/gtsam2mrpt_serial": {
+  "name": "MRPT/gtsam2mrpt_serial",
+  "root": "MRPT/gtsam2mrpt_serial"
+ },
+ "MRPT/mrpt": {
+  "name": "MRPT/mrpt",
+  "root": "MRPT/mrpt"
+ },
+ "MRPT/mrpt_path_planning": {
+  "name": "MRPT/mrpt_path_planning",
+  "root": "MRPT/mrpt_path_planning"
+ },
+ "MRPT/mrpt_ros": {
+  "name": "MRPT/mrpt_ros",
+  "root": "MRPT/mrpt_ros"
+ },
+ "MRPT/mrpt_ros_bridge": {
+  "name": "MRPT/mrpt_ros_bridge",
+  "root": "MRPT/mrpt_ros_bridge"
+ },
+ "MRPT/mvsim": {
+  "name": "MRPT/mvsim",
+  "root": "MRPT/mvsim"
+ },
+ "MRPT/python_mrpt_ros": {
+  "name": "MRPT/python_mrpt_ros",
+  "root": "MRPT/python_mrpt_ros"
+ },
+ "MapIV/eagleye": {
+  "name": "MapIV/eagleye",
+  "root": "MapIV/eagleye"
+ },
+ "MapIV/rtklib_ros_bridge": {
+  "name": "MapIV/rtklib_ros_bridge",
+  "root": "MapIV/rtklib_ros_bridge"
+ },
+ "Marnonel6/ROS2_offboard_drone_control": {
+  "name": "Marnonel6/ROS2_offboard_drone_control",
+  "root": "Marnonel6/ROS2_offboard_drone_control"
+ },
+ "Marnonel6/YOLOv7_ROS2": {
+  "name": "Marnonel6/YOLOv7_ROS2",
+  "root": "Marnonel6/YOLOv7_ROS2"
+ },
+ "MaxFleur/ros2_utils_tool": {
+  "name": "MaxFleur/ros2_utils_tool",
+  "root": "MaxFleur/ros2_utils_tool"
+ },
+ "McGillFormulaElectric/MFE-Driverless-V1": {
+  "name": "McGillFormulaElectric/MFE-Driverless-V1",
+  "root": "McGillFormulaElectric/MFE-Driverless-V1"
+ },
+ "MechaMind-Labs/franka-color-sorting-robot": {
+  "name": "MechaMind-Labs/franka-color-sorting-robot",
+  "root": "MechaMind-Labs/franka-color-sorting-robot"
+ },
+ "Mehmetmrtgl/OpenVINS-Wheel-MCC": {
+  "name": "Mehmetmrtgl/OpenVINS-Wheel-MCC",
+  "root": "Mehmetmrtgl/OpenVINS-Wheel-MCC"
+ },
+ "MetroRobots/classic_bags": {
+  "name": "MetroRobots/classic_bags",
+  "root": "MetroRobots/classic_bags"
+ },
+ "MetroRobots/color_util": {
+  "name": "MetroRobots/color_util",
+  "root": "MetroRobots/color_util"
+ },
+ "MetroRobots/polygon_ros": {
+  "name": "MetroRobots/polygon_ros",
+  "root": "MetroRobots/polygon_ros"
+ },
+ "MetroRobots/ros_system_fingerprint": {
+  "name": "MetroRobots/ros_system_fingerprint",
+  "root": "MetroRobots/ros_system_fingerprint"
+ },
+ "MiRoboticsLab/cyberdog_ws": {
+  "name": "MiRoboticsLab/cyberdog_ws",
+  "root": "MiRoboticsLab/cyberdog_ws"
+ },
+ "MichaelFYang/far_planner": {
+  "name": "MichaelFYang/far_planner",
+  "root": "MichaelFYang/far_planner"
+ },
+ "MichaelGrupp/evo": {
+  "name": "MichaelGrupp/evo",
+  "root": "MichaelGrupp/evo"
+ },
+ "Michi-Tsubaki/ROS2.jl": {
+  "name": "Michi-Tsubaki/ROS2.jl",
+  "root": "Michi-Tsubaki/ROS2.jl"
+ },
+ "Miker2808/Robot-Contorl-Qt-GUI-With-ROS": {
+  "name": "Miker2808/Robot-Contorl-Qt-GUI-With-ROS",
+  "root": "Miker2808/Robot-Contorl-Qt-GUI-With-ROS"
+ },
+ "Minipada/ros2_data_collection": {
+  "name": "Minipada/ros2_data_collection",
+  "root": "Minipada/ros2_data_collection"
+ },
+ "ModelTC/LightX2V": {
+  "name": "ModelTC/LightX2V",
+  "root": "ModelTC/LightX2V"
+ },
+ "MoffKalast/vizanti": {
+  "name": "MoffKalast/vizanti",
+  "root": "MoffKalast/vizanti"
+ },
+ "Mostafasaad1/ros2-mur5e-mobile-manipulator-stack": {
+  "name": "Mostafasaad1/ros2-mur5e-mobile-manipulator-stack",
+  "root": "Mostafasaad1/ros2-mur5e-mobile-manipulator-stack"
+ },
+ "Mostafasaad1/ros2_mir_nav2_pick_place": {
+  "name": "Mostafasaad1/ros2_mir_nav2_pick_place",
+  "root": "Mostafasaad1/ros2_mir_nav2_pick_place"
+ },
+ "MrDavidAlv/TATTOTRONIX": {
+  "name": "MrDavidAlv/TATTOTRONIX",
+  "root": "MrDavidAlv/TATTOTRONIX"
+ },
+ "NASA-JSC-Robotics/clr_ws": {
+  "name": "NASA-JSC-Robotics/clr_ws",
+  "root": "NASA-JSC-Robotics/clr_ws"
+ },
+ "NASA-JSC-Robotics/phoebe_bridgeback_ws": {
+  "name": "NASA-JSC-Robotics/phoebe_bridgeback_ws",
+  "root": "NASA-JSC-Robotics/phoebe_bridgeback_ws"
+ },
+ "NDHANA94/hyperdog_ros2": {
+  "name": "NDHANA94/hyperdog_ros2",
+  "root": "NDHANA94/hyperdog_ros2"
+ },
+ "NITIC-Robot-Club/natto_library": {
+  "name": "NITIC-Robot-Club/natto_library",
+  "root": "NITIC-Robot-Club/natto_library"
+ },
+ "NMBURobotics/botanbot_sim": {
+  "name": "NMBURobotics/botanbot_sim",
+  "root": "NMBURobotics/botanbot_sim"
+ },
+ "NU-IDEAS-Lab/grex": {
+  "name": "NU-IDEAS-Lab/grex",
+  "root": "NU-IDEAS-Lab/grex"
+ },
+ "NVIDIA-AI-IOT/ros2_jetson_stats": {
+  "name": "NVIDIA-AI-IOT/ros2_jetson_stats",
+  "root": "NVIDIA-AI-IOT/ros2_jetson_stats"
+ },
+ "NVIDIA-AI-IOT/ros2_torch_trt": {
+  "name": "NVIDIA-AI-IOT/ros2_torch_trt",
+  "root": "NVIDIA-AI-IOT/ros2_torch_trt"
+ },
+ "NVIDIA-ISAAC-ROS/greenwave_monitor": {
+  "name": "NVIDIA-ISAAC-ROS/greenwave_monitor",
+  "root": "NVIDIA-ISAAC-ROS/greenwave_monitor"
+ },
+ "NVIDIA-ISAAC-ROS/isaac_ros_cloud_control": {
+  "name": "NVIDIA-ISAAC-ROS/isaac_ros_cloud_control",
+  "root": "NVIDIA-ISAAC-ROS/isaac_ros_cloud_control"
+ },
+ "NVIDIA-ISAAC-ROS/isaac_ros_dnn_inference": {
+  "name": "NVIDIA-ISAAC-ROS/isaac_ros_dnn_inference",
+  "root": "NVIDIA-ISAAC-ROS/isaac_ros_dnn_inference"
+ },
+ "NVIDIA-ISAAC-ROS/isaac_ros_examples": {
+  "name": "NVIDIA-ISAAC-ROS/isaac_ros_examples",
+  "root": "NVIDIA-ISAAC-ROS/isaac_ros_examples"
+ },
+ "NVIDIA-ISAAC-ROS/isaac_ros_manipulation": {
+  "name": "NVIDIA-ISAAC-ROS/isaac_ros_manipulation",
+  "root": "NVIDIA-ISAAC-ROS/isaac_ros_manipulation"
+ },
+ "NVIDIA-ISAAC-ROS/isaac_ros_nova": {
+  "name": "NVIDIA-ISAAC-ROS/isaac_ros_nova",
+  "root": "NVIDIA-ISAAC-ROS/isaac_ros_nova"
+ },
+ "NVIDIA-ISAAC-ROS/isaac_ros_visual_slam": {
+  "name": "NVIDIA-ISAAC-ROS/isaac_ros_visual_slam",
+  "root": "NVIDIA-ISAAC-ROS/isaac_ros_visual_slam"
+ },
+ "NVIDIA-ISAAC-ROS/nova_carter": {
+  "name": "NVIDIA-ISAAC-ROS/nova_carter",
+  "root": "NVIDIA-ISAAC-ROS/nova_carter"
+ },
+ "NVIDIA-ISAAC-ROS/ros2_framework_perf": {
+  "name": "NVIDIA-ISAAC-ROS/ros2_framework_perf",
+  "root": "NVIDIA-ISAAC-ROS/ros2_framework_perf"
+ },
+ "Neargye/magic_enum": {
+  "name": "Neargye/magic_enum",
+  "root": "Neargye/magic_enum"
+ },
+ "NestorDP/littlebot": {
+  "name": "NestorDP/littlebot",
+  "root": "NestorDP/littlebot"
+ },
+ "NishanthSundaran/Human-Robot-Interaction-with-Force-Feedback-in-Collaborative-Tasks": {
+  "name": "NishanthSundaran/Human-Robot-Interaction-with-Force-Feedback-in-Collaborative-Tasks",
+  "root": "NishanthSundaran/Human-Robot-Interaction-with-Force-Feedback-in-Collaborative-Tasks"
+ },
+ "NishanthSundaran/embodied_agent": {
+  "name": "NishanthSundaran/embodied_agent",
+  "root": "NishanthSundaran/embodied_agent"
+ },
+ "NovoG93/sjtu_drone": {
+  "name": "NovoG93/sjtu_drone",
+  "root": "NovoG93/sjtu_drone"
+ },
+ "OPT4SMART/ros2-vicon-receiver": {
+  "name": "OPT4SMART/ros2-vicon-receiver",
+  "root": "OPT4SMART/ros2-vicon-receiver"
+ },
+ "OSCPS/oscp_ros2_driver": {
+  "name": "OSCPS/oscp_ros2_driver",
+  "root": "OSCPS/oscp_ros2_driver"
+ },
+ "OUXT-Polaris/nmea_hardware_interface": {
+  "name": "OUXT-Polaris/nmea_hardware_interface",
+  "root": "OUXT-Polaris/nmea_hardware_interface"
+ },
+ "OUXT-Polaris/ouxt_common": {
+  "name": "OUXT-Polaris/ouxt_common",
+  "root": "OUXT-Polaris/ouxt_common"
+ },
+ "OUXT-Polaris/quaternion_operation": {
+  "name": "OUXT-Polaris/quaternion_operation",
+  "root": "OUXT-Polaris/quaternion_operation"
+ },
+ "OUXT-Polaris/sol_vendor": {
+  "name": "OUXT-Polaris/sol_vendor",
+  "root": "OUXT-Polaris/sol_vendor"
+ },
+ "OctoMap/octomap_mapping": {
+  "name": "OctoMap/octomap_mapping",
+  "root": "OctoMap/octomap_mapping"
+ },
+ "OctoMap/octomap_ros": {
+  "name": "OctoMap/octomap_ros",
+  "root": "OctoMap/octomap_ros"
+ },
+ "OctoMap/octomap_rviz_plugins": {
+  "name": "OctoMap/octomap_rviz_plugins",
+  "root": "OctoMap/octomap_rviz_plugins"
+ },
+ "OliverHeilmann/ROS-Robot-Exploration": {
+  "name": "OliverHeilmann/ROS-Robot-Exploration",
+  "root": "OliverHeilmann/ROS-Robot-Exploration"
+ },
+ "OmerMersin/fastlio_nvblox_mapper": {
+  "name": "OmerMersin/fastlio_nvblox_mapper",
+  "root": "OmerMersin/fastlio_nvblox_mapper"
+ },
+ "OpenRobOps/oro": {
+  "name": "OpenRobOps/oro",
+  "root": "OpenRobOps/oro"
+ },
+ "OrebroUniversity/mod": {
+  "name": "OrebroUniversity/mod",
+  "root": "OrebroUniversity/mod"
+ },
+ "OxfordTechnicalSolutions/oxts_ros2_driver": {
+  "name": "OxfordTechnicalSolutions/oxts_ros2_driver",
+  "root": "OxfordTechnicalSolutions/oxts_ros2_driver"
+ },
+ "PME26Elvis/mediapipe_ros2_suite": {
+  "name": "PME26Elvis/mediapipe_ros2_suite",
+  "root": "PME26Elvis/mediapipe_ros2_suite"
+ },
+ "PRBonn/kinematic-icp": {
+  "name": "PRBonn/kinematic-icp",
+  "root": "PRBonn/kinematic-icp"
+ },
+ "PRBonn/kiss-icp": {
+  "name": "PRBonn/kiss-icp",
+  "root": "PRBonn/kiss-icp"
+ },
+ "PRBonn/rko_lio": {
+  "name": "PRBonn/rko_lio",
+  "root": "PRBonn/rko_lio"
+ },
+ "PX4/px4_msgs": {
+  "name": "PX4/px4_msgs",
+  "root": "PX4/px4_msgs"
+ },
+ "PacSim/pacsim": {
+  "name": "PacSim/pacsim",
+  "root": "PacSim/pacsim"
+ },
+ "PacktPublishing/Mastering-ROS-2-for-Robotics-Programming": {
+  "name": "PacktPublishing/Mastering-ROS-2-for-Robotics-Programming",
+  "root": "PacktPublishing/Mastering-ROS-2-for-Robotics-Programming"
+ },
+ "PacktPublishing/ROS-2-from-Scratch": {
+  "name": "PacktPublishing/ROS-2-from-Scratch",
+  "root": "PacktPublishing/ROS-2-from-Scratch"
+ },
+ "Pana1v/polka": {
+  "name": "Pana1v/polka",
+  "root": "Pana1v/polka"
+ },
+ "ParsaKhaledi/px4_sim_ros2": {
+  "name": "ParsaKhaledi/px4_sim_ros2",
+  "root": "ParsaKhaledi/px4_sim_ros2"
+ },
+ "PavelGuzenfeld/behavior-tree-lite": {
+  "name": "PavelGuzenfeld/behavior-tree-lite",
+  "root": "PavelGuzenfeld/behavior-tree-lite"
+ },
+ "PedroS235/tello_ros2_driver": {
+  "name": "PedroS235/tello_ros2_driver",
+  "root": "PedroS235/tello_ros2_driver"
+ },
+ "PegasusResearch/pegasus": {
+  "name": "PegasusResearch/pegasus",
+  "root": "PegasusResearch/pegasus"
+ },
+ "PelleNybe/CoraxCoLABs-GAP-GreenAutomatedPlatform---GAPbot": {
+  "name": "PelleNybe/CoraxCoLABs-GAP-GreenAutomatedPlatform---GAPbot",
+  "root": "PelleNybe/CoraxCoLABs-GAP-GreenAutomatedPlatform---GAPbot"
+ },
+ "PepperlFuchs/pf_lidar_ros2_driver": null,
+ "PetoAdam/ros2_sim": {
+  "name": "PetoAdam/ros2_sim",
+  "root": "PetoAdam/ros2_sim"
+ },
+ "PickNikRobotics/RSL": {
+  "name": "PickNikRobotics/RSL",
+  "root": "PickNikRobotics/RSL"
+ },
+ "PickNikRobotics/cpp_polyfills": {
+  "name": "PickNikRobotics/cpp_polyfills",
+  "root": "PickNikRobotics/cpp_polyfills"
+ },
+ "PickNikRobotics/data_tamer": {
+  "name": "facontidavide/data_tamer",
+  "root": "facontidavide/data_tamer"
+ },
+ "PickNikRobotics/graph_msgs": {
+  "name": "PickNikRobotics/graph_msgs",
+  "root": "PickNikRobotics/graph_msgs"
+ },
+ "PickNikRobotics/pick_ik": {
+  "name": "PickNikRobotics/pick_ik",
+  "root": "PickNikRobotics/pick_ik"
+ },
+ "PickNikRobotics/picknik_controllers": {
+  "name": "PickNikRobotics/picknik_controllers",
+  "root": "PickNikRobotics/picknik_controllers"
+ },
+ "PickNikRobotics/ros2_robotiq_gripper": {
+  "name": "PickNikRobotics/ros2_robotiq_gripper",
+  "root": "PickNikRobotics/ros2_robotiq_gripper"
+ },
+ "PickNikRobotics/rviz_visual_tools": {
+  "name": "PickNikRobotics/rviz_visual_tools",
+  "root": "PickNikRobotics/rviz_visual_tools"
+ },
+ "PickNikRobotics/snowbot_operating_system": {
+  "name": "PickNikRobotics/snowbot_operating_system",
+  "root": "PickNikRobotics/snowbot_operating_system"
+ },
+ "PlanSys2/ros2_planning_system": {
+  "name": "PlanSys2/ros2_planning_system",
+  "root": "PlanSys2/ros2_planning_system"
+ },
+ "PlatHum/Traxter-Software": {
+  "name": "PlatHum/Traxter-Software",
+  "root": "PlatHum/Traxter-Software"
+ },
+ "PlotJuggler/PlotJuggler": {
+  "name": "PlotJuggler/PlotJuggler",
+  "root": "PlotJuggler/PlotJuggler"
+ },
+ "PlotJuggler/plotjuggler-ros-plugins": {
+  "name": "PlotJuggler/plotjuggler-ros-plugins",
+  "root": "PlotJuggler/plotjuggler-ros-plugins"
+ },
+ "PraveenElango/ros2-fast-stereo": {
+  "name": "PraveenElango/ros2-fast-stereo",
+  "root": "PraveenElango/ros2-fast-stereo"
+ },
+ "Preetamk97/Autonomous-Maze-Solving-Turtlebot3-Simulation-Using-Astar-Algorithm": {
+  "name": "Preetamk97/Autonomous-Maze-Solving-Turtlebot3-Simulation-Using-Astar-Algorithm",
+  "root": "Preetamk97/Autonomous-Maze-Solving-Turtlebot3-Simulation-Using-Astar-Algorithm"
+ },
+ "Project-MANAS/slam_gmapping": {
+  "name": "Project-MANAS/slam_gmapping",
+  "root": "Project-MANAS/slam_gmapping"
+ },
+ "Project-MANAS/xdwa_local_planner": {
+  "name": "Project-MANAS/xdwa_local_planner",
+  "root": "Project-MANAS/xdwa_local_planner"
+ },
+ "PythonToGo/rosmac": {
+  "name": "PythonToGo/rosmac",
+  "root": "PythonToGo/rosmac"
+ },
+ "Quchaosheng/embodied-agent-runtime": {
+  "name": "Quchaosheng/embodied-agent-runtime",
+  "root": "Quchaosheng/embodied-agent-runtime"
+ },
+ "Quchaosheng/workbench-mobile-home-robot": {
+  "name": "Quchaosheng/workbench-mobile-home-robot",
+  "root": "Quchaosheng/workbench-mobile-home-robot"
+ },
+ "RAMEL-ESPOL/UnderwaterVehicleSimulator": {
+  "name": "RAMEL-ESPOL/UnderwaterVehicleSimulator",
+  "root": "RAMEL-ESPOL/UnderwaterVehicleSimulator"
+ },
+ "RMANOV/strix": {
+  "name": "RMANOV/strix",
+  "root": "RMANOV/strix"
+ },
+ "ROBOTIS-GIT/DynamixelSDK": {
+  "name": "ROBOTIS-GIT/DynamixelSDK",
+  "root": "ROBOTIS-GIT/DynamixelSDK"
+ },
+ "ROBOTIS-GIT/coin_d4_driver": {
+  "name": "ROBOTIS-GIT/coin_d4_driver",
+  "root": "ROBOTIS-GIT/coin_d4_driver"
+ },
+ "ROBOTIS-GIT/dynamixel-workbench": {
+  "name": "ROBOTIS-GIT/dynamixel-workbench",
+  "root": "ROBOTIS-GIT/dynamixel-workbench"
+ },
+ "ROBOTIS-GIT/dynamixel-workbench-msgs": {
+  "name": "ROBOTIS-GIT/dynamixel-workbench-msgs",
+  "root": "ROBOTIS-GIT/dynamixel-workbench-msgs"
+ },
+ "ROBOTIS-GIT/dynamixel_hardware_interface": {
+  "name": "ROBOTIS-GIT/dynamixel_hardware_interface",
+  "root": "ROBOTIS-GIT/dynamixel_hardware_interface"
+ },
+ "ROBOTIS-GIT/hls_lfcd_lds_driver": {
+  "name": "ROBOTIS-GIT/hls_lfcd_lds_driver",
+  "root": "ROBOTIS-GIT/hls_lfcd_lds_driver"
+ },
+ "ROBOTIS-GIT/ld08_driver": {
+  "name": "ROBOTIS-GIT/ld08_driver",
+  "root": "ROBOTIS-GIT/ld08_driver"
+ },
+ "ROBOTIS-GIT/open_manipulator": {
+  "name": "ROBOTIS-GIT/open_manipulator",
+  "root": "ROBOTIS-GIT/open_manipulator"
+ },
+ "ROBOTIS-GIT/physical_ai_tools": {
+  "name": "ROBOTIS-GIT/physical_ai_tools",
+  "root": "ROBOTIS-GIT/physical_ai_tools"
+ },
+ "ROBOTIS-GIT/robotis_interfaces": {
+  "name": "ROBOTIS-GIT/robotis_interfaces",
+  "root": "ROBOTIS-GIT/robotis_interfaces"
+ },
+ "ROBOTIS-GIT/turtlebot3": {
+  "name": "ROBOTIS-GIT/turtlebot3",
+  "root": "ROBOTIS-GIT/turtlebot3"
+ },
+ "ROBOTIS-GIT/turtlebot3_applications": {
+  "name": "ROBOTIS-GIT/turtlebot3_applications",
+  "root": "ROBOTIS-GIT/turtlebot3_applications"
+ },
+ "ROBOTIS-GIT/turtlebot3_autorace": {
+  "name": "ROBOTIS-GIT/turtlebot3_autorace",
+  "root": "ROBOTIS-GIT/turtlebot3_autorace"
+ },
+ "ROBOTIS-GIT/turtlebot3_home_service_challenge": {
+  "name": "ROBOTIS-GIT/turtlebot3_home_service_challenge",
+  "root": "ROBOTIS-GIT/turtlebot3_home_service_challenge"
+ },
+ "ROBOTIS-GIT/turtlebot3_machine_learning": {
+  "name": "ROBOTIS-GIT/turtlebot3_machine_learning",
+  "root": "ROBOTIS-GIT/turtlebot3_machine_learning"
+ },
+ "ROBOTIS-GIT/turtlebot3_manipulation": {
+  "name": "ROBOTIS-GIT/turtlebot3_manipulation",
+  "root": "ROBOTIS-GIT/turtlebot3_manipulation"
+ },
+ "ROBOTIS-GIT/turtlebot3_msgs": {
+  "name": "ROBOTIS-GIT/turtlebot3_msgs",
+  "root": "ROBOTIS-GIT/turtlebot3_msgs"
+ },
+ "ROBOTIS-GIT/turtlebot3_simulations": {
+  "name": "ROBOTIS-GIT/turtlebot3_simulations",
+  "root": "ROBOTIS-GIT/turtlebot3_simulations"
+ },
+ "ROS2swarm/ROS2swarm": {
+  "name": "ROS2swarm/ROS2swarm",
+  "root": "ROS2swarm/ROS2swarm"
+ },
+ "Raessan/dinov3_ros": {
+  "name": "Raessan/dinov3_ros",
+  "root": "Raessan/dinov3_ros"
+ },
+ "RainbowRobotics/rbpodo_ros2": {
+  "name": "RainbowRobotics/rbpodo_ros2",
+  "root": "RainbowRobotics/rbpodo_ros2"
+ },
+ "RainbowRobotics/rbq_ros2": {
+  "name": "RainbowRobotics/rbq_ros2",
+  "root": "RainbowRobotics/rbq_ros2"
+ },
+ "Rak-r/OpenPodcar2": {
+  "name": "Rak-r/OpenPodcar2",
+  "root": "Rak-r/OpenPodcar2"
+ },
+ "Ranch-Hand-Robotics/rde-ros-2": {
+  "name": "Ranch-Hand-Robotics/rde-ros-2",
+  "root": "Ranch-Hand-Robotics/rde-ros-2"
+ },
+ "Ranch-Hand-Robotics/rde-urdf": {
+  "name": "Ranch-Hand-Robotics/rde-urdf",
+  "root": "Ranch-Hand-Robotics/rde-urdf"
+ },
+ "RaphRover/raph_common": {
+  "name": "RaphRover/raph_common",
+  "root": "RaphRover/raph_common"
+ },
+ "RaphRover/raph_robot": {
+  "name": "RaphRover/raph_robot",
+  "root": "RaphRover/raph_robot"
+ },
+ "Reinbert/ros_esp32cam_diffdrive": {
+  "name": "Reinbert/ros_esp32cam_diffdrive",
+  "root": "Reinbert/ros_esp32cam_diffdrive"
+ },
+ "RoboSDK/Flow": {
+  "name": "RoboSDK/Flow",
+  "root": "RoboSDK/Flow"
+ },
+ "RoboSense-LiDAR/rslidar_sdk": {
+  "name": "RoboSense-LiDAR/rslidar_sdk",
+  "root": "RoboSense-LiDAR/rslidar_sdk"
+ },
+ "RoboStack/ros-humble": {
+  "name": "RoboStack/ros-humble",
+  "root": "RoboStack/ros-humble"
+ },
+ "RoboStack/ros-jazzy": {
+  "name": "RoboStack/ros-jazzy",
+  "root": "RoboStack/ros-jazzy"
+ },
+ "RoboStack/ros-kilted": {
+  "name": "RoboStack/ros-kilted",
+  "root": "RoboStack/ros-kilted"
+ },
+ "RoboStack/ros-lyrical": {
+  "name": "RoboStack/ros-lyrical",
+  "root": "RoboStack/ros-lyrical"
+ },
+ "RoboStack/ros-rolling": {
+  "name": "RoboStack/ros-rolling",
+  "root": "RoboStack/ros-rolling"
+ },
+ "Robonomics/robonomics-ros2": {
+  "name": "Robonomics/robonomics-ros2",
+  "root": "Robonomics/robonomics-ros2"
+ },
+ "RobotDen/ganglion": {
+  "name": "RobotDen/ganglion",
+  "root": "RobotDen/ganglion"
+ },
+ "RobotWebTools/rclnodejs": {
+  "name": "RobotWebTools/rclnodejs",
+  "root": "RobotWebTools/rclnodejs"
+ },
+ "RobotWebTools/rosbridge_suite": {
+  "name": "RobotWebTools/rosbridge_suite",
+  "root": "RobotWebTools/rosbridge_suite"
+ },
+ "RobotWebTools/tf2_web_republisher": {
+  "name": "RobotWebTools/tf2_web_republisher",
+  "root": "RobotWebTools/tf2_web_republisher"
+ },
+ "RobotWebTools/web_video_server": {
+  "name": "RobotWebTools/web_video_server",
+  "root": "RobotWebTools/web_video_server"
+ },
+ "RobotecAI/agentic-mobile-manipulator": {
+  "name": "RobotecAI/agentic-mobile-manipulator",
+  "root": "RobotecAI/agentic-mobile-manipulator"
+ },
+ "RobotecAI/rai": {
+  "name": "RobotecAI/rai",
+  "root": "RobotecAI/rai"
+ },
+ "RobotecAI/rai_interfaces": {
+  "name": "RobotecAI/rai_interfaces",
+  "root": "RobotecAI/rai_interfaces"
+ },
+ "RobotecAI/ros2cs": {
+  "name": "RobotecAI/ros2cs",
+  "root": "RobotecAI/ros2cs"
+ },
+ "Robotic-Decision-Making-Lab/auv_controllers": {
+  "name": "Robotic-Decision-Making-Lab/auv_controllers",
+  "root": "Robotic-Decision-Making-Lab/auv_controllers"
+ },
+ "Robotic-Decision-Making-Lab/blue": {
+  "name": "Robotic-Decision-Making-Lab/blue",
+  "root": "Robotic-Decision-Making-Lab/blue"
+ },
+ "Robotic-Decision-Making-Lab/reach": {
+  "name": "Robotic-Decision-Making-Lab/reach",
+  "root": "Robotic-Decision-Making-Lab/reach"
+ },
+ "Robotic-Decision-Making-Lab/ros2-template": {
+  "name": "Robotic-Decision-Making-Lab/ros2-template",
+  "root": "Robotic-Decision-Making-Lab/ros2-template"
+ },
+ "RoboticArts/nano_atom": {
+  "name": "RoboticArts/nano_atom",
+  "root": "RoboticArts/nano_atom"
+ },
+ "RobotnikAutomation/daly_bms": {
+  "name": "RobotnikAutomation/daly_bms",
+  "root": "RobotnikAutomation/daly_bms"
+ },
+ "RosLibRust/roslibrust": {
+  "name": "RosLibRust/roslibrust",
+  "root": "RosLibRust/roslibrust"
+ },
+ "RoverRobotics/roverrobotics_ros2": {
+  "name": "RoverRobotics/roverrobotics_ros2",
+  "root": "RoverRobotics/roverrobotics_ros2"
+ },
+ "RozaGkliva/ros2_serial": {
+  "name": "RozaGkliva/ros2_serial",
+  "root": "RozaGkliva/ros2_serial"
+ },
+ "RuPingCen/mick_robot": {
+  "name": "RuPingCen/mick_robot",
+  "root": "RuPingCen/mick_robot"
+ },
+ "RyuYamamoto/lidar_graph_slam": {
+  "name": "RyuYamamoto/lidar_graph_slam",
+  "root": "RyuYamamoto/lidar_graph_slam"
+ },
+ "SBG-Systems/sbg_ros2": {
+  "name": "SBG-Systems/sbg_ros2_driver",
+  "root": "SBG-Systems/sbg_ros2_driver"
+ },
+ "SCHUNK-GmbH-Co-KG/schunk_svh_library": {
+  "name": "SCHUNK-SE-Co-KG/schunk_svh_library",
+  "root": "SCHUNK-SE-Co-KG/schunk_svh_library"
+ },
+ "SCHUNK-GmbH-Co-KG/schunk_svh_ros_driver": {
+  "name": "SCHUNK-SE-Co-KG/schunk_svh_ros_driver",
+  "root": "SCHUNK-SE-Co-KG/schunk_svh_ros_driver"
+ },
+ "SCHUNK-SE-Co-KG/schunk_force_torque_sensor": {
+  "name": "SCHUNK-SE-Co-KG/schunk_force_torque_sensor",
+  "root": "SCHUNK-SE-Co-KG/schunk_force_torque_sensor"
+ },
+ "SICKAG/sick_safetyscanners2": {
+  "name": "SICKAG/sick_safetyscanners2",
+  "root": "SICKAG/sick_safetyscanners2"
+ },
+ "SICKAG/sick_safetyscanners2_interfaces": {
+  "name": "SICKAG/sick_safetyscanners2_interfaces",
+  "root": "SICKAG/sick_safetyscanners2_interfaces"
+ },
+ "SICKAG/sick_safetyscanners_base": {
+  "name": "SICKAG/sick_safetyscanners_base",
+  "root": "SICKAG/sick_safetyscanners_base"
+ },
+ "SICKAG/sick_safevisionary_base": {
+  "name": "SICKAG/sick_safevisionary_base",
+  "root": "SICKAG/sick_safevisionary_base"
+ },
+ "SICKAG/sick_safevisionary_ros2": {
+  "name": "SICKAG/sick_safevisionary_ros2",
+  "root": "SICKAG/sick_safevisionary_ros2"
+ },
+ "SICKAG/sick_scan_xd": {
+  "name": "SICKAG/sick_scan_xd",
+  "root": "SICKAG/sick_scan_xd"
+ },
+ "SMARTlab-IU/ros2-foxy-wearable-biosensors": {
+  "name": "SMARTlab-IU/ros2-foxy-wearable-biosensors",
+  "root": "SMARTlab-IU/ros2-foxy-wearable-biosensors"
+ },
+ "SMBU-PolarBear-Robotics-Team/pb2025_sentry_nav": {
+  "name": "SMBU-PolarBear-Robotics-Team/pb2025_sentry_nav",
+  "root": "SMBU-PolarBear-Robotics-Team/pb2025_sentry_nav"
+ },
+ "SMBU-PolarBear-Robotics-Team/rmu_gazebo_simulator": {
+  "name": "SMBU-PolarBear-Robotics-Team/rmu_gazebo_simulator",
+  "root": "SMBU-PolarBear-Robotics-Team/rmu_gazebo_simulator"
+ },
+ "SMRT-AIST/fast_gicp": {
+  "name": "koide3/fast_gicp",
+  "root": "koide3/fast_gicp"
+ },
+ "SS47816/fiss_planner": {
+  "name": "SS47816/fiss_planner",
+  "root": "SS47816/fiss_planner"
+ },
+ "SS47816/lgsvl_utils": {
+  "name": "SS47816/lgsvl_utils",
+  "root": "SS47816/lgsvl_utils"
+ },
+ "SS47816/lidar_obstacle_detector": {
+  "name": "SS47816/lidar_obstacle_detector",
+  "root": "SS47816/lidar_obstacle_detector"
+ },
+ "Sam-Mag1/unitree_go2w_ros2": {
+  "name": "Sam-Mag1/unitree_go2w_ros2",
+  "root": "Sam-Mag1/unitree_go2w_ros2"
+ },
+ "Sara-Esm/ros2-autonomous-warehouse-navigation": {
+  "name": "Sara-Esm/ros2-autonomous-warehouse-navigation",
+  "root": "Sara-Esm/ros2-autonomous-warehouse-navigation"
+ },
+ "SaurabhKhimesra/ros2-forklift-rl-sim": {
+  "name": "SaurabhKhimesra/ros2-forklift-rl-sim",
+  "root": "SaurabhKhimesra/ros2-forklift-rl-sim"
+ },
+ "Sayantani-Bhattacharya/unitree_go2_nav": {
+  "name": "Sayantani-Bhattacharya/unitree_go2_nav",
+  "root": "Sayantani-Bhattacharya/unitree_go2_nav"
+ },
+ "SensRad/vegvisir": {
+  "name": "SensRad/vegvisir",
+  "root": "SensRad/vegvisir"
+ },
+ "SezginAtabas/ros2-auto-drone": {
+  "name": "SezginAtabas/ros2-auto-drone",
+  "root": "SezginAtabas/ros2-auto-drone"
+ },
+ "Sharwin24/DeltaRobot": {
+  "name": "Sharwin24/DeltaRobot",
+  "root": "Sharwin24/DeltaRobot"
+ },
+ "Shaswat2001/Multi_Agent_Path_Finding": {
+  "name": "Shaswat2001/Multi_Agent_Path_Finding",
+  "root": "Shaswat2001/Multi_Agent_Path_Finding"
+ },
+ "SheffMarsworks/ScarabRover": {
+  "name": "SheffMarsworks/ScarabRover",
+  "root": "SheffMarsworks/ScarabRover"
+ },
+ "Shell-Urban-Concept-Autonomous/shell_urban_simulator": {
+  "name": "Shell-Urban-Concept-Autonomous/shell_urban_simulator",
+  "root": "Shell-Urban-Concept-Autonomous/shell_urban_simulator"
+ },
+ "SherifFathey/btick": {
+  "name": "SherifFathey/btick",
+  "root": "SherifFathey/btick"
+ },
+ "Siedmiu/Hexapod": {
+  "name": "Siedmiu/Hexapod",
+  "root": "Siedmiu/Hexapod"
+ },
+ "Simple-Robotics/nanoeigenpy": {
+  "name": "Simple-Robotics/nanoeigenpy",
+  "root": "Simple-Robotics/nanoeigenpy"
+ },
+ "Simple-Robotics/proxsuite": {
+  "name": "Simple-Robotics/proxsuite",
+  "root": "Simple-Robotics/proxsuite"
+ },
+ "Slamtec/rplidar_ros": {
+  "name": "Slamtec/rplidar_ros",
+  "root": "Slamtec/rplidar_ros"
+ },
+ "Sollimann/bonsai": {
+  "name": "Sollimann/bonsai",
+  "root": "Sollimann/bonsai"
+ },
+ "Sooner-Rover-Team/auto_ros2": {
+  "name": "Sooner-Rover-Team/auto_ros2",
+  "root": "Sooner-Rover-Team/auto_ros2"
+ },
+ "Source-Robotics/PAROL6-ROS2-MOVEIT": {
+  "name": "Source-Robotics/PAROL6-ROS2-MOVEIT",
+  "root": "Source-Robotics/PAROL6-ROS2-MOVEIT"
+ },
+ "SpesRobotics/teleop": {
+  "name": "SpesRobotics/teleop",
+  "root": "SpesRobotics/teleop"
+ },
+ "Spiraline/Autoware-LKAS": {
+  "name": "Spiraline/Autoware-LKAS",
+  "root": "Spiraline/Autoware-LKAS"
+ },
+ "StarlingUAS/ProjectStarling": {
+  "name": "StarlingUAS/ProjectStarling",
+  "root": "StarlingUAS/ProjectStarling"
+ },
+ "StefanFabian/qml6_ros2_plugin": {
+  "name": "StefanFabian/qml6_ros2_plugin",
+  "root": "StefanFabian/qml6_ros2_plugin"
+ },
+ "StefanFabian/qml_ros2_plugin": {
+  "name": "StefanFabian/qml_ros2_plugin",
+  "root": "StefanFabian/qml_ros2_plugin"
+ },
+ "StefanFabian/rqml": {
+  "name": "StefanFabian/rqml",
+  "root": "StefanFabian/rqml"
+ },
+ "SteveMacenski/nonpersistent_voxel_layer": {
+  "name": "SteveMacenski/nonpersistent_voxel_layer",
+  "root": "SteveMacenski/nonpersistent_voxel_layer"
+ },
+ "SteveMacenski/slam_toolbox": {
+  "name": "SteveMacenski/slam_toolbox",
+  "root": "SteveMacenski/slam_toolbox"
+ },
+ "SteveMacenski/spatio_temporal_voxel_layer": {
+  "name": "SteveMacenski/spatio_temporal_voxel_layer",
+  "root": "SteveMacenski/spatio_temporal_voxel_layer"
+ },
+ "SuperDiodo/ur_ros_rtde": {
+  "name": "SuperDiodo/ur_ros_rtde",
+  "root": "SuperDiodo/ur_ros_rtde"
+ },
+ "SynapseProgramming/lidar_auto_docking": {
+  "name": "SynapseProgramming/lidar_auto_docking",
+  "root": "SynapseProgramming/lidar_auto_docking"
+ },
+ "THA-Embedded-Systems-Lab/soar_ros": {
+  "name": "THA-Embedded-Systems-Lab/soar_ros",
+  "root": "THA-Embedded-Systems-Lab/soar_ros"
+ },
+ "TUMFTM/FAR-LIO": {
+  "name": "TUMFTM/FAR-LIO",
+  "root": "TUMFTM/FAR-LIO"
+ },
+ "TUMFTM/FlexCloud": {
+  "name": "TUMFTM/FlexCloud",
+  "root": "TUMFTM/FlexCloud"
+ },
+ "TUMFTM/PointCloudCrafter": {
+  "name": "TUMFTM/PointCloudCrafter",
+  "root": "TUMFTM/PointCloudCrafter"
+ },
+ "Tacha-S/colcon-lint": {
+  "name": "Tacha-S/colcon-lint",
+  "root": "Tacha-S/colcon-lint"
+ },
+ "Tacha-S/launch_generator": {
+  "name": "Tacha-S/launch_generator",
+  "root": "Tacha-S/launch_generator"
+ },
+ "Tacha-S/sync_parameter_server": {
+  "name": "Tacha-S/sync_parameter_server",
+  "root": "Tacha-S/sync_parameter_server"
+ },
+ "Taeyoung96/OctoMap-ROS2": {
+  "name": "Taeyoung96/OctoMap-ROS2",
+  "root": "Taeyoung96/OctoMap-ROS2"
+ },
+ "TanayK07/ros2_pulse": {
+  "name": "TanayK07/ros2_pulse",
+  "root": "TanayK07/ros2_pulse"
+ },
+ "Tanneguydv/tf_tree_terminal": {
+  "name": "Tanneguydv/tf_tree_terminal",
+  "root": "Tanneguydv/tf_tree_terminal"
+ },
+ "Team-Micras/micras_ros_simulation": {
+  "name": "Team-Micras/micras_ros_simulation",
+  "root": "Team-Micras/micras_ros_simulation"
+ },
+ "Team-Micras/mujoco_ros2_plugin": {
+  "name": "Team-Micras/mujoco_ros2_plugin",
+  "root": "Team-Micras/mujoco_ros2_plugin"
+ },
+ "TechMagicKK/aandd_ekew_driver_py": {
+  "name": "TechMagicKK/aandd_ekew_driver_py",
+  "root": "TechMagicKK/aandd_ekew_driver_py"
+ },
+ "TechMagicKK/weight_scale_interfaces": {
+  "name": "TechMagicKK/weight_scale_interfaces",
+  "root": "TechMagicKK/weight_scale_interfaces"
+ },
+ "TheNoobInventor/akabot": {
+  "name": "TheNoobInventor/akabot",
+  "root": "TheNoobInventor/akabot"
+ },
+ "TheNoobInventor/lidarbot": {
+  "name": "TheNoobInventor/lidarbot",
+  "root": "TheNoobInventor/lidarbot"
+ },
+ "TillBeemelmanns/ros2_tui": {
+  "name": "TillBeemelmanns/ros2_tui",
+  "root": "TillBeemelmanns/ros2_tui"
+ },
+ "Tinker-Twins/LIO-SAM-Robot": {
+  "name": "Tinker-Twins/LIO-SAM-Robot",
+  "root": "Tinker-Twins/LIO-SAM-Robot"
+ },
+ "Tiryoh/docker-ros2-desktop-vnc": {
+  "name": "Tiryoh/docker-ros2-desktop-vnc",
+  "root": "Tiryoh/docker-ros2-desktop-vnc"
+ },
+ "Tiryoh/ros2_setup_scripts_ubuntu": {
+  "name": "Tiryoh/ros2_setup_scripts_ubuntu",
+  "root": "Tiryoh/ros2_setup_scripts_ubuntu"
+ },
+ "TixiaoShan/autoware_tracker": {
+  "name": "TixiaoShan/autoware_tracker",
+  "root": "TixiaoShan/autoware_tracker"
+ },
+ "TobasFlightControl/tobas": {
+  "name": "TobasFlightControl/tobas",
+  "root": "TobasFlightControl/tobas"
+ },
+ "Tobias-Fischer/rt_gene": {
+  "name": "Tobias-Fischer/rt_gene",
+  "root": "Tobias-Fischer/rt_gene"
+ },
+ "Toni-SM/libiiwa": {
+  "name": "Toni-SM/libiiwa",
+  "root": "Toni-SM/libiiwa"
+ },
+ "Tonywelte/rosidlcpp": {
+  "name": "TonyWelte/rosidlcpp",
+  "root": "TonyWelte/rosidlcpp"
+ },
+ "TrickfireRobotics/viator": {
+  "name": "TrickfireRobotics/viator",
+  "root": "TrickfireRobotics/viator"
+ },
+ "UTNuclearRoboticsPublic/netft_utils": {
+  "name": "UTNuclearRoboticsPublic/netft_utils",
+  "root": "UTNuclearRoboticsPublic/netft_utils"
+ },
+ "Ubb90/simple_ignition_ros2": {
+  "name": "Ubb90/simple_ignition_ros2",
+  "root": "Ubb90/simple_ignition_ros2"
+ },
+ "Ubb90/simple_pybullet_ros2": {
+  "name": "Ubb90/simple_pybullet_ros2",
+  "root": "Ubb90/simple_pybullet_ros2"
+ },
+ "UbiquityRobotics/fiducials": {
+  "name": "UbiquityRobotics/fiducials",
+  "root": "UbiquityRobotics/fiducials"
+ },
+ "UbiquityRobotics/magni_robot": {
+  "name": "UbiquityRobotics/magni_robot",
+  "root": "UbiquityRobotics/magni_robot"
+ },
+ "Unitree-Go2-Robot/go2_robot": {
+  "name": "Unitree-Go2-Robot/go2_robot",
+  "root": "Unitree-Go2-Robot/go2_robot"
+ },
+ "UniversalRobots/Universal_Robots_Client_Library": {
+  "name": "UniversalRobots/Universal_Robots_Client_Library",
+  "root": "UniversalRobots/Universal_Robots_Client_Library"
+ },
+ "UniversalRobots/Universal_Robots_ROS2_Description": {
+  "name": "UniversalRobots/Universal_Robots_ROS2_Description",
+  "root": "UniversalRobots/Universal_Robots_ROS2_Description"
+ },
+ "UniversalRobots/Universal_Robots_ROS2_Driver": {
+  "name": "UniversalRobots/Universal_Robots_ROS2_Driver",
+  "root": "UniversalRobots/Universal_Robots_ROS2_Driver"
+ },
+ "UniversalRobots/Universal_Robots_ROS2_GZ_Simulation": {
+  "name": "UniversalRobots/Universal_Robots_ROS2_GZ_Simulation",
+  "root": "UniversalRobots/Universal_Robots_ROS2_GZ_Simulation"
+ },
+ "UrbanMachine/colcon-poetry-ros": {
+  "name": "UrbanMachine/colcon-poetry-ros",
+  "root": "UrbanMachine/colcon-poetry-ros"
+ },
+ "VKWHM/Altair-Silent": {
+  "name": "VKWHM/Altair-Silent",
+  "root": "VKWHM/Altair-Silent"
+ },
+ "Velodex/rtix": {
+  "name": "Velodex/rtix",
+  "root": "Velodex/rtix"
+ },
+ "Vince-0906/ROS": {
+  "name": "Vince-0906/ROS",
+  "root": "Vince-0906/ROS"
+ },
+ "WATonomous/wato_monorepo": {
+  "name": "WATonomous/wato_monorepo",
+  "root": "WATonomous/wato_monorepo"
+ },
+ "Wiktor-99/human_detector": {
+  "name": "Wiktor-99/human_detector",
+  "root": "Wiktor-99/human_detector"
+ },
+ "Wiktor-99/mobile_robots_playground": {
+  "name": "Wiktor-99/mobile_robots_playground",
+  "root": "Wiktor-99/mobile_robots_playground"
+ },
+ "Wiktor-99/reinforcement_learning_playground": {
+  "name": "Wiktor-99/reinforcement_learning_playground",
+  "root": "Wiktor-99/reinforcement_learning_playground"
+ },
+ "Wiktor-99/ros2_grasp_service": {
+  "name": "Wiktor-99/ros2_grasp_service",
+  "root": "Wiktor-99/ros2_grasp_service"
+ },
+ "Wind-River/vxworks7-ros2-build": {
+  "name": "Wind-River/vxworks7-ros2-build",
+  "root": "Wind-River/vxworks7-ros2-build"
+ },
+ "Wonikrobotics-git/allegro_hand_ros2_v5": {
+  "name": "Wonikrobotics-git/allegro_hand_ros2_v5",
+  "root": "Wonikrobotics-git/allegro_hand_ros2_v5"
+ },
+ "Woolfrey/mujoco_ros2": {
+  "name": "Woolfrey/mujoco_ros2",
+  "root": "Woolfrey/mujoco_ros2"
+ },
+ "XDU-IRobot/rm_referee_ros2": {
+  "name": "XDU-IRobot/rm_referee_ros2",
+  "root": "XDU-IRobot/rm_referee_ros2"
+ },
+ "XenseRobotics-AI/lerobot-xense": {
+  "name": "XenseRobotics-AI/lerobot-xense",
+  "root": "XenseRobotics-AI/lerobot-xense"
+ },
+ "YJ0528/minibot": {
+  "name": "YJ0528/minibot",
+  "root": "YJ0528/minibot"
+ },
+ "YasiruDEX/SLAM-Ros2-bot-Working": {
+  "name": "YasiruDEX/SLAM-Ros2-bot-Working",
+  "root": "YasiruDEX/SLAM-Ros2-bot-Working"
+ },
+ "Yaskawa-Global/motoman_ros2_support_packages": {
+  "name": "Yaskawa-Global/motoman_ros2_support_packages",
+  "root": "Yaskawa-Global/motoman_ros2_support_packages"
+ },
+ "Yaskawa-Global/motoros2": {
+  "name": "Yaskawa-Global/motoros2",
+  "root": "Yaskawa-Global/motoros2"
+ },
+ "YazanRihan/Campus-Courier": {
+  "name": "YazanRihan/Campus-Courier",
+  "root": "YazanRihan/Campus-Courier"
+ },
+ "Yutarop/turtlesim_agent": {
+  "name": "Yutarop/turtlesim_agent",
+  "root": "Yutarop/turtlesim_agent"
+ },
+ "ZeinBarhoum/chess_manipulator": {
+  "name": "ZeinBarhoum/chess_manipulator",
+  "root": "ZeinBarhoum/chess_manipulator"
+ },
+ "Zero-Robotics/krill": {
+  "name": "Zero-Robotics/krill",
+  "root": "Zero-Robotics/krill"
+ },
+ "ZettaScaleLabs/hiroz": {
+  "name": "ZettaScaleLabs/hiroz",
+  "root": "ZettaScaleLabs/hiroz"
+ },
+ "ZhenshengLee/performance_test": {
+  "name": "ZhenshengLee/performance_test",
+  "root": "ZhenshengLee/performance_test"
+ },
+ "ZhenshengLee/ros2_shm_msgs": {
+  "name": "ZhenshengLee/ros2_shm_msgs",
+  "root": "ZhenshengLee/ros2_shm_msgs"
+ },
+ "ZhenshengLee/ros2_v4l2_camera": {
+  "name": "ZhenshengLee/ros2_v4l2_camera",
+  "root": "ZhenshengLee/ros2_v4l2_camera"
+ },
+ "ZohaibCodez/physical-ai-humanoid-robotics-textbook": {
+  "name": "ZohaibCodez/physical-ai-humanoid-robotics-textbook",
+  "root": "ZohaibCodez/physical-ai-humanoid-robotics-textbook"
+ },
+ "a-mhamdi/rover_ctrl": {
+  "name": "a-mhamdi/rover_ctrl",
+  "root": "a-mhamdi/rover_ctrl"
+ },
+ "aau-cns/mars_ros2": {
+  "name": "aau-cns/mars_ros2",
+  "root": "aau-cns/mars_ros2"
+ },
+ "abaeyens/ros2-integration-testing-examples": {
+  "name": "abaeyens/ros2-integration-testing-examples",
+  "root": "abaeyens/ros2-integration-testing-examples"
+ },
+ "abdulkadrtr/ROS2-FrontierBaseExplorationForAutonomousRobot": {
+  "name": "abdulkadrtr/ROS2-FrontierBaseExplorationForAutonomousRobot",
+  "root": "abdulkadrtr/ROS2-FrontierBaseExplorationForAutonomousRobot"
+ },
+ "abizovnuralem/go2_ros2_sdk": {
+  "name": "abizovnuralem/go2_ros2_sdk",
+  "root": "abizovnuralem/go2_ros2_sdk"
+ },
+ "acadadev/rosrider": {
+  "name": "acadadev/rosrider",
+  "root": "acadadev/rosrider"
+ },
+ "adityakamath/bno055_hardware_interface": {
+  "name": "adityakamath/bno055_hardware_interface",
+  "root": "adityakamath/bno055_hardware_interface"
+ },
+ "adityakamath/lekiwi_ros2": {
+  "name": "adityakamath/lekiwi_ros2",
+  "root": "adityakamath/lekiwi_ros2"
+ },
+ "adityakamath/optical_flow_ros": {
+  "name": "adityakamath/optical_flow_ros",
+  "root": "adityakamath/optical_flow_ros"
+ },
+ "adityakamath/pantilt_ros2": {
+  "name": "adityakamath/pantilt_ros2",
+  "root": "adityakamath/pantilt_ros2"
+ },
+ "adityakamath/ros2-skill": {
+  "name": "adityakamath/ros2-skill",
+  "root": "adityakamath/ros2-skill"
+ },
+ "adityakamath/sts_hardware_interface": {
+  "name": "adityakamath/sts_hardware_interface",
+  "root": "adityakamath/sts_hardware_interface"
+ },
+ "adityakamath/tof_imager_ros": {
+  "name": "adityakamath/tof_imager_ros",
+  "root": "adityakamath/tof_imager_ros"
+ },
+ "adoodevv/diff_drive_robot": {
+  "name": "adoodevv/diff_drive_robot",
+  "root": "adoodevv/diff_drive_robot"
+ },
+ "adrian-soch/frontier_exploration": {
+  "name": "adrian-soch/frontier_exploration",
+  "root": "adrian-soch/frontier_exploration"
+ },
+ "adrian-soch/pcl_tutorial": {
+  "name": "adrian-soch/pcl_tutorial",
+  "root": "adrian-soch/pcl_tutorial"
+ },
+ "aerostack2/aerostack2": {
+  "name": "aerostack2/aerostack2",
+  "root": "aerostack2/aerostack2"
+ },
+ "aerostack2/as2_platform_crazyflie": {
+  "name": "aerostack2/as2_platform_crazyflie",
+  "root": "aerostack2/as2_platform_crazyflie"
+ },
+ "aerostack2/as2_platform_dji_osdk": {
+  "name": "aerostack2/as2_platform_dji_osdk",
+  "root": "aerostack2/as2_platform_dji_osdk"
+ },
+ "aerostack2/as2_platform_dji_psdk": {
+  "name": "aerostack2/as2_platform_dji_psdk",
+  "root": "aerostack2/as2_platform_dji_psdk"
+ },
+ "aerostack2/as2_platform_mavlink": {
+  "name": "aerostack2/as2_platform_mavlink",
+  "root": "aerostack2/as2_platform_mavlink"
+ },
+ "aerostack2/as2_platform_pixhawk": {
+  "name": "aerostack2/as2_platform_pixhawk",
+  "root": "aerostack2/as2_platform_pixhawk"
+ },
+ "aerostack2/as2_platform_tello": {
+  "name": "aerostack2/as2_platform_tello",
+  "root": "aerostack2/as2_platform_tello"
+ },
+ "af-a/ih2_azzurra_hand_driver": {
+  "name": "af-a/ih2_azzurra_hand_driver",
+  "root": "af-a/ih2_azzurra_hand_driver"
+ },
+ "agh-space-systems-rover/kalman_robot": {
+  "name": "agh-space-systems-rover/kalman_robot",
+  "root": "agh-space-systems-rover/kalman_robot"
+ },
+ "agilexrobotics/scout_ros": {
+  "name": "agilexrobotics/scout_ros",
+  "root": "agilexrobotics/scout_ros"
+ },
+ "ai4ce/insta360_ros_driver": {
+  "name": "ai4ce/insta360_ros_driver",
+  "root": "ai4ce/insta360_ros_driver"
+ },
+ "aica-technology/docker-images": {
+  "name": "aica-technology/docker-images",
+  "root": "aica-technology/docker-images"
+ },
+ "ajtudela/laser_segmentation": {
+  "name": "ajtudela/laser_segmentation",
+  "root": "ajtudela/laser_segmentation"
+ },
+ "ajtudela/nav2_mcp_server": {
+  "name": "ajtudela/nav2_mcp_server",
+  "root": "ajtudela/nav2_mcp_server"
+ },
+ "ajtudela/rqt_lifecycle_manager": {
+  "name": "ajtudela/rqt_lifecycle_manager",
+  "root": "ajtudela/rqt_lifecycle_manager"
+ },
+ "ajtudela/sicks300_ros2": {
+  "name": "ajtudela/sicks300_ros2",
+  "root": "ajtudela/sicks300_ros2"
+ },
+ "ajtudela/slg_msgs": {
+  "name": "ajtudela/slg_msgs",
+  "root": "ajtudela/slg_msgs"
+ },
+ "akifbayram/ros2_voronoi": {
+  "name": "akifbayram/ros2_voronoi",
+  "root": "akifbayram/ros2_voronoi"
+ },
+ "alec-bell/agent": {
+  "name": "alec-bell/agent",
+  "root": "alec-bell/agent"
+ },
+ "alexarbogast/taskspace_control": {
+  "name": "alexarbogast/taskspace_control",
+  "root": "alexarbogast/taskspace_control"
+ },
+ "aliasrobotics/RVD": {
+  "name": "aliasrobotics/RVD",
+  "root": "aliasrobotics/RVD"
+ },
+ "alitekes1/ackermann-vehicle-gzsim-ros2": {
+  "name": "alitekes1/ackermann-vehicle-gzsim-ros2",
+  "root": "alitekes1/ackermann-vehicle-gzsim-ros2"
+ },
+ "allenh1/rplidar_ros": {
+  "name": "allenh1/rplidar_ros",
+  "root": "Slamtec/rplidar_ros"
+ },
+ "alliedvision/vimbax_ros2_driver": {
+  "name": "alliedvision/vimbax_ros2_driver",
+  "root": "alliedvision/vimbax_ros2_driver"
+ },
+ "alpharover/alpha_rover": {
+  "name": "alpharover/alpha_rover",
+  "root": "alpharover/alpha_rover"
+ },
+ "alphaville/optimization-engine": {
+  "name": "alphaville/optimization-engine",
+  "root": "alphaville/optimization-engine"
+ },
+ "alsora/ros2-code-examples": {
+  "name": "alsora/ros2-code-examples",
+  "root": "alsora/ros2-code-examples"
+ },
+ "alsora/ros2-tensorflow": {
+  "name": "alsora/ros2-tensorflow",
+  "root": "alsora/ros2-tensorflow"
+ },
+ "althack/dockerfiles": {
+  "name": "althack/dockerfiles",
+  "root": "althack/dockerfiles"
+ },
+ "alvgaona/ekf-mono-slam": {
+  "name": "alvgaona/ekf-mono-slam",
+  "root": "alvgaona/ekf-mono-slam"
+ },
+ "alvinsunyixiao/vrpn_mocap": {
+  "name": "alvinsunyixiao/vrpn_mocap",
+  "root": "alvinsunyixiao/vrpn_mocap"
+ },
+ "ament/ament_cmake": {
+  "name": "ament/ament_cmake",
+  "root": "ament/ament_cmake"
+ },
+ "ament/ament_index": {
+  "name": "ament/ament_index",
+  "root": "ament/ament_index"
+ },
+ "ament/ament_lint": {
+  "name": "ament/ament_lint",
+  "root": "ament/ament_lint"
+ },
+ "ament/ament_package": {
+  "name": "ament/ament_package",
+  "root": "ament/ament_package"
+ },
+ "ament/google_benchmark_vendor": {
+  "name": "ament/google_benchmark_vendor",
+  "root": "ament/google_benchmark_vendor"
+ },
+ "ament/googletest": {
+  "name": "ament/googletest",
+  "root": "google/googletest"
+ },
+ "ament/uncrustify_vendor": {
+  "name": "ament/uncrustify_vendor",
+  "root": "ament/uncrustify_vendor"
+ },
+ "aminebensaid66/ros2_inspector": {
+  "name": "aminebensaid66/ros2_inspector",
+  "root": "aminebensaid66/ros2_inspector"
+ },
+ "analogdevicesinc/adi_3dtof_adtf31xx": {
+  "name": "analogdevicesinc/adi_3dtof_adtf31xx",
+  "root": "analogdevicesinc/adi_3dtof_adtf31xx"
+ },
+ "analogdevicesinc/adi_3dtof_image_stitching": {
+  "name": "analogdevicesinc/adi_3dtof_image_stitching",
+  "root": "analogdevicesinc/adi_3dtof_image_stitching"
+ },
+ "analogdevicesinc/iio_ros2": {
+  "name": "analogdevicesinc/iio_ros2",
+  "root": "analogdevicesinc/iio_ros2"
+ },
+ "analogdevicesinc/imu_ros2": {
+  "name": "analogdevicesinc/imu_ros2",
+  "root": "analogdevicesinc/imu_ros2"
+ },
+ "analogdevicesinc/libaditof": {
+  "name": "analogdevicesinc/libaditof",
+  "root": "analogdevicesinc/libaditof"
+ },
+ "andreasHovaldt/yolov8_ros2": {
+  "name": "andreasHovaldt/yolov8_ros2",
+  "root": "andreasHovaldt/yolov8_ros2"
+ },
+ "antbono/hni": {
+  "name": "antbono/hni",
+  "root": "antbono/hni"
+ },
+ "antpial/thesis_USV_gazebo": {
+  "name": "antpial/thesis_USV_gazebo",
+  "root": "antpial/thesis_USV_gazebo"
+ },
+ "anujjain-dev/go2_description": {
+  "name": "architjain19/go2_description",
+  "root": "architjain19/go2_description"
+ },
+ "anujjain-dev/unitree-go2-ros2": {
+  "name": "architjain19/unitree-go2-ros2",
+  "root": "architjain19/unitree-go2-ros2"
+ },
+ "apl-ocean-engineering/marine_msgs": {
+  "name": "apl-ocean-engineering/marine_msgs",
+  "root": "apl-ocean-engineering/marine_msgs"
+ },
+ "aprotyas/trac_ik": {
+  "name": "aprotyas/trac_ik",
+  "root": "aprotyas/trac_ik"
+ },
+ "ararobo/gn10-can": {
+  "name": "ararobo/gn10-can",
+  "root": "ararobo/gn10-can"
+ },
+ "argallab/potential_fields": {
+  "name": "argallab/potential_fields",
+  "root": "argallab/potential_fields"
+ },
+ "armando-genis/Autonomous_Navigation_System": {
+  "name": "armando-genis/Autonomous_Navigation_System",
+  "root": "armando-genis/Autonomous_Navigation_System"
+ },
+ "arounamounchili/linkforge": {
+  "name": "arounamounchili/linkforge",
+  "root": "arounamounchili/linkforge"
+ },
+ "arpitg1304/ros-time-machine": {
+  "name": "arpitg1304/ros-time-machine",
+  "root": "arpitg1304/ros-time-machine"
+ },
+ "artastier/PX4_Swarm_Controller": {
+  "name": "artastier/PX4_Swarm_Controller",
+  "root": "artastier/PX4_Swarm_Controller"
+ },
+ "asherikov/ccws": {
+  "name": "asherikov/ccws",
+  "root": "asherikov/ccws"
+ },
+ "astomodynamics/cddp_mpc": {
+  "name": "astomodynamics/cddp_mpc",
+  "root": "astomodynamics/cddp_mpc"
+ },
+ "astuff/astuff_sensor_msgs": {
+  "name": "astuff/astuff_sensor_msgs",
+  "root": "astuff/astuff_sensor_msgs"
+ },
+ "astuff/automotive_autonomy_msgs": {
+  "name": "astuff/automotive_autonomy_msgs",
+  "root": "astuff/automotive_autonomy_msgs"
+ },
+ "astuff/avt_vimba_camera": {
+  "name": "astuff/avt_vimba_camera",
+  "root": "srv/avt_vimba_camera"
+ },
+ "astuff/kvaser_interface": {
+  "name": "astuff/kvaser_interface",
+  "root": "astuff/kvaser_interface"
+ },
+ "astuff/network_interface": {
+  "name": "astuff/network_interface",
+  "root": "astuff/network_interface"
+ },
+ "astuff/pacmod3": {
+  "name": "astuff/pacmod3",
+  "root": "astuff/pacmod3"
+ },
+ "astuff/pacmod_game_control": {
+  "name": "astuff/pacmod_game_control",
+  "root": "astuff/pacmod_game_control"
+ },
+ "astuff/ssc_joystick": {
+  "name": "astuff/ssc_joystick",
+  "root": "astuff/ssc_joystick"
+ },
+ "asymingt/libsurvive_ros2": {
+  "name": "asymingt/libsurvive_ros2",
+  "root": "asymingt/libsurvive_ros2"
+ },
+ "atinfinity/fastdds_transport_viz": {
+  "name": "atinfinity/fastdds_transport_viz",
+  "root": "atinfinity/fastdds_transport_viz"
+ },
+ "atinfinity/glim_localization": {
+  "name": "atinfinity/glim_localization",
+  "root": "atinfinity/glim_localization"
+ },
+ "atolab/zhe": {
+  "name": "atolab/zhe",
+  "root": "atolab/zhe"
+ },
+ "atticusrussell/ballbot": {
+  "name": "atticusrussell/ballbot",
+  "root": "atticusrussell/ballbot"
+ },
+ "aussierobots/ublox_dgnss": {
+  "name": "aussierobots/ublox_dgnss",
+  "root": "aussierobots/ublox_dgnss"
+ },
+ "autoboat-vt/autoboat_vt": {
+  "name": "autoboat-vt/autoboat_vt",
+  "root": "autoboat-vt/autoboat_vt"
+ },
+ "automatika-robotics/emos": {
+  "name": "automatika-robotics/emos",
+  "root": "automatika-robotics/emos"
+ },
+ "automatika-robotics/kompass": {
+  "name": "automatika-robotics/kompass",
+  "root": "automatika-robotics/kompass"
+ },
+ "automatika-robotics/ros-agents": {
+  "name": "automatika-robotics/embodied-agents",
+  "root": "automatika-robotics/embodied-agents"
+ },
+ "automatika-robotics/ros-sugar": {
+  "name": "automatika-robotics/sugarcoat",
+  "root": "automatika-robotics/sugarcoat"
+ },
+ "autowarefoundation/agnocast": {
+  "name": "autowarefoundation/agnocast",
+  "root": "autowarefoundation/agnocast"
+ },
+ "autowarefoundation/autoware": {
+  "name": "autowarefoundation/autoware",
+  "root": "autowarefoundation/autoware"
+ },
+ "autowarefoundation/autoware-github-actions": {
+  "name": "autowarefoundation/autoware-github-actions",
+  "root": "autowarefoundation/autoware-github-actions"
+ },
+ "autowarefoundation/autoware-harness": {
+  "name": "autowarefoundation/autoware-harness",
+  "root": "autowarefoundation/autoware-harness"
+ },
+ "autowarefoundation/autoware_adapi_msgs": {
+  "name": "autowarefoundation/autoware_adapi_msgs",
+  "root": "autowarefoundation/autoware_adapi_msgs"
+ },
+ "autowarefoundation/autoware_cmake": {
+  "name": "autowarefoundation/autoware_cmake",
+  "root": "autowarefoundation/autoware_cmake"
+ },
+ "autowarefoundation/autoware_core": {
+  "name": "autowarefoundation/autoware_core",
+  "root": "autowarefoundation/autoware_core"
+ },
+ "autowarefoundation/autoware_internal_msgs": {
+  "name": "autowarefoundation/autoware_internal_msgs",
+  "root": "autowarefoundation/autoware_internal_msgs"
+ },
+ "autowarefoundation/autoware_lanelet2_extension": {
+  "name": "autowarefoundation/autoware_lanelet2_extension",
+  "root": "autowarefoundation/autoware_lanelet2_extension"
+ },
+ "autowarefoundation/autoware_msgs": {
+  "name": "autowarefoundation/autoware_msgs",
+  "root": "autowarefoundation/autoware_msgs"
+ },
+ "autowarefoundation/autoware_rviz_plugins": {
+  "name": "autowarefoundation/autoware_rviz_plugins",
+  "root": "autowarefoundation/autoware_rviz_plugins"
+ },
+ "autowarefoundation/autoware_utils": {
+  "name": "autowarefoundation/autoware_utils",
+  "root": "autowarefoundation/autoware_utils"
+ },
+ "autowarefoundation/callback_isolated_executor": {
+  "name": "autowarefoundation/callback_isolated_executor",
+  "root": "autowarefoundation/callback_isolated_executor"
+ },
+ "autowarefoundation/colcon-dashboard": {
+  "name": "autowarefoundation/colcon-dashboard",
+  "root": "autowarefoundation/colcon-dashboard"
+ },
+ "autowarefoundation/ros2_socketcan": {
+  "name": "autowarefoundation/ros2_socketcan",
+  "root": "autowarefoundation/ros2_socketcan"
+ },
+ "autowarefoundation/tvm_vendor": {
+  "name": "autowarefoundation/tvm_vendor",
+  "root": "autowarefoundation/tvm_vendor"
+ },
+ "autowarefoundation/zmqpp_vendor": {
+  "name": "autowarefoundation/zmqpp_vendor",
+  "root": "autowarefoundation/zmqpp_vendor"
+ },
+ "av-mae-uf/av1tenth": {
+  "name": "av-mae-uf/av1tenth",
+  "root": "av-mae-uf/av1tenth"
+ },
+ "aws-deepracer-community/deepracer-custom-car": {
+  "name": "aws-deepracer-community/deepracer-custom-car",
+  "root": "aws-deepracer-community/deepracer-custom-car"
+ },
+ "axelbr/cps_racecar": {
+  "name": "axelbr/cps_racecar",
+  "root": "axelbr/cps_racecar"
+ },
+ "azerbenali/wsl": {
+  "name": "azerbenali/wsl",
+  "root": "azerbenali/wsl"
+ },
+ "b-robotized/ads_vendor": {
+  "name": "b-robotized/ads_vendor",
+  "root": "b-robotized/ads_vendor"
+ },
+ "basicmicro/basicmicro_ros2": {
+  "name": "basicmicro/basicmicro_ros2",
+  "root": "basicmicro/basicmicro_ros2"
+ },
+ "behaviortrees/behaviortrees": {
+  "name": "behaviortrees/behaviortrees",
+  "root": "behaviortrees/behaviortrees"
+ },
+ "behnamasadi/robotic_notes": {
+  "name": "behnamasadi/robotic_notes",
+  "root": "behnamasadi/robotic_notes"
+ },
+ "ben-z/rosbags": {
+  "name": "ben-z/rosbags",
+  "root": "ben-z/rosbags"
+ },
+ "benaliabderrahmane/rmw_unix_socket_cpp": {
+  "name": "benaliabderrahmane/rmw_unix_socket_cpp",
+  "root": "benaliabderrahmane/rmw_unix_socket_cpp"
+ },
+ "berkealgul/ros2-octomap-depth-mapping": {
+  "name": "berkealgul/ros2-octomap-depth-mapping",
+  "root": "berkealgul/ros2-octomap-depth-mapping"
+ },
+ "berndpfrommer/tagslam": {
+  "name": "berndpfrommer/tagslam",
+  "root": "berndpfrommer/tagslam"
+ },
+ "bharadwaj-chukkala/MARIO-COM": {
+  "name": "bharadwaj-chukkala/MARIO-COM",
+  "root": "bharadwaj-chukkala/MARIO-COM"
+ },
+ "bharadwajsirigadi/kitti2rosbag2": {
+  "name": "bharadwajsirigadi/kitti2rosbag2",
+  "root": "bharadwajsirigadi/kitti2rosbag2"
+ },
+ "bitmeal/cap-grant-ld": {
+  "name": "bitmeal/cap-grant-ld",
+  "root": "bitmeal/cap-grant-ld"
+ },
+ "bjornrho/Navigation-brov2": {
+  "name": "bjornrho/Navigation-brov2",
+  "root": "bjornrho/Navigation-brov2"
+ },
+ "blackcoffeerobotics/bcr_arm": {
+  "name": "blackcoffeerobotics/bcr_arm",
+  "root": "blackcoffeerobotics/bcr_arm"
+ },
+ "blackcoffeerobotics/bcr_bot": {
+  "name": "blackcoffeerobotics/bcr_bot",
+  "root": "blackcoffeerobotics/bcr_bot"
+ },
+ "blackcoffeerobotics/vector_pursuit_controller": {
+  "name": "blackcoffeerobotics/vector_pursuit_controller",
+  "root": "blackcoffeerobotics/vector_pursuit_controller"
+ },
+ "bnbhat/bno08x_ros2_driver": {
+  "name": "bnbhat/bno08x_ros2_driver",
+  "root": "bnbhat/bno08x_ros2_driver"
+ },
+ "bob-ros2/bob_launch": {
+  "name": "bob-ros2/bob_launch",
+  "root": "bob-ros2/bob_launch"
+ },
+ "bob-ros2/bob_llm": {
+  "name": "bob-ros2/bob_llm",
+  "root": "bob-ros2/bob_llm"
+ },
+ "borglab/gtsam": {
+  "name": "borglab/gtsam",
+  "root": "borglab/gtsam"
+ },
+ "bosch-engineering/off_highway_sensor_drivers": {
+  "name": "bosch-engineering/off_highway_sensor_drivers",
+  "root": "bosch-engineering/off_highway_sensor_drivers"
+ },
+ "boschglobal/locator_ros_bridge": {
+  "name": "boschglobal/rokit_ros_bridge",
+  "root": "boschglobal/rokit_ros_bridge"
+ },
+ "boschresearch/fmi_adapter": {
+  "name": "boschresearch/fmi_adapter",
+  "root": "boschresearch/fmi_adapter"
+ },
+ "boschresearch/fmilibrary_vendor": {
+  "name": "boschresearch/fmilibrary_vendor",
+  "root": "boschresearch/fmilibrary_vendor"
+ },
+ "boschrexroth/ctrlx-automation-sdk-ros2": {
+  "name": "boschrexroth/ctrlx-automation-sdk-ros2",
+  "root": "boschrexroth/ctrlx-automation-sdk-ros2"
+ },
+ "botamochi6277/ros2_pigpio": {
+  "name": "botamochi6277/ros2_pigpio",
+  "root": "botamochi6277/ros2_pigpio"
+ },
+ "botsandus/ament_black": {
+  "name": "botsandus/ament_black",
+  "root": "Timple/ament_black"
+ },
+ "brenocq/atta": {
+  "name": "brenocq/atta",
+  "root": "brenocq/atta"
+ },
+ "brenton-leighton/ros_docker": {
+  "name": "brenton-leighton/ros_docker",
+  "root": "brenton-leighton/ros_docker"
+ },
+ "brow1633/network_bridge": {
+  "name": "brow1633/network_bridge",
+  "root": "brow1633/network_bridge"
+ },
+ "brukg/SO-100-arm": {
+  "name": "brukg/SO-100-arm",
+  "root": "brukg/SO-100-arm"
+ },
+ "brunodmt/ets_ros2": {
+  "name": "brunodmt/ets_ros2",
+  "root": "brunodmt/ets_ros2"
+ },
+ "brytsknguyen/gptr": {
+  "name": "brytsknguyen/gptr",
+  "root": "brytsknguyen/gptr"
+ },
+ "brytsknguyen/slict": {
+  "name": "brytsknguyen/slict",
+  "root": "brytsknguyen/slict"
+ },
+ "cactusdynamics/cactus-rt": {
+  "name": "cactusdynamics/cactus-rt",
+  "root": "cactusdynamics/cactus-rt"
+ },
+ "carla-simulator/ros-bridge": {
+  "name": "carla-simulator/ros-bridge",
+  "root": "carla-simulator/ros-bridge"
+ },
+ "carologistics/clips_executive": {
+  "name": "carologistics/clips_executive",
+  "root": "carologistics/clips_executive"
+ },
+ "carologistics/clips_vendor": {
+  "name": "carologistics/clips_vendor",
+  "root": "carologistics/clips_vendor"
+ },
+ "carpit680/giraffe": {
+  "name": "carpit680/giraffe",
+  "root": "carpit680/giraffe"
+ },
+ "cellumation/cm_executors": {
+  "name": "cellumation/cm_executors",
+  "root": "cellumation/cm_executors"
+ },
+ "cerulion-inc/cerulion": {
+  "name": "cerulion-inc/cerulion",
+  "root": "cerulion-inc/cerulion"
+ },
+ "chenjunnn/rm_auto_aim": {
+  "name": "chenjunnn/rm_auto_aim",
+  "root": "chenjunnn/rm_auto_aim"
+ },
+ "chenjunnn/rm_vision": {
+  "name": "chenjunnn/rm_vision",
+  "root": "chenjunnn/rm_vision"
+ },
+ "chrisib/open_sound_control_ros": {
+  "name": "chrisib/open_sound_control_ros",
+  "root": "chrisib/open_sound_control_ros"
+ },
+ "christian-rauch/open3d_colcon": {
+  "name": "christian-rauch/open3d_colcon",
+  "root": "christian-rauch/open3d_colcon"
+ },
+ "christianrauch/apriltag_ros": {
+  "name": "christianrauch/apriltag_ros",
+  "root": "christianrauch/apriltag_ros"
+ },
+ "christianrauch/camera_ros": {
+  "name": "christianrauch/camera_ros",
+  "root": "christianrauch/camera_ros"
+ },
+ "christianrauch/multiwii_ros2": {
+  "name": "christianrauch/multiwii_ros2",
+  "root": "christianrauch/multiwii_ros2"
+ },
+ "christophebedard/rmw_email": {
+  "name": "christophebedard/rmw_email",
+  "root": "christophebedard/rmw_email"
+ },
+ "christophebedard/ros2-message-flow-analysis": {
+  "name": "christophebedard/ros2-message-flow-analysis",
+  "root": "christophebedard/ros2-message-flow-analysis"
+ },
+ "clearpathrobotics/LMS1xx": {
+  "name": "clearpathrobotics/LMS1xx",
+  "root": "clearpathrobotics/LMS1xx"
+ },
+ "clearpathrobotics/canopen_inventus": {
+  "name": "clearpathrobotics/canopen_inventus",
+  "root": "clearpathrobotics/canopen_inventus"
+ },
+ "clearpathrobotics/clearpath_common": {
+  "name": "clearpathrobotics/clearpath_common",
+  "root": "clearpathrobotics/clearpath_common"
+ },
+ "clearpathrobotics/clearpath_config": {
+  "name": "clearpathrobotics/clearpath_config",
+  "root": "clearpathrobotics/clearpath_config"
+ },
+ "clearpathrobotics/clearpath_desktop": {
+  "name": "clearpathrobotics/clearpath_desktop",
+  "root": "clearpathrobotics/clearpath_desktop"
+ },
+ "clearpathrobotics/clearpath_msgs": {
+  "name": "clearpathrobotics/clearpath_msgs",
+  "root": "clearpathrobotics/clearpath_msgs"
+ },
+ "clearpathrobotics/clearpath_nav2_demos": {
+  "name": "clearpathrobotics/clearpath_nav2_demos",
+  "root": "clearpathrobotics/clearpath_nav2_demos"
+ },
+ "clearpathrobotics/clearpath_ros2_socketcan_interface": {
+  "name": "clearpathrobotics/clearpath_ros2_socketcan_interface",
+  "root": "clearpathrobotics/clearpath_ros2_socketcan_interface"
+ },
+ "clearpathrobotics/clearpath_simulator": {
+  "name": "clearpathrobotics/clearpath_simulator",
+  "root": "clearpathrobotics/clearpath_simulator"
+ },
+ "clearpathrobotics/clearpath_tests": {
+  "name": "clearpathrobotics/clearpath_tests",
+  "root": "clearpathrobotics/clearpath_tests"
+ },
+ "clearpathrobotics/ewellix_lift_common": {
+  "name": "clearpathrobotics/ewellix_lift_common",
+  "root": "clearpathrobotics/ewellix_lift_common"
+ },
+ "clearpathrobotics/ptz_action_server": {
+  "name": "clearpathrobotics/ptz_action_server",
+  "root": "clearpathrobotics/ptz_action_server"
+ },
+ "clearpathrobotics/puma_motor_driver": {
+  "name": "clearpathrobotics/puma_motor_driver",
+  "root": "clearpathrobotics/puma_motor_driver"
+ },
+ "clearpathrobotics/robot_upstart": {
+  "name": "clearpathrobotics/robot_upstart",
+  "root": "clearpathrobotics/robot_upstart"
+ },
+ "clearpathrobotics/simple-term-menu": {
+  "name": "clearpathrobotics/simple-term-menu",
+  "root": "IngoMeyer441/simple-term-menu"
+ },
+ "clearpathrobotics/wireless": {
+  "name": "clearpathrobotics/wireless",
+  "root": "clearpathrobotics/wireless"
+ },
+ "clydemcqueen/gscam2": {
+  "name": "clydemcqueen/gscam2",
+  "root": "clydemcqueen/gscam2"
+ },
+ "clydemcqueen/h264_image_transport": {
+  "name": "clydemcqueen/h264_image_transport",
+  "root": "clydemcqueen/h264_image_transport"
+ },
+ "clydemcqueen/opencv_cam": {
+  "name": "clydemcqueen/opencv_cam",
+  "root": "clydemcqueen/opencv_cam"
+ },
+ "cmrobotics/cmr_tests_utils": {
+  "name": "cmrobotics/cmr_tests_utils",
+  "root": "cmrobotics/cmr_tests_utils"
+ },
+ "cnurobotics/ros2_snapshot": {
+  "name": "CNURobotics/ros2_snapshot",
+  "root": "CNURobotics/ros2_snapshot"
+ },
+ "coach114514/TCR-RM2026-Radar-OpenSource": {
+  "name": "coach114514/TCR-RM2026-Radar-OpenSource",
+  "root": "coach114514/TCR-RM2026-Radar-OpenSource"
+ },
+ "coal-library/coal": {
+  "name": "coal-library/coal",
+  "root": "coal-library/coal"
+ },
+ "cocel-postech/genz-icp": {
+  "name": "cocel-postech/genz-icp",
+  "root": "cocel-postech/genz-icp"
+ },
+ "colcon/colcon-hardware-acceleration": {
+  "name": "colcon/colcon-hardware-acceleration",
+  "root": "colcon/colcon-hardware-acceleration"
+ },
+ "coscene-io/cobridge": {
+  "name": "coscene-io/cobridge",
+  "root": "coscene-io/cobridge"
+ },
+ "cougars-auv/cougars-dev": {
+  "name": "cougars-auv/cougars-dev",
+  "root": "cougars-auv/cougars-dev"
+ },
+ "cps-test-lab/scenario-execution": {
+  "name": "cps-test-lab/scenario-execution",
+  "root": "cps-test-lab/scenario-execution"
+ },
+ "cra-ros-pkg/robot_localization": {
+  "name": "cra-ros-pkg/robot_localization",
+  "root": "cra-ros-pkg/robot_localization"
+ },
+ "ctu-mrs/mrs_uav_system": {
+  "name": "ctu-mrs/mrs_uav_system",
+  "root": "ctu-mrs/mrs_uav_system"
+ },
+ "ctu-mrs/ros2_examples": {
+  "name": "ctu-mrs/ros2_examples",
+  "root": "ctu-mrs/ros2_examples"
+ },
+ "ctu-vras/compass": {
+  "name": "ctu-vras/compass",
+  "root": "ctu-vras/compass"
+ },
+ "ctu-vras/cras_msgs": {
+  "name": "ctu-vras/cras_msgs",
+  "root": "ctu-vras/cras_msgs"
+ },
+ "ctu-vras/robot_body_filter": {
+  "name": "ctu-vras/robot_body_filter",
+  "root": "ctu-vras/robot_body_filter"
+ },
+ "ctu-vras/ros-utils": {
+  "name": "ctu-vras/ros-utils",
+  "root": "ctu-vras/ros-utils"
+ },
+ "ctu-vras/sensor_filters": {
+  "name": "ctu-vras/sensor_filters",
+  "root": "ctu-vras/sensor_filters"
+ },
+ "cubesys-GmbH/ros_v2x_apps": {
+  "name": "cubesys-GmbH/ros_v2x_apps",
+  "root": "cubesys-GmbH/ros_v2x_apps"
+ },
+ "cyan-at/ros2_eventdispatch": {
+  "name": "pontlabsai/ros2_eventdispatch",
+  "root": "pontlabsai/ros2_eventdispatch"
+ },
+ "cyberbotics/epuck_ros2": {
+  "name": "cyberbotics/epuck_ros2",
+  "root": "cyberbotics/epuck_ros2"
+ },
+ "cyberbotics/webots-docker": {
+  "name": "cyberbotics/webots-docker",
+  "root": "cyberbotics/webots-docker"
+ },
+ "cyberbotics/webots_ros2": {
+  "name": "cyberbotics/webots_ros2",
+  "root": "cyberbotics/webots_ros2"
+ },
+ "damanikjosh/heightmap_spawner": {
+  "name": "damanikjosh/heightmap_spawner",
+  "root": "damanikjosh/heightmap_spawner"
+ },
+ "darshmenon/multi-robot-fleet-ros2": {
+  "name": "darshmenon/multi-robot-fleet-ros2",
+  "root": "darshmenon/multi-robot-fleet-ros2"
+ },
+ "darshmenon/rosnav": {
+  "name": "darshmenon/rosnav",
+  "root": "darshmenon/rosnav"
+ },
+ "darshmenon/ur-arm-rl": {
+  "name": "darshmenon/ur-arm-rl",
+  "root": "darshmenon/ur-arm-rl"
+ },
+ "data-capsule/fogros2-sgc-iros": {
+  "name": "data-capsule/fogros2-sgc-iros",
+  "root": "data-capsule/fogros2-sgc-iros"
+ },
+ "david-dorf/multidim_rrt_cpp": {
+  "name": "david-dorf/multidim_rrt_cpp",
+  "root": "david-dorf/multidim_rrt_cpp"
+ },
+ "davidcutting/pcpl": {
+  "name": "davidcutting/pcpl",
+  "root": "davidcutting/pcpl"
+ },
+ "daviddorf2023/multidim_rrt_planner": {
+  "name": "david-dorf/multidim_rrt_planner",
+  "root": "david-dorf/multidim_rrt_planner"
+ },
+ "dbwls99706/ros2-engineering-skills": {
+  "name": "dbwls99706/ros2-engineering-skills",
+  "root": "dbwls99706/ros2-engineering-skills"
+ },
+ "dcmlr/kitti360_ros_player": {
+  "name": "dcmlr/kitti360_ros_player",
+  "root": "dcmlr/kitti360_ros_player"
+ },
+ "debbynirwan/mapping_controller": {
+  "name": "debbynirwan/mapping_controller",
+  "root": "debbynirwan/mapping_controller"
+ },
+ "dfki-ric/better_launch": {
+  "name": "dfki-ric/better_launch",
+  "root": "dfki-ric/better_launch"
+ },
+ "dfki-ric/ground_segmentation": {
+  "name": "dfki-ric/ground_segmentation",
+  "root": "dfki-ric/ground_segmentation"
+ },
+ "dfki-ric/ground_segmentation_ros2": {
+  "name": "dfki-ric/ground_segmentation_ros2",
+  "root": "dfki-ric/ground_segmentation_ros2"
+ },
+ "dfki-ric/nav2_ground_consistency_costmap_plugin": {
+  "name": "dfki-ric/nav2_ground_consistency_costmap_plugin",
+  "root": "dfki-ric/nav2_ground_consistency_costmap_plugin"
+ },
+ "dfki-ric/phobos": {
+  "name": "dfki-ric/phobos",
+  "root": "dfki-ric/phobos"
+ },
+ "dfki-ric/ugv_nav4d_ros2": {
+  "name": "dfki-ric/ugv_nav4d_ros2",
+  "root": "dfki-ric/ugv_nav4d_ros2"
+ },
+ "dfl-rlab/dddmr_navigation": {
+  "name": "dfl-rlab/dddmr_navigation",
+  "root": "dfl-rlab/dddmr_navigation"
+ },
+ "dheera/rosboard": {
+  "name": "dheera/rosboard",
+  "root": "dheera/rosboard"
+ },
+ "dm20-consortium/dm20": {
+  "name": "dm20-consortium/dm20",
+  "root": "dm20-consortium/dm20"
+ },
+ "dotX-Automation/dua-template": {
+  "name": "dotX-Automation/dua-template",
+  "root": "dotX-Automation/dua-template"
+ },
+ "dottantgal/ROS2_learning": {
+  "name": "dottantgal/ROS2_learning",
+  "root": "dottantgal/ROS2_learning"
+ },
+ "dryuemco/industrial_robot_security": {
+  "name": "dryuemco/industrial_robot_security",
+  "root": "dryuemco/industrial_robot_security"
+ },
+ "dskkato/shmem_buffer_backend": {
+  "name": "dskkato/shmem_buffer_backend",
+  "root": "dskkato/shmem_buffer_backend"
+ },
+ "dtrugman/pfs": {
+  "name": "dtrugman/pfs",
+  "root": "dtrugman/pfs"
+ },
+ "dukeb1212/uav-netsim": {
+  "name": "dukeb1212/uav-netsim",
+  "root": "dukeb1212/uav-netsim"
+ },
+ "dusty-nv/jetbot_ros": {
+  "name": "dusty-nv/jetbot_ros",
+  "root": "dusty-nv/jetbot_ros"
+ },
+ "dvalenciar/robotic_arm_environment": {
+  "name": "dvalenciar/robotic_arm_environment",
+  "root": "dvalenciar/robotic_arm_environment"
+ },
+ "dynamixel-community/dynamixel_hardware": {
+  "name": "dynamixel-community/dynamixel_hardware",
+  "root": "dynamixel-community/dynamixel_hardware"
+ },
+ "dyson-ai/grip": {
+  "name": "dyson-ai/grip",
+  "root": "dyson-ai/grip"
+ },
+ "eProsima/DDS-Monitor": {
+  "name": "eProsima/DDS-Monitor",
+  "root": "eProsima/DDS-Monitor"
+ },
+ "eProsima/DDS-Router": {
+  "name": "eProsima/DDS-Router",
+  "root": "eProsima/DDS-Router"
+ },
+ "eProsima/Fast-CDR": {
+  "name": "eProsima/Fast-CDR",
+  "root": "eProsima/Fast-CDR"
+ },
+ "eProsima/Fast-DDS": {
+  "name": "eProsima/Fast-DDS",
+  "root": "eProsima/Fast-DDS"
+ },
+ "eProsima/Fast-DDS-docs": {
+  "name": "eProsima/Fast-DDS-docs",
+  "root": "eProsima/Fast-DDS-docs"
+ },
+ "eProsima/Fast-DDS-spy": {
+  "name": "eProsima/Fast-DDS-spy",
+  "root": "eProsima/Fast-DDS-spy"
+ },
+ "eProsima/Micro-XRCE-DDS-Agent": {
+  "name": "eProsima/Micro-XRCE-DDS-Agent",
+  "root": "eProsima/Micro-XRCE-DDS-Agent"
+ },
+ "eProsima/Micro-XRCE-DDS-Client": {
+  "name": "eProsima/Micro-XRCE-DDS-Client",
+  "root": "eProsima/Micro-XRCE-DDS-Client"
+ },
+ "eProsima/foonathan_memory_vendor": {
+  "name": "eProsima/foonathan_memory_vendor",
+  "root": "eProsima/foonathan_memory_vendor"
+ },
+ "eclipse-cyclonedds/cyclonedds": {
+  "name": "eclipse-cyclonedds/cyclonedds",
+  "root": "eclipse-cyclonedds/cyclonedds"
+ },
+ "eclipse-ecal/ecal": {
+  "name": "eclipse-ecal/ecal",
+  "root": "eclipse-ecal/ecal"
+ },
+ "eclipse-ecal/rmw_ecal": {
+  "name": "eclipse-ecal/rmw_ecal",
+  "root": "eclipse-ecal/rmw_ecal"
+ },
+ "eclipse-ecal/rosidl_typesupport_protobuf": {
+  "name": "eclipse-ecal/rosidl_typesupport_protobuf",
+  "root": "eclipse-ecal/rosidl_typesupport_protobuf"
+ },
+ "eclipse-iceoryx/iceoryx": {
+  "name": "eclipse-iceoryx/iceoryx",
+  "root": "eclipse-iceoryx/iceoryx"
+ },
+ "eclipse-zenoh-flow/zenoh-flow": {
+  "name": "eclipse-zenoh-flow/zenoh-flow",
+  "root": "eclipse-zenoh-flow/zenoh-flow"
+ },
+ "eclipse-zenoh/zenoh": {
+  "name": "eclipse-zenoh/zenoh",
+  "root": "eclipse-zenoh/zenoh"
+ },
+ "eclipse-zenoh/zenoh-c": {
+  "name": "eclipse-zenoh/zenoh-c",
+  "root": "eclipse-zenoh/zenoh-c"
+ },
+ "eclipse-zenoh/zenoh-nostd": {
+  "name": "eclipse-zenoh/zenoh-nostd",
+  "root": "eclipse-zenoh/zenoh-nostd"
+ },
+ "eclipse-zenoh/zenoh-plugin-dds": {
+  "name": "eclipse-zenoh/zenoh-plugin-dds",
+  "root": "eclipse-zenoh/zenoh-plugin-dds"
+ },
+ "eclipse-zenoh/zenoh-plugin-ros2dds": {
+  "name": "eclipse-zenoh/zenoh-plugin-ros2dds",
+  "root": "eclipse-zenoh/zenoh-plugin-ros2dds"
+ },
+ "eduidl/rtui": {
+  "name": "eduidl/rtui",
+  "root": "eduidl/rtui"
+ },
+ "edwardtay/awesome-robotics": {
+  "name": "edwardtay/awesome-robotics",
+  "root": "edwardtay/awesome-robotics"
+ },
+ "ekumenlabs/rmf_inorbit_dashboard": {
+  "name": "ekumenlabs/rmf_inorbit_dashboard",
+  "root": "ekumenlabs/rmf_inorbit_dashboard"
+ },
+ "enactic/openarm_ros2": {
+  "name": "enactic/openarm_ros2",
+  "root": "enactic/openarm_ros2"
+ },
+ "enesbirlik/so101-hybrid-manipulation": {
+  "name": "enesbirlik/so101-hybrid-manipulation",
+  "root": "enesbirlik/so101-hybrid-manipulation"
+ },
+ "engcang/vins-application": {
+  "name": "engcang/vins-application",
+  "root": "engcang/vins-application"
+ },
+ "enpose-tech/enpose-ros": {
+  "name": "enpose-tech/enpose-ros",
+  "root": "enpose-tech/enpose-ros"
+ },
+ "ethz-adrl/ifopt": {
+  "name": "ethz-adrl/ifopt",
+  "root": "ethz-adrl/ifopt"
+ },
+ "ethz-asl/BIEVR-LIO": {
+  "name": "ethz-asl/BIEVR-LIO",
+  "root": "ethz-asl/BIEVR-LIO"
+ },
+ "ethz-asl/grid_map_geo": {
+  "name": "ethz-asl/grid_map_geo",
+  "root": "ethz-asl/grid_map_geo"
+ },
+ "ethz-asl/libnabo": {
+  "name": "norlab-ulaval/libnabo",
+  "root": "norlab-ulaval/libnabo"
+ },
+ "eurogroep/fadecandy_ros": {
+  "name": "eurogroep/fadecandy_ros",
+  "root": "iron-ox/fadecandy_ros"
+ },
+ "facebookresearch/digit360": {
+  "name": "facebookresearch/digit360",
+  "root": "facebookresearch/digit360"
+ },
+ "facontidavide/Bonxai": {
+  "name": "facontidavide/Bonxai",
+  "root": "facontidavide/Bonxai"
+ },
+ "facontidavide/cloudini": {
+  "name": "facontidavide/cloudini",
+  "root": "facontidavide/cloudini"
+ },
+ "facontidavide/plotjuggler_msgs": {
+  "name": "PlotJuggler/plotjuggler_msgs",
+  "root": "PlotJuggler/plotjuggler_msgs"
+ },
+ "facontidavide/rosx_introspection": {
+  "name": "facontidavide/rosx_introspection",
+  "root": "facontidavide/rosx_introspection"
+ },
+ "fadlio/kinect_ros2": {
+  "name": "fadlio/kinect_ros2",
+  "root": "fadlio/kinect_ros2"
+ },
+ "farshad-heravi/web_tf_editor": {
+  "name": "farshad-heravi/web_tf_editor",
+  "root": "farshad-heravi/web_tf_editor"
+ },
+ "fateshelled/depth-estimation-ros": {
+  "name": "fateshelled/depth-estimation-ros",
+  "root": "fateshelled/depth-estimation-ros"
+ },
+ "fawkesrobotics/protobuf_comm": {
+  "name": "fawkesrobotics/protobuf_comm",
+  "root": "fawkesrobotics/protobuf_comm"
+ },
+ "fbotathome/fbot_vision": {
+  "name": "fbotathome/fbot_vision",
+  "root": "fbotathome/fbot_vision"
+ },
+ "felixdivo/ros2-easy-test": {
+  "name": "felixdivo/ros2-easy-test",
+  "root": "felixdivo/ros2-easy-test"
+ },
+ "fetchrobotics/robot_controllers": {
+  "name": "fetchrobotics/robot_controllers",
+  "root": "fetchrobotics/robot_controllers"
+ },
+ "fictionlab/ros_aruco_opencv": {
+  "name": "fictionlab/ros_aruco_opencv",
+  "root": "fictionlab/ros_aruco_opencv"
+ },
+ "fishros/fishbot": {
+  "name": "fishros/fishbot",
+  "root": "fishros/fishbot"
+ },
+ "fishros/ros2_town": {
+  "name": "fishros/ros2_town",
+  "root": "fishros/ros2_town"
+ },
+ "fishros/ros2bookcode": {
+  "name": "fishros/ros2bookcode",
+  "root": "fishros/ros2bookcode"
+ },
+ "fiveages-sim/arms_ros2_control": {
+  "name": "fiveages-sim/arms_ros2_control",
+  "root": "fiveages-sim/arms_ros2_control"
+ },
+ "fixposition/fixposition_driver": {
+  "name": "fixposition/fixposition_driver",
+  "root": "fixposition/fixposition_driver"
+ },
+ "fkie/async_web_server_cpp": {
+  "name": "fkie/async_web_server_cpp",
+  "root": "fkie/async_web_server_cpp"
+ },
+ "fkie/fkie-multi-agent-suite": {
+  "name": "fkie/fkie-multi-agent-suite",
+  "root": "fkie/fkie-multi-agent-suite"
+ },
+ "fkie/live555_vendor": {
+  "name": "fkie/live555_vendor",
+  "root": "fkie/live555_vendor"
+ },
+ "fkie/message_filters": {
+  "name": "fkie/message_filters",
+  "root": "fkie/message_filters"
+ },
+ "fkie/potree_rviz_plugin": {
+  "name": "fkie/potree_rviz_plugin",
+  "root": "fkie/potree_rviz_plugin"
+ },
+ "fkie/rtsp_image_transport": {
+  "name": "fkie/rtsp_image_transport",
+  "root": "fkie/rtsp_image_transport"
+ },
+ "flexbe/flexbe_app": {
+  "name": "FlexBE/flexbe_app",
+  "root": "FlexBE/flexbe_app"
+ },
+ "flexbe/flexbe_behavior_engine": {
+  "name": "FlexBE/flexbe_behavior_engine",
+  "root": "FlexBE/flexbe_behavior_engine"
+ },
+ "flexivrobotics/flexiv_ros2": {
+  "name": "flexivrobotics/flexiv_ros2",
+  "root": "flexivrobotics/flexiv_ros2"
+ },
+ "fluidos-project/UseCase-robotic-logistics": {
+  "name": "fluidos-project/UseCase-robotic-logistics",
+  "root": "fluidos-project/UseCase-robotic-logistics"
+ },
+ "flynneva/bno055": {
+  "name": "flynneva/bno055",
+  "root": "flynneva/bno055"
+ },
+ "flynneva/grbl_msgs": {
+  "name": "flynneva/grbl_msgs",
+  "root": "flynneva/grbl_msgs"
+ },
+ "flynneva/grbl_ros": {
+  "name": "flynneva/grbl_ros",
+  "root": "flynneva/grbl_ros"
+ },
+ "flynneva/udp_msgs": {
+  "name": "flynneva/udp_msgs",
+  "root": "flynneva/udp_msgs"
+ },
+ "fmrico/book_ros2": {
+  "name": "fmrico/book_ros2",
+  "root": "fmrico/book_ros2"
+ },
+ "fmrico/cascade_lifecycle": {
+  "name": "fmrico/cascade_lifecycle",
+  "root": "fmrico/cascade_lifecycle"
+ },
+ "fmrico/popf": {
+  "name": "fmrico/popf",
+  "root": "fmrico/popf"
+ },
+ "fmrico/yaets": {
+  "name": "fmrico/yaets",
+  "root": "fmrico/yaets"
+ },
+ "formiat/px4-ros2-drone-nav": {
+  "name": "formiat/px4-ros2-drone-nav",
+  "root": "formiat/px4-ros2-drone-nav"
+ },
+ "foxglove/foxglove-sdk": {
+  "name": "foxglove/foxglove-sdk",
+  "root": "foxglove/foxglove-sdk"
+ },
+ "foxglove/mcap": {
+  "name": "foxglove/mcap",
+  "root": "foxglove/mcap"
+ },
+ "foxglove/ros-foxglove-bridge": {
+  "name": "foxglove/ros-foxglove-bridge",
+  "root": "foxglove/ros-foxglove-bridge"
+ },
+ "frankaemika/franka_description": {
+  "name": "frankarobotics/franka_description",
+  "root": "frankarobotics/franka_description"
+ },
+ "frankaemika/franka_ros2": {
+  "name": "frankarobotics/franka_ros2",
+  "root": "frankarobotics/franka_ros2"
+ },
+ "frankaemika/libfranka": {
+  "name": "frankarobotics/libfranka",
+  "root": "frankarobotics/libfranka"
+ },
+ "frankarobotics/franka_ros2_teleop": {
+  "name": "frankarobotics/franka_ros2_teleop",
+  "root": "frankarobotics/franka_ros2_teleop"
+ },
+ "frozenreboot/rplidar_driver": {
+  "name": "frozenreboot/rplidar_driver",
+  "root": "frozenreboot/rplidar_driver"
+ },
+ "fujimo-t/ros2_sgm_gpu": {
+  "name": "fujimo-t/ros2_sgm_gpu",
+  "root": "fujimo-t/ros2_sgm_gpu"
+ },
+ "fujitatomoya/rcl_logging_syslog": {
+  "name": "fujitatomoya/rcl_logging_syslog",
+  "root": "fujitatomoya/rcl_logging_syslog"
+ },
+ "fujitatomoya/ros2_persist_parameter_server": {
+  "name": "fujitatomoya/ros2_persist_parameter_server",
+  "root": "fujitatomoya/ros2_persist_parameter_server"
+ },
+ "fujitatomoya/ros2ai": {
+  "name": "fujitatomoya/ros2ai",
+  "root": "fujitatomoya/ros2ai"
+ },
+ "furkansariyildiz/roboteq_motor_controller_driver": {
+  "name": "furkansariyildiz/roboteq_motor_controller_driver",
+  "root": "furkansariyildiz/roboteq_motor_controller_driver"
+ },
+ "fzi-forschungszentrum-informatik/cartesian_controllers": {
+  "name": "fzi-forschungszentrum-informatik/cartesian_controllers",
+  "root": "fzi-forschungszentrum-informatik/cartesian_controllers"
+ },
+ "fzi-forschungszentrum-informatik/kuka_rsi_driver": {
+  "name": "fzi-forschungszentrum-informatik/kuka_rsi_driver",
+  "root": "fzi-forschungszentrum-informatik/kuka_rsi_driver"
+ },
+ "fzi-forschungszentrum-informatik/lanelet2": {
+  "name": "fzi-forschungszentrum-informatik/Lanelet2",
+  "root": "fzi-forschungszentrum-informatik/Lanelet2"
+ },
+ "fzi-forschungszentrum-informatik/manipulation_pipeline": {
+  "name": "fzi-forschungszentrum-informatik/manipulation_pipeline",
+  "root": "fzi-forschungszentrum-informatik/manipulation_pipeline"
+ },
+ "fzi-forschungszentrum-informatik/tool_changer": {
+  "name": "fzi-forschungszentrum-informatik/tool_changer",
+  "root": "fzi-forschungszentrum-informatik/tool_changer"
+ },
+ "gabrielnhn/ros2-line-follower": {
+  "name": "gabrielnhn/ros2-line-follower",
+  "root": "gabrielnhn/ros2-line-follower"
+ },
+ "gazebo-release/gz_cmake_vendor": {
+  "name": "gazebo-release/gz_cmake_vendor",
+  "root": "gazebo-release/gz_cmake_vendor"
+ },
+ "gazebo-release/gz_common_vendor": {
+  "name": "gazebo-release/gz_common_vendor",
+  "root": "gazebo-release/gz_common_vendor"
+ },
+ "gazebo-release/gz_dartsim_vendor": {
+  "name": "gazebo-release/gz_dartsim_vendor",
+  "root": "gazebo-release/gz_dartsim_vendor"
+ },
+ "gazebo-release/gz_fuel_tools_vendor": {
+  "name": "gazebo-release/gz_fuel_tools_vendor",
+  "root": "gazebo-release/gz_fuel_tools_vendor"
+ },
+ "gazebo-release/gz_gui_vendor": {
+  "name": "gazebo-release/gz_gui_vendor",
+  "root": "gazebo-release/gz_gui_vendor"
+ },
+ "gazebo-release/gz_math_vendor": {
+  "name": "gazebo-release/gz_math_vendor",
+  "root": "gazebo-release/gz_math_vendor"
+ },
+ "gazebo-release/gz_ogre_next_vendor": {
+  "name": "gazebo-release/gz_ogre_next_vendor",
+  "root": "gazebo-release/gz_ogre_next_vendor"
+ },
+ "gazebo-release/gz_plugin_vendor": {
+  "name": "gazebo-release/gz_plugin_vendor",
+  "root": "gazebo-release/gz_plugin_vendor"
+ },
+ "gazebo-release/gz_rendering_vendor": {
+  "name": "gazebo-release/gz_rendering_vendor",
+  "root": "gazebo-release/gz_rendering_vendor"
+ },
+ "gazebo-release/gz_sensors_vendor": {
+  "name": "gazebo-release/gz_sensors_vendor",
+  "root": "gazebo-release/gz_sensors_vendor"
+ },
+ "gazebo-release/gz_sim_vendor": {
+  "name": "gazebo-release/gz_sim_vendor",
+  "root": "gazebo-release/gz_sim_vendor"
+ },
+ "gazebo-release/gz_tools_vendor": {
+  "name": "gazebo-release/gz_tools_vendor",
+  "root": "gazebo-release/gz_tools_vendor"
+ },
+ "gazebo-release/gz_transport_vendor": {
+  "name": "gazebo-release/gz_transport_vendor",
+  "root": "gazebo-release/gz_transport_vendor"
+ },
+ "gazebo-release/gz_utils_vendor": {
+  "name": "gazebo-release/gz_utils_vendor",
+  "root": "gazebo-release/gz_utils_vendor"
+ },
+ "gazebo-release/sdformat_vendor": {
+  "name": "gazebo-release/sdformat_vendor",
+  "root": "gazebo-release/sdformat_vendor"
+ },
+ "gazebosim/ros_gz": {
+  "name": "gazebosim/ros_gz",
+  "root": "gazebosim/ros_gz"
+ },
+ "gbartyzel/ros2_net_ft_driver": {
+  "name": "gbartyzel/ros2_net_ft_driver",
+  "root": "gbartyzel/ros2_net_ft_driver"
+ },
+ "gbr1/ros2_amr_interface": {
+  "name": "gbr1/ros2_amr_interface",
+  "root": "gbr1/ros2_amr_interface"
+ },
+ "gcairone/exploration_go2": {
+  "name": "gcairone/exploration_go2",
+  "root": "gcairone/exploration_go2"
+ },
+ "geo-179/dual_arm_ball_setter": {
+  "name": "geo-179/dual_arm_ball_setter",
+  "root": "geo-179/dual_arm_ball_setter"
+ },
+ "gepetto/example-robot-descriptions": {
+  "name": "Gepetto/example-robot-descriptions",
+  "root": "Gepetto/example-robot-data"
+ },
+ "gezp/simple_localization_toolbox": {
+  "name": "gezp/simple_localization_toolbox",
+  "root": "gezp/simple_localization_toolbox"
+ },
+ "gezp/universal_robot_ign": {
+  "name": "gezp/universal_robot_ign",
+  "root": "gezp/universal_robot_ign"
+ },
+ "grassjelly/daisy-archive": {
+  "name": "grassjelly/daisy-archive",
+  "root": "grassjelly/daisy-archive"
+ },
+ "grupo-avispa/depth_anything_v2_ros2": {
+  "name": "grupo-avispa/depth_anything_v2_ros2",
+  "root": "grupo-avispa/depth_anything_v2_ros2"
+ },
+ "gsilano/CrazyS": {
+  "name": "gsilano/CrazyS",
+  "root": "gsilano/CrazyS"
+ },
+ "gstavrinos/doom_ros": {
+  "name": "gstavrinos/doom_ros",
+  "root": "gstavrinos/doom_ros"
+ },
+ "gstavrinos/odom_to_tf_ros2": {
+  "name": "gstavrinos/odom_to_tf_ros2",
+  "root": "gstavrinos/odom_to_tf_ros2"
+ },
+ "gstavrinos/video_to_image_msg_publisher": {
+  "name": "gstavrinos/video_to_image_msg_publisher",
+  "root": "gstavrinos/video_to_image_msg_publisher"
+ },
+ "guilyx/rostree": {
+  "name": "guilyx/rostree",
+  "root": "guilyx/rostree"
+ },
+ "gyiptgyipt/loc_diff": {
+  "name": "gyiptgyipt/loc_diff",
+  "root": "gyiptgyipt/loc_diff"
+ },
+ "halstar/RCAP": {
+  "name": "halstar/RCAP",
+  "root": "halstar/RCAP"
+ },
+ "harryzy/lododo-arm": {
+  "name": "harryzy/lododo-arm",
+  "root": "harryzy/lododo-arm"
+ },
+ "harshonyou/autonomous-item-retrieval": {
+  "name": "harshonyou/autonomous-item-retrieval",
+  "root": "harshonyou/autonomous-item-retrieval"
+ },
+ "hatchbed/log_view": {
+  "name": "hatchbed/log_view",
+  "root": "hatchbed/log_view"
+ },
+ "hbanzhaf/steering_functions": {
+  "name": "hbanzhaf/steering_functions",
+  "root": "hbanzhaf/steering_functions"
+ },
+ "hijimasa/ros2-tools-to-use-unity-like-gazebo": {
+  "name": "hijimasa/ros2-tools-to-use-unity-like-gazebo",
+  "root": "hijimasa/ros2-tools-to-use-unity-like-gazebo"
+ },
+ "hiran-t/MITI-sdk": {
+  "name": "hiran-t/MITI-sdk",
+  "root": "hiran-t/MITI-sdk"
+ },
+ "hiwad-aziz/ros2_mpu6050_driver": {
+  "name": "hiwad-aziz/ros2_mpu6050_driver",
+  "root": "hiwad-aziz/ros2_mpu6050_driver"
+ },
+ "hoyadong1/mobile-ros": {
+  "name": "hoyadong1/mobile-ros",
+  "root": "hoyadong1/mobile-ros"
+ },
+ "huchunxu/ros_exploring": {
+  "name": "huchunxu/ros_exploring",
+  "root": "huchunxu/ros_exploring"
+ },
+ "humanoid-path-planner/hpp-affordance": {
+  "name": "humanoid-path-planner/hpp-affordance",
+  "root": "humanoid-path-planner/hpp-affordance"
+ },
+ "humanoid-path-planner/hpp-baxter": {
+  "name": "humanoid-path-planner/hpp-baxter",
+  "root": "humanoid-path-planner/hpp-baxter"
+ },
+ "humanoid-path-planner/hpp-bezier-com-traj": {
+  "name": "humanoid-path-planner/hpp-bezier-com-traj",
+  "root": "humanoid-path-planner/hpp-bezier-com-traj"
+ },
+ "humanoid-path-planner/hpp-centroidal-dynamics": {
+  "name": "humanoid-path-planner/hpp-centroidal-dynamics",
+  "root": "humanoid-path-planner/hpp-centroidal-dynamics"
+ },
+ "humanoid-path-planner/hpp-constraints": {
+  "name": "humanoid-path-planner/hpp-constraints",
+  "root": "humanoid-path-planner/hpp-constraints"
+ },
+ "humanoid-path-planner/hpp-core": {
+  "name": "humanoid-path-planner/hpp-core",
+  "root": "humanoid-path-planner/hpp-core"
+ },
+ "humanoid-path-planner/hpp-environments": {
+  "name": "humanoid-path-planner/hpp-environments",
+  "root": "humanoid-path-planner/hpp-environments"
+ },
+ "humanoid-path-planner/hpp-exec": {
+  "name": "humanoid-path-planner/hpp-exec",
+  "root": "humanoid-path-planner/hpp-exec"
+ },
+ "humanoid-path-planner/hpp-gepetto-viewer": {
+  "name": "humanoid-path-planner/hpp-gepetto-viewer",
+  "root": "humanoid-path-planner/hpp-gepetto-viewer"
+ },
+ "humanoid-path-planner/hpp-manipulation": {
+  "name": "humanoid-path-planner/hpp-manipulation",
+  "root": "humanoid-path-planner/hpp-manipulation"
+ },
+ "humanoid-path-planner/hpp-manipulation-urdf": {
+  "name": "humanoid-path-planner/hpp-manipulation-urdf",
+  "root": "humanoid-path-planner/hpp-manipulation-urdf"
+ },
+ "humanoid-path-planner/hpp-pinocchio": {
+  "name": "humanoid-path-planner/hpp-pinocchio",
+  "root": "humanoid-path-planner/hpp-pinocchio"
+ },
+ "humanoid-path-planner/hpp-plot": {
+  "name": "humanoid-path-planner/hpp-plot",
+  "root": "humanoid-path-planner/hpp-plot"
+ },
+ "humanoid-path-planner/hpp-python": {
+  "name": "humanoid-path-planner/hpp-python",
+  "root": "humanoid-path-planner/hpp-python"
+ },
+ "humanoid-path-planner/hpp-romeo": {
+  "name": "humanoid-path-planner/hpp-romeo",
+  "root": "humanoid-path-planner/hpp-romeo"
+ },
+ "humanoid-path-planner/hpp-statistics": {
+  "name": "humanoid-path-planner/hpp-statistics",
+  "root": "humanoid-path-planner/hpp-statistics"
+ },
+ "humanoid-path-planner/hpp-tools": {
+  "name": "humanoid-path-planner/hpp-tools",
+  "root": "humanoid-path-planner/hpp-tools"
+ },
+ "humanoid-path-planner/hpp-toppra": {
+  "name": "humanoid-path-planner/hpp-toppra",
+  "root": "humanoid-path-planner/hpp-toppra"
+ },
+ "humanoid-path-planner/hpp-tutorial": {
+  "name": "humanoid-path-planner/hpp-tutorial",
+  "root": "humanoid-path-planner/hpp-tutorial"
+ },
+ "humanoid-path-planner/hpp-universal-robot": {
+  "name": "humanoid-path-planner/hpp-universal-robot",
+  "root": "humanoid-path-planner/hpp-universal-robot"
+ },
+ "humanoid-path-planner/hpp-util": {
+  "name": "humanoid-path-planner/hpp-util",
+  "root": "humanoid-path-planner/hpp-util"
+ },
+ "hungpham2511/toppra": {
+  "name": "hungpham2511/toppra",
+  "root": "hungpham2511/toppra"
+ },
+ "husarion/husarion_components_description": {
+  "name": "husarion/husarion_components_description",
+  "root": "husarion/husarion_components_description"
+ },
+ "husarion/husarion_controllers": {
+  "name": "husarion/husarion_controllers",
+  "root": "husarion/husarion_controllers"
+ },
+ "husarion/husarion_gz_worlds": {
+  "name": "husarion/husarion_gz_worlds",
+  "root": "husarion/husarion_gz_worlds"
+ },
+ "husarion/husarion_ugv_ros": {
+  "name": "husarion/husarion_ugv_ros",
+  "root": "husarion/husarion_ugv_ros"
+ },
+ "husarion/rosbot-firmware": {
+  "name": "husarion/rosbot-firmware",
+  "root": "husarion/rosbot-firmware"
+ },
+ "husarion/rosbot_ros": {
+  "name": "husarion/rosbot_ros",
+  "root": "husarion/rosbot_ros"
+ },
+ "iRobotEducation/create3_examples": {
+  "name": "iRobotEducation/create3_examples",
+  "root": "iRobotEducation/create3_examples"
+ },
+ "iRobotEducation/create3_sim": {
+  "name": "iRobotEducation/create3_sim",
+  "root": "iRobotEducation/create3_sim"
+ },
+ "ignition-release/ignition_cmake2_vendor": {
+  "name": "gazebo-release/gz_cmake2_vendor",
+  "root": "gazebo-release/gz_cmake2_vendor"
+ },
+ "ignitionrobotics/ign-rviz": {
+  "name": "gazebosim/gz-rviz",
+  "root": "gazebosim/gz-rviz"
+ },
+ "ijnek/nao_button_sim": {
+  "name": "ijnek/nao_button_sim",
+  "root": "ijnek/nao_button_sim"
+ },
+ "ijnek/nao_interfaces": {
+  "name": "ijnek/nao_interfaces",
+  "root": "ijnek/nao_interfaces"
+ },
+ "ijnek/soccer_object_msgs": {
+  "name": "ijnek/soccer_object_msgs",
+  "root": "ijnek/soccer_object_msgs"
+ },
+ "ijnek/soccer_visualization": {
+  "name": "ijnek/soccer_visualization",
+  "root": "ijnek/soccer_visualization"
+ },
+ "ika-rwth-aachen/etsi_its_messages": {
+  "name": "ika-rwth-aachen/etsi_its_messages",
+  "root": "ika-rwth-aachen/etsi_its_messages"
+ },
+ "ika-rwth-aachen/message_tf_frame_transformer": {
+  "name": "ika-rwth-aachen/message_tf_frame_transformer",
+  "root": "ika-rwth-aachen/message_tf_frame_transformer"
+ },
+ "ika-rwth-aachen/mqtt_client": {
+  "name": "ika-rwth-aachen/mqtt_client",
+  "root": "ika-rwth-aachen/mqtt_client"
+ },
+ "ika-rwth-aachen/ros2_unbag": {
+  "name": "ika-rwth-aachen/ros2_unbag",
+  "root": "ika-rwth-aachen/ros2_unbag"
+ },
+ "introlab/find-object": {
+  "name": "introlab/find-object",
+  "root": "introlab/find-object"
+ },
+ "introlab/rtabmap": {
+  "name": "introlab/rtabmap",
+  "root": "introlab/rtabmap"
+ },
+ "introlab/rtabmap_ros": {
+  "name": "introlab/rtabmap_ros",
+  "root": "introlab/rtabmap_ros"
+ },
+ "ipa320/rqt_frame_editor_plugin": {
+  "name": "ipa320/rqt_frame_editor_plugin",
+  "root": "ipa320/rqt_frame_editor_plugin"
+ },
+ "isaac-sim/IsaacSim": {
+  "name": "isaac-sim/IsaacSim",
+  "root": "isaac-sim/IsaacSim"
+ },
+ "jlblancoc/nanoflann": {
+  "name": "jlblancoc/nanoflann",
+  "root": "jlblancoc/nanoflann"
+ },
+ "joshnewans/joy_tester": {
+  "name": "joshnewans/joy_tester",
+  "root": "joshnewans/joy_tester"
+ },
+ "joshnewans/twist_stamper": {
+  "name": "joshnewans/twist_stamper",
+  "root": "joshnewans/twist_stamper"
+ },
+ "jrl-umi3218/jrl-cmakemodules": {
+  "name": "jrl-umi3218/jrl-cmakemodules",
+  "root": "jrl-umi3218/jrl-cmakemodules"
+ },
+ "jsk-ros-pkg/jsk_3rdparty": {
+  "name": "jsk-ros-pkg/jsk_3rdparty",
+  "root": "jsk-ros-pkg/jsk_3rdparty"
+ },
+ "jsk-ros-pkg/jsk_common": {
+  "name": "jsk-ros-pkg/jsk_common",
+  "root": "jsk-ros-pkg/jsk_common"
+ },
+ "jsk-ros-pkg/jsk_common_msgs": {
+  "name": "jsk-ros-pkg/jsk_common_msgs",
+  "root": "jsk-ros-pkg/jsk_common_msgs"
+ },
+ "jsk-ros-pkg/jsk_recognition": {
+  "name": "jsk-ros-pkg/jsk_recognition",
+  "root": "jsk-ros-pkg/jsk_recognition"
+ },
+ "jsk-ros-pkg/jsk_visualization": {
+  "name": "jsk-ros-pkg/jsk_visualization",
+  "root": "jsk-ros-pkg/jsk_visualization"
+ },
+ "julianmueller/insight_gui": {
+  "name": "julianmueller/insight_gui",
+  "root": "julianmueller/insight_gui"
+ },
+ "knmcguire/canary": {
+  "name": "knmcguire/canary",
+  "root": "knmcguire/canary"
+ },
+ "kobuki-base/kobuki_core": {
+  "name": "kobuki-base/kobuki_core",
+  "root": "kobuki-base/kobuki_core"
+ },
+ "kobuki-base/kobuki_ros": {
+  "name": "kobuki-base/kobuki_ros",
+  "root": "kobuki-base/kobuki_ros"
+ },
+ "kobuki-base/kobuki_ros_interfaces": {
+  "name": "kobuki-base/kobuki_ros_interfaces",
+  "root": "kobuki-base/kobuki_ros_interfaces"
+ },
+ "koide3/ndt_omp": {
+  "name": "koide3/ndt_omp",
+  "root": "koide3/ndt_omp"
+ },
+ "kroshu/kuka-external-control-sdk": {
+  "name": "kroshu/kuka-external-control-sdk",
+  "root": "kroshu/kuka-external-control-sdk"
+ },
+ "kroshu/kuka_drivers": {
+  "name": "kroshu/kuka_drivers",
+  "root": "kroshu/kuka_drivers"
+ },
+ "ksatyaki/ros2_node_inspector": {
+  "name": "ksatyaki/ros2_node_inspector",
+  "root": "ksatyaki/ros2_node_inspector"
+ },
+ "kuka-ros/kuka_external_control_sdk": {
+  "name": "kuka-ros/kuka_external_control_sdk",
+  "root": "kuka-ros/kuka_external_control_sdk"
+ },
+ "lagadic/visp": {
+  "name": "lagadic/visp",
+  "root": "lagadic/visp"
+ },
+ "lazytatzv/libbno055-linux": {
+  "name": "lazytatzv/libbno055-linux",
+  "root": "lazytatzv/libbno055-linux"
+ },
+ "leggedrobotics/holistic_fusion": {
+  "name": "leggedrobotics/holistic_fusion",
+  "root": "leggedrobotics/holistic_fusion"
+ },
+ "legubiao/quadruped_ros2_control": {
+  "name": "legubiao/quadruped_ros2_control",
+  "root": "legubiao/quadruped_ros2_control"
+ },
+ "loco-3d/crocoddyl": {
+  "name": "loco-3d/crocoddyl",
+  "root": "loco-3d/crocoddyl"
+ },
+ "loco-3d/linear-feedback-controller": {
+  "name": "loco-3d/linear-feedback-controller",
+  "root": "loco-3d/linear-feedback-controller"
+ },
+ "loco-3d/linear-feedback-controller-msgs": {
+  "name": "loco-3d/linear-feedback-controller-msgs",
+  "root": "loco-3d/linear-feedback-controller-msgs"
+ },
+ "loco-3d/ndcurves": {
+  "name": "loco-3d/ndcurves",
+  "root": "loco-3d/ndcurves"
+ },
+ "locusrobotics/fuse": {
+  "name": "locusrobotics/fuse",
+  "root": "locusrobotics/fuse"
+ },
+ "locusrobotics/tf2_2d": {
+  "name": "locusrobotics/tf2_2d",
+  "root": "locusrobotics/tf2_2d"
+ },
+ "luxonis/depthai-core": {
+  "name": "luxonis/depthai-core",
+  "root": "luxonis/depthai-core"
+ },
+ "luxonis/depthai-ros": {
+  "name": "luxonis/depthai-ros",
+  "root": "luxonis/depthai-ros"
+ },
+ "ma-shangao/at_sonde_ros_driver": {
+  "name": "ma-shangao/at_sonde_ros_driver",
+  "root": "ma-shangao/at_sonde_ros_driver"
+ },
+ "manankharwar/fusioncore": {
+  "name": "manankharwar/fusioncore",
+  "root": "manankharwar/fusioncore"
+ },
+ "manumerous/wb_humanoid_mpc": {
+  "name": "manumerous/wb_humanoid_mpc",
+  "root": "manumerous/wb_humanoid_mpc"
+ },
+ "matthias-mayr/Cartesian-Impedance-Controller": {
+  "name": "matthias-mayr/Cartesian-Impedance-Controller",
+  "root": "matthias-mayr/Cartesian-Impedance-Controller"
+ },
+ "mavlink/mavros": {
+  "name": "mavlink/mavros",
+  "root": "mavlink/mavros"
+ },
+ "micro-ROS/micro_ros_diagnostics": {
+  "name": "micro-ROS/micro_ros_diagnostics",
+  "root": "micro-ROS/micro_ros_diagnostics"
+ },
+ "micro-ROS/micro_ros_msgs": {
+  "name": "micro-ROS/micro_ros_msgs",
+  "root": "micro-ROS/micro_ros_msgs"
+ },
+ "micro-ROS/micro_ros_setup": {
+  "name": "micro-ROS/micro_ros_setup",
+  "root": "micro-ROS/micro_ros_setup"
+ },
+ "micro-ROS/system_modes": {
+  "name": "micro-ROS/system_modes",
+  "root": "micro-ROS/system_modes"
+ },
+ "mikeferguson/grasping_msgs": {
+  "name": "mikeferguson/grasping_msgs",
+  "root": "mikeferguson/grasping_msgs"
+ },
+ "mikeferguson/robot_calibration": {
+  "name": "mikeferguson/robot_calibration",
+  "root": "mikeferguson/robot_calibration"
+ },
+ "mikeferguson/simple_grasping": {
+  "name": "mikeferguson/simple_grasping",
+  "root": "mikeferguson/simple_grasping"
+ },
+ "mlisi1/DendROS": {
+  "name": "mlisi1/DendROS",
+  "root": "mlisi1/DendROS"
+ },
+ "moveit/moveit2": {
+  "name": "moveit/moveit2",
+  "root": "moveit/moveit2"
+ },
+ "moveit/moveit2_tutorials": {
+  "name": "moveit/moveit2_tutorials",
+  "root": "moveit/moveit2_tutorials"
+ },
+ "moveit/moveit_task_constructor": {
+  "name": "moveit/moveit_task_constructor",
+  "root": "moveit/moveit_task_constructor"
+ },
+ "mrpt-ros-pkg/mrpt_msgs": {
+  "name": "mrpt-ros-pkg/mrpt_msgs",
+  "root": "mrpt-ros-pkg/mrpt_msgs"
+ },
+ "mrpt-ros-pkg/mrpt_navigation": {
+  "name": "mrpt-ros-pkg/mrpt_navigation",
+  "root": "mrpt-ros-pkg/mrpt_navigation"
+ },
+ "mrpt-ros-pkg/mrpt_sensors": {
+  "name": "mrpt-ros-pkg/mrpt_sensors",
+  "root": "mrpt-ros-pkg/mrpt_sensors"
+ },
+ "mrpt-ros-pkg/pose_cov_ops": {
+  "name": "mrpt-ros-pkg/pose_cov_ops",
+  "root": "mrpt-ros-pkg/pose_cov_ops"
+ },
+ "munich-data-engineering/reflect-cpp": {
+  "name": "munich-data-engineering/reflect-cpp",
+  "root": "munich-data-engineering/reflect-cpp"
+ },
+ "namo-robotics/aruco_markers": {
+  "name": "namo-robotics/aruco_markers",
+  "root": "namo-robotics/aruco_markers"
+ },
+ "nasa-jpl/dispatcher": {
+  "name": "nasa-jpl/dispatcher",
+  "root": "nasa-jpl/dispatcher"
+ },
+ "nasa-jpl/osr-rover-code": {
+  "name": "nasa-jpl/osr-rover-code",
+  "root": "nasa-jpl/osr-rover-code"
+ },
+ "naturerobots/mesh_navigation": {
+  "name": "naturerobots/mesh_navigation",
+  "root": "naturerobots/mesh_navigation"
+ },
+ "naturerobots/mesh_tools": {
+  "name": "naturerobots/mesh_tools",
+  "root": "naturerobots/mesh_tools"
+ },
+ "naturerobots/move_base_flex": {
+  "name": "naturerobots/move_base_flex",
+  "root": "naturerobots/move_base_flex"
+ },
+ "neobotix/neo_nav2_bringup": {
+  "name": "neobotix/neo_nav2_bringup",
+  "root": "neobotix/neo_nav2_bringup"
+ },
+ "neobotix/neo_simulation2": {
+  "name": "neobotix/neo_simulation2",
+  "root": "neobotix/neo_simulation2"
+ },
+ "nerian-vision/nerian_stereo_ros2": {
+  "name": "nerian-vision/nerian_stereo_ros2",
+  "root": "RaminYT/nerian_stereo_ros2"
+ },
+ "netft/ros-netft": {
+  "name": "netft/ros-netft",
+  "root": "netft/ros-netft"
+ },
+ "ngmor/catch_ros2": {
+  "name": "ngmor/catch_ros2",
+  "root": "ngmor/catch_ros2"
+ },
+ "nineyards-robotics/jig": {
+  "name": "nineyards-robotics/jig",
+  "root": "nineyards-robotics/jig"
+ },
+ "niwcpac/rqt_dotgraph": {
+  "name": "niwcpac/rqt_dotgraph",
+  "root": "niwcpac/rqt_dotgraph"
+ },
+ "nlamprian/gazebo_video_monitors": {
+  "name": "nlamprian/gazebo_video_monitors",
+  "root": "nlamprian/gazebo_video_monitors"
+ },
+ "nobleo/mobile_robot_simulator": {
+  "name": "nobleo/mobile_robot_simulator",
+  "root": "mrath/mobile_robot_simulator"
+ },
+ "nobleo/mp_units_vendor": {
+  "name": "nobleo/mp_units_vendor",
+  "root": "nobleo/mp_units_vendor"
+ },
+ "nobleo/nobleo_socketcan_bridge": {
+  "name": "nobleo/nobleo_socketcan_bridge",
+  "root": "nobleo/nobleo_socketcan_bridge"
+ },
+ "nobleo/ros2_fmt_logger": {
+  "name": "nobleo/ros2_fmt_logger",
+  "root": "nobleo/ros2_fmt_logger"
+ },
+ "nobleo/rviz_satellite": {
+  "name": "nobleo/rviz_satellite",
+  "root": "nobleo/rviz_satellite"
+ },
+ "norlab-ulaval/libpointmatcher": {
+  "name": "norlab-ulaval/libpointmatcher",
+  "root": "norlab-ulaval/libpointmatcher"
+ },
+ "novatel/novatel_oem7_driver": {
+  "name": "novatel/novatel_oem7_driver",
+  "root": "novatel/novatel_oem7_driver"
+ },
+ "oKermorgant/localization_msgs_tools": {
+  "name": "oKermorgant/localization_msgs_tools",
+  "root": "oKermorgant/localization_msgs_tools"
+ },
+ "oKermorgant/simple_launch": {
+  "name": "oKermorgant/simple_launch",
+  "root": "oKermorgant/simple_launch"
+ },
+ "oKermorgant/slider_publisher": {
+  "name": "oKermorgant/slider_publisher",
+  "root": "oKermorgant/slider_publisher"
+ },
+ "octomap/octomap": {
+  "name": "OctoMap/octomap",
+  "root": "OctoMap/octomap"
+ },
+ "octomap/octomap_msgs": {
+  "name": "OctoMap/octomap_msgs",
+  "root": "OctoMap/octomap_msgs"
+ },
+ "onnxsim/onnxsim": {
+  "name": "onnxsim/onnxsim",
+  "root": "onnxsim/onnxsim"
+ },
+ "open-navigation/opennav_coverage": {
+  "name": "open-navigation/opennav_coverage",
+  "root": "open-navigation/opennav_coverage"
+ },
+ "open-navigation/opennav_docking": {
+  "name": "open-navigation/opennav_docking",
+  "root": "open-navigation/opennav_docking"
+ },
+ "open-planning/roboplan": {
+  "name": "open-planning/roboplan",
+  "root": "open-planning/roboplan"
+ },
+ "open-planning/roboplan-ros": {
+  "name": "open-planning/roboplan-ros",
+  "root": "open-planning/roboplan-ros"
+ },
+ "open-rmf/menge_vendor": {
+  "name": "open-rmf/menge_vendor",
+  "root": "open-rmf/menge_vendor"
+ },
+ "open-rmf/nlohmann_json_schema_validator_vendor": {
+  "name": "open-rmf/nlohmann_json_schema_validator_vendor",
+  "root": "open-rmf/nlohmann_json_schema_validator_vendor"
+ },
+ "open-rmf/pybind11_json_vendor": {
+  "name": "open-rmf/pybind11_json_vendor",
+  "root": "open-rmf/pybind11_json_vendor"
+ },
+ "open-rmf/rmf_api_msgs": {
+  "name": "open-rmf/rmf_api_msgs",
+  "root": "open-rmf/rmf_api_msgs"
+ },
+ "open-rmf/rmf_battery": {
+  "name": "open-rmf/rmf_battery",
+  "root": "open-rmf/rmf_battery"
+ },
+ "open-rmf/rmf_building_map_msgs": {
+  "name": "open-rmf/rmf_building_map_msgs",
+  "root": "open-rmf/rmf_building_map_msgs"
+ },
+ "open-rmf/rmf_demos": {
+  "name": "open-rmf/rmf_demos",
+  "root": "open-rmf/rmf_demos"
+ },
+ "open-rmf/rmf_internal_msgs": {
+  "name": "open-rmf/rmf_internal_msgs",
+  "root": "open-rmf/rmf_internal_msgs"
+ },
+ "open-rmf/rmf_ros2": {
+  "name": "open-rmf/rmf_ros2",
+  "root": "open-rmf/rmf_ros2"
+ },
+ "open-rmf/rmf_simulation": {
+  "name": "open-rmf/rmf_simulation",
+  "root": "open-rmf/rmf_simulation"
+ },
+ "open-rmf/rmf_task": {
+  "name": "open-rmf/rmf_task",
+  "root": "open-rmf/rmf_task"
+ },
+ "open-rmf/rmf_traffic": {
+  "name": "open-rmf/rmf_traffic",
+  "root": "open-rmf/rmf_traffic"
+ },
+ "open-rmf/rmf_traffic_editor": {
+  "name": "open-rmf/rmf_traffic_editor",
+  "root": "open-rmf/rmf_traffic_editor"
+ },
+ "open-rmf/rmf_utils": {
+  "name": "open-rmf/rmf_utils",
+  "root": "open-rmf/rmf_utils"
+ },
+ "open-rmf/rmf_visualization": {
+  "name": "open-rmf/rmf_visualization",
+  "root": "open-rmf/rmf_visualization"
+ },
+ "open-rmf/stubborn_buddies": {
+  "name": "open-rmf/stubborn_buddies",
+  "root": "open-rmf/stubborn_buddies"
+ },
+ "orcahand/orcahand_description": {
+  "name": "orcahand/orcahand_description",
+  "root": "orcahand/orcahand_description"
+ },
+ "ori-drs/pronto": {
+  "name": "ori-drs/pronto",
+  "root": "ori-drs/pronto"
+ },
+ "orocos/orocos_kinematics_dynamics": {
+  "name": "orocos/orocos_kinematics_dynamics",
+  "root": "orocos/orocos_kinematics_dynamics"
+ },
+ "osrf/dynamic_message_introspection": {
+  "name": "osrf/dynamic_message_introspection",
+  "root": "osrf/dynamic_message_introspection"
+ },
+ "osrf/osrf_pycommon": {
+  "name": "osrf/osrf_pycommon",
+  "root": "osrf/osrf_pycommon"
+ },
+ "osrf/osrf_testing_tools_cpp": {
+  "name": "osrf/osrf_testing_tools_cpp",
+  "root": "osrf/osrf_testing_tools_cpp"
+ },
+ "osrf/ros2launch_security": {
+  "name": "osrf/ros2launch_security",
+  "root": "osrf/ros2launch_security"
+ },
+ "ouguangjun/Leg-KILO": {
+  "name": "ouguangjun/Leg-KILO",
+  "root": "ouguangjun/Leg-KILO"
+ },
+ "ouster-lidar/ouster-ros": {
+  "name": "ouster-lidar/ouster-ros",
+  "root": "ouster-lidar/ouster-ros"
+ },
+ "pal-robotics/aruco_ros": {
+  "name": "pal-robotics/aruco_ros",
+  "root": "pal-robotics/aruco_ros"
+ },
+ "pal-robotics/backward_ros": {
+  "name": "pal-robotics/backward_ros",
+  "root": "pal-robotics/backward_ros"
+ },
+ "pal-robotics/kangaroo_moveit_config": {
+  "name": "pal-robotics/kangaroo_moveit_config",
+  "root": "pal-robotics/kangaroo_moveit_config"
+ },
+ "pal-robotics/kangaroo_robot": {
+  "name": "pal-robotics/kangaroo_robot",
+  "root": "pal-robotics/kangaroo_robot"
+ },
+ "pal-robotics/kangaroo_simulation": {
+  "name": "pal-robotics/kangaroo_simulation",
+  "root": "pal-robotics/kangaroo_simulation"
+ },
+ "pal-robotics/launch_pal": {
+  "name": "pal-robotics/launch_pal",
+  "root": "pal-robotics/launch_pal"
+ },
+ "pal-robotics/mujoco_vendor": {
+  "name": "pal-robotics/mujoco_vendor",
+  "root": "pal-robotics/mujoco_vendor"
+ },
+ "pal-robotics/omni_base_navigation": {
+  "name": "pal-robotics/omni_base_navigation",
+  "root": "pal-robotics/omni_base_navigation"
+ },
+ "pal-robotics/omni_base_robot": {
+  "name": "pal-robotics/omni_base_robot",
+  "root": "pal-robotics/omni_base_robot"
+ },
+ "pal-robotics/omni_base_simulation": {
+  "name": "pal-robotics/omni_base_simulation",
+  "root": "pal-robotics/omni_base_simulation"
+ },
+ "pal-robotics/pal_gazebo_plugins": {
+  "name": "pal-robotics/pal_gazebo_plugins",
+  "root": "pal-robotics/pal_gazebo_plugins"
+ },
+ "pal-robotics/pal_gazebo_worlds": {
+  "name": "pal-robotics/pal_gazebo_worlds",
+  "root": "pal-robotics/pal_gazebo_worlds"
+ },
+ "pal-robotics/pal_gripper": {
+  "name": "pal-robotics/pal_gripper",
+  "root": "pal-robotics/pal_gripper"
+ },
+ "pal-robotics/pal_hey5": {
+  "name": "pal-robotics/pal_hey5",
+  "root": "pal-robotics/pal_hey5"
+ },
+ "pal-robotics/pal_maps": {
+  "name": "pal-robotics/pal_maps",
+  "root": "pal-robotics/pal_maps"
+ },
+ "pal-robotics/pal_navigation_cfg_public": {
+  "name": "pal-robotics/pal_navigation_cfg_public",
+  "root": "pal-robotics/pal_navigation_cfg_public"
+ },
+ "pal-robotics/pal_pro_gripper": {
+  "name": "pal-robotics/pal_pro_gripper",
+  "root": "pal-robotics/pal_pro_gripper"
+ },
+ "pal-robotics/pal_robotiq_gripper": {
+  "name": "pal-robotics/pal_robotiq_gripper",
+  "root": "pal-robotics/pal_robotiq_gripper"
+ },
+ "pal-robotics/pal_sea_arm": {
+  "name": "pal-robotics/pal_sea_arm",
+  "root": "pal-robotics/pal_sea_arm"
+ },
+ "pal-robotics/pal_sea_arm_moveit_config": {
+  "name": "pal-robotics/pal_sea_arm_moveit_config",
+  "root": "pal-robotics/pal_sea_arm_moveit_config"
+ },
+ "pal-robotics/pal_sea_arm_simulation": {
+  "name": "pal-robotics/pal_sea_arm_simulation",
+  "root": "pal-robotics/pal_sea_arm_simulation"
+ },
+ "pal-robotics/pal_statistics": {
+  "name": "pal-robotics/pal_statistics",
+  "root": "pal-robotics/pal_statistics"
+ },
+ "pal-robotics/pal_urdf_utils": {
+  "name": "pal-robotics/pal_urdf_utils",
+  "root": "pal-robotics/pal_urdf_utils"
+ },
+ "pal-robotics/play_motion2": {
+  "name": "pal-robotics/play_motion2",
+  "root": "pal-robotics/play_motion2"
+ },
+ "pal-robotics/play_motion_builder": {
+  "name": "pal-robotics/play_motion_builder",
+  "root": "pal-robotics/play_motion_builder"
+ },
+ "pal-robotics/pmb2_navigation": {
+  "name": "pal-robotics/pmb2_navigation",
+  "root": "pal-robotics/pmb2_navigation"
+ },
+ "pal-robotics/pmb2_robot": {
+  "name": "pal-robotics/pmb2_robot",
+  "root": "pal-robotics/pmb2_robot"
+ },
+ "pal-robotics/pmb2_simulation": {
+  "name": "pal-robotics/pmb2_simulation",
+  "root": "pal-robotics/pmb2_simulation"
+ },
+ "pal-robotics/talos_moveit_config": {
+  "name": "pal-robotics/talos_moveit_config",
+  "root": "pal-robotics/talos_moveit_config"
+ },
+ "pal-robotics/talos_robot": {
+  "name": "pal-robotics/talos_robot",
+  "root": "pal-robotics/talos_robot"
+ },
+ "pal-robotics/talos_simulation": {
+  "name": "pal-robotics/talos_simulation",
+  "root": "pal-robotics/talos_simulation"
+ },
+ "pal-robotics/tiago_dual_moveit_config": {
+  "name": "pal-robotics/tiago_dual_moveit_config",
+  "root": "pal-robotics/tiago_dual_moveit_config"
+ },
+ "pal-robotics/tiago_dual_navigation": {
+  "name": "pal-robotics/tiago_dual_navigation",
+  "root": "pal-robotics/tiago_dual_navigation"
+ },
+ "pal-robotics/tiago_dual_robot": {
+  "name": "pal-robotics/tiago_dual_robot",
+  "root": "pal-robotics/tiago_dual_robot"
+ },
+ "pal-robotics/tiago_dual_simulation": {
+  "name": "pal-robotics/tiago_dual_simulation",
+  "root": "pal-robotics/tiago_dual_simulation"
+ },
+ "pal-robotics/tiago_moveit_config": {
+  "name": "pal-robotics/tiago_moveit_config",
+  "root": "pal-robotics/tiago_moveit_config"
+ },
+ "pal-robotics/tiago_navigation": {
+  "name": "pal-robotics/tiago_navigation",
+  "root": "pal-robotics/tiago_navigation"
+ },
+ "pal-robotics/tiago_pro_head_robot": {
+  "name": "pal-robotics/tiago_pro_head_robot",
+  "root": "pal-robotics/tiago_pro_head_robot"
+ },
+ "pal-robotics/tiago_pro_head_simulation": {
+  "name": "pal-robotics/tiago_pro_head_simulation",
+  "root": "pal-robotics/tiago_pro_head_simulation"
+ },
+ "pal-robotics/tiago_pro_moveit_config": {
+  "name": "pal-robotics/tiago_pro_moveit_config",
+  "root": "pal-robotics/tiago_pro_moveit_config"
+ },
+ "pal-robotics/tiago_pro_navigation": {
+  "name": "pal-robotics/tiago_pro_navigation",
+  "root": "pal-robotics/tiago_pro_navigation"
+ },
+ "pal-robotics/tiago_pro_robot": {
+  "name": "pal-robotics/tiago_pro_robot",
+  "root": "pal-robotics/tiago_pro_robot"
+ },
+ "pal-robotics/tiago_pro_simulation": {
+  "name": "pal-robotics/tiago_pro_simulation",
+  "root": "pal-robotics/tiago_pro_simulation"
+ },
+ "pal-robotics/tiago_robot": {
+  "name": "pal-robotics/tiago_robot",
+  "root": "pal-robotics/tiago_robot"
+ },
+ "pal-robotics/tiago_simulation": {
+  "name": "pal-robotics/tiago_simulation",
+  "root": "pal-robotics/tiago_simulation"
+ },
+ "pal-robotics/urdf_test": {
+  "name": "pal-robotics/urdf_test",
+  "root": "pal-robotics/urdf_test"
+ },
+ "pantor/ruckig": {
+  "name": "pantor/ruckig",
+  "root": "pantor/ruckig"
+ },
+ "polymathrobotics/replay_testing": {
+  "name": "polymathrobotics/replay_testing",
+  "root": "polymathrobotics/replay_testing"
+ },
+ "polymathrobotics/socketcan_adapter": {
+  "name": "polymathrobotics/socketcan_adapter",
+  "root": "polymathrobotics/socketcan_adapter"
+ },
+ "pradyum/dual_laser_merger": {
+  "name": "pradyum/dual_laser_merger",
+  "root": "pradyum/dual_laser_merger"
+ },
+ "rai-opensource/spot_ros2": {
+  "name": "rai-opensource/spot_ros2",
+  "root": "rai-opensource/spot_ros2"
+ },
+ "rai-opensource/synchros2": {
+  "name": "rai-opensource/synchros2",
+  "root": "rai-opensource/synchros2"
+ },
+ "real-stanford/umi-on-legs": {
+  "name": "real-stanford/umi-on-legs",
+  "root": "real-stanford/umi-on-legs"
+ },
+ "reazon-research/openarm_ros2": {
+  "name": "enactic/openarm_ros2",
+  "root": "enactic/openarm_ros2"
+ },
+ "reductstore/reduct-bridge": {
+  "name": "reductstore/reduct-bridge",
+  "root": "reductstore/reduct-bridge"
+ },
+ "reductstore/reductstore_agent": {
+  "name": "reductstore/reductstore_agent",
+  "root": "reductstore/reductstore_agent"
+ },
+ "resibots/limbo": {
+  "name": "resibots/limbo",
+  "root": "resibots/limbo"
+ },
+ "robo-friends/m-explore-ros2": {
+  "name": "robo-friends/m-explore-ros2",
+  "root": "robo-friends/m-explore-ros2"
+ },
+ "roboception/rc_dynamics_api": {
+  "name": "roboception/rc_dynamics_api",
+  "root": "roboception/rc_dynamics_api"
+ },
+ "roboception/rc_genicam_api": {
+  "name": "roboception/rc_genicam_api",
+  "root": "roboception/rc_genicam_api"
+ },
+ "roboception/rc_genicam_driver_ros2": {
+  "name": "roboception/rc_genicam_driver_ros2",
+  "root": "roboception/rc_genicam_driver_ros2"
+ },
+ "roboception/rc_reason_clients_ros2": {
+  "name": "roboception/rc_reason_clients_ros2",
+  "root": "roboception/rc_reason_clients_ros2"
+ },
+ "roboception/rcdiscover": {
+  "name": "roboception/rcdiscover",
+  "root": "roboception/rcdiscover"
+ },
+ "roboninecom/SO-ARM102": {
+  "name": "roboninecom/SO-ARM102",
+  "root": "roboninecom/SO-ARM102"
+ },
+ "robosoft-ai/SMACC2": {
+  "name": "robosoft-ai/SMACC2",
+  "root": "robosoft-ai/SMACC2"
+ },
+ "robotic-esp/canboat_vendor": {
+  "name": "robotic-esp/canboat_vendor",
+  "root": "robotic-esp/canboat_vendor"
+ },
+ "robotiq/robotiq-ros": {
+  "name": "robotiq/robotiq-ros",
+  "root": "robotiq/robotiq-ros"
+ },
+ "robotology/osqp-eigen": {
+  "name": "gbionics/osqp-eigen",
+  "root": "gbionics/osqp-eigen"
+ },
+ "robotont/robotont_driver": {
+  "name": "robotont/robotont_driver",
+  "root": "robotont/robotont_driver"
+ },
+ "robotraconteur/robotraconteur": {
+  "name": "robotraconteur/robotraconteur",
+  "root": "robotraconteur/robotraconteur"
+ },
+ "robotraconteur/robotraconteur_companion": {
+  "name": "robotraconteur/robotraconteur_companion",
+  "root": "robotraconteur/robotraconteur_companion"
+ },
+ "ros-acceleration/adaptive_component": {
+  "name": "ros-acceleration/adaptive_component",
+  "root": "ros-acceleration/adaptive_component"
+ },
+ "ros-acceleration/ament_vitis": {
+  "name": "ros-acceleration/ament_vitis",
+  "root": "ros-acceleration/ament_vitis"
+ },
+ "ros-acceleration/vitis_common": {
+  "name": "ros-acceleration/vitis_common",
+  "root": "ros-acceleration/vitis_common"
+ },
+ "ros-controls/control_msgs": {
+  "name": "ros-controls/control_msgs",
+  "root": "ros-controls/control_msgs"
+ },
+ "ros-controls/control_toolbox": {
+  "name": "ros-controls/control_toolbox",
+  "root": "ros-controls/control_toolbox"
+ },
+ "ros-controls/gz_ros2_control": {
+  "name": "ros-controls/gz_ros2_control",
+  "root": "ros-controls/gz_ros2_control"
+ },
+ "ros-controls/kinematics_interface": {
+  "name": "ros-controls/kinematics_interface",
+  "root": "ros-controls/kinematics_interface"
+ },
+ "ros-controls/mujoco_ros2_control": {
+  "name": "ros-controls/mujoco_ros2_control",
+  "root": "ros-controls/mujoco_ros2_control"
+ },
+ "ros-controls/onnxruntime_vendor": {
+  "name": "ros-controls/onnxruntime_vendor",
+  "root": "ros-controls/onnxruntime_vendor"
+ },
+ "ros-controls/realtime_tools": {
+  "name": "ros-controls/realtime_tools",
+  "root": "ros-controls/realtime_tools"
+ },
+ "ros-controls/ros2_control": {
+  "name": "ros-controls/ros2_control",
+  "root": "ros-controls/ros2_control"
+ },
+ "ros-controls/ros2_control_cmake": {
+  "name": "ros-controls/ros2_control_cmake",
+  "root": "ros-controls/ros2_control_cmake"
+ },
+ "ros-controls/ros2_control_demos": {
+  "name": "ros-controls/ros2_control_demos",
+  "root": "ros-controls/ros2_control_demos"
+ },
+ "ros-controls/ros2_controllers": {
+  "name": "ros-controls/ros2_controllers",
+  "root": "ros-controls/ros2_controllers"
+ },
+ "ros-controls/topic_based_hardware_interfaces": {
+  "name": "ros-controls/topic_based_hardware_interfaces",
+  "root": "ros-controls/topic_based_hardware_interfaces"
+ },
+ "ros-drivers/ackermann_msgs": {
+  "name": "ros-drivers/ackermann_msgs",
+  "root": "ros-drivers/ackermann_msgs"
+ },
+ "ros-drivers/audio_common": {
+  "name": "ros-drivers/audio_common",
+  "root": "ros-drivers/audio_common"
+ },
+ "ros-drivers/axis_camera": {
+  "name": "ros-drivers/axis_camera",
+  "root": "ros-drivers/axis_camera"
+ },
+ "ros-drivers/flir_camera_driver": {
+  "name": "ros-drivers/flir_camera_driver",
+  "root": "ros-drivers/flir_camera_driver"
+ },
+ "ros-drivers/flir_ptu": {
+  "name": "ros-drivers/flir_ptu",
+  "root": "ros-drivers/flir_ptu"
+ },
+ "ros-drivers/gscam": {
+  "name": "ros-drivers/gscam",
+  "root": "ros-drivers/gscam"
+ },
+ "ros-drivers/joystick_drivers": {
+  "name": "ros-drivers/joystick_drivers",
+  "root": "ros-drivers/joystick_drivers"
+ },
+ "ros-drivers/mocap_optitrack": {
+  "name": "ros-drivers/mocap_optitrack",
+  "root": "ros-drivers/mocap_optitrack"
+ },
+ "ros-drivers/nmea_msgs": {
+  "name": "ros-drivers/nmea_msgs",
+  "root": "ros-drivers/nmea_msgs"
+ },
+ "ros-drivers/nmea_navsat_driver": {
+  "name": "ros-drivers/nmea_navsat_driver",
+  "root": "ros-drivers/nmea_navsat_driver"
+ },
+ "ros-drivers/openni2_camera": {
+  "name": "ros-drivers/openni2_camera",
+  "root": "ros-drivers/openni2_camera"
+ },
+ "ros-drivers/phidgets_drivers": {
+  "name": "ros-drivers/phidgets_drivers",
+  "root": "ros-drivers/phidgets_drivers"
+ },
+ "ros-drivers/ros2_ouster_drivers": {
+  "name": "ros-drivers/ros2_ouster_drivers",
+  "root": "ros-drivers/ros2_ouster_drivers"
+ },
+ "ros-drivers/transport_drivers": {
+  "name": "ros-drivers/transport_drivers",
+  "root": "ros-drivers/transport_drivers"
+ },
+ "ros-drivers/urg_c": {
+  "name": "ros-drivers/urg_c",
+  "root": "ros-drivers/urg_c"
+ },
+ "ros-drivers/urg_node": {
+  "name": "ros-drivers/urg_node",
+  "root": "ros-drivers/urg_node"
+ },
+ "ros-drivers/urg_node_msgs": {
+  "name": "ros-drivers/urg_node_msgs",
+  "root": "ros-drivers/urg_node_msgs"
+ },
+ "ros-drivers/usb_cam": {
+  "name": "ros-drivers/usb_cam",
+  "root": "ros-drivers/usb_cam"
+ },
+ "ros-drivers/velodyne": {
+  "name": "ros-drivers/velodyne",
+  "root": "ros-drivers/velodyne"
+ },
+ "ros-drivers/zbar_ros": {
+  "name": "ros-drivers/zbar_ros",
+  "root": "ros-drivers/zbar_ros"
+ },
+ "ros-event-camera/event_camera_codecs": {
+  "name": "ros-event-camera/event_camera_codecs",
+  "root": "ros-event-camera/event_camera_codecs"
+ },
+ "ros-event-camera/event_camera_msgs": {
+  "name": "ros-event-camera/event_camera_msgs",
+  "root": "ros-event-camera/event_camera_msgs"
+ },
+ "ros-event-camera/event_camera_py": {
+  "name": "ros-event-camera/event_camera_py",
+  "root": "ros-event-camera/event_camera_py"
+ },
+ "ros-event-camera/event_camera_renderer": {
+  "name": "ros-event-camera/event_camera_renderer",
+  "root": "ros-event-camera/event_camera_renderer"
+ },
+ "ros-event-camera/event_camera_tools": {
+  "name": "ros-event-camera/event_camera_tools",
+  "root": "ros-event-camera/event_camera_tools"
+ },
+ "ros-event-camera/event_image_reconstruction_fibar": {
+  "name": "ros-event-camera/event_image_reconstruction_fibar",
+  "root": "ros-event-camera/event_image_reconstruction_fibar"
+ },
+ "ros-event-camera/libcaer": {
+  "name": "ros-event-camera/libcaer",
+  "root": "ros-event-camera/libcaer"
+ },
+ "ros-event-camera/libcaer_driver": {
+  "name": "ros-event-camera/libcaer_driver",
+  "root": "ros-event-camera/libcaer_driver"
+ },
+ "ros-event-camera/metavision_driver": {
+  "name": "ros-event-camera/metavision_driver",
+  "root": "ros-event-camera/metavision_driver"
+ },
+ "ros-event-camera/openeb_vendor": {
+  "name": "ros-event-camera/openeb_vendor",
+  "root": "ros-event-camera/openeb_vendor"
+ },
+ "ros-geographic-info/geographic_info": {
+  "name": "ros-geographic-info/geographic_info",
+  "root": "ros-geographic-info/geographic_info"
+ },
+ "ros-industrial/industrial_ci": {
+  "name": "ros-industrial/industrial_ci",
+  "root": "ros-industrial/industrial_ci"
+ },
+ "ros-industrial/reach": {
+  "name": "ros-industrial/reach",
+  "root": "ros-industrial/reach"
+ },
+ "ros-industrial/reach_ros2": {
+  "name": "ros-industrial/reach_ros2",
+  "root": "ros-industrial/reach_ros2"
+ },
+ "ros-industrial/ros2_canopen": {
+  "name": "ros-industrial/ros2_canopen",
+  "root": "ros-industrial/ros2_canopen"
+ },
+ "ros-industrial/ros_canopen": {
+  "name": "ros-industrial/ros_canopen",
+  "root": "ros-industrial/ros_canopen"
+ },
+ "ros-industrial/ros_industrial_cmake_boilerplate": {
+  "name": "ros-industrial/ros_industrial_cmake_boilerplate",
+  "root": "ros-industrial/ros_industrial_cmake_boilerplate"
+ },
+ "ros-industrial/stomp": {
+  "name": "ros-industrial/stomp",
+  "root": "ros-industrial/stomp"
+ },
+ "ros-industrial/ur_msgs": {
+  "name": "ros-industrial/ur_msgs",
+  "root": "ros-industrial/ur_msgs"
+ },
+ "ros-misc-utilities/apriltag_detector": {
+  "name": "ros-misc-utilities/apriltag_detector",
+  "root": "ros-misc-utilities/apriltag_detector"
+ },
+ "ros-misc-utilities/apriltag_mit": {
+  "name": "ros-misc-utilities/apriltag_mit",
+  "root": "ros-misc-utilities/apriltag_mit"
+ },
+ "ros-misc-utilities/ffmpeg_encoder_decoder": {
+  "name": "ros-misc-utilities/ffmpeg_encoder_decoder",
+  "root": "ros-misc-utilities/ffmpeg_encoder_decoder"
+ },
+ "ros-misc-utilities/ffmpeg_image_transport": {
+  "name": "ros-misc-utilities/ffmpeg_image_transport",
+  "root": "ros-misc-utilities/ffmpeg_image_transport"
+ },
+ "ros-misc-utilities/ffmpeg_image_transport_msgs": {
+  "name": "ros-misc-utilities/ffmpeg_image_transport_msgs",
+  "root": "ros-misc-utilities/ffmpeg_image_transport_msgs"
+ },
+ "ros-misc-utilities/ffmpeg_image_transport_tools": {
+  "name": "ros-misc-utilities/ffmpeg_image_transport_tools",
+  "root": "ros-misc-utilities/ffmpeg_image_transport_tools"
+ },
+ "ros-misc-utilities/flex_sync": {
+  "name": "ros-misc-utilities/flex_sync",
+  "root": "ros-misc-utilities/flex_sync"
+ },
+ "ros-naoqi/libqi": {
+  "name": "ros-naoqi/libqi",
+  "root": "aldebaran/libqi"
+ },
+ "ros-naoqi/libqicore": {
+  "name": "ros-naoqi/libqicore",
+  "root": "aldebaran/libqicore"
+ },
+ "ros-naoqi/nao_meshes2": {
+  "name": "ros-naoqi/nao_meshes2",
+  "root": "ros-naoqi/nao_meshes2"
+ },
+ "ros-naoqi/naoqi_driver2": {
+  "name": "ros-naoqi/naoqi_driver2",
+  "root": "ros-naoqi/naoqi_driver2"
+ },
+ "ros-naoqi/pepper_meshes2": {
+  "name": "ros-naoqi/pepper_meshes2",
+  "root": "ros-naoqi/pepper_meshes2"
+ },
+ "ros-navigation/nav2_minimal_turtlebot_simulation": {
+  "name": "ros-navigation/nav2_minimal_turtlebot_simulation",
+  "root": "ros-navigation/nav2_minimal_turtlebot_simulation"
+ },
+ "ros-perception/depthimage_to_laserscan": {
+  "name": "ros-perception/depthimage_to_laserscan",
+  "root": "ros-perception/depthimage_to_laserscan"
+ },
+ "ros-perception/image_common": {
+  "name": "ros-perception/image_common",
+  "root": "ros-perception/image_common"
+ },
+ "ros-perception/image_pipeline": {
+  "name": "ros-perception/image_pipeline",
+  "root": "ros-perception/image_pipeline"
+ },
+ "ros-perception/image_transport_plugins": {
+  "name": "ros-perception/image_transport_plugins",
+  "root": "ros-perception/image_transport_plugins"
+ },
+ "ros-perception/imu_pipeline": {
+  "name": "ros-perception/imu_pipeline",
+  "root": "ros-perception/imu_pipeline"
+ },
+ "ros-perception/laser_filters": {
+  "name": "ros-perception/laser_filters",
+  "root": "ros-perception/laser_filters"
+ },
+ "ros-perception/laser_geometry": {
+  "name": "ros-perception/laser_geometry",
+  "root": "ros-perception/laser_geometry"
+ },
+ "ros-perception/laser_proc": {
+  "name": "ros-perception/laser_proc",
+  "root": "ros-perception/laser_proc"
+ },
+ "ros-perception/pcl_msgs": {
+  "name": "ros-perception/pcl_msgs",
+  "root": "ros-perception/pcl_msgs"
+ },
+ "ros-perception/perception_open3d": {
+  "name": "ros-perception/perception_open3d",
+  "root": "ros-perception/perception_open3d"
+ },
+ "ros-perception/perception_pcl": {
+  "name": "ros-perception/perception_pcl",
+  "root": "ros-perception/perception_pcl"
+ },
+ "ros-perception/point_cloud_transport": {
+  "name": "ros-perception/point_cloud_transport",
+  "root": "ros-perception/point_cloud_transport"
+ },
+ "ros-perception/point_cloud_transport_plugins": {
+  "name": "ros-perception/point_cloud_transport_plugins",
+  "root": "paplhjak/draco_point_cloud_transport"
+ },
+ "ros-perception/point_cloud_transport_tutorial": {
+  "name": "ros-perception/point_cloud_transport_tutorial",
+  "root": "paplhjak/point_cloud_transport_tutorial"
+ },
+ "ros-perception/pointcloud_to_laserscan": {
+  "name": "ros-perception/pointcloud_to_laserscan",
+  "root": "ros-perception/pointcloud_to_laserscan"
+ },
+ "ros-perception/vision_msgs": {
+  "name": "ros-perception/vision_msgs",
+  "root": "ros-perception/vision_msgs"
+ },
+ "ros-perception/vision_opencv": {
+  "name": "ros-perception/vision_opencv",
+  "root": "ros-perception/vision_opencv"
+ },
+ "ros-physical-ai/feetech_ros2_driver": {
+  "name": "ros-physical-ai/feetech_ros2_driver",
+  "root": "ros-physical-ai/feetech_ros2_driver"
+ },
+ "ros-planning/geometric_shapes": {
+  "name": "moveit/geometric_shapes",
+  "root": "moveit/geometric_shapes"
+ },
+ "ros-planning/moveit2": {
+  "name": "moveit/moveit2",
+  "root": "moveit/moveit2"
+ },
+ "ros-planning/moveit_msgs": {
+  "name": "moveit/moveit_msgs",
+  "root": "moveit/moveit_msgs"
+ },
+ "ros-planning/moveit_resources": {
+  "name": "moveit/moveit_resources",
+  "root": "moveit/moveit_resources"
+ },
+ "ros-planning/moveit_visual_tools": {
+  "name": "moveit/moveit_visual_tools",
+  "root": "moveit/moveit_visual_tools"
+ },
+ "ros-planning/navigation2": {
+  "name": "ros-navigation/navigation2",
+  "root": "ros-navigation/navigation2"
+ },
+ "ros-planning/navigation2_tutorials": {
+  "name": "ros-navigation/navigation2_tutorials",
+  "root": "ros-navigation/navigation2_tutorials"
+ },
+ "ros-planning/navigation_msgs": {
+  "name": "ros-planning/navigation_msgs",
+  "root": "ros-planning/navigation_msgs"
+ },
+ "ros-planning/py_binding_tools": {
+  "name": "moveit/py_binding_tools",
+  "root": "moveit/py_binding_tools"
+ },
+ "ros-planning/random_numbers": {
+  "name": "moveit/random_numbers",
+  "root": "moveit/random_numbers"
+ },
+ "ros-planning/srdfdom": {
+  "name": "moveit/srdfdom",
+  "root": "moveit/srdfdom"
+ },
+ "ros-planning/warehouse_ros": {
+  "name": "moveit/warehouse_ros",
+  "root": "moveit/warehouse_ros"
+ },
+ "ros-planning/warehouse_ros_mongo": {
+  "name": "moveit/warehouse_ros_mongo",
+  "root": "moveit/warehouse_ros_mongo"
+ },
+ "ros-planning/warehouse_ros_sqlite": {
+  "name": "moveit/warehouse_ros_sqlite",
+  "root": "moveit/warehouse_ros_sqlite"
+ },
+ "ros-simulation/gazebo_ros2_control": {
+  "name": "ros-controls/gazebo_ros2_control",
+  "root": "ros-controls/gazebo_ros2_control"
+ },
+ "ros-simulation/gazebo_ros_pkgs": {
+  "name": "ros-simulation/gazebo_ros_pkgs",
+  "root": "ros-simulation/gazebo_ros_pkgs"
+ },
+ "ros-simulation/simulation_interfaces": {
+  "name": "ros-simulation/simulation_interfaces",
+  "root": "ros-simulation/simulation_interfaces"
+ },
+ "ros-sports/game_controller_spl": {
+  "name": "ros-sports/game_controller_spl",
+  "root": "ros-sports/game_controller_spl"
+ },
+ "ros-sports/nao_lola": {
+  "name": "ros-sports/nao_lola",
+  "root": "ros-sports/nao_lola"
+ },
+ "ros-sports/r2r_spl": {
+  "name": "ros-sports/r2r_spl",
+  "root": "ros-sports/r2r_spl"
+ },
+ "ros-sports/rcss3d_agent": {
+  "name": "ros-sports/rcss3d_agent",
+  "root": "ros-sports/rcss3d_agent"
+ },
+ "ros-sports/rcss3d_nao": {
+  "name": "ros-sports/rcss3d_nao",
+  "root": "ros-sports/rcss3d_nao"
+ },
+ "ros-sports/ros_image_to_qimage": {
+  "name": "ros-sports/ros_image_to_qimage",
+  "root": "ros-sports/ros_image_to_qimage"
+ },
+ "ros-sports/rqt_image_overlay": {
+  "name": "ros-sports/rqt_image_overlay",
+  "root": "ros-sports/rqt_image_overlay"
+ },
+ "ros-sports/soccer_vision_3d_rviz_markers": {
+  "name": "ros-sports/soccer_vision_3d_rviz_markers",
+  "root": "ros-sports/soccer_vision_3d_rviz_markers"
+ },
+ "ros-sports/vision_msgs_layers": {
+  "name": "ros-sports/vision_msgs_layers",
+  "root": "ros-sports/vision_msgs_layers"
+ },
+ "ros-teleop/teleop_tools": {
+  "name": "ros-teleop/teleop_tools",
+  "root": "ros-teleop/teleop_tools"
+ },
+ "ros-teleop/twist_mux": {
+  "name": "ros-teleop/twist_mux",
+  "root": "ros-teleop/twist_mux"
+ },
+ "ros-tooling/generate_parameter_library": {
+  "name": "ros-tooling/generate_parameter_library",
+  "root": "ros-tooling/generate_parameter_library"
+ },
+ "ros-tooling/graph-monitor": {
+  "name": "ros-tooling/graph-monitor",
+  "root": "ros-tooling/graph-monitor"
+ },
+ "ros-tooling/keyboard_handler": {
+  "name": "ros-tooling/keyboard_handler",
+  "root": "ros-tooling/keyboard_handler"
+ },
+ "ros-tooling/libstatistics_collector": {
+  "name": "ros-tooling/libstatistics_collector",
+  "root": "ros-tooling/libstatistics_collector"
+ },
+ "ros-tooling/topic_tools": {
+  "name": "ros-tooling/topic_tools",
+  "root": "ros-tooling/topic_tools"
+ },
+ "ros-tracing/tracetools_analysis": {
+  "name": "ros-tracing/tracetools_analysis",
+  "root": "ros-tracing/tracetools_analysis"
+ },
+ "ros-visualization/interactive_marker_twist_server": {
+  "name": "ros-visualization/interactive_marker_twist_server",
+  "root": "ros-visualization/interactive_marker_twist_server"
+ },
+ "ros-visualization/interactive_markers": {
+  "name": "ros-visualization/interactive_markers",
+  "root": "ros-visualization/interactive_markers"
+ },
+ "ros-visualization/python_qt_binding": {
+  "name": "ros-visualization/python_qt_binding",
+  "root": "ros-visualization/python_qt_binding"
+ },
+ "ros-visualization/qt_gui_core": {
+  "name": "ros-visualization/qt_gui_core",
+  "root": "ros-visualization/qt_gui_core"
+ },
+ "ros-visualization/rqt": {
+  "name": "ros-visualization/rqt",
+  "root": "ros-visualization/rqt"
+ },
+ "ros-visualization/rqt_action": {
+  "name": "ros-visualization/rqt_action",
+  "root": "ros-visualization/rqt_action"
+ },
+ "ros-visualization/rqt_bag": {
+  "name": "ros-visualization/rqt_bag",
+  "root": "ros-visualization/rqt_bag"
+ },
+ "ros-visualization/rqt_common_plugins": {
+  "name": "ros-visualization/rqt_common_plugins",
+  "root": "ros-visualization/rqt_common_plugins"
+ },
+ "ros-visualization/rqt_console": {
+  "name": "ros-visualization/rqt_console",
+  "root": "ros-visualization/rqt_console"
+ },
+ "ros-visualization/rqt_graph": {
+  "name": "ros-visualization/rqt_graph",
+  "root": "ros-visualization/rqt_graph"
+ },
+ "ros-visualization/rqt_image_view": {
+  "name": "ros-visualization/rqt_image_view",
+  "root": "ros-visualization/rqt_image_view"
+ },
+ "ros-visualization/rqt_moveit": {
+  "name": "ros-visualization/rqt_moveit",
+  "root": "ros-visualization/rqt_moveit"
+ },
+ "ros-visualization/rqt_msg": {
+  "name": "ros-visualization/rqt_msg",
+  "root": "ros-visualization/rqt_msg"
+ },
+ "ros-visualization/rqt_plot": {
+  "name": "ros-visualization/rqt_plot",
+  "root": "ros-visualization/rqt_plot"
+ },
+ "ros-visualization/rqt_publisher": {
+  "name": "ros-visualization/rqt_publisher",
+  "root": "ros-visualization/rqt_publisher"
+ },
+ "ros-visualization/rqt_py_console": {
+  "name": "ros-visualization/rqt_py_console",
+  "root": "ros-visualization/rqt_py_console"
+ },
+ "ros-visualization/rqt_reconfigure": {
+  "name": "ros-visualization/rqt_reconfigure",
+  "root": "ros-visualization/rqt_reconfigure"
+ },
+ "ros-visualization/rqt_robot_dashboard": {
+  "name": "ros-visualization/rqt_robot_dashboard",
+  "root": "ros-visualization/rqt_robot_dashboard"
+ },
+ "ros-visualization/rqt_robot_monitor": {
+  "name": "ros-visualization/rqt_robot_monitor",
+  "root": "ros-visualization/rqt_robot_monitor"
+ },
+ "ros-visualization/rqt_robot_steering": {
+  "name": "ros-visualization/rqt_robot_steering",
+  "root": "ros-visualization/rqt_robot_steering"
+ },
+ "ros-visualization/rqt_runtime_monitor": {
+  "name": "ros-visualization/rqt_runtime_monitor",
+  "root": "ros-visualization/rqt_runtime_monitor"
+ },
+ "ros-visualization/rqt_service_caller": {
+  "name": "ros-visualization/rqt_service_caller",
+  "root": "ros-visualization/rqt_service_caller"
+ },
+ "ros-visualization/rqt_shell": {
+  "name": "ros-visualization/rqt_shell",
+  "root": "ros-visualization/rqt_shell"
+ },
+ "ros-visualization/rqt_srv": {
+  "name": "ros-visualization/rqt_srv",
+  "root": "ros-visualization/rqt_srv"
+ },
+ "ros-visualization/rqt_tf_tree": {
+  "name": "ros-visualization/rqt_tf_tree",
+  "root": "ros-visualization/rqt_tf_tree"
+ },
+ "ros-visualization/rqt_topic": {
+  "name": "ros-visualization/rqt_topic",
+  "root": "ros-visualization/rqt_topic"
+ },
+ "ros-visualization/tango_icons_vendor": {
+  "name": "ros-visualization/tango_icons_vendor",
+  "root": "ros-visualization/tango_icons_vendor"
+ },
+ "ros-visualization/visualization_tutorials": {
+  "name": "ros-visualization/visualization_tutorials",
+  "root": "ros-visualization/visualization_tutorials"
+ },
+ "ros/angles": {
+  "name": "ros/angles",
+  "root": "ros/angles"
+ },
+ "ros/bond_core": {
+  "name": "ros/bond_core",
+  "root": "ros/bond_core"
+ },
+ "ros/class_loader": {
+  "name": "ros/class_loader",
+  "root": "ros/class_loader"
+ },
+ "ros/diagnostics": {
+  "name": "ros/diagnostics",
+  "root": "ros/diagnostics"
+ },
+ "ros/eigen_stl_containers": {
+  "name": "ros/eigen_stl_containers",
+  "root": "ros/eigen_stl_containers"
+ },
+ "ros/executive_smach": {
+  "name": "ros/executive_smach",
+  "root": "ros/executive_smach"
+ },
+ "ros/filters": {
+  "name": "ros/filters",
+  "root": "ros/filters"
+ },
+ "ros/geometry_tutorials": {
+  "name": "ros/geometry_tutorials",
+  "root": "ros/geometry_tutorials"
+ },
+ "ros/joint_state_publisher": {
+  "name": "ros/joint_state_publisher",
+  "root": "ros/joint_state_publisher"
+ },
+ "ros/kdl_parser": {
+  "name": "ros/kdl_parser",
+  "root": "ros/kdl_parser"
+ },
+ "ros/pluginlib": {
+  "name": "ros/pluginlib",
+  "root": "ros/pluginlib"
+ },
+ "ros/resource_retriever": {
+  "name": "ros/resource_retriever",
+  "root": "ros/resource_retriever"
+ },
+ "ros/robot_state_publisher": {
+  "name": "ros/robot_state_publisher",
+  "root": "ros/robot_state_publisher"
+ },
+ "ros/ros_environment": {
+  "name": "ros/ros_environment",
+  "root": "ros/ros_environment"
+ },
+ "ros/ros_tutorials": {
+  "name": "ros/ros_tutorials",
+  "root": "ros/ros_tutorials"
+ },
+ "ros/sdformat_urdf": {
+  "name": "ros/sdformat_urdf",
+  "root": "ros/sdformat_urdf"
+ },
+ "ros/urdf_parser_py": {
+  "name": "ros/urdf_parser_py",
+  "root": "ros/urdf_parser_py"
+ },
+ "ros/urdf_sim_tutorial": {
+  "name": "ros/urdf_sim_tutorial",
+  "root": "ros/urdf_sim_tutorial"
+ },
+ "ros/urdf_tutorial": {
+  "name": "ros/urdf_tutorial",
+  "root": "ros/urdf_tutorial"
+ },
+ "ros/urdfdom": {
+  "name": "ros/urdfdom",
+  "root": "ros/urdfdom"
+ },
+ "ros/urdfdom_headers": {
+  "name": "ros/urdfdom_headers",
+  "root": "ros/urdfdom_headers"
+ },
+ "ros/xacro": {
+  "name": "ros/xacro",
+  "root": "ros/xacro"
+ },
+ "ros2-gbp/mavlink-gbp-release": {
+  "name": "ros2-gbp/mavlink-gbp-release",
+  "root": "ros2-gbp/mavlink-gbp-release"
+ },
+ "ros2-rust/rosidl_rust": {
+  "name": "ros2-rust/rosidl_rust",
+  "root": "ros2-rust/rosidl_rust"
+ },
+ "ros2/ament_cmake_ros": {
+  "name": "ros2/ament_cmake_ros",
+  "root": "ros2/ament_cmake_ros"
+ },
+ "ros2/cartographer": {
+  "name": "ros2/cartographer",
+  "root": "cartographer-project/cartographer"
+ },
+ "ros2/cartographer_ros": {
+  "name": "ros2/cartographer_ros",
+  "root": "cartographer-project/cartographer_ros"
+ },
+ "ros2/common_interfaces": {
+  "name": "ros2/common_interfaces",
+  "root": "ros2/common_interfaces"
+ },
+ "ros2/console_bridge_vendor": {
+  "name": "ros2/console_bridge_vendor",
+  "root": "ros2/console_bridge_vendor"
+ },
+ "ros2/demos": {
+  "name": "ros2/demos",
+  "root": "ros2/demos"
+ },
+ "ros2/domain_bridge": {
+  "name": "ros2/domain_bridge",
+  "root": "ros2/domain_bridge"
+ },
+ "ros2/eigen3_cmake_module": {
+  "name": "ros2/eigen3_cmake_module",
+  "root": "ros2/eigen3_cmake_module"
+ },
+ "ros2/example_interfaces": {
+  "name": "ros2/example_interfaces",
+  "root": "ros2/example_interfaces"
+ },
+ "ros2/examples": {
+  "name": "ros2/examples",
+  "root": "ros2/examples"
+ },
+ "ros2/geometry2": {
+  "name": "ros2/geometry2",
+  "root": "ros2/geometry2"
+ },
+ "ros2/launch": {
+  "name": "ros2/launch",
+  "root": "ros2/launch"
+ },
+ "ros2/launch_ros": {
+  "name": "ros2/launch_ros",
+  "root": "ros2/launch_ros"
+ },
+ "ros2/libyaml_vendor": {
+  "name": "ros2/libyaml_vendor",
+  "root": "ros2/libyaml_vendor"
+ },
+ "ros2/message_filters": {
+  "name": "ros2/message_filters",
+  "root": "ros2/message_filters"
+ },
+ "ros2/mimick_vendor": {
+  "name": "ros2/mimick_vendor",
+  "root": "ros2/mimick_vendor"
+ },
+ "ros2/orocos_kdl_vendor": {
+  "name": "ros2/orocos_kdl_vendor",
+  "root": "ros2/orocos_kdl_vendor"
+ },
+ "ros2/performance_test_fixture": {
+  "name": "ros2/performance_test_fixture",
+  "root": "ros2/performance_test_fixture"
+ },
+ "ros2/pybind11_vendor": {
+  "name": "ros2/pybind11_vendor",
+  "root": "ros2/pybind11_vendor"
+ },
+ "ros2/rcl": {
+  "name": "ros2/rcl",
+  "root": "ros2/rcl"
+ },
+ "ros2/rcl_interfaces": {
+  "name": "ros2/rcl_interfaces",
+  "root": "ros2/rcl_interfaces"
+ },
+ "ros2/rcl_logging": {
+  "name": "ros2/rcl_logging",
+  "root": "ros2/rcl_logging"
+ },
+ "ros2/rclc": {
+  "name": "ros2/rclc",
+  "root": "ros2/rclc"
+ },
+ "ros2/rclcpp": {
+  "name": "ros2/rclcpp",
+  "root": "ros2/rclcpp"
+ },
+ "ros2/rclpy": {
+  "name": "ros2/rclpy",
+  "root": "ros2/rclpy"
+ },
+ "ros2/rcpputils": {
+  "name": "ros2/rcpputils",
+  "root": "ros2/rcpputils"
+ },
+ "ros2/rcutils": {
+  "name": "ros2/rcutils",
+  "root": "ros2/rcutils"
+ },
+ "ros2/realtime_support": {
+  "name": "ros2/realtime_support",
+  "root": "ros2/realtime_support"
+ },
+ "ros2/resource_retriever_service": {
+  "name": "ros2/resource_retriever_service",
+  "root": "ros2/resource_retriever_service"
+ },
+ "ros2/rmw": {
+  "name": "ros2/rmw",
+  "root": "ros2/rmw"
+ },
+ "ros2/rmw_connextdds": {
+  "name": "ros2/rmw_connextdds",
+  "root": "ros2/rmw_connextdds"
+ },
+ "ros2/rmw_cyclonedds": {
+  "name": "ros2/rmw_cyclonedds",
+  "root": "ros2/rmw_cyclonedds"
+ },
+ "ros2/rmw_dds_common": {
+  "name": "ros2/rmw_dds_common",
+  "root": "ros2/rmw_dds_common"
+ },
+ "ros2/rmw_fastrtps": {
+  "name": "ros2/rmw_fastrtps",
+  "root": "ros2/rmw_fastrtps"
+ },
+ "ros2/rmw_gurumdds": {
+  "name": "ros2/rmw_gurumdds",
+  "root": "ros2/rmw_gurumdds"
+ },
+ "ros2/rmw_implementation": {
+  "name": "ros2/rmw_implementation",
+  "root": "ros2/rmw_implementation"
+ },
+ "ros2/rmw_zenoh": {
+  "name": "ros2/rmw_zenoh",
+  "root": "ros2/rmw_zenoh"
+ },
+ "ros2/ros1_bridge": {
+  "name": "ros2/ros1_bridge",
+  "root": "ros2/ros1_bridge"
+ },
+ "ros2/ros2_documentation": {
+  "name": "ros2/ros2_documentation",
+  "root": "ros2/ros2_documentation"
+ },
+ "ros2/ros2_tracing": {
+  "name": "ros2/ros2_tracing",
+  "root": "ros2/ros2_tracing"
+ },
+ "ros2/ros2cli": {
+  "name": "ros2/ros2cli",
+  "root": "ros2/ros2cli"
+ },
+ "ros2/ros2cli_common_extensions": {
+  "name": "ros2/ros2cli_common_extensions",
+  "root": "ros2/ros2cli_common_extensions"
+ },
+ "ros2/ros_testing": {
+  "name": "ros2/ros_testing",
+  "root": "ros2/ros_testing"
+ },
+ "ros2/ros_workspace": {
+  "name": "ros2/ros_workspace",
+  "root": "ros2/ros_workspace"
+ },
+ "ros2/rosbag2": {
+  "name": "ros2/rosbag2",
+  "root": "ros2/rosbag2"
+ },
+ "ros2/rosidl": {
+  "name": "ros2/rosidl",
+  "root": "ros2/rosidl"
+ },
+ "ros2/rosidl_buffer_backends": {
+  "name": "ros2/rosidl_buffer_backends",
+  "root": "ros2/rosidl_buffer_backends"
+ },
+ "ros2/rosidl_buffer_backends_tutorials": {
+  "name": "ros2/rosidl_buffer_backends_tutorials",
+  "root": "ros2/rosidl_buffer_backends_tutorials"
+ },
+ "ros2/rosidl_core": {
+  "name": "ros2/rosidl_core",
+  "root": "ros2/rosidl_core"
+ },
+ "ros2/rosidl_dds": {
+  "name": "ros2/rosidl_dds",
+  "root": "ros2/rosidl_dds"
+ },
+ "ros2/rosidl_defaults": {
+  "name": "ros2/rosidl_defaults",
+  "root": "ros2/rosidl_defaults"
+ },
+ "ros2/rosidl_dynamic_typesupport": {
+  "name": "ros2/rosidl_dynamic_typesupport",
+  "root": "ros2/rosidl_dynamic_typesupport"
+ },
+ "ros2/rosidl_python": {
+  "name": "ros2/rosidl_python",
+  "root": "ros2/rosidl_python"
+ },
+ "ros2/rosidl_runtime_py": {
+  "name": "ros2/rosidl_runtime_py",
+  "root": "ros2/rosidl_runtime_py"
+ },
+ "ros2/rosidl_typesupport": {
+  "name": "ros2/rosidl_typesupport",
+  "root": "ros2/rosidl_typesupport"
+ },
+ "ros2/rosidl_typesupport_fastrtps": {
+  "name": "ros2/rosidl_typesupport_fastrtps",
+  "root": "ros2/rosidl_typesupport_fastrtps"
+ },
+ "ros2/rpyutils": {
+  "name": "ros2/rpyutils",
+  "root": "ros2/rpyutils"
+ },
+ "ros2/rviz": {
+  "name": "ros2/rviz",
+  "root": "ros2/rviz"
+ },
+ "ros2/spdlog_vendor": {
+  "name": "ros2/spdlog_vendor",
+  "root": "ros2/spdlog_vendor"
+ },
+ "ros2/sros2": {
+  "name": "ros2/sros2",
+  "root": "ros2/sros2"
+ },
+ "ros2/system_tests": {
+  "name": "ros2/system_tests",
+  "root": "ros2/system_tests"
+ },
+ "ros2/teleop_twist_joy": {
+  "name": "ros2/teleop_twist_joy",
+  "root": "ros-teleop/teleop_twist_joy"
+ },
+ "ros2/teleop_twist_keyboard": {
+  "name": "ros2/teleop_twist_keyboard",
+  "root": "ros-teleop/teleop_twist_keyboard"
+ },
+ "ros2/test_interface_files": {
+  "name": "ros2/test_interface_files",
+  "root": "ros2/test_interface_files"
+ },
+ "ros2/tinyxml2_vendor": {
+  "name": "ros2/tinyxml2_vendor",
+  "root": "ros2/tinyxml2_vendor"
+ },
+ "ros2/tinyxml_vendor": {
+  "name": "ros2/tinyxml_vendor",
+  "root": "ros2/tinyxml_vendor"
+ },
+ "ros2/tlsf": {
+  "name": "ros2/tlsf",
+  "root": "ros2/tlsf"
+ },
+ "ros2/unique_identifier_msgs": {
+  "name": "ros2/unique_identifier_msgs",
+  "root": "ros2/unique_identifier_msgs"
+ },
+ "ros2/urdf": {
+  "name": "ros2/urdf",
+  "root": "ros/urdf"
+ },
+ "ros2/variants": {
+  "name": "ros2/variants",
+  "root": "ros2/variants"
+ },
+ "ros2/yaml_cpp_vendor": {
+  "name": "ros2/yaml_cpp_vendor",
+  "root": "ros2/yaml_cpp_vendor"
+ },
+ "ros4hri/hri_actions_msgs": {
+  "name": "ros4hri/hri_actions_msgs",
+  "root": "ros4hri/hri_actions_msgs"
+ },
+ "ros4hri/hri_face_body_matcher": {
+  "name": "ros4hri/hri_face_body_matcher",
+  "root": "ros4hri/hri_face_body_matcher"
+ },
+ "ros4hri/hri_face_detect": {
+  "name": "ros4hri/hri_face_detect",
+  "root": "ros4hri/hri_face_detect"
+ },
+ "ros4hri/hri_msgs": {
+  "name": "ros4hri/hri_msgs",
+  "root": "ros4hri/hri_msgs"
+ },
+ "ros4hri/hri_rviz": {
+  "name": "ros4hri/hri_rviz",
+  "root": "ros4hri/hri_rviz"
+ },
+ "ros4hri/human_description": {
+  "name": "ros4hri/human_description",
+  "root": "ros4hri/human_description"
+ },
+ "ros4hri/libhri": {
+  "name": "ros4hri/libhri",
+  "root": "ros4hri/libhri"
+ },
+ "rpng/MINS": {
+  "name": "rpng/MINS",
+  "root": "rpng/MINS"
+ },
+ "rst-tu-dortmund/control_box_rst": {
+  "name": "rst-tu-dortmund/control_box_rst",
+  "root": "rst-tu-dortmund/control_box_rst"
+ },
+ "rt-net/crane_plus": {
+  "name": "rt-net/crane_plus",
+  "root": "rt-net/crane_plus"
+ },
+ "rt-net/raspimouse2": {
+  "name": "rt-net/raspimouse2",
+  "root": "rt-net/raspimouse2"
+ },
+ "rt-net/raspimouse_description": {
+  "name": "rt-net/raspimouse_description",
+  "root": "rt-net/raspimouse_description"
+ },
+ "rt-net/raspimouse_ros2_examples": {
+  "name": "rt-net/raspimouse_ros2_examples",
+  "root": "rt-net/raspimouse_ros2_examples"
+ },
+ "rt-net/raspimouse_sim": {
+  "name": "rt-net/raspimouse_sim",
+  "root": "rt-net/raspimouse_sim"
+ },
+ "rt-net/rt_usb_9axisimu_driver": {
+  "name": "rt-net/rt_usb_9axisimu_driver",
+  "root": "rt-net/rt_usb_9axisimu_driver"
+ },
+ "s2015-turtle/robstride_ros2": {
+  "name": "s2015-turtle/robstride_ros2",
+  "root": "s2015-turtle/robstride_ros2"
+ },
+ "samuelba/rqt_multiplot_plugin": {
+  "name": "samuelba/rqt_multiplot_plugin",
+  "root": "ANYbotics/rqt_multiplot_plugin"
+ },
+ "sea-bass/pyrobosim": {
+  "name": "sea-bass/pyrobosim",
+  "root": "sea-bass/pyrobosim"
+ },
+ "selfpatch/ros2_medkit": {
+  "name": "selfpatch/ros2_medkit",
+  "root": "selfpatch/ros2_medkit"
+ },
+ "septentrio-gnss/septentrio_gnss_driver": {
+  "name": "septentrio-gnss/septentrio_gnss_driver",
+  "root": "septentrio-gnss/septentrio_gnss_driver"
+ },
+ "shadygm/ROSplat": {
+  "name": "shadygm/ROSplat",
+  "root": "shadygm/ROSplat"
+ },
+ "shimz-robotics/mapoi": {
+  "name": "shimz-robotics/mapoi",
+  "root": "shimz-robotics/mapoi"
+ },
+ "shkwon98/grasp_synergy_adapter": {
+  "name": "shkwon98/grasp_synergy_adapter",
+  "root": "shkwon98/grasp_synergy_adapter"
+ },
+ "shupx/FastSwarmSim": {
+  "name": "shupx/FastSwarmSim",
+  "root": "shupx/FastSwarmSim"
+ },
+ "siemens/ros-sharp": {
+  "name": "siemens/ros-sharp",
+  "root": "siemens/ros-sharp"
+ },
+ "signetlabdei/rmw_desert": {
+  "name": "signetlabdei/rmw_desert",
+  "root": "signetlabdei/rmw_desert"
+ },
+ "snt-arg/lidar_situational_graphs": {
+  "name": "snt-arg/lidar_situational_graphs",
+  "root": "snt-arg/lidar_situational_graphs"
+ },
+ "snt-arg/situational_graphs_msgs": {
+  "name": "snt-arg/situational_graphs_msgs",
+  "root": "snt-arg/situational_graphs_msgs"
+ },
+ "snt-arg/unitree_ros": {
+  "name": "snt-arg/unitree_ros",
+  "root": "snt-arg/unitree_ros"
+ },
+ "speedzjy/mapf_ros": {
+  "name": "speedzjy/mapf_ros",
+  "root": "speedzjy/mapf_ros"
+ },
+ "splat-ros/RVizSplat": {
+  "name": "splat-ros/RVizSplat",
+  "root": "splat-ros/RVizSplat"
+ },
+ "splintered-reality/py_trees": {
+  "name": "splintered-reality/py_trees",
+  "root": "splintered-reality/py_trees"
+ },
+ "splintered-reality/py_trees_js": {
+  "name": "splintered-reality/py_trees_js",
+  "root": "splintered-reality/py_trees_js"
+ },
+ "splintered-reality/py_trees_ros": {
+  "name": "splintered-reality/py_trees_ros",
+  "root": "splintered-reality/py_trees_ros"
+ },
+ "splintered-reality/py_trees_ros_interfaces": {
+  "name": "splintered-reality/py_trees_ros_interfaces",
+  "root": "splintered-reality/py_trees_ros_interfaces"
+ },
+ "splintered-reality/py_trees_ros_tutorials": {
+  "name": "splintered-reality/py_trees_ros_tutorials",
+  "root": "splintered-reality/py_trees_ros_tutorials"
+ },
+ "splintered-reality/py_trees_ros_viewer": {
+  "name": "splintered-reality/py_trees_ros_viewer",
+  "root": "splintered-reality/py_trees_ros_viewer"
+ },
+ "stack-of-tasks/eigenpy": {
+  "name": "stack-of-tasks/eigenpy",
+  "root": "stack-of-tasks/eigenpy"
+ },
+ "stack-of-tasks/eiquadprog": {
+  "name": "stack-of-tasks/eiquadprog",
+  "root": "stack-of-tasks/eiquadprog"
+ },
+ "stack-of-tasks/odri_master_board_sdk_release": {
+  "name": "stack-of-tasks/odri_master_board_sdk_release",
+  "root": "open-dynamic-robot-initiative/master-board"
+ },
+ "stack-of-tasks/pinocchio": {
+  "name": "stack-of-tasks/pinocchio",
+  "root": "stack-of-tasks/pinocchio"
+ },
+ "stack-of-tasks/tsid": {
+  "name": "stack-of-tasks/tsid",
+  "root": "stack-of-tasks/tsid"
+ },
+ "stereolabs/zed-ros2-description": {
+  "name": "stereolabs/zed-ros2-description",
+  "root": "stereolabs/zed-ros2-description"
+ },
+ "stereolabs/zed-ros2-interfaces": {
+  "name": "stereolabs/zed-ros2-interfaces",
+  "root": "stereolabs/zed-ros2-interfaces"
+ },
+ "stevenlovegrove/Pangolin": {
+  "name": "stevenlovegrove/Pangolin",
+  "root": "stevenlovegrove/Pangolin"
+ },
+ "stonier/ecl_core": {
+  "name": "stonier/ecl_core",
+  "root": "stonier/ecl_core"
+ },
+ "stonier/ecl_lite": {
+  "name": "stonier/ecl_lite",
+  "root": "stonier/ecl_lite"
+ },
+ "suchetanrs/ORB-SLAM3-ROS2-Docker": {
+  "name": "suchetanrs/ORB-SLAM3-ROS2-Docker",
+  "root": "suchetanrs/ORB-SLAM3-ROS2-Docker"
+ },
+ "suchetanrs/roadmap-explorer": {
+  "name": "suchetanrs/roadmap-explorer",
+  "root": "suchetanrs/roadmap-explorer"
+ },
+ "swri-robotics/gps_umd": {
+  "name": "swri-robotics/gps_umd",
+  "root": "ros-drivers/gps_umd"
+ },
+ "swri-robotics/mapviz": {
+  "name": "swri-robotics/mapviz",
+  "root": "swri-robotics/mapviz"
+ },
+ "swri-robotics/marti_common": {
+  "name": "swri-robotics/marti_common",
+  "root": "swri-robotics/marti_common"
+ },
+ "swri-robotics/marti_messages": {
+  "name": "swri-robotics/marti_messages",
+  "root": "swri-robotics/marti_messages"
+ },
+ "swri-robotics/novatel_gps_driver": {
+  "name": "swri-robotics/novatel_gps_driver",
+  "root": "swri-robotics/novatel_gps_driver"
+ },
+ "swri-robotics/swri_console": {
+  "name": "swri-robotics/swri_console",
+  "root": "swri-robotics/swri_console"
+ },
+ "synapticon/synapticon_ros2_control": {
+  "name": "synapticon/synapticon_ros2_control",
+  "root": "synapticon/synapticon_ros2_control"
+ },
+ "teamspatzenhirn/rig_reconfigure": {
+  "name": "teamspatzenhirn/rig_reconfigure",
+  "root": "teamspatzenhirn/rig_reconfigure"
+ },
+ "teamspatzenhirn/rviz_2d_overlay_plugins": {
+  "name": "teamspatzenhirn/rviz_2d_overlay_plugins",
+  "root": "teamspatzenhirn/rviz_2d_overlay_plugins"
+ },
+ "tesseract-robotics/boost_plugin_loader": {
+  "name": "tesseract-robotics/boost_plugin_loader",
+  "root": "tesseract-robotics/boost_plugin_loader"
+ },
+ "tier4/caret_analyze": {
+  "name": "tier4/caret_analyze",
+  "root": "tier4/caret_analyze"
+ },
+ "tier4/caret_analyze_cpp_impl": {
+  "name": "tier4/caret_analyze_cpp_impl",
+  "root": "tier4/caret_analyze_cpp_impl"
+ },
+ "tier4/caret_trace": {
+  "name": "tier4/caret_trace",
+  "root": "tier4/caret_trace"
+ },
+ "tier4/hash_library_vendor": {
+  "name": "tier4/hash_library_vendor",
+  "root": "tier4/hash_library_vendor"
+ },
+ "tier4/heaphook": {
+  "name": "tier4/heaphook",
+  "root": "tier4/heaphook"
+ },
+ "tier4/nebula": {
+  "name": "tier4/nebula",
+  "root": "tier4/nebula"
+ },
+ "tier4/ros2caret": {
+  "name": "tier4/ros2caret",
+  "root": "tier4/ros2caret"
+ },
+ "tier4/sync_tooling_msgs": {
+  "name": "tier4/sync_tooling_msgs",
+  "root": "tier4/sync_tooling_msgs"
+ },
+ "tilk/rtcm_msgs": {
+  "name": "tilk/rtcm_msgs",
+  "root": "tilk/rtcm_msgs"
+ },
+ "tomasvr/turtlebot3_drlnav": {
+  "name": "tomasvr/turtlebot3_drlnav",
+  "root": "tomasvr/turtlebot3_drlnav"
+ },
+ "traclabs/trac_ik": {
+  "name": "traclabs/trac_ik",
+  "root": "traclabs/trac_ik"
+ },
+ "trimble-oss/trimble_driver_ros": {
+  "name": "trimble-oss/trimble_driver_ros",
+  "root": "trimble-oss/trimble_driver_ros"
+ },
+ "tu-darmstadt-ros-pkg/hector_rviz_overlay": {
+  "name": "tu-darmstadt-ros-pkg/hector_rviz_overlay",
+  "root": "tu-darmstadt-ros-pkg/hector_rviz_overlay"
+ },
+ "turtlebot/turtlebot4": {
+  "name": "turtlebot/turtlebot4",
+  "root": "turtlebot/turtlebot4"
+ },
+ "turtlebot/turtlebot4_desktop": {
+  "name": "turtlebot/turtlebot4_desktop",
+  "root": "turtlebot/turtlebot4_desktop"
+ },
+ "turtlebot/turtlebot4_robot": {
+  "name": "turtlebot/turtlebot4_robot",
+  "root": "turtlebot/turtlebot4_robot"
+ },
+ "turtlebot/turtlebot4_setup": {
+  "name": "turtlebot/turtlebot4_setup",
+  "root": "turtlebot/turtlebot4_setup"
+ },
+ "turtlebot/turtlebot4_simulator": {
+  "name": "turtlebot/turtlebot4_simulator",
+  "root": "turtlebot/turtlebot4_simulator"
+ },
+ "turtlebot/turtlebot4_tutorials": {
+  "name": "turtlebot/turtlebot4_tutorials",
+  "root": "turtlebot/turtlebot4_tutorials"
+ },
+ "tuw-robotics/tuw_geometry": {
+  "name": "tuw-robotics/tuw_geometry",
+  "root": "tuw-robotics/tuw_geometry"
+ },
+ "tuw-robotics/tuw_msgs": {
+  "name": "tuw-robotics/tuw_msgs",
+  "root": "tuw-robotics/tuw_msgs"
+ },
+ "ubi-agni/agni_tf_tools": {
+  "name": "ubi-agni/agni_tf_tools",
+  "root": "ubi-agni/agni_tf_tools"
+ },
+ "ubuntu-robotics/nodl": {
+  "name": "ros-tooling/nodl",
+  "root": "ros-tooling/nodl"
+ },
+ "uleroboticsgroup/yasmin": {
+  "name": "uleroboticsgroup/yasmin",
+  "root": "uleroboticsgroup/yasmin"
+ },
+ "umdlife/psdk_ros2": {
+  "name": "umdlife/psdk_ros2",
+  "root": "umdlife/psdk_ros2"
+ },
+ "unisa-acg/inverse-dynamics-solver": {
+  "name": "unisa-acg/inverse-dynamics-solver",
+  "root": "unisa-acg/inverse-dynamics-solver"
+ },
+ "uos/lvr2": {
+  "name": "uos/lvr2",
+  "root": "uos/lvr2"
+ },
+ "url-kaist/TRAVEL": {
+  "name": "url-kaist/TRAVEL",
+  "root": "url-kaist/TRAVEL"
+ },
+ "url-kaist/patchwork-plusplus": {
+  "name": "url-kaist/patchwork-plusplus",
+  "root": "url-kaist/patchwork-plusplus"
+ },
+ "vdovetzi/daheng4ros": {
+  "name": "vdovetzi/daheng4ros",
+  "root": "vdovetzi/daheng4ros"
+ },
+ "vooon/ntpd_driver": {
+  "name": "vooon/ntpd_driver",
+  "root": "vooon/ntpd_driver"
+ },
+ "vrpn/vrpn": {
+  "name": "vrpn/vrpn",
+  "root": "vrpn/vrpn"
+ },
+ "vtalpaert/ardrone-ros2": {
+  "name": "vtalpaert/ardrone-ros2",
+  "root": "vtalpaert/ardrone-ros2"
+ },
+ "wep21/aws_sdk_cpp_vendor": {
+  "name": "wep21/aws_sdk_cpp_vendor",
+  "root": "wep21/aws_sdk_cpp_vendor"
+ },
+ "wep21/bag2_to_image": {
+  "name": "wep21/bag2_to_image",
+  "root": "wep21/bag2_to_image"
+ },
+ "wep21/tinyspline_vendor": {
+  "name": "wep21/tinyspline_vendor",
+  "root": "wep21/tinyspline_vendor"
+ },
+ "wep21/turbojpeg_compressed_image_transport": {
+  "name": "wep21/turbojpeg_compressed_image_transport",
+  "root": "wep21/turbojpeg_compressed_image_transport"
+ },
+ "wg-perception/object_recognition_msgs": {
+  "name": "wg-perception/object_recognition_msgs",
+  "root": "wg-perception/object_recognition_msgs"
+ },
+ "whill-labs/ros2_whill": {
+  "name": "whill-labs/ros2_whill",
+  "root": "whill-labs/ros2_whill"
+ },
+ "wirestead/wirestead": {
+  "name": "wirestead/wirestead",
+  "root": "wirestead/wirestead"
+ },
+ "wirestead/wirestead-ros": {
+  "name": "wirestead/wirestead-ros",
+  "root": "wirestead/wirestead-ros"
+ },
+ "yuokamoto/PyBulletFleet": {
+  "name": "yuokamoto/PyBulletFleet",
+  "root": "yuokamoto/PyBulletFleet"
+ },
+ "zanazakaryaie/ARM-VO": {
+  "name": "zanazakaryaie/ARM-VO",
+  "root": "zanazakaryaie/ARM-VO"
+ },
+ "zang09/ORB_SLAM3_ROS2": {
+  "name": "zang09/ORB_SLAM3_ROS2",
+  "root": "zang09/ORB_SLAM3_ROS2"
+ },
+ "zauberzeug/nicegui": {
+  "name": "zauberzeug/nicegui",
+  "root": "zauberzeug/nicegui"
+ },
+ "zeal-up/Simple-LIO-SAM": {
+  "name": "zeal-up/Simple-LIO-SAM",
+  "root": "zeal-up/Simple-LIO-SAM"
+ }
+}

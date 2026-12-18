@@ -1,0 +1,8 @@
+commits read: 10534 (unique, not truncated, replayed without error)
+repairs: 1225 from 716 commits, 357 projects
+negatives: 328 from 185 projects
+with issue/PR link: 218 repairs, 37 negatives
+dropped: {'no finding changed': 9430, 'empty diff': 53, 'duplicate negative': 3, 'duplicate repair': 80}
+repairs per fold: {0: 234, 1: 218, 2: 234, 3: 333, 4: 206}
+projects per fold: {0: 88, 1: 76, 2: 75, 3: 92, 4: 82}
+rules: {'L002': 445, 'L009': 386, 'P003': 66, 'R001': 36, 'P005': 34, 'T001': 25, 'O003': 24, 'A001': 22, 'O001': 21, 'L011': 19, 'L007': 18, 'L001': 17, 'S002': 14, 'L004': 13, 'L005': 10, 'T002': 8, 'U001': 6, 'S001': 6, 'L003': 5, 'L012': 5, 'P001': 5, 'L016': 4, 'A004': 3, 'L019': 3, 'P002': 3, 'V003': 2, 'N006': 2, 'L020': 2, 'L018': 2, 'A002': 2, 'A003': 2, 'O002': 1, 'L017': 1, 'U005': 1, 'C008': 1, 'N004': 1, 'F002': 1, 'Q004': 1, 'L014': 1, 'N003': 1, 'C012': 1, 'C004': 1, 'L008': 1, 'L015': 1, 'U003': 1, 'P007': 1}

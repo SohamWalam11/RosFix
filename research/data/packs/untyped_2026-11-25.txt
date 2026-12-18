@@ -1,0 +1,11 @@
+﻿jazzy: 799 untyped exact-name parameters; 642 (80%) typable from source ({'variable': 331, 'read-back': 311})
+  slam_toolbox: 558/576
+  robot_localization: 48/60
+  nav2_collision_monitor: 10/26
+  nav2_route: 8/18
+  nav2_controller: 8/16
+  nav2_smoother: 4/12
+  nav2_behaviors: 2/10
+  nav2_bt_navigator: 0/10
+  nav2_planner: 2/10
+  opennav_docking: 2/10

@@ -45,6 +45,151 @@ impl Agent for PackagingAgent {
         missing_install_sources(cx, out);
         python_subpackages(cx, out);
         build_registration(cx, out);
+        build_files(cx, out);
+    }
+}
+
+fn in_pkg(p: &Package, file: &str) -> String {
+    if p.dir.is_empty() {
+        file.to_string()
+    } else {
+        format!("{}/{file}", p.dir)
+    }
+}
+
+/// catkin_lint-style manifest/CMake consistency for ROS 2:
+/// L018 `project()` name differs from package.xml; L019 the build type's build file is
+/// missing; L020 a `<build_depend>` never found by CMake. A missing `ament_package()` is L014.
+/// Dual ROS 1/ROS 2 packages and CMake files that pull in other CMake files are skipped where
+/// the call could live elsewhere.
+fn build_files(cx: &Context, out: &mut Vec<Diagnostic>) {
+    for p in &cx.ix.packages {
+        // Without `<build_type>` colcon builds the package as catkin (REP 149), not ament;
+        // the index defaults it to ament_cmake for other checks, so look at the manifest.
+        let declared = cx.ix.file(p.manifest).text.contains("<build_type>");
+        if !p.ros1_deps.is_empty() || !declared {
+            continue;
+        }
+        let (file, any_of): (&str, &[&str]) = match p.build_type {
+            BuildType::AmentCmake | BuildType::Cmake => ("CMakeLists.txt", &["CMakeLists.txt"]),
+            // setuptools also builds from setup.cfg or pyproject.toml alone.
+            BuildType::AmentPython => ("setup.py", &["setup.py", "setup.cfg", "pyproject.toml"]),
+            BuildType::Unknown => ("", &[]),
+        };
+        if !any_of.is_empty() && !any_of.iter().any(|f| cx.ix.exists_rel(&in_pkg(p, f))) {
+            let ty = match p.build_type {
+                BuildType::AmentCmake => "ament_cmake",
+                BuildType::Cmake => "cmake",
+                _ => "ament_python",
+            };
+            out.push(
+                Diagnostic::new(
+                    "L019",
+                    p.manifest_name_loc,
+                    format!(
+                        "package `{}` declares build type {ty} but has no {file}; colcon cannot build it",
+                        p.name
+                    ),
+                )
+                .help("Add the build file, or correct `<build_type>` in `<export>` of package.xml."),
+            );
+            continue;
+        }
+        if p.build_type != BuildType::AmentCmake {
+            continue;
+        }
+        let Some(cm) = p.cmake_file else { continue };
+        let f = cx.ix.file(cm);
+        let cmds = crate::extract::cmake::commands(&f.text);
+        if cmds.is_empty() {
+            continue;
+        }
+        let has = |n: &str| cmds.iter().any(|c| c.name == n);
+        let found_args = |cmd: &str| -> Vec<&str> {
+            cmds.iter()
+                .filter(|c| c.name == cmd)
+                .flat_map(|c| c.args.iter().map(|a| a.0.as_str()))
+                .collect()
+        };
+        let finds = found_args("find_package");
+        let elsewhere = has("include")
+            || has("add_subdirectory")
+            || cmds.iter().any(|c| c.name.starts_with("catkin_"))
+            || finds.contains(&"catkin");
+        let registered = has("ament_package") || has("ament_auto_package");
+        // Several project() calls (a superbuild in one branch of an if) leave the name open.
+        let projects = cmds.iter().filter(|c| c.name == "project").count();
+        if registered
+            && projects == 1
+            && let Some((name, s, e)) = cmds
+                .iter()
+                .find(|c| c.name == "project" && c.loop_depth == 0)
+                .and_then(|c| c.args.first().cloned())
+            && !name.contains('$')
+            && name != p.name
+        {
+            out.push(
+                        Diagnostic::new(
+                            "L018",
+                            Loc::new(cm, s, e),
+                            format!(
+                                "project({name}) differs from the package name `{}` in package.xml; ament installs it as `{name}`, so `ros2 run {}` and `get_package_share_directory('{}')` fail",
+                                p.name, p.name, p.name
+                            ),
+                        )
+                        .fix(Fix {
+                            description: format!("Rename the CMake project to `{}`", p.name),
+                            safety: FixSafety::Suggestion,
+                            edits: vec![TextEdit {
+                                file: cm,
+                                start: s,
+                                end: e,
+                                replacement: p.name.clone(),
+                            }],
+                        }),
+                    );
+        }
+        // L020: only when this file is read completely and finds its dependencies by name.
+        // Dependencies found by a wrapper (ament_cmake_auto, autoware_cmake and other
+        // `*_cmake` packages whose macros find everything package.xml lists) are configured.
+        let wrapper = cmds.iter().any(|c| c.name.starts_with("ament_auto_"))
+            || finds
+                .iter()
+                .any(|f| f.ends_with("_cmake") && !f.starts_with("ament_cmake"));
+        if elsewhere
+            || wrapper
+            || cmds
+                .iter()
+                .any(|c| c.loop_depth > 0 && c.name == "find_package")
+        {
+            continue;
+        }
+        let mut found: HashSet<&str> = cmds
+            .iter()
+            .filter(|c| c.name == "find_package")
+            .filter_map(|c| c.args.first().map(|a| a.0.as_str()))
+            .collect();
+        // Exported to dependents (they find it), so it is configured.
+        found.extend(found_args("ament_export_dependencies"));
+        let workspace: HashSet<&str> = cx.ix.packages.iter().map(|q| q.name.as_str()).collect();
+        for d in p.deps.iter().filter(|d| d.kind == DepKind::Build) {
+            let n = d.name.as_str();
+            if found.contains(n)
+                || n.starts_with("ament_")
+                || n.starts_with("rosidl_")
+                || !looks_ros(n, &workspace)
+            {
+                continue;
+            }
+            out.push(Diagnostic::new(
+                "L020",
+                d.loc,
+                format!(
+                    "`<build_depend>{n}</build_depend>` in package `{}`, but CMakeLists.txt never calls find_package({n})",
+                    p.name
+                ),
+            ));
+        }
     }
 }
 
@@ -1165,6 +1310,102 @@ fn missing_files(cx: &Context, out: &mut Vec<Diagnostic>) {
 #[cfg(test)]
 mod tests {
     use crate::testutil::analyze_files;
+
+    #[test]
+    fn manifest_and_cmake_agree() {
+        let pkg = |name: &str, extra: &str| {
+            format!(
+                "<package format=\"3\"><name>{name}</name>{extra}<export><build_type>ament_cmake</build_type></export></package>"
+            )
+        };
+        let d = analyze_files(&[
+            // L018: project name differs.
+            ("a/package.xml", &pkg("a_driver", "<depend>rclcpp</depend>")),
+            (
+                "a/CMakeLists.txt",
+                "cmake_minimum_required(VERSION 3.8)\nproject(a_drv)\nfind_package(rclcpp REQUIRED)\nament_package()\n",
+            ),
+            // L019: no CMakeLists.txt at all.
+            ("c/package.xml", &pkg("c", "")),
+            // A superbuild switch and a pyproject-only Python package: nothing.
+            ("k/package.xml", &pkg("k", "")),
+            (
+                "k/CMakeLists.txt",
+                "if(SUPER)\nproject(SUPERBUILD NONE)\nelse()\nproject(k)\nendif()\nament_package()\n",
+            ),
+            (
+                "m/package.xml",
+                "<package format=\"3\"><name>m</name><export><build_type>ament_python</build_type></export></package>",
+            ),
+            ("m/pyproject.toml", "[project]\nname='m'\n"),
+            // L020: build_depend never found; the found one and system libraries are fine.
+            (
+                "e/package.xml",
+                &pkg(
+                    "e",
+                    "<build_depend>geometry_msgs</build_depend><build_depend>rclcpp</build_depend><build_depend>eigen</build_depend>",
+                ),
+            ),
+            (
+                "e/CMakeLists.txt",
+                "project(e)\nfind_package(rclcpp REQUIRED)\nament_package()\n",
+            ),
+            // Correct, with variables and helpers that hide the calls: nothing.
+            (
+                "f/package.xml",
+                &pkg("f", "<build_depend>nav_msgs</build_depend>"),
+            ),
+            (
+                "f/CMakeLists.txt",
+                "project(f)\nfind_package(ament_cmake_auto REQUIRED)\nament_auto_find_build_dependencies()\nament_auto_package()\n",
+            ),
+            ("g/package.xml", &pkg("g", "")),
+            (
+                "g/CMakeLists.txt",
+                "project(${NAME})\ninclude(cmake/common.cmake)\n",
+            ),
+            // No <build_type>: a catkin package (REP 149), not checked.
+            (
+                "h/package.xml",
+                "<package format=\"2\"><name>h</name></package>",
+            ),
+            (
+                "h/CMakeLists.txt",
+                "project(h)\nfind_package(catkin REQUIRED)\ncatkin_metapackage()\n",
+            ),
+            // A wrapper finds the dependencies; an exported one is configured.
+            (
+                "i/package.xml",
+                &pkg("i", "<build_depend>rclcpp</build_depend>"),
+            ),
+            (
+                "i/CMakeLists.txt",
+                "project(i)\nfind_package(autoware_cmake REQUIRED)\nautoware_package()\nament_auto_package()\n",
+            ),
+            (
+                "j/package.xml",
+                &pkg("j", "<build_depend>fmi_adapter_msgs</build_depend>"),
+            ),
+            (
+                "j/CMakeLists.txt",
+                "project(j)\nfind_package(ament_cmake REQUIRED)\nament_export_dependencies(fmi_adapter_msgs)\nament_package()\n",
+            ),
+        ]);
+        let at = |rule: &str| -> Vec<String> {
+            d.iter()
+                .filter(|x| x.rule == rule)
+                .map(|x| x.message.clone())
+                .collect()
+        };
+        assert_eq!(at("L018").len(), 1, "{d:#?}");
+        assert!(at("L018")[0].contains("project(a_drv)"));
+        let l018 = d.iter().find(|x| x.rule == "L018").unwrap();
+        assert_eq!(l018.fix.as_ref().unwrap().edits[0].replacement, "a_driver");
+        assert_eq!(at("L019").len(), 1, "{d:#?}");
+        assert!(at("L019")[0].contains("`c`"));
+        assert_eq!(at("L020").len(), 1, "{d:#?}");
+        assert!(at("L020")[0].contains("geometry_msgs"));
+    }
 
     fn rules(files: &[(&str, &str)]) -> Vec<&'static str> {
         let mut v: Vec<&'static str> = analyze_files(files)

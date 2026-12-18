@@ -660,9 +660,9 @@ impl Arith<'_, '_, '_, '_> {
                 if name == "pi" {
                     return Some(std::f64::consts::PI);
                 }
-                let v = self.x.lookup(&name)?.clone();
-                let v = self.x.eval(&v);
-                v.trim().parse().ok()
+                // Through eval_expr, whose cycle guard stops a property defined in terms of
+                // itself (`w = ${w * 2}`), which otherwise recursed until the stack overflowed.
+                self.x.eval_expr(&name)?.trim().parse().ok()
             }
             _ => None,
         }
@@ -800,6 +800,23 @@ mod tests {
         let m = extract(0, src, &NoLoad).unwrap().unwrap();
         assert_eq!(m.links[0], "x");
         assert!(m.partial);
+    }
+
+    /// A property defined through arithmetic on itself (franka_description, robotiq-ros
+    /// overflowed the stack): the arithmetic lookup must use the same cycle guard.
+    #[test]
+    fn self_referencing_arithmetic_terminates() {
+        let src = r#"<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="w" value="${w * 2}"/>
+  <xacro:property name="a" value="${b + 1}"/>
+  <xacro:property name="b" value="${a - 1}"/>
+  <xacro:property name="h" value="0.5"/>
+  <link name="x"><inertial><mass value="${w + a}"/><inertia ixx="${h * 2}"/></inertial></link>
+</robot>"#;
+        let m = extract(0, src, &NoLoad).unwrap().unwrap();
+        assert_eq!(m.links, vec!["x"]);
+        assert_eq!(m.inertials[0].mass, Some(None));
+        assert_eq!(m.inertials[0].inertia.as_ref().unwrap()[0], Some(Some(1.0)));
     }
 
     #[test]

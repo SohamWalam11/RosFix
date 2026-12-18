@@ -45,7 +45,7 @@ pub struct Diff {
 }
 
 /// The root launch graph whose file path is `query` or ends with it.
-fn find_root(a: &Analysis, query: &str) -> Result<usize, String> {
+pub fn find_root(a: &Analysis, query: &str) -> Result<usize, String> {
     let q = query.replace('\\', "/");
     let hits: Vec<usize> = a
         .graph

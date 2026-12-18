@@ -303,6 +303,45 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with: { packages-dir: sdkdist/ }
 
+  # Lists the release in the official MCP Registry as io.github.SohamWalam11/rosfix, run with
+  # `uvx rosfix mcp`. The registry checks that the PyPI package of this version exists and that
+  # its README carries `mcp-name: io.github.SohamWalam11/rosfix`, so this runs after `publish`
+  # has uploaded the wheels. Both versions in server.json are set from the tag. A version that
+  # is already listed is skipped, so the job can be re-run.
+  mcp-registry:
+    needs: publish
+    runs-on: ubuntu-22.04
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version not yet listed
+        id: gate
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          name=$(jq -r .name server.json)
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            "https://registry.modelcontextprotocol.io/v0/servers/${name/\//%2F}/versions/$v")
+          if [ "$code" = 200 ]; then echo "::notice::$name $v is already listed"; else echo "publish=true" >> "$GITHUB_OUTPUT"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: server.json for this version
+        if: steps.gate.outputs.publish == 'true'
+        env: { V: "${{ steps.gate.outputs.version }}" }
+        run: |
+          jq --arg v "$V" '.version = $v | .packages[0].version = $v' server.json > server.tmp
+          mv server.tmp server.json
+          # PyPI's JSON API can lag the upload by a minute.
+          for i in $(seq 1 20); do
+            curl -fsS -o /dev/null "https://pypi.org/pypi/rosfix/$V/json" && exit 0
+            sleep 15
+          done
+          echo "::error::rosfix $V is not on PyPI"; exit 1
+      - name: Publish
+        if: steps.gate.outputs.publish == 'true'
+        run: |
+          curl -fsSL https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz | tar xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish server.json
+
   # Uploads the fix ranker (model repo) and the knowledge packs (dataset repo) to Hugging Face,
   # from the tagged sources, so the published weights and packs match the released binaries.
   # Skipped (not failed) unless the repository has an HF_TOKEN secret with write access.

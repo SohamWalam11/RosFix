@@ -18,6 +18,10 @@ name = "rosfix-train"
 path = "src/bin/rosfix_train.rs"
 
 [[bin]]
+name = "rosfix-train-real"
+path = "src/bin/rosfix_train_real.rs"
+
+[[bin]]
 name = "rosfix-history"
 path = "src/bin/rosfix_history.rs"
 

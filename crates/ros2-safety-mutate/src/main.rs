@@ -26,13 +26,19 @@
 //! `rosfix-train --data` input and directly as `rosfix-tier` cases. The fold is the
 //! repository's (`rosfix-train`'s fold function), so every case of a repository lands in
 //! the same fold.
+//!
+//! Each case also carries what rosfix knows about the site at runtime (`distro`, `package`,
+//! `deps`, `severity`, `message`; `--distro D` sets the repository's distribution) and, unless
+//! `--no-verify`, a `verify` entry per candidate: the workspace re-analysed with that
+//! candidate written in, `{"fixed": the finding is gone, "new": rules of findings the clean
+//! workspace did not have}`.
 
 use rosfix::assist::lexical;
 use rosfix::config::Config;
 use rosfix::engine::{Analysis, Options, analyze};
 use rosfix::facts::{NamePattern, ParamType, ParamValue};
 use rosfix::resolve::{ImplStatus, declared_params, is_load_marker};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -126,6 +132,9 @@ fn main() {
     let mut dataset_path: Option<PathBuf> = None;
     let mut ablation = false;
     let mut tier_path: Option<PathBuf> = None;
+    let mut distro: Option<String> = None;
+    let mut site_spec: Option<PathBuf> = None;
+    let mut verify = true;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -142,12 +151,23 @@ fn main() {
                 i += 1;
                 tier_path = args.get(i).map(PathBuf::from);
             }
+            "--distro" => {
+                i += 1;
+                distro = args.get(i).cloned();
+            }
+            "--no-verify" => verify = false,
+            "--site-cases" => {
+                i += 1;
+                site_spec = args.get(i).map(PathBuf::from);
+            }
             "--emit-dataset" => {
                 i += 1;
                 dataset_path = args.get(i).map(PathBuf::from);
             }
             "-h" | "--help" => {
-                println!("usage: rosfix-bench <workspace>... [--max-per-op N] [--out results.md]");
+                println!(
+                    "usage: rosfix-bench <workspace>... [--max-per-op N] [--out results.md] [--tier-cases FILE [--distro D] [--no-verify]]"
+                );
                 return;
             }
             other => roots.push(PathBuf::from(other)),
@@ -155,7 +175,9 @@ fn main() {
         i += 1;
     }
     if roots.is_empty() {
-        eprintln!("usage: rosfix-bench <workspace>... [--max-per-op N] [--out results.md]");
+        eprintln!(
+            "usage: rosfix-bench <workspace>... [--max-per-op N] [--out results.md] [--tier-cases FILE [--distro D] [--no-verify]]"
+        );
         std::process::exit(2);
     }
 
@@ -189,6 +211,7 @@ fn main() {
             &config,
             &Options {
                 cache: Some(cache.clone()),
+                distro: distro.clone(),
                 ..Default::default()
             },
         );
@@ -202,16 +225,31 @@ fn main() {
         if let Some(w) = tier_out.as_mut() {
             let t = Instant::now();
             let before = tier_stats.clone();
-            tier_cases(
+            let env = TierEnv {
                 root,
-                &name,
-                &config,
-                &clean,
-                &cache,
-                &previous,
-                w,
-                &mut tier_stats,
-            );
+                repo: &name,
+                config: &config,
+                clean: &clean,
+                cache: &cache,
+                previous: &previous,
+                distro: distro.clone(),
+                verify,
+            };
+            if let Some(spec) = &site_spec {
+                let text = std::fs::read_to_string(spec)
+                    .unwrap_or_else(|e| panic!("{}: {e}", spec.display()));
+                let specs: Vec<serde_json::Value> = text
+                    .lines()
+                    .filter_map(|l| serde_json::from_str(l).ok())
+                    .collect();
+                let (n, missing, ambiguous) = site_cases(&env, &specs, w);
+                eprintln!(
+                    "[{name}] site cases: {n} written, {missing} findings not found, {ambiguous} ambiguous, in {} ms",
+                    t.elapsed().as_millis()
+                );
+                continue;
+            }
+            tier_cases(&env, w, &mut tier_stats);
             eprintln!(
                 "[{name}] tier cases: {} sites, {} offered, {} not offered, {} absent, {} dropped (answer in context), {} no finding, in {} ms",
                 tier_stats.sites - before.sites,
@@ -1087,18 +1125,83 @@ fn contains_ident(text: &str, name: &str) -> bool {
     })
 }
 
-#[allow(clippy::too_many_arguments)]
-fn tier_cases(
-    root: &Path,
-    repo: &str,
-    config: &Config,
-    clean: &Analysis,
-    cache: &std::sync::Arc<rosfix::workspace::ExtractCache>,
-    previous: &std::sync::Arc<rosfix::engine::Snapshot>,
-    w: &mut impl std::io::Write,
-    st: &mut TierStats,
-) {
-    use rosfix::assist::{CONTEXT_LINES, Query, TOP_K, context_lines, registry::input_text};
+/// What [`tier_cases`] works on: one repository, its clean analysis and how to re-analyse it.
+struct TierEnv<'a> {
+    root: &'a Path,
+    repo: &'a str,
+    config: &'a Config,
+    clean: &'a Analysis,
+    cache: &'a std::sync::Arc<rosfix::workspace::ExtractCache>,
+    previous: &'a std::sync::Arc<rosfix::engine::Snapshot>,
+    /// The repository's ROS distribution (`--distro`), given to every analysis.
+    distro: Option<String>,
+    /// Re-analyse the workspace with each candidate written in (`--no-verify` turns it off).
+    verify: bool,
+}
+
+impl TierEnv<'_> {
+    fn analyze_with(&self, file: &Path, text: String) -> Analysis {
+        let mut o = Options {
+            cache: Some(self.cache.clone()),
+            previous: Some(self.previous.clone()),
+            distro: self.distro.clone(),
+            ..Default::default()
+        };
+        o.overrides.insert(file.to_path_buf(), text);
+        analyze(self.root, self.config, &o)
+    }
+}
+
+/// `rosfix fix`'s check for one candidate: `file` re-analysed with `candidate` written over
+/// `start..end`. `{"fixed": no `rule` finding is left at `start`, "new": rules of findings
+/// that `before` (the workspace as the case presents it) did not have}`.
+fn verify_candidate(
+    env: &TierEnv,
+    file: &rosfix::source::SourceFile,
+    (start, end): (usize, usize),
+    rule: &str,
+    candidate: &str,
+    before: &HashSet<(&'static str, String, String)>,
+) -> serde_json::Value {
+    let v = env.analyze_with(
+        &file.abs_path,
+        replace_at(&file.text, start, end, candidate),
+    );
+    let still = v.diagnostics.iter().any(|d| {
+        d.rule == rule
+            && d.repair.as_ref().is_some_and(|r| {
+                r.span.start == start && v.index.file(r.span.file).rel_path == file.rel_path
+            })
+    });
+    let new: BTreeSet<&str> = v
+        .diagnostics
+        .iter()
+        .filter(|d| d.rule != rule || !still)
+        .filter(|d| !before.contains(&finding_key(&v, d)))
+        .map(|d| d.rule)
+        .collect();
+    serde_json::json!({"fixed": !still, "new": new})
+}
+
+/// A finding's identity across analyses of the same workspace: rule, file and message.
+fn finding_key(a: &Analysis, d: &rosfix::diag::Diagnostic) -> (&'static str, String, String) {
+    (
+        d.rule,
+        a.index.file(d.loc.file).rel_path.clone(),
+        d.message.clone(),
+    )
+}
+
+/// Writes the ranking cases of one repository: every checked name (see [`tier_sites`]),
+/// corrupted by each operation of [`corrupt::OPS`], with what rosfix offers for it and what
+/// it knows about the site ([`rosfix::assist::site_facts`], the same facts the runtime gives
+/// a ranker). With `verify`, each offered candidate is also written into the file and the
+/// workspace re-analysed: `verify[i]` says whether the finding is then gone (`fixed`) and which
+/// rules report findings the clean workspace did not have (`new`), the check `rosfix fix`
+/// makes before writing a fix.
+fn tier_cases(env: &TierEnv, w: &mut impl std::io::Write, st: &mut TierStats) {
+    use rosfix::assist::{SiteFacts, TOP_K, registry::input_text, site_facts};
+    let (repo, clean) = (env.repo, env.clean);
     let fold = rosfix::util::fnv1a(repo.as_bytes()) % 5;
     let top = |current: &str, pool: &[String]| -> Vec<String> {
         lexical::rank(current, pool)
@@ -1107,20 +1210,21 @@ fn tier_cases(
             .map(|x| x.0)
             .collect()
     };
+    let clean_keys: HashSet<(&'static str, String, String)> = clean
+        .diagnostics
+        .iter()
+        .map(|d| finding_key(clean, d))
+        .collect();
     let mut emit = |rule: &str,
                     op: &str,
                     target: &str,
                     current: &str,
                     options: &[String],
                     answer: Option<usize>,
-                    context: &str,
+                    facts: &SiteFacts,
+                    verify: &[serde_json::Value],
                     file: &str| {
-        let q = Query {
-            rule,
-            current,
-            candidates: options,
-            context,
-        };
+        let q = facts.query(rule, current, options);
         let inputs: Vec<String> = options.iter().map(|o| input_text(&q, o)).collect();
         let line = serde_json::json!({
             "fold": fold,
@@ -1133,13 +1237,48 @@ fn tier_cases(
             "inputs": inputs,
             "repo": repo,
             "file": file,
-            "context": context,
+            "context": facts.context,
+            "distro": facts.distro,
+            "package": facts.package,
+            "deps": facts.deps,
+            "severity": facts.severity,
+            "message": facts.message,
+            "verify": verify,
         });
         writeln!(w, "{line}").expect("write tier case");
     };
     for site in tier_sites(clean) {
         st.sites += 1;
         let f = clean.index.file(site.file);
+        // Verification results per candidate of this site (a candidate recurs across ops).
+        let mut checked: HashMap<String, serde_json::Value> = HashMap::new();
+        let mut verify_all = |options: &[String]| -> Vec<serde_json::Value> {
+            if !env.verify {
+                return Vec::new();
+            }
+            options
+                .iter()
+                .map(|cand| {
+                    checked
+                        .entry(cand.clone())
+                        .or_insert_with(|| {
+                            if *cand == site.original {
+                                // The clean workspace itself: no finding here, nothing new.
+                                return serde_json::json!({"fixed": true, "new": []});
+                            }
+                            verify_candidate(
+                                env,
+                                f,
+                                (site.start, site.end),
+                                site.rule,
+                                cand,
+                                &clean_keys,
+                            )
+                        })
+                        .clone()
+                })
+                .collect()
+        };
         let mut absent_done = false;
         for (k, (op, corrupt_fn)) in corrupt::OPS.iter().enumerate() {
             let seed = rosfix::util::fnv1a(
@@ -1149,29 +1288,23 @@ fn tier_cases(
             if current == site.original || current.is_empty() || site.valid.contains(&current) {
                 continue;
             }
-            let mut o = Options {
-                cache: Some(cache.clone()),
-                previous: Some(previous.clone()),
-                ..Default::default()
-            };
-            o.overrides.insert(
-                f.abs_path.clone(),
+            let after = env.analyze_with(
+                &f.abs_path,
                 replace_at(&f.text, site.start, site.end, &current),
             );
-            let after = analyze(root, config, &o);
-            let Some(r) = after.diagnostics.iter().find_map(|d| {
+            let Some((d, r)) = after.diagnostics.iter().find_map(|d| {
                 let r = d.repair.as_ref()?;
                 (d.rule == site.rule
                     && r.current == current
                     && r.span.start == site.start
                     && after.index.file(r.span.file).rel_path == f.rel_path)
-                    .then_some(r)
+                    .then_some((d, r))
             }) else {
                 st.no_finding += 1;
                 continue;
             };
-            let context = context_lines(&after, r.span.file, r.span.start, CONTEXT_LINES);
-            if contains_ident(&context, &site.original) {
+            let facts = site_facts(&after, d, r.span.file, r.span.start);
+            if contains_ident(&facts.context, &site.original) {
                 st.leaked += 1;
                 continue;
             }
@@ -1182,6 +1315,7 @@ fn tier_cases(
             } else {
                 st.not_offered += 1;
             }
+            let verify = verify_all(&options);
             emit(
                 site.rule,
                 op,
@@ -1189,7 +1323,8 @@ fn tier_cases(
                 &current,
                 &options,
                 answer,
-                &context,
+                &facts,
+                &verify,
                 &f.rel_path,
             );
             // One "absent" case per site (from the first usable corruption, alternating by
@@ -1205,6 +1340,7 @@ fn tier_cases(
                 if !options.is_empty() {
                     absent_done = true;
                     st.absent += 1;
+                    let verify = verify_all(&options);
                     emit(
                         site.rule,
                         "absent: siblings only",
@@ -1212,11 +1348,119 @@ fn tier_cases(
                         &current,
                         &options,
                         None,
-                        &context,
+                        &facts,
+                        &verify,
                         &f.rel_path,
                     );
                 }
             }
         }
     }
+}
+
+/// Ranking cases at given finding sites of the workspace as it is (`--site-cases SPEC`): real
+/// mistakes mined from git history (`research/repair_cases.py`). Each spec line is
+/// `{"rule", "file", "line", "answers": [names], "op", "repo", "fold", "id"}`: the finding
+/// of `rule` with a repair site in `file` at `line` (the nearest within 3 lines) gives the
+/// candidates, the facts and the verification exactly as for [`tier_cases`]; the answer is the
+/// one candidate among `answers` (the name the human fix wrote), none when no candidate is
+/// (the fix did something else: declining is right), and the case is skipped when several
+/// are. Returns (cases written, specs whose finding was not found, ambiguous specs).
+fn site_cases(
+    env: &TierEnv,
+    specs: &[serde_json::Value],
+    w: &mut impl std::io::Write,
+) -> (usize, usize, usize) {
+    use rosfix::assist::{TOP_K, registry::input_text, site_facts};
+    let clean = env.clean;
+    let before: HashSet<(&'static str, String, String)> = clean
+        .diagnostics
+        .iter()
+        .map(|d| finding_key(clean, d))
+        .collect();
+    let (mut written, mut missing, mut ambiguous) = (0, 0, 0);
+    for spec in specs {
+        let (rule, file) = (
+            spec["rule"].as_str().unwrap_or(""),
+            spec["file"].as_str().unwrap_or(""),
+        );
+        let line = spec["line"].as_u64().unwrap_or(0) as usize;
+        let answers: HashSet<&str> = spec["answers"]
+            .as_array()
+            .map(|a| a.iter().filter_map(|x| x.as_str()).collect())
+            .unwrap_or_default();
+        let found = clean
+            .diagnostics
+            .iter()
+            .filter_map(|d| {
+                let r = d.repair.as_ref()?;
+                let f = clean.index.file(r.span.file);
+                if d.rule != rule || f.rel_path.replace('\\', "/") != file {
+                    return None;
+                }
+                let at = f.line_col(r.span.start).0;
+                let dist = at.abs_diff(line);
+                (dist <= 3).then_some((dist, d, r))
+            })
+            .min_by_key(|x| x.0);
+        let Some((_, d, r)) = found else {
+            let near: Vec<String> = clean
+                .diagnostics
+                .iter()
+                .filter(|d| d.rule == rule)
+                .map(|d| match d.repair.as_ref() {
+                    Some(r) => {
+                        let f = clean.index.file(r.span.file);
+                        format!(
+                            "{}:{}",
+                            f.rel_path.replace('\\', "/"),
+                            f.line_col(r.span.start).0
+                        )
+                    }
+                    None => "no repair site".into(),
+                })
+                .collect();
+            eprintln!("  not found: {rule} {file}:{line}; {rule} sites here: {near:?}");
+            missing += 1;
+            continue;
+        };
+        let options: Vec<String> = lexical::rank(&r.current, &r.candidates)
+            .into_iter()
+            .take(TOP_K)
+            .map(|x| x.0)
+            .collect();
+        let hits: Vec<usize> = (0..options.len())
+            .filter(|&i| answers.contains(options[i].as_str()))
+            .collect();
+        if hits.len() > 1 {
+            ambiguous += 1;
+            continue;
+        }
+        let answer = hits.first().copied();
+        let facts = site_facts(clean, d, r.span.file, r.span.start);
+        let f = clean.index.file(r.span.file);
+        let verify: Vec<serde_json::Value> = if env.verify {
+            options
+                .iter()
+                .map(|c| verify_candidate(env, f, (r.span.start, r.span.end), rule, c, &before))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let q = facts.query(rule, &r.current, &options);
+        let inputs: Vec<String> = options.iter().map(|o| input_text(&q, o)).collect();
+        let target = answer
+            .map(|i| options[i].clone())
+            .unwrap_or_else(|| r.current.clone());
+        let line = serde_json::json!({
+            "fold": spec["fold"], "op": spec["op"], "target": target, "rule": rule,
+            "current": r.current, "options": options, "answer": answer, "inputs": inputs,
+            "repo": spec["repo"], "file": file, "id": spec["id"], "context": facts.context,
+            "distro": facts.distro, "package": facts.package, "deps": facts.deps,
+            "severity": facts.severity, "message": facts.message, "verify": verify,
+        });
+        writeln!(w, "{line}").expect("write site case");
+        written += 1;
+    }
+    (written, missing, ambiguous)
 }

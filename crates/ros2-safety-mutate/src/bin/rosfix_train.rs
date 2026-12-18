@@ -907,6 +907,12 @@ fn dump_tier_cases(cases: &[Case], path: &PathBuf) -> usize {
             current: &c.current,
             candidates: &c.options,
             context: &c.context,
+            // Generated and mined cases carry no site facts.
+            distro: "",
+            package: "",
+            deps: "",
+            severity: "",
+            message: "",
         };
         let inputs: Vec<String> = c
             .options

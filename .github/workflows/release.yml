@@ -236,7 +236,8 @@ jobs:
   # npm and PyPI. Trusted publishing only (no token secrets): each registry's settings for
   # rosfix-plugin must name this repository, release.yml and the `release` environment. A
   # registry that already has the SDK's version is skipped, so SDK versions are released only
-  # when they change. crates.io and npm need the first version published by hand.
+  # when they change. crates.io and npm need the first version published by hand. Each
+  # registry runs even when an earlier one failed, so one missing setting blocks only itself.
   sdk:
     needs: publish
     runs-on: ubuntu-22.04
@@ -270,17 +271,17 @@ jobs:
       # npm 11.5.1 or later exchanges the workflow's OIDC token itself; provenance is added
       # automatically for a public repository.
       - name: npm
-        if: steps.gate.outputs.npm == 'true'
+        if: ${{ !cancelled() && steps.gate.outputs.npm == 'true' }}
         working-directory: sdk/js
         run: |
           npm install -g npm@latest
           npm test
           npm publish --access public
       - name: Build the Python SDK
-        if: steps.gate.outputs.pypi == 'true'
+        if: ${{ !cancelled() && steps.gate.outputs.pypi == 'true' }}
         run: python -m pip install --disable-pip-version-check build && python -m build sdk/python --outdir sdkdist
       - name: PyPI (trusted publishing)
-        if: steps.gate.outputs.pypi == 'true'
+        if: ${{ !cancelled() && steps.gate.outputs.pypi == 'true' }}
         uses: pypa/gh-action-pypi-publish@release/v1
         with: { packages-dir: sdkdist/ }
 

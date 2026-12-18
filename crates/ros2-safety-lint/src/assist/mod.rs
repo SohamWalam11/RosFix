@@ -31,6 +31,89 @@ pub struct Query<'a> {
     pub candidates: &'a [String],
     /// A few source lines around the repair site (empty when unavailable).
     pub context: &'a str,
+    /// ROS distribution of the analysis (`jazzy`, …; empty when unknown).
+    pub distro: &'a str,
+    /// The package that owns the repair site's file (empty when none).
+    pub package: &'a str,
+    /// That package's declared dependencies, space-separated (capped at [`MAX_FACT`] bytes).
+    pub deps: &'a str,
+    /// The finding's severity (`error`, `warning`, `info`).
+    pub severity: &'a str,
+    /// The finding's message (capped at [`MAX_FACT`] bytes).
+    pub message: &'a str,
+}
+
+/// Longest message or dependency list given to a ranker, in bytes.
+pub const MAX_FACT: usize = 200;
+
+/// What rosfix knows about a repair site besides its candidates, owned, so that a [`Query`]
+/// can borrow it. The runtime ([`propose`]) and the training-case generator
+/// (`rosfix-bench --tier-cases`) both build it with [`site_facts`], so a ranker is trained on
+/// exactly what it is given at runtime.
+#[derive(Debug, Clone, Default)]
+pub struct SiteFacts {
+    pub context: String,
+    pub distro: String,
+    pub package: String,
+    pub deps: String,
+    pub severity: String,
+    pub message: String,
+}
+
+impl SiteFacts {
+    pub fn query<'a>(
+        &'a self,
+        rule: &'a str,
+        current: &'a str,
+        candidates: &'a [String],
+    ) -> Query<'a> {
+        Query {
+            rule,
+            current,
+            candidates,
+            context: &self.context,
+            distro: &self.distro,
+            package: &self.package,
+            deps: &self.deps,
+            severity: &self.severity,
+            message: &self.message,
+        }
+    }
+}
+
+/// The facts of finding `d`, whose repair site is at `byte` in `file`.
+pub fn site_facts(
+    a: &Analysis,
+    d: &crate::diag::Diagnostic,
+    file: crate::source::FileId,
+    byte: usize,
+) -> SiteFacts {
+    let pkg = a.index.package_of(file);
+    let mut deps: Vec<&str> = pkg
+        .map(|p| p.deps.iter().map(|x| x.name.as_str()).collect())
+        .unwrap_or_default();
+    deps.sort_unstable();
+    deps.dedup();
+    SiteFacts {
+        context: context_lines(a, file, byte, CONTEXT_LINES),
+        distro: a.index.installed.distro.clone().unwrap_or_default(),
+        package: pkg.map(|p| p.name.clone()).unwrap_or_default(),
+        deps: truncate(deps.join(" "), MAX_FACT),
+        severity: d.severity.as_str().to_string(),
+        message: truncate(d.message.clone(), MAX_FACT),
+    }
+}
+
+/// `s` cut to at most `max` bytes, at a character boundary.
+fn truncate(mut s: String, max: usize) -> String {
+    if s.len() > max {
+        let mut cut = max;
+        while !s.is_char_boundary(cut) {
+            cut -= 1;
+        }
+        s.truncate(cut);
+    }
+    s
 }
 
 /// Something that can score candidates for the wrong text of a finding (higher is better).
@@ -71,13 +154,8 @@ pub fn propose(a: &Analysis, model: Option<&dyn Ranker>) -> Vec<Proposal> {
         let choice = match model {
             Some(m) => {
                 let top: Vec<String> = ranked.iter().take(TOP_K).map(|(c, _)| c.clone()).collect();
-                let context = context_lines(a, r.span.file, r.span.start, CONTEXT_LINES);
-                let q = Query {
-                    rule: d.rule,
-                    current: &r.current,
-                    candidates: &top,
-                    context: &context,
-                };
+                let facts = site_facts(a, d, r.span.file, r.span.start);
+                let q = facts.query(d.rule, &r.current, &top);
                 match m.score(&q) {
                     Some(s) => decide(&s).map(|(best, pb)| (top[best].clone(), m.name(), pb)),
                     None => lexical_choice(&ranked),
@@ -126,15 +204,7 @@ pub fn context_lines(a: &Analysis, file: crate::source::FileId, byte: usize, n: 
     let lines: Vec<&str> = f.text.lines().collect();
     let lo = line.saturating_sub(1 + n);
     let hi = (line + n).min(lines.len());
-    let mut s = lines.get(lo..hi).unwrap_or_default().join("\n");
-    if s.len() > 600 {
-        let mut cut = 600;
-        while !s.is_char_boundary(cut) {
-            cut -= 1;
-        }
-        s.truncate(cut);
-    }
-    s
+    truncate(lines.get(lo..hi).unwrap_or_default().join("\n"), 600)
 }
 
 fn lexical_choice(ranked: &[(String, f32)]) -> Option<(String, String, f32)> {

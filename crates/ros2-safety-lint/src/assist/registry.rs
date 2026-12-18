@@ -177,7 +177,7 @@ pub fn pull(name: &str, show_requests: bool) -> Result<String, String> {
         return Ok("the built-in model is part of rosfix; there is nothing to download".into());
     }
     let tier = Tier::parse(name)
-        .ok_or_else(|| format!("unknown model `{name}` (tiers: nano, mini, base)"))?;
+        .ok_or_else(|| format!("unknown model `{name}` (tiers: nano, mini, base, large, xl)"))?;
     let rel = release(tier.name()).ok_or_else(|| {
         format!(
             "`{name}` has not been released: no tier beats the built-in ranker in every \
@@ -271,10 +271,14 @@ fn load_tier(tier: Tier) -> Result<Box<dyn Ranker>, String> {
 
 /// The text a tier scores for one (finding, candidate) pair. Training must build its inputs
 /// with this same function, exactly as the built-in ranker shares `learned::features`.
+///
+/// The wrong text and the candidate come first, then the short facts, then the source lines,
+/// the finding's message and the dependencies: a tier whose context is shorter than the text
+/// (nano: 128 tokens) loses the end, never the names it compares.
 pub fn input_text(q: &Query, candidate: &str) -> String {
     format!(
-        "[RULE] {} [CUR] {} [CAND] {candidate} [CTX] {}",
-        q.rule, q.current, q.context
+        "[RULE] {} [CUR] {} [CAND] {candidate} [DISTRO] {} [PKG] {} [SEV] {} [CTX] {} [MSG] {} [DEPS] {}",
+        q.rule, q.current, q.distro, q.package, q.severity, q.context, q.message, q.deps
     )
 }
 
@@ -361,6 +365,11 @@ mod tests {
             current: "max_velocty",
             candidates: c,
             context: "max_velocty: 0.26",
+            distro: "jazzy",
+            package: "robot",
+            deps: "rclcpp",
+            severity: "warning",
+            message: "`max_velocty` is not declared by node `/driver`",
         }
     }
 
@@ -374,7 +383,7 @@ mod tests {
     fn tier_names_need_a_released_file() {
         // Nothing is released yet: a tier name must fail (missing or unlisted file).
         assert!(RELEASED.is_empty());
-        for t in ["nano", "mini", "base"] {
+        for t in ["nano", "mini", "base", "large", "xl"] {
             assert!(load(Some(t)).is_err(), "{t} loaded without a release");
         }
     }

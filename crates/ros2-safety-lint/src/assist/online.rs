@@ -10,6 +10,15 @@
 //!   no redirects, a 5 s timeout per request and a 256 KiB response cap. Fetched text is
 //!   reduced to titles and links and is only ever shown to the user — it never feeds edits.
 //! - Results are cached on disk, so repeated runs stay offline.
+//!
+//! Sources ([`SOURCES`]), each on its own thread within its published rate limit:
+//! - practical: Robotics Stack Exchange, Stack Overflow (tag ros2), GitHub issues in the ROS
+//!   organisations, ROS Discourse (which also hosts the Gazebo community), and SearXNG if set;
+//! - research: OpenAlex, Crossref, arXiv (cs.RO, cs.SE), OpenReview and Zenodo;
+//! - security rules only: NVD vulnerabilities that mention the Robot Operating System.
+//!
+//! Left out on purpose: DBLP (a JavaScript bot check in front of its API), Semantic Scholar
+//! (refuses requests without an API key), and sources that need a key or the user's e-mail.
 
 use crate::engine::Analysis;
 use serde::{Deserialize, Serialize};
@@ -233,15 +242,24 @@ pub fn research_query_for_rule(rule: &str) -> Option<&'static str> {
     })
 }
 
+/// Keyword for published vulnerabilities (NVD), only for the security rules (X…). The exact
+/// phrase matches the ROS and SROS 2 entries and nothing else.
+pub fn cve_query_for_rule(rule: &str) -> Option<&'static str> {
+    rule.starts_with('X').then_some("Robot Operating System")
+}
+
 /// Cache key and helper query of a research lookup (kept apart from the practical ones).
 const RESEARCH: &str = "research: ";
+/// Cache key and helper query of a vulnerability lookup.
+const CVE: &str = "cve: ";
 
 fn cache_path() -> Option<PathBuf> {
     let base = std::env::var_os("XDG_CACHE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("LOCALAPPDATA").map(PathBuf::from))
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))?;
-    Some(base.join("rosfix").join("online-cache.json"))
+    // v2: more sources per query; results cached before them are fetched again.
+    Some(base.join("rosfix").join("online-cache-v2.json"))
 }
 
 fn load_cache() -> HashMap<String, Vec<(String, String)>> {
@@ -271,7 +289,8 @@ pub fn lookup(
         .flat_map(|d| {
             let practical = query_for_rule(d.rule);
             let research = research_query_for_rule(d.rule).map(|q| format!("{RESEARCH}{q}"));
-            practical.into_iter().chain(research)
+            let cve = cve_query_for_rule(d.rule).map(|q| format!("{CVE}{q}"));
+            practical.into_iter().chain(research).chain(cve)
         })
         .collect();
     wanted.sort();
@@ -306,14 +325,17 @@ pub fn lookup(
     }
     let mut n = 0;
     for d in &mut a.diagnostics {
-        // Up to three practical references (Q&A, issues, discussions) and two papers.
+        // Up to four practical references (Q&A, issues, discussions), four papers, preprints
+        // or artifacts, and for security rules two vulnerabilities.
         let practical = query_for_rule(d.rule).and_then(|q| cache.get(&q));
         let research =
             research_query_for_rule(d.rule).and_then(|q| cache.get(&format!("{RESEARCH}{q}")));
+        let cves = cve_query_for_rule(d.rule).and_then(|q| cache.get(&format!("{CVE}{q}")));
         d.references = practical
             .into_iter()
-            .flat_map(|r| r.iter().take(3))
-            .chain(research.into_iter().flat_map(|r| r.iter().take(2)))
+            .flat_map(|r| r.iter().take(4))
+            .chain(research.into_iter().flat_map(|r| r.iter().take(4)))
+            .chain(cves.into_iter().flat_map(|r| r.iter().take(2)))
             .cloned()
             .collect();
         n += usize::from(!d.references.is_empty());
@@ -419,10 +441,20 @@ const ALLOWED_HOSTS: &[&str] = &[
     "api.github.com",
     // Research literature: journals, conference proceedings and preprints (incl. arXiv).
     "api.openalex.org",
+    // Conference and journal DOIs (IEEE, ACM, Springer, ...).
+    "api.crossref.org",
+    // Robotics and software engineering preprints.
+    "export.arxiv.org",
+    // Robot learning venues (CoRL) and imported journal papers.
+    "api2.openreview.net",
+    // Datasets, software and replication packages.
+    "zenodo.org",
+    // Published vulnerabilities, for security findings only.
+    "services.nvd.nist.gov",
     // The ROS community forum: design discussions, methods and workarounds.
     "discourse.openrobotics.org",
 ];
-const GITHUB_ORGS: &str = "+org:ros2+org:ros+org:ros-navigation+org:ros-controls+org:moveit+org:ros-planning+org:ament+org:ros-tooling+org:gazebosim";
+const GITHUB_ORGS: &str = "+org:ros2+org:ros+org:ros-navigation+org:ros-controls+org:moveit+org:ros-planning+org:ament+org:ros-tooling+org:gazebosim+org:ros-perception+org:ros-drivers+org:ros-simulation+org:micro-ROS+org:autowarefoundation+org:PickNikRobotics+org:ros-security";
 /// Practical and research queries together (two per rule family that fired).
 const MAX_QUERIES: usize = 24;
 
@@ -597,8 +629,14 @@ fn get_file(_f: &FileRequest) -> FileResult {
     }
 }
 
-#[cfg(feature = "online")]
 fn get_json(url: &str, searxng: Option<&str>) -> Result<serde_json::Value, String> {
+    let text = get_small(url, searxng, "application/json")?;
+    serde_json::from_str(&text).map_err(|e| e.to_string())
+}
+
+/// One allowlisted search request: no redirects, 5 s, at most 256 KiB.
+#[cfg(feature = "online")]
+fn get_small(url: &str, searxng: Option<&str>, accept: &str) -> Result<String, String> {
     if !allowed(url, searxng) {
         return Err(format!("blocked (not allowlisted): {url}"));
     }
@@ -611,20 +649,18 @@ fn get_json(url: &str, searxng: Option<&str>) -> Result<serde_json::Value, Strin
         .into();
     let mut resp = agent
         .get(url)
-        .header("Accept", "application/json")
+        .header("Accept", accept)
         .call()
         .map_err(|e| e.to_string())?;
-    let text = resp
-        .body_mut()
+    resp.body_mut()
         .with_config()
         .limit(256 * 1024)
         .read_to_string()
-        .map_err(|e| e.to_string())?;
-    serde_json::from_str(&text).map_err(|e| e.to_string())
+        .map_err(|e| e.to_string())
 }
 
 #[cfg(not(feature = "online"))]
-fn get_json(_url: &str, _searxng: Option<&str>) -> Result<serde_json::Value, String> {
+fn get_small(_url: &str, _searxng: Option<&str>, _accept: &str) -> Result<String, String> {
     Err("this rosfix build has no online support (feature `online`)".into())
 }
 
@@ -740,120 +776,533 @@ fn fetch_all(req: &FetchRequest) -> FetchResponse {
         }
     }
     let sx = req.searxng_url.as_deref();
-    for q in req.queries.iter().take(MAX_QUERIES) {
-        if let Some(topic) = q.strip_prefix(RESEARCH) {
-            // Papers from journals, conference proceedings and preprint servers, restricted
-            // to Computer Science and Engineering ("ROS" alone also matches chemistry).
-            let url = format!(
-                "https://api.openalex.org/works?search={}&per_page=3\
-                 &filter=publication_year:%3E2009,type:article%7Cpreprint%7Creview,\
-                 primary_topic.field.id:17%7C22\
-                 &select=title,publication_year,doi,primary_location",
-                url_encode(topic)
-            );
-            let mut refs = Vec::new();
-            match get_json(&url, sx) {
-                Ok(v) => {
-                    for w in v["results"].as_array().into_iter().flatten() {
-                        let Some(title) = w["title"].as_str() else {
+    let queries: Vec<&String> = req.queries.iter().take(MAX_QUERIES).collect();
+    if queries.is_empty() {
+        return resp;
+    }
+    // Every source runs on its own thread and keeps to its own rate limit, so slow or strict
+    // sources (arXiv, NVD) do not hold up the others. A source stops starting requests once
+    // the budget is used up; the queries it did not reach get no references from it.
+    let stop = Instant::now() + SOURCE_BUDGET;
+    let sources: Vec<&Source> = SOURCES
+        .iter()
+        .filter(|s| s.name != "searxng" || sx.is_some())
+        .collect();
+    let answers: Vec<Vec<(usize, Result<Refs, String>)>> = std::thread::scope(|s| {
+        let handles: Vec<_> = sources
+            .iter()
+            .map(|src| {
+                let queries = &queries;
+                s.spawn(move || {
+                    let mut out = Vec::new();
+                    let mut last: Option<Instant> = None;
+                    for (i, q) in queries.iter().enumerate() {
+                        let Some(topic) = src.topic(q) else {
                             continue;
                         };
-                        let loc = &w["primary_location"];
-                        let Some(link) = w["doi"].as_str().or(loc["landing_page_url"].as_str())
-                        else {
-                            continue;
-                        };
-                        let venue = loc["source"]["display_name"].as_str();
-                        let year = w["publication_year"].as_i64();
-                        let cite = match (venue, year) {
-                            (Some(v), Some(y)) => format!(" ({v}, {y})"),
-                            (None, Some(y)) => format!(" ({y})"),
-                            _ => String::new(),
-                        };
-                        refs.push((format!("Paper: {title}{cite}"), link.to_string()));
-                    }
-                }
-                Err(e) => resp.errors.push(format!("openalex: {e}")),
-            }
-            resp.results.insert(q.clone(), refs);
-            continue;
-        }
-        let qe = url_encode(q);
-        // One list per source, interleaved below so that every source reaches the top three
-        // references a finding shows (appending would hide everything after the first source).
-        let mut sources: Vec<Vec<(String, String)>> = Vec::new();
-        let mut refs: Vec<(String, String)> = Vec::new();
-        // `similar` ranks questions by title similarity (search/advanced needs every word to match).
-        let se = format!(
-            "https://api.stackexchange.com/2.3/similar?order=desc&sort=relevance&title={qe}&site=robotics&pagesize=3"
-        );
-        match get_json(&se, sx) {
-            Ok(v) => {
-                for it in v["items"].as_array().into_iter().flatten() {
-                    if let (Some(t), Some(u)) = (it["title"].as_str(), it["link"].as_str()) {
-                        refs.push((html_unescape(t), u.to_string()));
-                    }
-                }
-            }
-            Err(e) => resp.errors.push(format!("stackexchange: {e}")),
-        }
-        sources.push(std::mem::take(&mut refs));
-        // Only issues in the official ROS organisations (multiple org: qualifiers are OR-ed).
-        let gh =
-            format!("https://api.github.com/search/issues?q={qe}+is:issue{GITHUB_ORGS}&per_page=2");
-        match get_json(&gh, sx) {
-            Ok(v) => {
-                for it in v["items"].as_array().into_iter().flatten() {
-                    if let (Some(t), Some(u)) = (it["title"].as_str(), it["html_url"].as_str()) {
-                        refs.push((t.to_string(), u.to_string()));
-                    }
-                }
-            }
-            Err(e) => resp.errors.push(format!("github: {e}")),
-        }
-        sources.push(std::mem::take(&mut refs));
-        // ROS Discourse: design discussions, methods and workarounds from the community.
-        let ds = format!("https://discourse.openrobotics.org/search.json?q={qe}");
-        match get_json(&ds, sx) {
-            Ok(v) => {
-                for t in v["topics"].as_array().into_iter().flatten().take(2) {
-                    if let (Some(title), Some(slug), Some(id)) =
-                        (t["title"].as_str(), t["slug"].as_str(), t["id"].as_u64())
-                    {
-                        refs.push((
-                            format!("ROS Discourse: {title}"),
-                            format!("https://discourse.openrobotics.org/t/{slug}/{id}"),
-                        ));
-                    }
-                }
-            }
-            Err(e) => resp.errors.push(format!("discourse: {e}")),
-        }
-        sources.push(std::mem::take(&mut refs));
-        if let Some(base) = sx {
-            let url = format!("{}/search?q={qe}&format=json", base.trim_end_matches('/'));
-            match get_json(&url, sx) {
-                Ok(v) => {
-                    for it in v["results"].as_array().into_iter().flatten().take(3) {
-                        if let (Some(t), Some(u)) = (it["title"].as_str(), it["url"].as_str()) {
-                            refs.push((t.to_string(), u.to_string()));
+                        if let Some(t) = last {
+                            let next = t + src.every;
+                            let now = Instant::now();
+                            if next > now {
+                                std::thread::sleep(next - now);
+                            }
                         }
+                        if Instant::now() >= stop {
+                            out.push((i, Err("time budget used up".to_string())));
+                            break;
+                        }
+                        last = Some(Instant::now());
+                        out.push((i, (src.fetch)(topic, sx)));
                     }
-                }
-                Err(e) => resp.errors.push(format!("searxng: {e}")),
+                    out
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .map(|h| h.join().unwrap_or_default())
+            .collect()
+    });
+    // Per query, one list per source in `SOURCES` order (never in finishing order), then
+    // interleaved so every source reaches the first references a finding shows.
+    let mut lists: Vec<Vec<Refs>> = vec![Vec::new(); queries.len()];
+    for (src, out) in sources.iter().zip(answers) {
+        for (i, r) in out {
+            match r {
+                Ok(refs) => lists[i].push(refs),
+                Err(e) => resp.errors.push(format!("{}: {e}", src.name)),
             }
-            sources.push(std::mem::take(&mut refs));
         }
-        let longest = sources.iter().map(Vec::len).max().unwrap_or(0);
-        for i in 0..longest {
-            refs.extend(sources.iter().filter_map(|s| s.get(i).cloned()));
-        }
-        refs.truncate(5);
-        resp.results.insert(q.clone(), refs);
+    }
+    for (q, per_source) in queries.iter().zip(lists) {
+        resp.results
+            .insert((*q).clone(), interleave(per_source, MAX_REFS));
     }
     resp.errors.sort();
     resp.errors.dedup();
     resp
+}
+
+type Refs = Vec<(String, String)>;
+
+/// Which queries a source answers: the practical phrase, the research phrase or the CVE keyword.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Kind {
+    Practical,
+    Research,
+    Cve,
+}
+
+/// One reference source: the queries it answers, the least time between two of its requests
+/// (its published rate limit) and how it is asked.
+struct Source {
+    name: &'static str,
+    kind: Kind,
+    every: Duration,
+    fetch: fn(&str, Option<&str>) -> Result<Refs, String>,
+}
+
+impl Source {
+    /// The text this source is asked for `query`, or None if the query is not its kind.
+    fn topic<'q>(&self, query: &'q str) -> Option<&'q str> {
+        match self.kind {
+            Kind::Research => query.strip_prefix(RESEARCH),
+            Kind::Cve => query.strip_prefix(CVE),
+            Kind::Practical => {
+                (!query.starts_with(RESEARCH) && !query.starts_with(CVE)).then_some(query)
+            }
+        }
+    }
+}
+
+/// Every source, in the order their references are interleaved.
+const SOURCES: &[Source] = &[
+    // Practical: Q&A, issues and discussions.
+    Source {
+        name: "stackexchange",
+        kind: Kind::Practical,
+        every: Duration::ZERO,
+        fetch: robotics_stackexchange,
+    },
+    Source {
+        name: "stackoverflow",
+        kind: Kind::Practical,
+        every: Duration::ZERO,
+        fetch: stack_overflow,
+    },
+    Source {
+        name: "github",
+        kind: Kind::Practical,
+        every: Duration::ZERO,
+        fetch: github_issues,
+    },
+    Source {
+        name: "discourse",
+        kind: Kind::Practical,
+        every: Duration::ZERO,
+        fetch: ros_discourse,
+    },
+    Source {
+        name: "searxng",
+        kind: Kind::Practical,
+        every: Duration::ZERO,
+        fetch: searxng,
+    },
+    // Research: papers, preprints and research artifacts.
+    Source {
+        name: "openalex",
+        kind: Kind::Research,
+        every: Duration::ZERO,
+        fetch: openalex,
+    },
+    Source {
+        name: "crossref",
+        kind: Kind::Research,
+        every: Duration::from_millis(250),
+        fetch: crossref,
+    },
+    Source {
+        name: "arxiv",
+        kind: Kind::Research,
+        // arXiv asks for at most one request every three seconds.
+        every: Duration::from_secs(3),
+        fetch: arxiv,
+    },
+    Source {
+        name: "openreview",
+        kind: Kind::Research,
+        every: Duration::ZERO,
+        fetch: openreview,
+    },
+    Source {
+        name: "zenodo",
+        kind: Kind::Research,
+        every: Duration::from_secs(1),
+        fetch: zenodo,
+    },
+    // Security: published vulnerabilities in ROS (NVD allows five requests in 30 s).
+    Source {
+        name: "nvd",
+        kind: Kind::Cve,
+        every: Duration::from_secs(6),
+        fetch: nvd,
+    },
+];
+
+/// After this long the sources start no new requests (the caller waits 60 s in all).
+const SOURCE_BUDGET: Duration = Duration::from_secs(40);
+/// References kept per query.
+const MAX_REFS: usize = 6;
+
+/// Takes the first reference of every source, then the second, and so on, skipping a work
+/// already taken from another source (same link or same title).
+fn interleave(per_source: Vec<Refs>, max: usize) -> Refs {
+    let mut seen = std::collections::HashSet::new();
+    let mut out = Vec::new();
+    let longest = per_source.iter().map(Vec::len).max().unwrap_or(0);
+    for i in 0..longest {
+        for (title, link) in per_source.iter().filter_map(|s| s.get(i)) {
+            let fresh_link = seen.insert(link_key(link));
+            let fresh_title = seen.insert(title_key(title));
+            if fresh_link && fresh_title && out.len() < max {
+                out.push((title.clone(), link.clone()));
+            }
+        }
+    }
+    out
+}
+
+fn link_key(link: &str) -> String {
+    let l = link.trim_end_matches('/').to_ascii_lowercase();
+    let l = l
+        .strip_prefix("https://")
+        .or_else(|| l.strip_prefix("http://"))
+        .unwrap_or(&l);
+    format!("link:{l}")
+}
+
+/// A title without our label ("Paper: ") and without the trailing "(venue, year)", reduced to
+/// letters and digits, so the same paper from two sources compares equal.
+fn title_key(title: &str) -> String {
+    let t = [
+        "Paper: ",
+        "Preprint: ",
+        "Artifact: ",
+        "ROS Discourse: ",
+        "CVE: ",
+    ]
+    .iter()
+    .find_map(|p| title.strip_prefix(p))
+    .unwrap_or(title);
+    // The trailing group is found by matching parentheses, since a venue can hold its own
+    // ("... Intelligent Robots and Systems (IROS)").
+    let t = if t.ends_with(')') {
+        let mut depth = 0usize;
+        let open = t.char_indices().rev().find(|&(_, c)| {
+            match c {
+                ')' => depth += 1,
+                '(' => depth = depth.saturating_sub(1),
+                _ => {}
+            }
+            depth == 0
+        });
+        open.map_or(t, |(i, _)| &t[..i])
+    } else {
+        t
+    };
+    let key: String = t
+        .chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect();
+    format!("title:{key}")
+}
+
+/// " (venue, year)", " (year)" or nothing.
+fn cite(venue: Option<&str>, year: Option<i64>) -> String {
+    match (venue.filter(|v| !v.is_empty()), year) {
+        (Some(v), Some(y)) => format!(" ({v}, {y})"),
+        (Some(v), None) => format!(" ({v})"),
+        (None, Some(y)) => format!(" ({y})"),
+        (None, None) => String::new(),
+    }
+}
+
+fn stack_exchange(q: &str, sx: Option<&str>, site_and_tags: &str) -> Result<Refs, String> {
+    // `similar` ranks questions by title similarity (search/advanced needs every word to match).
+    let url = format!(
+        "https://api.stackexchange.com/2.3/similar?order=desc&sort=relevance&title={}&{site_and_tags}&pagesize=3",
+        url_encode(q)
+    );
+    let v = get_json(&url, sx)?;
+    Ok(v["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|it| {
+            Some((
+                html_unescape(it["title"].as_str()?),
+                it["link"].as_str()?.to_string(),
+            ))
+        })
+        .collect())
+}
+
+fn robotics_stackexchange(q: &str, sx: Option<&str>) -> Result<Refs, String> {
+    stack_exchange(q, sx, "site=robotics")
+}
+
+/// Stack Overflow questions tagged ros2 (same API and host as Robotics Stack Exchange).
+fn stack_overflow(q: &str, sx: Option<&str>) -> Result<Refs, String> {
+    stack_exchange(q, sx, "site=stackoverflow&tagged=ros2")
+}
+
+/// Issues in the ROS organisations only (multiple org: qualifiers are OR-ed).
+fn github_issues(q: &str, sx: Option<&str>) -> Result<Refs, String> {
+    let url = format!(
+        "https://api.github.com/search/issues?q={}+is:issue{GITHUB_ORGS}&per_page=2",
+        url_encode(q)
+    );
+    let v = get_json(&url, sx)?;
+    Ok(v["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|it| {
+            Some((
+                it["title"].as_str()?.to_string(),
+                it["html_url"].as_str()?.to_string(),
+            ))
+        })
+        .collect())
+}
+
+/// ROS Discourse (which now also hosts the Gazebo community): design discussions, methods
+/// and workarounds.
+fn ros_discourse(q: &str, sx: Option<&str>) -> Result<Refs, String> {
+    let v = get_json(
+        &format!(
+            "https://discourse.openrobotics.org/search.json?q={}",
+            url_encode(q)
+        ),
+        sx,
+    )?;
+    Ok(v["topics"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .take(2)
+        .filter_map(|t| {
+            Some((
+                format!("ROS Discourse: {}", t["title"].as_str()?),
+                format!(
+                    "https://discourse.openrobotics.org/t/{}/{}",
+                    t["slug"].as_str()?,
+                    t["id"].as_u64()?
+                ),
+            ))
+        })
+        .collect())
+}
+
+fn searxng(q: &str, sx: Option<&str>) -> Result<Refs, String> {
+    let Some(base) = sx else {
+        return Ok(Vec::new());
+    };
+    let url = format!(
+        "{}/search?q={}&format=json",
+        base.trim_end_matches('/'),
+        url_encode(q)
+    );
+    let v = get_json(&url, sx)?;
+    Ok(v["results"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .take(3)
+        .filter_map(|it| {
+            Some((
+                it["title"].as_str()?.to_string(),
+                it["url"].as_str()?.to_string(),
+            ))
+        })
+        .collect())
+}
+
+/// Journals, conference proceedings and preprints, restricted to Computer Science and
+/// Engineering ("ROS" alone also matches chemistry).
+fn openalex(topic: &str, sx: Option<&str>) -> Result<Refs, String> {
+    let url = format!(
+        "https://api.openalex.org/works?search={}&per_page=3\
+         &filter=publication_year:%3E2009,type:article%7Cpreprint%7Creview,\
+         primary_topic.field.id:17%7C22\
+         &select=title,publication_year,doi,primary_location",
+        url_encode(topic)
+    );
+    let v = get_json(&url, sx)?;
+    Ok(v["results"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|w| {
+            let title = w["title"].as_str()?;
+            let loc = &w["primary_location"];
+            let link = w["doi"].as_str().or(loc["landing_page_url"].as_str())?;
+            let cite = cite(
+                loc["source"]["display_name"].as_str(),
+                w["publication_year"].as_i64(),
+            );
+            Some((format!("Paper: {title}{cite}"), link.to_string()))
+        })
+        .collect())
+}
+
+/// DOIs of journal articles and conference papers (IEEE, ACM, Springer, ...). Crossref has no
+/// subject filter, so "robot" is added to keep "ROS" away from chemistry. No `mailto` is sent.
+fn crossref(topic: &str, sx: Option<&str>) -> Result<Refs, String> {
+    let url = format!(
+        "https://api.crossref.org/works?query.bibliographic={}+robot&rows=3\
+         &filter=from-pub-date:2010,type:journal-article,type:proceedings-article\
+         &select=title,DOI,container-title,issued",
+        url_encode(topic)
+    );
+    let v = get_json(&url, sx)?;
+    Ok(v["message"]["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|w| {
+            let title = html_unescape(w["title"][0].as_str()?);
+            let doi = w["DOI"].as_str()?;
+            let cite = cite(
+                w["container-title"][0].as_str(),
+                w["issued"]["date-parts"][0][0].as_i64(),
+            );
+            Some((
+                format!("Paper: {title}{cite}"),
+                format!("https://doi.org/{doi}"),
+            ))
+        })
+        .collect())
+}
+
+/// Preprints in Robotics (cs.RO) or Software Engineering (cs.SE) matching every word.
+fn arxiv(topic: &str, sx: Option<&str>) -> Result<Refs, String> {
+    let terms: Vec<String> = topic
+        .split(|c: char| c.is_whitespace() || c == '_')
+        .filter(|w| w.len() > 1)
+        .map(|w| format!("all:{}", url_encode(w)))
+        .collect();
+    let url = format!(
+        "https://export.arxiv.org/api/query?search_query=%28cat:cs.RO+OR+cat:cs.SE%29+AND+{}\
+         &max_results=3&sortBy=relevance",
+        terms.join("+AND+")
+    );
+    let xml = get_small(&url, sx, "application/atom+xml")?;
+    let doc = roxmltree::Document::parse(&xml).map_err(|e| e.to_string())?;
+    let child = |n: roxmltree::Node, tag: &str| {
+        n.children()
+            .find(|c| c.has_tag_name(tag))
+            .and_then(|c| c.text())
+            .map(|t| t.split_whitespace().collect::<Vec<_>>().join(" "))
+    };
+    Ok(doc
+        .descendants()
+        .filter(|n| n.has_tag_name("entry"))
+        .filter_map(|e| {
+            let title = child(e, "title")?;
+            let link = child(e, "id")?.replacen("http://", "https://", 1);
+            let year = child(e, "published").and_then(|p| p.get(..4)?.parse().ok());
+            Some((
+                format!("Preprint: {title}{}", cite(Some("arXiv"), year)),
+                link,
+            ))
+        })
+        .collect())
+}
+
+/// OpenReview: CoRL and other robot learning venues, plus journal papers it imports.
+fn openreview(topic: &str, sx: Option<&str>) -> Result<Refs, String> {
+    let url = format!(
+        "https://api2.openreview.net/notes/search?type=terms&limit=3&term={}",
+        url_encode(topic)
+    );
+    let v = get_json(&url, sx)?;
+    Ok(v["notes"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|n| {
+            let title = n["content"]["title"]["value"].as_str()?;
+            let forum = n["forum"].as_str()?;
+            let cite = cite(n["content"]["venue"]["value"].as_str(), None);
+            Some((
+                format!("Paper: {title}{cite}"),
+                format!("https://openreview.net/forum?id={forum}"),
+            ))
+        })
+        .collect())
+}
+
+/// Zenodo: datasets, software and replication packages behind papers.
+fn zenodo(topic: &str, sx: Option<&str>) -> Result<Refs, String> {
+    let url = format!(
+        "https://zenodo.org/api/records?size=2&q={}",
+        url_encode(topic)
+    );
+    let v = get_json(&url, sx)?;
+    Ok(v["hits"]["hits"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|h| {
+            let m = &h["metadata"];
+            let title = m["title"].as_str()?;
+            let kind = m["resource_type"]["type"].as_str().unwrap_or("record");
+            let year = m["publication_date"]
+                .as_str()
+                .and_then(|d| d.get(..4)?.parse().ok());
+            Some((
+                format!(
+                    "Artifact: {title}{}",
+                    cite(Some(&format!("Zenodo {kind}")), year)
+                ),
+                h["links"]["self_html"].as_str()?.to_string(),
+            ))
+        })
+        .collect())
+}
+
+/// Published vulnerabilities (NVD) whose description contains the keyword, newest first.
+fn nvd(keyword: &str, sx: Option<&str>) -> Result<Refs, String> {
+    let url = format!(
+        "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch={}&keywordExactMatch&resultsPerPage=20",
+        url_encode(keyword)
+    );
+    let v = get_json(&url, sx)?;
+    let mut cves: Vec<(String, String, String)> = v["vulnerabilities"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|it| {
+            let c = &it["cve"];
+            let id = c["id"].as_str()?;
+            let desc = c["descriptions"][0]["value"].as_str().unwrap_or("");
+            let short: String = desc.chars().take(100).collect();
+            let short = if desc.chars().count() > 100 {
+                format!("{short}…")
+            } else {
+                short
+            };
+            Some((
+                c["published"].as_str().unwrap_or("").to_string(),
+                format!("CVE: {id}: {short}"),
+                format!("https://nvd.nist.gov/vuln/detail/{id}"),
+            ))
+        })
+        .collect();
+    cves.sort_by(|a, b| b.0.cmp(&a.0));
+    Ok(cves.into_iter().take(3).map(|(_, t, u)| (t, u)).collect())
 }
 
 fn html_unescape(s: &str) -> String {
@@ -967,6 +1416,84 @@ mod tests {
             "https://discourse.openrobotics.org/search.json?q=x",
             None
         ));
+    }
+
+    #[test]
+    fn new_sources_are_allowlisted_on_https_only() {
+        for u in [
+            "https://api.crossref.org/works?query.bibliographic=x",
+            "https://export.arxiv.org/api/query?search_query=x",
+            "https://api2.openreview.net/notes/search?term=x",
+            "https://zenodo.org/api/records?q=x",
+            "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=x",
+        ] {
+            assert!(allowed(u, None), "{u}");
+            assert!(!allowed(&u.replacen("https", "http", 1), None), "{u}");
+        }
+        assert!(!allowed("https://dblp.org/search/publ/api?q=x", None));
+    }
+
+    #[test]
+    fn every_query_goes_to_the_sources_of_its_kind() {
+        let q = "ros2 parameter not declared";
+        let r = format!("{RESEARCH}ROS parameter misconfiguration");
+        let c = format!("{CVE}Robot Operating System");
+        for s in SOURCES {
+            let got: Vec<Option<&str>> = [q, r.as_str(), c.as_str()]
+                .iter()
+                .map(|x| s.topic(x))
+                .collect();
+            let want = match s.kind {
+                Kind::Practical => [Some(q), None, None],
+                Kind::Research => [None, Some("ROS parameter misconfiguration"), None],
+                Kind::Cve => [None, None, Some("Robot Operating System")],
+            };
+            assert_eq!(got, want, "{}", s.name);
+        }
+        assert_eq!(cve_query_for_rule("X001"), Some("Robot Operating System"));
+        assert_eq!(cve_query_for_rule("P003"), None);
+    }
+
+    #[test]
+    fn interleaving_takes_each_source_in_turn_and_drops_the_same_work() {
+        let r = |t: &str, u: &str| (t.to_string(), u.to_string());
+        let openalex = vec![
+            r(
+                "Paper: Launch for ROS 2 (IEEE Software, 2023)",
+                "https://doi.org/10.1/A",
+            ),
+            r("Paper: Second (X, 2020)", "https://doi.org/10.1/b"),
+        ];
+        let crossref = vec![
+            // Same DOI in another case: the same paper.
+            r("Paper: Launch for ROS 2 (2023)", "https://doi.org/10.1/a"),
+            // Same title, other link (an imported copy): the same paper.
+            r("Paper: Launch for ROS 2", "https://example.org/copy"),
+            r("Paper: Third", "https://doi.org/10.1/c"),
+        ];
+        let arxiv = vec![r(
+            "Preprint: Fourth (arXiv, 2024)",
+            "http://arxiv.org/abs/1",
+        )];
+        let got = interleave(vec![openalex, crossref, arxiv], 6);
+        let titles: Vec<&str> = got.iter().map(|(t, _)| t.as_str()).collect();
+        assert_eq!(
+            titles,
+            [
+                "Paper: Launch for ROS 2 (IEEE Software, 2023)",
+                "Preprint: Fourth (arXiv, 2024)",
+                "Paper: Second (X, 2020)",
+                "Paper: Third",
+            ]
+        );
+        assert_eq!(interleave(vec![got.clone()], 2).len(), 2);
+        // A venue with its own parentheses still compares equal to the preprint.
+        assert_eq!(
+            title_key(
+                "Paper: SROS2: Tools for ROS 2 (2022 IEEE/RSJ Conference on Systems (IROS), 2022)"
+            ),
+            title_key("Preprint: SROS2: Tools for ROS 2 (arXiv, 2022)")
+        );
     }
 
     #[test]

@@ -139,7 +139,12 @@ To add it to Claude Code:
 
     claude mcp add rosfix -- rosfix mcp /path/to/ws
 
-Other clients take the same command in their MCP server settings.
+Other clients take the same command in their MCP server settings. Without an install,
+`uvx rosfix mcp` runs the PyPI package. The server is listed in the MCP Registry as
+`io.github.SohamWalam11/rosfix`.
+
+Typed in a terminal (stdin is a terminal, not a pipe from a client), `rosfix mcp` prints
+these setup steps and exits instead of waiting for JSON-RPC.
 
 ## lsp
 

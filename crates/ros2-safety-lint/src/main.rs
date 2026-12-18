@@ -949,6 +949,12 @@ fn dispatch(cli: Cli) -> Result<ExitCode, String> {
             target,
             allow_write,
         } => {
+            // An assistant always starts the server with piped stdin. A person typing
+            // `rosfix mcp` gets the setup guide instead of a server silently waiting for JSON-RPC.
+            if std::io::stdin().is_terminal() {
+                eprint!("{MCP_GUIDE}");
+                return Ok(ExitCode::SUCCESS);
+            }
             let prep = |path: Option<&str>| {
                 let mut r = Run::new(&target);
                 if let Some(p) = path {
@@ -1329,6 +1335,36 @@ fn split_words(line: &str) -> Option<Vec<String>> {
     }
     Some(out)
 }
+
+/// Printed by `rosfix mcp` when stdin is a terminal: the server is started by an assistant, not
+/// typed, so a person running it gets the setup steps.
+const MCP_GUIDE: &str = "rosfix mcp is a Model Context Protocol server: an AI assistant starts it
+and talks to it over stdin and stdout. Typed in a terminal it has nobody to talk to, so here is
+how to add it to your assistant.
+
+1. Install rosfix (one of):
+
+     uv tool install rosfix        uv: https://docs.astral.sh/uv/getting-started/installation/
+     pip install rosfix
+     cargo install rosfix
+
+   Or skip the install and let the assistant run it with `uvx rosfix mcp`.
+
+2. Add the server to your assistant:
+
+     Claude Code     claude mcp add rosfix -- rosfix mcp /path/to/ws
+     Other clients   (Claude Desktop, Cursor, VS Code) in their MCP settings:
+
+       { \"mcpServers\": { \"rosfix\": { \"command\": \"rosfix\", \"args\": [\"mcp\", \"/path/to/ws\"] } } }
+
+     With uvx, use \"command\": \"uvx\" and \"args\": [\"rosfix\", \"mcp\", \"/path/to/ws\"].
+
+3. Ask the assistant to check the workspace. Its tools: check, explain, why, graph, topic,
+   node, verify_edit, fix_preview and more (`rosfix docs commands`). Add --allow-write to let
+   it write verified fixes.
+
+It is also listed in the MCP Registry as io.github.SohamWalam11/rosfix.
+";
 
 const SHELL_HELP: &str = "Type a rosfix command without the `rosfix` prefix, for example:
 

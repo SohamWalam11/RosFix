@@ -1,0 +1,79 @@
+name: Ecosystem
+
+# Once a week: run the current rosfix over every repository rosdistro lists for a distribution
+# (one shallow clone each, no installed ROS) and publish the aggregate counts to the
+# `ecosystem-data` branch as ecosystem/latest.json and ecosystem/trend.json, which the
+# website's results page reads. Only counts per rule and severity are published.
+on:
+  schedule:
+    - cron: "17 3 * * 1" # Mondays 03:17 UTC
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Analyse only the first N repositories (empty for all)
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ecosystem
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write # the ecosystem-data branch only
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [jazzy]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build rosfix
+        run: cargo build --release --locked -p rosfix --bin rosfix
+      - name: Refresh the corpus from rosdistro
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python research/corpus.py --distro ${{ matrix.distro }} || echo "keeping the committed corpus"
+      - name: Analyse every repository
+        env:
+          ROSFIX_NO_HISTORY: "1"
+          LIMIT: ${{ github.event.inputs.limit }}
+        run: |
+          rm -f research/data/s2_results_${{ matrix.distro }}.jsonl
+          python research/s2_field/field.py --distro ${{ matrix.distro }} --workers 8 ${LIMIT:+--limit "$LIMIT"}
+      - name: Previous trend
+        run: |
+          mkdir -p ecosystem
+          if git fetch --depth 1 origin ecosystem-data 2>/dev/null; then
+            git show FETCH_HEAD:ecosystem/trend.json > ecosystem/trend.json 2>/dev/null || true
+          fi
+      - name: Summarise
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | python -c "import json,sys; print(next(p['version'] for p in json.load(sys.stdin)['packages'] if p['name']=='rosfix'))")
+          python scripts/ecosystem_week.py --distro ${{ matrix.distro }} --version "$version" --out ecosystem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecosystem-${{ matrix.distro }}
+          path: |
+            ecosystem/
+            research/data/s2_results_${{ matrix.distro }}.jsonl
+      - name: Publish to the ecosystem-data branch
+        run: |
+          dir=$(mktemp -d)
+          cp -r ecosystem "$dir/"
+          cd "$dir"
+          git init -q -b ecosystem-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ecosystem
+          git commit -q -m "ecosystem: ${{ matrix.distro }} $(date -u +%F)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ecosystem-data

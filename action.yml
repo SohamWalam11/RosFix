@@ -34,6 +34,9 @@ inputs:
   pr-suggestions:
     description: On pull requests, post findings on changed lines as review comments, with verified fixes as one-click suggested changes (needs pull-requests write permission)
     default: "false"
+  pr-dashboard:
+    description: On pull requests, keep one comment with the finding counts and a link that opens the rosfix dashboard for this run (the data travels in the link after `#`, so the website never receives it; needs pull-requests write permission)
+    default: "false"
 outputs:
   sarif:
     description: Path of the SARIF report
@@ -136,6 +139,40 @@ runs:
         # shellcheck disable=SC2086
         rosfix "$INPUT_PATH" --format rdjson --fail-on never "${distro_arg[@]}" $INPUT_ARGS \
           | reviewdog -f=rdjson -name=rosfix -reporter=github-pr-review -filter-mode=added -fail-level=none
+    - name: Comment with a dashboard link
+      if: inputs.pr-dashboard == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+        SARIF: ${{ steps.run.outputs.sarif }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_DISTRO: ${{ inputs.distro }}
+        ROSFIX_NO_HISTORY: "1"
+      run: |
+        set -euo pipefail
+        distro_arg=()
+        [ -n "$INPUT_DISTRO" ] && distro_arg=(--distro "$INPUT_DISTRO")
+        count() { jq "[.runs[].results[] | select(.level == \"$1\")] | length" "$SARIF"; }
+        errors=$(count error); warnings=$(count warning); notes=$(count note)
+        marker="<!-- rosfix-dashboard -->"
+        url=$(rosfix dashboard --web --no-open "${distro_arg[@]}" "$INPUT_PATH" 2>/dev/null || true)
+        # A comment holds at most 65536 characters; a larger run keeps the counts only.
+        if [ -n "$url" ] && [ "${#url}" -lt 60000 ]; then
+          link="[Open the dashboard for this run]($url)"
+        else
+          link="The dashboard data is too large for a link; run \`rosfix dashboard\` locally."
+        fi
+        body=$(printf '%s\n**rosfix** at %s: %s error(s), %s warning(s), %s note(s)\n\n%s\n' \
+          "$marker" "${GITHUB_SHA::7}" "$errors" "$warnings" "$notes" "$link")
+        # One comment per pull request, updated on every push.
+        id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+          --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n1)
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+        else
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" > /dev/null
+        fi
     - name: Fail on findings
       shell: bash
       run: exit ${{ steps.run.outputs.code }}

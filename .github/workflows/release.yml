@@ -256,11 +256,9 @@ jobs:
           ua="rosfix-release-workflow"
           rv=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "rosfix-plugin") | .version')
           jv=$(jq -r .version sdk/js/package.json)
-          pv=$(python -c "import tomllib;print(tomllib.load(open('sdk/python/pyproject.toml','rb'))['project']['version'])")
           curl -fsS -o /dev/null -A "$ua" "https://crates.io/api/v1/crates/rosfix-plugin/$rv" || echo "crates=true" >> "$GITHUB_OUTPUT"
           curl -fsS -o /dev/null "https://registry.npmjs.org/rosfix-plugin/$jv" || echo "npm=true" >> "$GITHUB_OUTPUT"
-          curl -fsS -o /dev/null "https://pypi.org/pypi/rosfix-plugin/$pv/json" || echo "pypi=true" >> "$GITHUB_OUTPUT"
-          echo "::notice::rosfix-plugin: crates.io $rv, npm $jv, PyPI $pv"
+          echo "::notice::rosfix-plugin: crates.io $rv, npm $jv"
       - uses: rust-lang/crates-io-auth-action@v1
         if: steps.gate.outputs.crates == 'true'
         id: auth
@@ -277,11 +275,31 @@ jobs:
           npm install -g npm@latest
           npm test
           npm publish --access public
+
+  # A job of its own, in the pypi-plugin environment: rosfix and rosfix-plugin share the
+  # repository and workflow, so the environment is what lets PyPI tell their trusted publishers
+  # apart. In the release environment PyPI issues a token for rosfix only, and the upload of
+  # rosfix-plugin fails with 403 "OIDC scoped token is not valid for project".
+  sdk-pypi:
+    needs: publish
+    runs-on: ubuntu-22.04
+    environment: pypi-plugin
+    permissions: { id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Version not yet published
+        id: gate
+        run: |
+          pv=$(python -c "import tomllib;print(tomllib.load(open('sdk/python/pyproject.toml','rb'))['project']['version'])")
+          curl -fsS -o /dev/null "https://pypi.org/pypi/rosfix-plugin/$pv/json" || echo "pypi=true" >> "$GITHUB_OUTPUT"
+          echo "::notice::rosfix-plugin: PyPI $pv"
       - name: Build the Python SDK
-        if: ${{ !cancelled() && steps.gate.outputs.pypi == 'true' }}
+        if: steps.gate.outputs.pypi == 'true'
         run: python -m pip install --disable-pip-version-check build && python -m build sdk/python --outdir sdkdist
       - name: PyPI (trusted publishing)
-        if: ${{ !cancelled() && steps.gate.outputs.pypi == 'true' }}
+        if: steps.gate.outputs.pypi == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
         with: { packages-dir: sdkdist/ }
 
